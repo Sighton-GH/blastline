@@ -73,3 +73,20 @@ test('recordRunEnd banks salvage, records bests, and stamps lastSeen', () => {
   const second = recordRunEnd(profile, { score: 100, wave: 2, bossesDefeated: 0 }, now + 1000);
   assert.deepEqual(second.profile.best, { wave: 9, score: 4200 });
 });
+
+test('blocked storage access and malformed profiles cannot break startup', () => {
+  const storage = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } };
+  assert.deepEqual(loadProfile(storage), defaultProfile());
+  const profile = defaultProfile();
+  assert.equal(saveProfile(profile, storage), profile);
+  const fake = fakeStorage();
+  fake.setItem(META_KEY, 'null');
+  assert.deepEqual(loadProfile(fake), defaultProfile());
+  fake.setItem(META_KEY, JSON.stringify({ salvage: '100', earned: -4, best: { wave: -1, score: 99.9 },
+    tiers: { startingTroops: 999, startingPower: -5, salvageRate: '25', unknown: 1 }, runs: 3.8, lastSeen: -100 }));
+  const loaded = loadProfile(fake);
+  assert.deepEqual(loaded, { salvage: 0, earned: 0, tiers: { startingTroops: 20 },
+    best: { wave: 0, score: 99 }, lastSeen: 0, runs: 3 });
+  assert.deepEqual(startingBonuses(loaded), { power: 0, troops: 80 });
+  assert.equal(purchaseMeta({ ...profile, salvage: NaN }, 'startingTroops').ok, false);
+});

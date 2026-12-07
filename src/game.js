@@ -78,6 +78,7 @@ import { drawBlueSoldier, drawBossCombatant } from './production-render.mjs';
 import { drawEnemyCombatant } from './enemy-render.mjs';
 import { loadProfile, saveProfile, offlineAccrual, recordRunEnd, startingBonuses, purchaseMeta, metaCost, metaTier, META_TRACKS } from './meta.mjs';
 import * as audio from './audio.mjs';
+import { depthCell, findAimTarget, collectProjectileHits, bossCrossingTime, fullVolleySize } from './combat-geometry.mjs';
 import { createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet } from './boats.mjs';
 import {
   bridgeHalfWidth as projectedBridgeHalfWidth,
@@ -198,6 +199,8 @@ const enemyBuckets = Array.from({ length: 3 * Y_BUCKETS }, () => []);
 // Live wardens, rebuilt each collision pass - their aura reduces bullet
 // damage to nearby allies (see encounters.mjs).
 let activeWardens = [];
+let collisionPadding = .1;
+const collisionHits = [];
 let W = innerWidth;
 let H = innerHeight;
 let sceneProjection = createProjection(W, H);
@@ -230,6 +233,7 @@ let renderAlpha = 1;
 let accumulator = 0;
 let lastTimestamp = 0;
 let ambientTime = 0;
+let simulationTime = 0;
 let roadScroll = 0;
 let boatFleet = createBoatFleet();
 let cachedGeometry = null;
@@ -594,8 +598,28 @@ function renderMetaPanel() {
   }
 }
 
+function resetInput() {
+  pointerActive = false;
+  pointerMovedFar = false;
+  for (const key in keys) keys[key] = false;
+}
+
+function resetRunTiming() {
+  resetInput();
+  resumeState = null;
+  recoveryReturnState = GAME_STATE.PLAYING;
+  accumulator = 0;
+  lastTimestamp = 0;
+  simulationTime = 0;
+  hitStopHold = 0;
+  hitStopEase = 0;
+  shakeTrauma = 0;
+  stressRenderPhase = 0;
+}
+
 function startRun(seed = Date.now() >>> 0, difficulty = selectedDifficulty) {
   clearTransient();
+  resetRunTiming();
   selectedDifficulty = normalizeDifficulty(difficulty);
   run = createCleanRun(seed, selectedDifficulty);
   const bonuses = startingBonuses(profile);
@@ -637,6 +661,7 @@ function startWave() {
 
 function setState(next) {
   state = next;
+  if (!ACTIVE_STATES.includes(next)) resetInput();
   run.phase = next;
   run.state = next;
   canvas.dataset.state = next;
@@ -761,7 +786,7 @@ function explosionBurst(x, y) {
     run.particles.push(pools.particles.take({
       x, y, previousX: x, previousY: y,
       vx: Math.cos(angle) * speed * .5, vy: Math.sin(angle) * speed * .62,
-      life: .34 + rng() * .3, size: part.size, color: part.color, dead: false,
+      life: .34 + rng() * .3, size: part.size, color: part.color, z: undefined, vz: undefined, dead: false,
     }));
   }
 }
@@ -772,7 +797,7 @@ function burst(x, y, color, count = 8) {
     run.particles.push(pools.particles.take({
       x, y, previousX: x, previousY: y,
       vx: (rng() - .5) * .14, vy: (rng() - .5) * .18,
-      life: .38 + rng() * .32, size: 2 + rng() * 4, color, dead: false,
+      life: .38 + rng() * .32, size: 2 + rng() * 4, color, z: undefined, vz: undefined, dead: false,
     }));
   }
 }
@@ -860,7 +885,6 @@ function veteranSlotSet(slots, veterans) {
 function fireBurst() {
   const slots = squadLogicalSlots();
   const remaining = MAX_PLAYER_BULLETS - run.bullets.length;
-  if (remaining < slots.length) { run.debugVolleyDrops = (run.debugVolleyDrops || 0) + 1; return 0; }
   const origins = slots.map(slot => {
     return {
       slot: slot.index,
@@ -884,6 +908,10 @@ function fireBurst() {
   const frenzyPower = run.player.power * projectileDamageFactor(spreadCount) * (frenzy ? 1.25 : 1);
   let emitted = 0;
   const veteranSlots = veteranSlotSet(slots, run.player.veterans);
+  if (remaining < fullVolleySize(slots.length, veteranSlots.size, spreadCount, frenzy)) {
+    run.debugVolleyDrops = (run.debugVolleyDrops || 0) + 1;
+    return 0;
+  }
   for (const { offset, bonus } of volley) {
     for (const origin of origins) {
       if (run.bullets.length >= MAX_PLAYER_BULLETS) break;
@@ -896,7 +924,7 @@ function fireBurst() {
           vx: offset * .72 + barrel * .4, vy: -1.02 * run.player.bulletSpeed * (frenzy ? 1.18 : 1),
           power: frenzyPower * (veteran ? 1.05 : 1) * (bonus ? .55 : 1) * (critical ? 2 : 1)
             * (1 - .07 * (run.player.shock || 0)) * (1 - .05 * (run.player.frost || 0)) * (1 - .06 * (run.player.taming || 0)), critical,
-          hitsLeft: 1 + run.player.pierce, bouncesLeft: run.player.ricochet || 0, lastHitId: -1, shooter: origin.slot, dead: false,
+          hitsLeft: 1 + run.player.pierce, bouncesLeft: run.player.ricochet || 0, lastHitId: -1, hitIds: null, shooter: origin.slot, dead: false,
           shock: run.player.shock || 0, frost: run.player.frost || 0, taming: run.player.taming || 0,
         }));
         emitted += 1;
@@ -926,8 +954,12 @@ function spawnEnemy(type = 'grunt', options = {}) {
   const lineX = clamp(options.x ?? laneCenter(lane), laneBounds(lane, .018).min, laneBounds(lane, .018).max);
   const scaledHp = Math.max(1, Math.round(enemyHitPoints(type, run.wave) * (options.hpFactor || 1)));
   const enemy = pools.enemies.take({
-    id: ++enemySerial, type, lane, x: lineX, lineX,
+    id: ++enemySerial, type, lane, x: lineX, previousX: lineX, lineX,
     y: options.y ?? (-.04 - rng() * .04), previousY: options.y ?? -.04, engagedAt: null,
+    elite: null, eliteName: null, eliteReward: 0, showBar: false, volleyCadence: null,
+    shells: false, hitCap: null, auraRadiusX: null, auraRadiusY: null, auraFactor: null,
+    noSplit: false, reflectedOnce: false, tameRolled: false, charmed: false,
+    charmedUntil: 0, charmedShot: 0, chillFactor: 1, chillUntil: 0, haltUntil: 0,
     hp: scaledHp, maxHp: scaledHp, rewardFactor: options.rewardFactor || 1,
     shield: type === 'shield' ? Math.min(3, (stats.shield || 0) + Math.floor(run.wave / 14)) : 0,
     maxShield: type === 'shield' ? Math.min(3, (stats.shield || 0) + Math.floor(run.wave / 14)) : 0,
@@ -939,6 +971,7 @@ function spawnEnemy(type = 'grunt', options = {}) {
     canShoot: type === 'gunner' || type === 'demolition' || type === 'technical',
     rewarded: false, dead: false, deathLife: 0, hitFlash: 0, shotFlash: 0,
   });
+  enemy.previousY = enemy.y;
   run.enemies.push(enemy);
   run.enemiesSpawned += 1;
   return enemy;
@@ -1118,7 +1151,7 @@ function addTelegraph(lane, time, kind, source = null, options = {}) {
   if (covered.has(lane)) return null;
   if (covered.size >= 2) return null;
   const warning = pools.telegraphs.take({
-    lane, x: laneCenter(lane), time, maxTime: time, kind, source,
+    lane, x: laneCenter(lane), time, maxTime: time, kind, source, sourceId: source?.id ?? null,
     damage: options.damage ?? 1, speed: options.speed ?? .48,
     muzzleX: source && Number.isFinite(source.x) ? source.x : null,
     fired: false, dead: false,
@@ -1217,10 +1250,10 @@ function spawnBossAttack() {
 }
 
 function finishBoss() {
-  awardEcoInterest();
   const boss = run.boss;
   if (!boss || boss.rewarded) return;
   boss.rewarded = true;
+  awardEcoInterest();
   awardPoints(config.bossReward);
   run.bossesDefeated += 1;
   // The boss kill is the run's biggest payoff: let it READ. Layered bursts +
@@ -1507,7 +1540,7 @@ function defeatEnemy(enemy) {
   killViz.kills += 1;
   if (enemy.y >= -0.005) killViz.onScreen += 1;
   if (enemy.engagedAt !== null) {
-    const visibleLife = Math.max(0, ambientTime - enemy.engagedAt);
+    const visibleLife = Math.max(0, simulationTime - enemy.engagedAt);
     killViz.visibleSum += visibleLife;
     killViz.visibleMin = Math.min(killViz.visibleMin, visibleLife);
     killViz.visibleMax = Math.max(killViz.visibleMax, visibleLife);
@@ -1588,6 +1621,7 @@ function triggerRevival() {
 }
 
 function gameOver() {
+  if (state === GAME_STATE.GAME_OVER) return;
   run.player.troops = 0;
   releaseAll(run.enemyBullets, pools.enemyBullets);
   releaseAll(run.telegraphs, pools.telegraphs);
@@ -1614,31 +1648,26 @@ function gameOver() {
 function rebuildBuckets() {
   for (const bucket of enemyBuckets) bucket.length = 0;
   activeWardens = [];
+  collisionPadding = .1;
   for (const enemy of run.enemies) {
-    if (enemy.dead) continue;
+    if (enemy.dead || enemy.charmed) continue;
     if (enemy.type === 'warden') activeWardens.push(enemy);
-    const cell = clamp(Math.floor(enemy.y * Y_BUCKETS), 0, Y_BUCKETS - 1);
+    const cell = depthCell(enemy.y, Y_BUCKETS);
+    collisionPadding = Math.max(collisionPadding, .038 * enemy.scale + Math.max(
+      Math.abs(enemy.y - (enemy.previousY ?? enemy.y)), Math.abs(enemy.x - (enemy.previousX ?? enemy.x))));
     enemyBuckets[enemy.lane * Y_BUCKETS + cell].push(enemy);
   }
 }
 
 function collidePlayerBullets() {
-  rebuildBuckets();
   for (const bullet of run.bullets) {
     if (bullet.dead) continue;
-    const lane = nearestLane(bullet.x);
-    const cell = clamp(Math.floor(bullet.y * Y_BUCKETS), 0, Y_BUCKETS - 1);
-    for (let offset = -1; offset <= 1 && !bullet.dead; offset += 1) {
-      const bucketIndex = cell + offset;
-      if (bucketIndex < 0 || bucketIndex >= Y_BUCKETS) continue;
-      const bucket = enemyBuckets[lane * Y_BUCKETS + bucketIndex];
-      for (const enemy of bucket) {
-        if (enemy.dead || enemy.charmed || enemy.id === bullet.lastHitId) continue;
-        if (enemy.y < engageWorldY) continue; // horizon gate: no off-screen melts
-        const hitRadius = .038 * enemy.scale;
-        const crossed = bullet.previousY >= enemy.y && bullet.y <= enemy.y;
-        if (!crossed && (bullet.x - enemy.x) ** 2 + (bullet.y - enemy.y) ** 2 >= hitRadius ** 2) continue;
-        if (crossed && Math.min(Math.abs(bullet.previousX - enemy.x), Math.abs(bullet.x - enemy.x)) >= hitRadius) continue;
+    const bossTime = bossCrossingTime(bullet, run.boss);
+    let bounced = false;
+    const hits = collectProjectileHits(enemyBuckets, Y_BUCKETS, bullet, engageWorldY, collisionPadding, collisionHits);
+    for (const { enemy, t } of hits) {
+      if (t > bossTime || bullet.dead) break;
+      if (enemy.dead || enemy.charmed) continue;
         let damage = bullet.power;
         if (enemy.shield > 0) {
           const absorbed = Math.min(enemy.shield, damage);
@@ -1653,7 +1682,7 @@ function collidePlayerBullets() {
         // Frost rounds chill: march slows for a beat, fresh hits refresh it.
         if (bullet.frost > 0) {
           enemy.chillFactor = Math.min(enemy.chillFactor ?? 1, 1 - .11 * bullet.frost);
-          enemy.chillUntil = ambientTime + 1.6;
+          enemy.chillUntil = simulationTime + 1.6;
         }
         // Taming rounds: the first hit on an enemy can turn it. It holds its
         // ground and fires for the squad - a visible on-field ally, never an
@@ -1663,7 +1692,7 @@ function collidePlayerBullets() {
           const allies = run.enemies.reduce((n, e) => n + (!e.dead && e.charmed ? 1 : 0), 0);
           if (allies < 1 + bullet.taming && rng() < .06 * bullet.taming) {
             enemy.charmed = true;
-            enemy.charmedUntil = ambientTime + TAME_DURATION_SECONDS;
+            enemy.charmedUntil = simulationTime + TAME_DURATION_SECONDS;
             enemy.charmedShot = .4;
             enemy.hitFlash = .12;
             if (!stressMode) burst(enemy.x, enemy.y, '#7dff8a', 8);
@@ -1681,32 +1710,38 @@ function collidePlayerBullets() {
           if (arc) {
             arc.hp -= cappedHitDamage(arc, damage * .6);
             arc.hitFlash = .08;
-            arc.haltUntil = ambientTime + .35;
-            if (!stressMode) (run.arcFlashes ||= []).push({ x1: enemy.x, y1: enemy.y, x2: arc.x, y2: arc.y, until: ambientTime + .12 });
+            arc.haltUntil = simulationTime + .35;
+            if (!stressMode) (run.arcFlashes ||= []).push({ x1: enemy.x, y1: enemy.y, x2: arc.x, y2: arc.y, until: simulationTime + .12 });
             if (arc.hp <= 0) defeatEnemy(arc);
           }
         }
         bullet.lastHitId = enemy.id;
+        (bullet.hitIds ||= []).push(enemy.id);
         if (enemy.type === 'reflector' && !enemy.reflectedOnce) {
           enemy.reflectedOnce = true;
           bullet.dead = true;
           spawnEnemyProjectile(enemy, { kind: 'reflect', lane: nearestLane(run.player.x), x: enemy.x, y: enemy.y + .02, damage: 1, color: '#ffd56a', vy: .5 * config.pressure });
           if (!stressMode) burst(enemy.x, enemy.y, '#ffd56a', 5);
+          if (enemy.hp <= 0) defeatEnemy(enemy);
           break;
         }
         bullet.hitsLeft -= 1;
         if (bullet.hitsLeft <= 0 && bullet.bouncesLeft > 0) {
           let target = null; let best = .35;
+          const hitX = lerp(bullet.previousX, bullet.x, t);
+          const hitY = lerp(bullet.previousY, bullet.y, t);
           for (const other of run.enemies) {
-            if (other.dead || other.charmed || other.id === enemy.id || other.id === bullet.lastHitId || other.y < engageWorldY) continue;
-            const d = Math.abs(other.x - bullet.x) + Math.abs(other.y - bullet.y) * .6;
+            if (other.dead || other.charmed || bullet.hitIds.includes(other.id) || other.y < engageWorldY) continue;
+            const d = Math.abs(other.x - hitX) + Math.abs(other.y - hitY) * .6;
             if (d < best) { best = d; target = other; }
           }
           if (target) {
             bullet.bouncesLeft -= 1;
             bullet.power *= .6;
             bullet.hitsLeft = 1;
-            bullet.lastHitId = -1;
+            bullet.x = hitX;
+            bullet.y = hitY;
+            bounced = true;
             const dx = target.x - bullet.x; const dy = target.y - bullet.y;
             const len = Math.max(.001, Math.hypot(dx, dy));
             const speed = Math.hypot(bullet.vx, bullet.vy) || 1;
@@ -1716,16 +1751,12 @@ function collidePlayerBullets() {
         } else if (bullet.hitsLeft <= 0) bullet.dead = true;
         if (!stressMode) { burst(enemy.x, enemy.y, bullet.critical ? '#ffe75d' : '#ff685e', bullet.critical ? 5 : 2); audio.hit(); }
         if (enemy.hp <= 0) defeatEnemy(enemy);
-        if (bullet.dead) break;
-      }
+        if (bullet.dead || bounced) break;
     }
-    if (!bullet.dead && run.boss) {
+    if (!bullet.dead && !bounced && run.boss) {
       const boss = run.boss;
-      const crossed = bullet.previousY >= boss.y && bullet.y <= boss.y;
-      // Bryan: the boss takes damage from the moment it is on the field, not
-      // only once it is close. The only remaining gate is bullet range itself
-      // (shots are culled at y=-.14), so the whole walk-in is hittable.
-      if (crossed && Math.abs(bullet.x - boss.x) < .13) {
+      // Use the actual crossing point, including boss movement and oblique shots.
+      if (bossTime !== Infinity) {
         bullet.dead = true;
         const gate = boss.dmgGate ?? 1;
         boss.hp -= bullet.power * gate; // v2: no invuln window; archetype gate resists uncountered builds
@@ -1756,6 +1787,7 @@ function updateTelegraphs(dt) {
     warning.time -= dt;
     if (warning.time > 0 || warning.fired) continue;
     warning.fired = true;
+    if (warning.source && (warning.source.id !== warning.sourceId || warning.source.dead || warning.source.charmed || warning.source.rewarded)) continue;
     const source = warning.source || run.boss || { x: warning.x, y: .18, lane: warning.lane, shotFlash: 0, type: null };
     const fromBoss = source === run.boss || source.type === 'boss';
     // Boss fire leaves from the blasters beside the hull and converges onto the
@@ -1836,6 +1868,7 @@ function updateRecovery(dt) {
 
 function update(dt) {
   if (!ACTIVE_STATES.includes(state)) return;
+  simulationTime += dt;
   shakeTrauma = Math.max(0, shakeTrauma - dt * 1.8);
   if (run.comboTimer > 0) {
     run.comboTimer = Math.max(0, run.comboTimer - dt);
@@ -1932,6 +1965,7 @@ function update(dt) {
 
   for (const encounter of run.gates) encounter.y += dt * .205;
   for (const enemy of run.enemies) {
+    enemy.previousX = enemy.x;
     enemy.previousY = enemy.y;
     if (enemy.hitFlash > 0) enemy.hitFlash = Math.max(0, enemy.hitFlash - dt);
     if (enemy.shotFlash > 0) enemy.shotFlash = Math.max(0, enemy.shotFlash - dt);
@@ -1944,7 +1978,7 @@ function update(dt) {
     // burn out - the burnout is a visible collapse on the field (no reward:
     // a tamed enemy was never killed), never an off-screen cleanup.
     if (enemy.charmed) {
-      if (ambientTime >= (enemy.charmedUntil || 0)) {
+      if (simulationTime >= (enemy.charmedUntil || 0)) {
         enemy.dead = true;
         enemy.deathLife = 0;
         if (!stressMode) burst(enemy.x, enemy.y, '#7dff8a', 10);
@@ -1967,7 +2001,7 @@ function update(dt) {
             originX: enemy.x, originY: enemy.y - .03,
             vx: clamp((target.x - enemy.x) / flight, -.6, .6), vy: -speed,
             power: 1 + (run.player.taming || 0), critical: false,
-            hitsLeft: 1, bouncesLeft: 0, lastHitId: -1, shooter: -2, dead: false,
+            hitsLeft: 1, bouncesLeft: 0, lastHitId: -1, hitIds: null, shooter: -2, dead: false,
             shock: 0, frost: 0, taming: 0,
           }));
           enemy.shotFlash = .12;
@@ -1979,8 +2013,8 @@ function update(dt) {
     // Gunners weave laterally and demolition units alternate a charge/lurch rhythm --
     // both stay strictly inside their lane via clampToLaneLocal, same containment the
     // validator enforces everywhere else.
-    const marchFactor = (enemy.haltUntil || 0) > ambientTime ? 0
-      : (enemy.chillUntil || 0) > ambientTime ? (enemy.chillFactor ?? 1) : 1;
+    const marchFactor = (enemy.haltUntil || 0) > simulationTime ? 0
+      : (enemy.chillUntil || 0) > simulationTime ? (enemy.chillFactor ?? 1) : 1;
     if (enemy.type === 'demolition') {
       const charging = Math.sin(enemy.y * 5.5 + (enemy.bob || 0)) > .55;
       enemy.y += dt * enemy.speed * marchFactor * (charging ? 1.9 : .85);
@@ -1992,7 +2026,7 @@ function update(dt) {
       enemy.y += dt * enemy.speed * marchFactor;
       enemy.x = enemy.lineX;
     }
-    if (enemy.engagedAt === null && enemy.y >= engageWorldY) enemy.engagedAt = ambientTime;
+    if (enemy.engagedAt === null && enemy.y >= engageWorldY) enemy.engagedAt = simulationTime;
     updateEnemyAttacks(enemy, dt);
   }
 
@@ -2043,18 +2077,12 @@ function update(dt) {
   }
 
   updateTelegraphs(dt);
+  rebuildBuckets();
   for (const bullet of run.bullets) {
     // Gentle aim assist: fresh shots curve toward the nearest enemy ahead in a
     // narrow corridor, so lane-edge columns stay hittable at every depth.
     if (!bullet.dead && bullet.lastHitId === -1 && bullet.vy < 0) {
-      let target = null; let bestDy = Infinity;
-      for (const enemy of run.enemies) {
-        if (enemy.dead || enemy.y < engageWorldY) continue;
-        const dx = enemy.x - bullet.x;
-        const dy = bullet.y - enemy.y;
-        if (dy <= 0 || Math.abs(dx) > .10) continue;
-        if (dy < bestDy) { bestDy = dy; target = enemy; }
-      }
+      let target = findAimTarget(enemyBuckets, Y_BUCKETS, bullet, engageWorldY);
       // Boss fallback: with no field enemy ahead, curve toward the boss from
       // anywhere on the field. The boss is the wave's objective the moment it walks
       // on; a player parked at a lane edge should still watch it melt instead
@@ -2230,6 +2258,8 @@ function resumeGame() {
 
 function returnHome() {
   clearTransient();
+  resetRunTiming();
+  stressMode = false;
   run = createCleanRun(0, selectedDifficulty);
   config = getWaveConfig(1, selectedDifficulty);
   resumeState = null;
@@ -3386,11 +3416,11 @@ function drawEnemy(enemy) {
       ctx.lineTo(screen.x + height * .11, baseline - height * 1.02);
       ctx.stroke();
     }
-    if ((enemy.chillUntil || 0) > ambientTime || (enemy.haltUntil || 0) > ambientTime) {
+    if ((enemy.chillUntil || 0) > simulationTime || (enemy.haltUntil || 0) > simulationTime) {
       ctx.save();
-      ctx.globalAlpha = (enemy.haltUntil || 0) > ambientTime ? .5 : .34;
+      ctx.globalAlpha = (enemy.haltUntil || 0) > simulationTime ? .5 : .34;
       ctx.globalCompositeOperation = 'screen';
-      ctx.fillStyle = (enemy.haltUntil || 0) > ambientTime ? '#ffe98f' : '#9fe4ff';
+      ctx.fillStyle = (enemy.haltUntil || 0) > simulationTime ? '#ffe98f' : '#9fe4ff';
       ctx.beginPath();
       ctx.ellipse(screen.x, baseline - height * .44, height * .24, height * .44, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -3776,7 +3806,7 @@ function drawPlayerBullets() {
   // Shock arcs: jagged lightning between the hit enemy and the arc target,
   // kept to a short life so the chain reads without lingering clutter.
   if (run.arcFlashes && run.arcFlashes.length) {
-    run.arcFlashes = run.arcFlashes.filter(flash => flash.until > ambientTime);
+    run.arcFlashes = run.arcFlashes.filter(flash => flash.until > simulationTime);
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
     ctx.strokeStyle = '#ffe98f';
@@ -3787,7 +3817,7 @@ function drawPlayerBullets() {
       const jitter = Math.sin(flash.x1 * 91.7 + flash.y2 * 57.3 + flash.until * 431);
       const midX = (a.x + b.x) / 2 + jitter * 7;
       const midY = (a.y + b.y) / 2 + Math.sin(jitter * 13.1) * 5;
-      ctx.globalAlpha = clamp((flash.until - ambientTime) / .12, 0, 1) * .9;
+      ctx.globalAlpha = clamp((flash.until - simulationTime) / .12, 0, 1) * .9;
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(midX, midY);
@@ -4088,14 +4118,16 @@ addEventListener('keydown', event => {
   const typingTarget = event.target;
   if (typingTarget && (typingTarget.tagName === 'INPUT' || typingTarget.tagName === 'TEXTAREA' || typingTarget.isContentEditable)) return;
   if (event.key === 'Escape' && dom.upgradeInfo && !dom.upgradeInfo.classList.contains('hidden')) { closeUpgradeInfo(); event.stopPropagation(); return; }
-  keys[event.key] = true;
   const isSpace = event.code === 'Space' || event.key === ' ';
+  // Native button activation must win over global shortcuts on focused controls.
+  if ((isSpace || event.key === 'Enter') && typingTarget?.closest?.('button, a[href], select, [role="button"]')) return;
+  keys[event.key] = true;
   if (['ArrowLeft', 'ArrowRight', ' ', 'p', 'P'].includes(event.key) || isSpace) event.preventDefault();
   if (isSpace && !event.repeat) {
-    if (state === GAME_STATE.HOME) startRun();
+    if (state === GAME_STATE.HOME) dom.playBtn.click();
     else if (state === GAME_STATE.PAUSED) resumeGame();
     else if (ACTIVE_STATES.includes(state)) pauseGame();
-  } else if (event.key === 'Enter' && state === GAME_STATE.HOME) startRun();
+  } else if (event.key === 'Enter' && state === GAME_STATE.HOME) dom.playBtn.click();
   else if (event.key.toLowerCase() === 'p' && !event.repeat) {
     if (state === GAME_STATE.PAUSED_SHOP) closePauseShop();
     else state === GAME_STATE.PAUSED ? resumeGame() : pauseGame();
@@ -4122,8 +4154,11 @@ canvas.addEventListener('pointermove', event => {
 });
 addEventListener('pointerup', () => { pointerActive = false; });
 addEventListener('pointercancel', () => { pointerActive = false; });
-addEventListener('blur', () => { for (const key in keys) keys[key] = false; });
-document.addEventListener('visibilitychange', () => { if (document.hidden && ACTIVE_STATES.includes(state)) pauseGame(); });
+addEventListener('blur', resetInput);
+canvas.addEventListener('lostpointercapture', () => { pointerActive = false; });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { resetInput(); if (ACTIVE_STATES.includes(state)) pauseGame(); }
+});
 
 dom.difficultyPicker.addEventListener('click', event => {
   const option = event.target.closest('[data-difficulty]');
@@ -4271,7 +4306,7 @@ if (qaMode) {
     ecoTotal() { return run.debugEco || 0; },
     ecoUnspent() { return run.ecoUnspent || 0; },
     charmedCount() { return run.enemies.filter(e => !e.dead && e.charmed).length; },
-    ambient() { return ambientTime; },
+    ambient() { return simulationTime; },
     enemyBulletList() { return run.enemyBullets.filter(b => !b.dead).map(b => ({ x: +b.x.toFixed(3), y: +b.y.toFixed(3), lane: b.lane, kind: b.kind, damage: b.damage })); },
     setPlayerX(value) { run.player.x = run.player.targetX = clamp(Number(value) || 0, -LANE_LIMIT, LANE_LIMIT); updateHud(); return run.player.x; },
     fireNow(times = 1) { const counts = []; for (let index = 0; index < clamp(Math.round(times), 1, 100); index += 1) counts.push(fireBurst()); return counts; },
@@ -4457,12 +4492,13 @@ function loop(timestamp) {
     accumulator = Math.min(.1, accumulator + (elapsedMs * timeScale) / 1000);
     let steps = 0;
     while (accumulator >= SIM_STEP && steps < 2) {
-      update(SIM_STEP);
       accumulator -= SIM_STEP;
+      update(SIM_STEP);
       steps += 1;
+      if (!ACTIVE_STATES.includes(state)) { accumulator = 0; break; }
     }
     if (steps === 2 && accumulator >= SIM_STEP) accumulator = 0;
-    renderAlpha = accumulator / SIM_STEP;
+    renderAlpha = clamp(accumulator / SIM_STEP, 0, 1);
   } else renderAlpha = 1;
   applyScreenShake();
   // The synthetic max-density fixture represents far more simultaneous action than

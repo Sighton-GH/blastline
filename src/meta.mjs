@@ -17,24 +17,40 @@ export function defaultProfile() {
   return { salvage: 0, tiers: {}, earned: 0, best: { wave: 0, score: 0 }, lastSeen: 0, runs: 0 };
 }
 
-export function loadProfile(storage = globalThis.localStorage) {
+function nonnegativeInteger(value, max = Number.MAX_SAFE_INTEGER) {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.max(0, Math.min(max, Math.floor(value))) : 0;
+}
+
+export function loadProfile(storage) {
   try {
-    const raw = storage?.getItem(META_KEY);
+    const raw = (storage === undefined ? globalThis.localStorage : storage)?.getItem(META_KEY);
     if (!raw) return defaultProfile();
     const parsed = JSON.parse(raw);
-    return { ...defaultProfile(), ...parsed, best: { ...defaultProfile().best, ...(parsed.best || {}) }, tiers: { ...(parsed.tiers || {}) } };
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return defaultProfile();
+    const tiers = {};
+    for (const track of META_TRACKS) {
+      const tier = nonnegativeInteger(parsed.tiers?.[track.id], track.maxTier);
+      if (tier > 0) tiers[track.id] = tier;
+    }
+    return {
+      salvage: nonnegativeInteger(parsed.salvage), earned: nonnegativeInteger(parsed.earned),
+      tiers, best: { wave: nonnegativeInteger(parsed.best?.wave), score: nonnegativeInteger(parsed.best?.score) },
+      lastSeen: nonnegativeInteger(parsed.lastSeen), runs: nonnegativeInteger(parsed.runs),
+    };
   } catch {
     return defaultProfile();
   }
 }
 
-export function saveProfile(profile, storage = globalThis.localStorage) {
-  try { storage?.setItem(META_KEY, JSON.stringify(profile)); } catch { /* private mode: session-only profile */ }
+export function saveProfile(profile, storage) {
+  try { (storage === undefined ? globalThis.localStorage : storage)?.setItem(META_KEY, JSON.stringify(profile)); } catch { /* private mode: session-only profile */ }
   return profile;
 }
 
 export function metaTier(profile, id) {
-  return Math.max(0, Math.floor(profile?.tiers?.[id] || 0));
+  const track = META_BY_ID[id];
+  return track ? nonnegativeInteger(profile?.tiers?.[id], track.maxTier) : 0;
 }
 
 export function metaCost(id, tier) {
@@ -49,7 +65,7 @@ export function purchaseMeta(profile, id) {
   const tier = metaTier(profile, id);
   if (tier >= track.maxTier) return { profile, ok: false, reason: 'capped' };
   const cost = metaCost(id, tier);
-  if (profile.salvage < cost) return { profile, ok: false, reason: 'insufficient', cost };
+  if (nonnegativeInteger(profile.salvage) < cost) return { profile, ok: false, reason: 'insufficient', cost };
   return { profile: { ...profile, salvage: profile.salvage - cost, tiers: { ...profile.tiers, [id]: tier + 1 } }, ok: true, cost };
 }
 
