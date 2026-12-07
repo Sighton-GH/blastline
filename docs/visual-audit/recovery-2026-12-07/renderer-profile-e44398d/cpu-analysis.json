@@ -1,0 +1,1599 @@
+{
+  "warning": "Diagnostic only: live source changed during collection; profile ran under 4x CPU throttling, so weighted durations and idle samples are not unthrottled function costs. Inclusive counts overlap. Browser deferred Canvas raster work can appear at later API calls.",
+  "samples": 3153,
+  "functions": [
+    {
+      "function": "(idle)",
+      "url": "",
+      "line": 0,
+      "selfSamples": 1972,
+      "inclusiveSamples": 1972,
+      "selfWeightedMs": 2243.239,
+      "inclusiveWeightedMs": 2243.239
+    },
+    {
+      "function": "(program)",
+      "url": "",
+      "line": 0,
+      "selfSamples": 161,
+      "inclusiveSamples": 161,
+      "selfWeightedMs": 455.542,
+      "inclusiveWeightedMs": 455.542
+    },
+    {
+      "function": "collectProjectileHits",
+      "url": "http://127.0.0.1:4328/src/combat-geometry.mjs",
+      "line": 44,
+      "selfSamples": 147,
+      "inclusiveSamples": 148,
+      "selfWeightedMs": 172.354,
+      "inclusiveWeightedMs": 173.398
+    },
+    {
+      "function": "drawImage",
+      "url": "",
+      "line": 0,
+      "selfSamples": 87,
+      "inclusiveSamples": 87,
+      "selfWeightedMs": 93.178,
+      "inclusiveWeightedMs": 93.178
+    },
+    {
+      "function": "strokeText",
+      "url": "",
+      "line": 0,
+      "selfSamples": 76,
+      "inclusiveSamples": 76,
+      "selfWeightedMs": 81.32,
+      "inclusiveWeightedMs": 81.32
+    },
+    {
+      "function": "closePath",
+      "url": "",
+      "line": 0,
+      "selfSamples": 55,
+      "inclusiveSamples": 55,
+      "selfWeightedMs": 67.873,
+      "inclusiveWeightedMs": 67.873
+    },
+    {
+      "function": "fill",
+      "url": "",
+      "line": 0,
+      "selfSamples": 48,
+      "inclusiveSamples": 48,
+      "selfWeightedMs": 56.924,
+      "inclusiveWeightedMs": 56.924
+    },
+    {
+      "function": "update",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 1966,
+      "selfSamples": 37,
+      "inclusiveSamples": 393,
+      "selfWeightedMs": 41.964,
+      "inclusiveWeightedMs": 448.823
+    },
+    {
+      "function": "moveProjectile",
+      "url": "http://127.0.0.1:4328/src/projectiles.mjs",
+      "line": 65,
+      "selfSamples": 37,
+      "inclusiveSamples": 37,
+      "selfWeightedMs": 35.168,
+      "inclusiveWeightedMs": 35.168
+    },
+    {
+      "function": "(garbage collector)",
+      "url": "",
+      "line": 0,
+      "selfSamples": 34,
+      "inclusiveSamples": 34,
+      "selfWeightedMs": 39.643,
+      "inclusiveWeightedMs": 39.643
+    },
+    {
+      "function": "drawEnemy",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 3430,
+      "selfSamples": 33,
+      "inclusiveSamples": 135,
+      "selfWeightedMs": 39.001,
+      "inclusiveWeightedMs": 149.072
+    },
+    {
+      "function": "collidePlayerBullets",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 1768,
+      "selfSamples": 29,
+      "inclusiveSamples": 222,
+      "selfWeightedMs": 37.225,
+      "inclusiveWeightedMs": 260.886
+    },
+    {
+      "function": "drawBridgeFurniture",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 2659,
+      "selfSamples": 23,
+      "inclusiveSamples": 137,
+      "selfWeightedMs": 25.165,
+      "inclusiveWeightedMs": 159.346
+    },
+    {
+      "function": "drawEffects",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 4052,
+      "selfSamples": 20,
+      "inclusiveSamples": 102,
+      "selfWeightedMs": 23.582,
+      "inclusiveWeightedMs": 111.58
+    },
+    {
+      "function": "ellipse",
+      "url": "",
+      "line": 0,
+      "selfSamples": 19,
+      "inclusiveSamples": 19,
+      "selfWeightedMs": 25.75,
+      "inclusiveWeightedMs": 25.75
+    },
+    {
+      "function": "rebuildBuckets",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 1754,
+      "selfSamples": 19,
+      "inclusiveSamples": 19,
+      "selfWeightedMs": 23.446,
+      "inclusiveWeightedMs": 23.446
+    },
+    {
+      "function": "drawDynamicEnvironment",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 2939,
+      "selfSamples": 18,
+      "inclusiveSamples": 172,
+      "selfWeightedMs": 20.603,
+      "inclusiveWeightedMs": 203.684
+    },
+    {
+      "function": "drainPlayerVolley",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 970,
+      "selfSamples": 17,
+      "inclusiveSamples": 37,
+      "selfWeightedMs": 19.85,
+      "inclusiveWeightedMs": 44.366
+    },
+    {
+      "function": "roundRect",
+      "url": "",
+      "line": 0,
+      "selfSamples": 17,
+      "inclusiveSamples": 17,
+      "selfWeightedMs": 21.34,
+      "inclusiveWeightedMs": 21.34
+    },
+    {
+      "function": "lineTo",
+      "url": "",
+      "line": 0,
+      "selfSamples": 16,
+      "inclusiveSamples": 16,
+      "selfWeightedMs": 18.839,
+      "inclusiveWeightedMs": 18.839
+    },
+    {
+      "function": "loop",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 4534,
+      "selfSamples": 15,
+      "inclusiveSamples": 984,
+      "selfWeightedMs": 15.728,
+      "inclusiveWeightedMs": 1133.726
+    },
+    {
+      "function": "drawPlayer",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 3844,
+      "selfSamples": 15,
+      "inclusiveSamples": 70,
+      "selfWeightedMs": 16.878,
+      "inclusiveWeightedMs": 83.901
+    },
+    {
+      "function": "drawPlayerBullets",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 3754,
+      "selfSamples": 14,
+      "inclusiveSamples": 32,
+      "selfWeightedMs": 26.154,
+      "inclusiveWeightedMs": 46.276
+    },
+    {
+      "function": "projectedBossHitTime",
+      "url": "http://127.0.0.1:4328/src/projectiles.mjs",
+      "line": 97,
+      "selfSamples": 11,
+      "inclusiveSamples": 11,
+      "selfWeightedMs": 10.595,
+      "inclusiveWeightedMs": 10.595
+    },
+    {
+      "function": "orderActors",
+      "url": "http://127.0.0.1:4328/src/actor-render.mjs",
+      "line": 42,
+      "selfSamples": 10,
+      "inclusiveSamples": 15,
+      "selfWeightedMs": 11.329,
+      "inclusiveWeightedMs": 17.433
+    },
+    {
+      "function": "requestAnimationFrame",
+      "url": "",
+      "line": 0,
+      "selfSamples": 10,
+      "inclusiveSamples": 10,
+      "selfWeightedMs": 11.522,
+      "inclusiveWeightedMs": 11.522
+    },
+    {
+      "function": "format",
+      "url": "http://127.0.0.1:4328/src/core.mjs",
+      "line": 3,
+      "selfSamples": 9,
+      "inclusiveSamples": 9,
+      "selfWeightedMs": 10.055,
+      "inclusiveWeightedMs": 10.055
+    },
+    {
+      "function": "drawEnemies",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 3627,
+      "selfSamples": 8,
+      "inclusiveSamples": 163,
+      "selfWeightedMs": 9.038,
+      "inclusiveWeightedMs": 181.634
+    },
+    {
+      "function": "arc",
+      "url": "",
+      "line": 0,
+      "selfSamples": 8,
+      "inclusiveSamples": 8,
+      "selfWeightedMs": 8.138,
+      "inclusiveWeightedMs": 8.138
+    },
+    {
+      "function": "createBufferSource",
+      "url": "",
+      "line": 0,
+      "selfSamples": 7,
+      "inclusiveSamples": 7,
+      "selfWeightedMs": 7.835,
+      "inclusiveWeightedMs": 7.835
+    },
+    {
+      "function": "projectileRenderGeometry",
+      "url": "http://127.0.0.1:4328/src/projectile-render.mjs",
+      "line": 7,
+      "selfSamples": 7,
+      "inclusiveSamples": 7,
+      "selfWeightedMs": 8.68,
+      "inclusiveWeightedMs": 8.68
+    },
+    {
+      "function": "createBiquadFilter",
+      "url": "",
+      "line": 0,
+      "selfSamples": 7,
+      "inclusiveSamples": 7,
+      "selfWeightedMs": 6.84,
+      "inclusiveWeightedMs": 6.84
+    },
+    {
+      "function": "hit",
+      "url": "http://127.0.0.1:4328/src/audio.mjs",
+      "line": 106,
+      "selfSamples": 6,
+      "inclusiveSamples": 22,
+      "selfWeightedMs": 6.724,
+      "inclusiveWeightedMs": 25.992
+    },
+    {
+      "function": "draw",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 4084,
+      "selfSamples": 6,
+      "inclusiveSamples": 564,
+      "selfWeightedMs": 6.86,
+      "inclusiveWeightedMs": 654.966
+    },
+    {
+      "function": "drawEnemyBullets",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 3722,
+      "selfSamples": 6,
+      "inclusiveSamples": 8,
+      "selfWeightedMs": 6.376,
+      "inclusiveWeightedMs": 8.055
+    },
+    {
+      "function": "createGain",
+      "url": "",
+      "line": 0,
+      "selfSamples": 6,
+      "inclusiveSamples": 6,
+      "selfWeightedMs": 6.218,
+      "inclusiveWeightedMs": 6.218
+    },
+    {
+      "function": "compactEntities",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 2289,
+      "selfSamples": 5,
+      "inclusiveSamples": 8,
+      "selfWeightedMs": 5.786,
+      "inclusiveWeightedMs": 9.099
+    },
+    {
+      "function": "playNoiseBurst",
+      "url": "http://127.0.0.1:4328/src/audio.mjs",
+      "line": 45,
+      "selfSamples": 4,
+      "inclusiveSamples": 25,
+      "selfWeightedMs": 8.155,
+      "inclusiveWeightedMs": 32.795
+    },
+    {
+      "function": "moveTo",
+      "url": "",
+      "line": 0,
+      "selfSamples": 4,
+      "inclusiveSamples": 4,
+      "selfWeightedMs": 3.575,
+      "inclusiveWeightedMs": 3.575
+    },
+    {
+      "function": "drawSprite",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 3072,
+      "selfSamples": 4,
+      "inclusiveSamples": 71,
+      "selfWeightedMs": 3.538,
+      "inclusiveWeightedMs": 74.063
+    },
+    {
+      "function": "updateEffects",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 2263,
+      "selfSamples": 4,
+      "inclusiveSamples": 6,
+      "selfWeightedMs": 3.872,
+      "inclusiveWeightedMs": 6.337
+    },
+    {
+      "function": "save",
+      "url": "",
+      "line": 0,
+      "selfSamples": 4,
+      "inclusiveSamples": 4,
+      "selfWeightedMs": 7.136,
+      "inclusiveWeightedMs": 7.136
+    },
+    {
+      "function": "(anonymous)",
+      "url": "http://127.0.0.1:4328/src/actor-render.mjs",
+      "line": 47,
+      "selfSamples": 4,
+      "inclusiveSamples": 5,
+      "selfWeightedMs": 5.028,
+      "inclusiveWeightedMs": 6.104
+    },
+    {
+      "function": "findAimTarget",
+      "url": "http://127.0.0.1:4328/src/combat-geometry.mjs",
+      "line": 26,
+      "selfSamples": 4,
+      "inclusiveSamples": 4,
+      "selfWeightedMs": 4.157,
+      "inclusiveWeightedMs": 4.157
+    },
+    {
+      "function": "fillRect",
+      "url": "",
+      "line": 0,
+      "selfSamples": 4,
+      "inclusiveSamples": 4,
+      "selfWeightedMs": 3.308,
+      "inclusiveWeightedMs": 3.308
+    },
+    {
+      "function": "squadMuzzle",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 911,
+      "selfSamples": 4,
+      "inclusiveSamples": 5,
+      "selfWeightedMs": 3.345,
+      "inclusiveWeightedMs": 4.081
+    },
+    {
+      "function": "restore",
+      "url": "",
+      "line": 0,
+      "selfSamples": 3,
+      "inclusiveSamples": 3,
+      "selfWeightedMs": 2.702,
+      "inclusiveWeightedMs": 2.702
+    },
+    {
+      "function": "wardenAuraFactor",
+      "url": "http://127.0.0.1:4328/src/encounters.mjs",
+      "line": 32,
+      "selfSamples": 3,
+      "inclusiveSamples": 3,
+      "selfWeightedMs": 3.469,
+      "inclusiveWeightedMs": 3.469
+    },
+    {
+      "function": "fireBurst",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 946,
+      "selfSamples": 3,
+      "inclusiveSamples": 49,
+      "selfWeightedMs": 3.619,
+      "inclusiveWeightedMs": 57.853
+    },
+    {
+      "function": "updateHud",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 744,
+      "selfSamples": 3,
+      "inclusiveSamples": 15,
+      "selfWeightedMs": 3.609,
+      "inclusiveWeightedMs": 15.778
+    },
+    {
+      "function": "roadHalfWidth",
+      "url": "http://127.0.0.1:4328/src/projection.mjs",
+      "line": 87,
+      "selfSamples": 3,
+      "inclusiveSamples": 3,
+      "selfWeightedMs": 4.028,
+      "inclusiveWeightedMs": 4.028
+    },
+    {
+      "function": "drawTelegraphs",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 3649,
+      "selfSamples": 3,
+      "inclusiveSamples": 3,
+      "selfWeightedMs": 4.803,
+      "inclusiveWeightedMs": 4.803
+    },
+    {
+      "function": "soldierHeightAt",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 880,
+      "selfSamples": 3,
+      "inclusiveSamples": 3,
+      "selfWeightedMs": 3.353,
+      "inclusiveWeightedMs": 3.353
+    },
+    {
+      "function": "stroke",
+      "url": "",
+      "line": 0,
+      "selfSamples": 3,
+      "inclusiveSamples": 3,
+      "selfWeightedMs": 3.802,
+      "inclusiveWeightedMs": 3.802
+    },
+    {
+      "function": "playerProjectileAlive",
+      "url": "http://127.0.0.1:4328/src/projectiles.mjs",
+      "line": 73,
+      "selfSamples": 3,
+      "inclusiveSamples": 3,
+      "selfWeightedMs": 2.917,
+      "inclusiveWeightedMs": 2.917
+    },
+    {
+      "function": "rect",
+      "url": "",
+      "line": 0,
+      "selfSamples": 3,
+      "inclusiveSamples": 3,
+      "selfWeightedMs": 2.73,
+      "inclusiveWeightedMs": 2.73
+    },
+    {
+      "function": "lerp",
+      "url": "http://127.0.0.1:4328/src/core.mjs",
+      "line": 2,
+      "selfSamples": 3,
+      "inclusiveSamples": 3,
+      "selfWeightedMs": 4.125,
+      "inclusiveWeightedMs": 4.125
+    },
+    {
+      "function": "fillText",
+      "url": "",
+      "line": 0,
+      "selfSamples": 3,
+      "inclusiveSamples": 3,
+      "selfWeightedMs": 3.756,
+      "inclusiveWeightedMs": 3.756
+    },
+    {
+      "function": "projectGround",
+      "url": "http://127.0.0.1:4328/src/projection.mjs",
+      "line": 74,
+      "selfSamples": 3,
+      "inclusiveSamples": 3,
+      "selfWeightedMs": 2.136,
+      "inclusiveWeightedMs": 2.136
+    },
+    {
+      "function": "quadraticCurveTo",
+      "url": "",
+      "line": 0,
+      "selfSamples": 2,
+      "inclusiveSamples": 2,
+      "selfWeightedMs": 1.954,
+      "inclusiveWeightedMs": 1.954
+    },
+    {
+      "function": "addColorStop",
+      "url": "",
+      "line": 0,
+      "selfSamples": 2,
+      "inclusiveSamples": 2,
+      "selfWeightedMs": 2.993,
+      "inclusiveWeightedMs": 2.993
+    },
+    {
+      "function": "drawVehicle",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 3357,
+      "selfSamples": 2,
+      "inclusiveSamples": 4,
+      "selfWeightedMs": 2.001,
+      "inclusiveWeightedMs": 4.342
+    },
+    {
+      "function": "setValueAtTime",
+      "url": "",
+      "line": 0,
+      "selfSamples": 2,
+      "inclusiveSamples": 2,
+      "selfWeightedMs": 4.496,
+      "inclusiveWeightedMs": 4.496
+    },
+    {
+      "function": "setText",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 360,
+      "selfSamples": 2,
+      "inclusiveSamples": 2,
+      "selfWeightedMs": 1.198,
+      "inclusiveWeightedMs": 1.198
+    },
+    {
+      "function": "horizonFade",
+      "url": "http://127.0.0.1:4328/src/projection.mjs",
+      "line": 105,
+      "selfSamples": 2,
+      "inclusiveSamples": 2,
+      "selfWeightedMs": 1.505,
+      "inclusiveWeightedMs": 1.505
+    },
+    {
+      "function": "actorMask",
+      "url": "http://127.0.0.1:4328/src/actor-render.mjs",
+      "line": 24,
+      "selfSamples": 2,
+      "inclusiveSamples": 2,
+      "selfWeightedMs": 3.034,
+      "inclusiveWeightedMs": 3.034
+    },
+    {
+      "function": "updateEnemyAttacks",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 1930,
+      "selfSamples": 2,
+      "inclusiveSamples": 2,
+      "selfWeightedMs": 1.348,
+      "inclusiveWeightedMs": 1.348
+    },
+    {
+      "function": "squadLogicalSlots",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 854,
+      "selfSamples": 2,
+      "inclusiveSamples": 3,
+      "selfWeightedMs": 1.971,
+      "inclusiveWeightedMs": 2.444
+    },
+    {
+      "function": "burst",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 814,
+      "selfSamples": 2,
+      "inclusiveSamples": 2,
+      "selfWeightedMs": 1.85,
+      "inclusiveWeightedMs": 1.85
+    },
+    {
+      "function": "squadSlotWorldX",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 887,
+      "selfSamples": 2,
+      "inclusiveSamples": 2,
+      "selfWeightedMs": 2.428,
+      "inclusiveWeightedMs": 2.428
+    },
+    {
+      "function": "(anonymous)",
+      "url": "http://127.0.0.1:4328/src/audio.mjs",
+      "line": 101,
+      "selfSamples": 2,
+      "inclusiveSamples": 2,
+      "selfWeightedMs": 2.485,
+      "inclusiveWeightedMs": 2.485
+    },
+    {
+      "function": "connect",
+      "url": "",
+      "line": 0,
+      "selfSamples": 2,
+      "inclusiveSamples": 2,
+      "selfWeightedMs": 2.268,
+      "inclusiveWeightedMs": 2.268
+    },
+    {
+      "function": "(anonymous)",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 3848,
+      "selfSamples": 2,
+      "inclusiveSamples": 2,
+      "selfWeightedMs": 2.263,
+      "inclusiveWeightedMs": 2.263
+    },
+    {
+      "function": "clearRect",
+      "url": "",
+      "line": 0,
+      "selfSamples": 2,
+      "inclusiveSamples": 2,
+      "selfWeightedMs": 1.911,
+      "inclusiveWeightedMs": 1.911
+    },
+    {
+      "function": "enemySpriteName",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 3347,
+      "selfSamples": 2,
+      "inclusiveSamples": 2,
+      "selfWeightedMs": 2.12,
+      "inclusiveWeightedMs": 2.12
+    },
+    {
+      "function": "take",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 183,
+      "selfSamples": 2,
+      "inclusiveSamples": 2,
+      "selfWeightedMs": 2.281,
+      "inclusiveWeightedMs": 2.281
+    },
+    {
+      "function": "getNoiseBuffer",
+      "url": "http://127.0.0.1:4328/src/audio.mjs",
+      "line": 34,
+      "selfSamples": 1,
+      "inclusiveSamples": 1,
+      "selfWeightedMs": 1.003,
+      "inclusiveWeightedMs": 1.003
+    },
+    {
+      "function": "(anonymous)",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 2242,
+      "selfSamples": 1,
+      "inclusiveSamples": 1,
+      "selfWeightedMs": 1.529,
+      "inclusiveWeightedMs": 1.529
+    },
+    {
+      "function": "maintainStressPressure",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 2241,
+      "selfSamples": 1,
+      "inclusiveSamples": 2,
+      "selfWeightedMs": 1.146,
+      "inclusiveWeightedMs": 2.675
+    },
+    {
+      "function": "applyScreenShake",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 4521,
+      "selfSamples": 1,
+      "inclusiveSamples": 1,
+      "selfWeightedMs": 1.319,
+      "inclusiveWeightedMs": 1.319
+    },
+    {
+      "function": "playTone",
+      "url": "http://127.0.0.1:4328/src/audio.mjs",
+      "line": 62,
+      "selfSamples": 1,
+      "inclusiveSamples": 6,
+      "selfWeightedMs": 1.324,
+      "inclusiveWeightedMs": 6.351
+    },
+    {
+      "function": "bossHit",
+      "url": "http://127.0.0.1:4328/src/audio.mjs",
+      "line": 133,
+      "selfSamples": 1,
+      "inclusiveSamples": 7,
+      "selfWeightedMs": 0.952,
+      "inclusiveWeightedMs": 7.303
+    },
+    {
+      "function": "edgePoint",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 2666,
+      "selfSamples": 1,
+      "inclusiveSamples": 4,
+      "selfWeightedMs": 1.969,
+      "inclusiveWeightedMs": 5.817
+    },
+    {
+      "function": "shot",
+      "url": "http://127.0.0.1:4328/src/audio.mjs",
+      "line": 93,
+      "selfSamples": 1,
+      "inclusiveSamples": 10,
+      "selfWeightedMs": 1.031,
+      "inclusiveWeightedMs": 14.558
+    },
+    {
+      "function": "bridgeHalfWidth",
+      "url": "http://127.0.0.1:4328/src/projection.mjs",
+      "line": 91,
+      "selfSamples": 1,
+      "inclusiveSamples": 4,
+      "selfWeightedMs": 0.963,
+      "inclusiveWeightedMs": 4.991
+    },
+    {
+      "function": "projectToScreen",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 508,
+      "selfSamples": 1,
+      "inclusiveSamples": 4,
+      "selfWeightedMs": 1.385,
+      "inclusiveWeightedMs": 3.521
+    },
+    {
+      "function": "traceWaterRegions",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 2480,
+      "selfSamples": 1,
+      "inclusiveSamples": 3,
+      "selfWeightedMs": 0.25,
+      "inclusiveWeightedMs": 3.038
+    },
+    {
+      "function": "overlay",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 3500,
+      "selfSamples": 1,
+      "inclusiveSamples": 12,
+      "selfWeightedMs": 1.076,
+      "inclusiveWeightedMs": 14.129
+    },
+    {
+      "function": "drawBoss",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 3570,
+      "selfSamples": 1,
+      "inclusiveSamples": 4,
+      "selfWeightedMs": 1.078,
+      "inclusiveWeightedMs": 5.234
+    },
+    {
+      "function": "createOscillator",
+      "url": "",
+      "line": 0,
+      "selfSamples": 1,
+      "inclusiveSamples": 1,
+      "selfWeightedMs": 1.007,
+      "inclusiveWeightedMs": 1.007
+    },
+    {
+      "function": "adaptRenderQuality",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 338,
+      "selfSamples": 1,
+      "inclusiveSamples": 1,
+      "selfWeightedMs": 1.368,
+      "inclusiveWeightedMs": 1.368
+    },
+    {
+      "function": "damageSquad",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 1680,
+      "selfSamples": 1,
+      "inclusiveSamples": 2,
+      "selfWeightedMs": 1.037,
+      "inclusiveWeightedMs": 2.443
+    },
+    {
+      "function": "applyTroopDamage",
+      "url": "http://127.0.0.1:4328/src/core.mjs",
+      "line": 617,
+      "selfSamples": 1,
+      "inclusiveSamples": 1,
+      "selfWeightedMs": 1.406,
+      "inclusiveWeightedMs": 1.406
+    },
+    {
+      "function": "depth",
+      "url": "http://127.0.0.1:4328/src/actor-render.mjs",
+      "line": 46,
+      "selfSamples": 1,
+      "inclusiveSamples": 1,
+      "selfWeightedMs": 1.076,
+      "inclusiveWeightedMs": 1.076
+    },
+    {
+      "function": "beginPath",
+      "url": "",
+      "line": 0,
+      "selfSamples": 1,
+      "inclusiveSamples": 1,
+      "selfWeightedMs": 1.236,
+      "inclusiveWeightedMs": 1.236
+    },
+    {
+      "function": "squadRoleForSlot",
+      "url": "http://127.0.0.1:4328/src/core.mjs",
+      "line": 418,
+      "selfSamples": 1,
+      "inclusiveSamples": 1,
+      "selfWeightedMs": 1.024,
+      "inclusiveWeightedMs": 1.024
+    },
+    {
+      "function": "(anonymous)",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 2286,
+      "selfSamples": 1,
+      "inclusiveSamples": 1,
+      "selfWeightedMs": 1.305,
+      "inclusiveWeightedMs": 1.305
+    },
+    {
+      "function": "clip",
+      "url": "",
+      "line": 0,
+      "selfSamples": 1,
+      "inclusiveSamples": 1,
+      "selfWeightedMs": 0.897,
+      "inclusiveWeightedMs": 0.897
+    },
+    {
+      "function": "visibleSquadCount",
+      "url": "http://127.0.0.1:4328/src/core.mjs",
+      "line": 597,
+      "selfSamples": 1,
+      "inclusiveSamples": 1,
+      "selfWeightedMs": 0.473,
+      "inclusiveWeightedMs": 0.473
+    },
+    {
+      "function": "(anonymous)",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 1015,
+      "selfSamples": 1,
+      "inclusiveSamples": 1,
+      "selfWeightedMs": 1.068,
+      "inclusiveWeightedMs": 1.068
+    },
+    {
+      "function": "(anonymous)",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 2232,
+      "selfSamples": 1,
+      "inclusiveSamples": 1,
+      "selfWeightedMs": 1.448,
+      "inclusiveWeightedMs": 1.448
+    },
+    {
+      "function": "launchVelocity",
+      "url": "http://127.0.0.1:4328/src/projectiles.mjs",
+      "line": 46,
+      "selfSamples": 1,
+      "inclusiveSamples": 1,
+      "selfWeightedMs": 0.792,
+      "inclusiveWeightedMs": 0.792
+    },
+    {
+      "function": "(anonymous)",
+      "url": "http://127.0.0.1:4328/src/combat-geometry.mjs",
+      "line": 65,
+      "selfSamples": 1,
+      "inclusiveSamples": 1,
+      "selfWeightedMs": 1.044,
+      "inclusiveWeightedMs": 1.044
+    },
+    {
+      "function": "toggle",
+      "url": "",
+      "line": 0,
+      "selfSamples": 1,
+      "inclusiveSamples": 1,
+      "selfWeightedMs": 0.916,
+      "inclusiveWeightedMs": 0.916
+    },
+    {
+      "function": "perspectiveY",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 504,
+      "selfSamples": 1,
+      "inclusiveSamples": 1,
+      "selfWeightedMs": 1.482,
+      "inclusiveWeightedMs": 1.482
+    },
+    {
+      "function": "(root)",
+      "url": "",
+      "line": 0,
+      "selfSamples": 0,
+      "inclusiveSamples": 3153,
+      "selfWeightedMs": 0.0,
+      "inclusiveWeightedMs": 3874.635
+    },
+    {
+      "function": "bridgeHalfWidth",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 507,
+      "selfSamples": 0,
+      "inclusiveSamples": 4,
+      "selfWeightedMs": 0.0,
+      "inclusiveWeightedMs": 4.991
+    },
+    {
+      "function": "bossHitShape",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 939,
+      "selfSamples": 0,
+      "inclusiveSamples": 1,
+      "selfWeightedMs": 0.0,
+      "inclusiveWeightedMs": 1.385
+    },
+    {
+      "function": "formatCompact",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 736,
+      "selfSamples": 0,
+      "inclusiveSamples": 3,
+      "selfWeightedMs": 0.0,
+      "inclusiveWeightedMs": 3.632
+    },
+    {
+      "function": "drawBossRig",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 3558,
+      "selfSamples": 0,
+      "inclusiveSamples": 2,
+      "selfWeightedMs": 0.0,
+      "inclusiveWeightedMs": 2.729
+    },
+    {
+      "function": "CanvasRenderingContext2D.clearRect",
+      "url": "",
+      "line": 5,
+      "selfSamples": 0,
+      "inclusiveSamples": 2,
+      "selfWeightedMs": 0.0,
+      "inclusiveWeightedMs": 1.911
+    },
+    {
+      "function": "compactPlain",
+      "url": "http://127.0.0.1:4328/src/game.js",
+      "line": 2299,
+      "selfSamples": 0,
+      "inclusiveSamples": 1,
+      "selfWeightedMs": 0.0,
+      "inclusiveWeightedMs": 1.305
+    }
+  ],
+  "topStacks": {
+    "strokeText": [
+      {
+        "samples": 74,
+        "stack": [
+          "strokeText:0",
+          "drawEffects:4052",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 2,
+        "stack": [
+          "strokeText:0",
+          "drawPlayer:3844",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      }
+    ],
+    "collectProjectileHits": [
+      {
+        "samples": 147,
+        "stack": [
+          "collectProjectileHits:44",
+          "collidePlayerBullets:1768",
+          "update:1966",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 1,
+        "stack": [
+          "(anonymous):65",
+          "collectProjectileHits:44",
+          "collidePlayerBullets:1768",
+          "update:1966",
+          "loop:4534",
+          "(root):0"
+        ]
+      }
+    ],
+    "drawEnemy": [
+      {
+        "samples": 47,
+        "stack": [
+          "drawImage:0",
+          "drawSprite:3072",
+          "drawEnemy:3430",
+          "drawEnemies:3627",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 33,
+        "stack": [
+          "drawEnemy:3430",
+          "drawEnemies:3627",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 17,
+        "stack": [
+          "fill:0",
+          "drawEnemy:3430",
+          "drawEnemies:3627",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 9,
+        "stack": [
+          "ellipse:0",
+          "drawEnemy:3430",
+          "drawEnemies:3627",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 8,
+        "stack": [
+          "drawImage:0",
+          "drawSprite:3072",
+          "overlay:3500",
+          "drawEnemy:3430",
+          "drawEnemies:3627",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 4,
+        "stack": [
+          "fillRect:0",
+          "drawEnemy:3430",
+          "drawEnemies:3627",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 3,
+        "stack": [
+          "lerp:2",
+          "drawEnemy:3430",
+          "drawEnemies:3627",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 2,
+        "stack": [
+          "drawVehicle:3357",
+          "drawEnemy:3430",
+          "drawEnemies:3627",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 2,
+        "stack": [
+          "drawSprite:3072",
+          "drawEnemy:3430",
+          "drawEnemies:3627",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 2,
+        "stack": [
+          "actorMask:24",
+          "overlay:3500",
+          "drawEnemy:3430",
+          "drawEnemies:3627",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 2,
+        "stack": [
+          "fill:0",
+          "drawVehicle:3357",
+          "drawEnemy:3430",
+          "drawEnemies:3627",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 2,
+        "stack": [
+          "enemySpriteName:3347",
+          "drawEnemy:3430",
+          "drawEnemies:3627",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      }
+    ],
+    "drawEffects": [
+      {
+        "samples": 74,
+        "stack": [
+          "strokeText:0",
+          "drawEffects:4052",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 20,
+        "stack": [
+          "drawEffects:4052",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 3,
+        "stack": [
+          "fill:0",
+          "drawEffects:4052",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 2,
+        "stack": [
+          "fillText:0",
+          "drawEffects:4052",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 2,
+        "stack": [
+          "projectGround:74",
+          "projectToScreen:508",
+          "drawEffects:4052",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 1,
+        "stack": [
+          "horizonFade:105",
+          "drawEffects:4052",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      }
+    ],
+    "drawPlayer": [
+      {
+        "samples": 15,
+        "stack": [
+          "drawPlayer:3844",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 12,
+        "stack": [
+          "drawImage:0",
+          "drawSprite:3072",
+          "drawPlayer:3844",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 11,
+        "stack": [
+          "drawImage:0",
+          "drawPlayer:3844",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 10,
+        "stack": [
+          "fill:0",
+          "drawPlayer:3844",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 5,
+        "stack": [
+          "ellipse:0",
+          "drawPlayer:3844",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 2,
+        "stack": [
+          "strokeText:0",
+          "drawPlayer:3844",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 2,
+        "stack": [
+          "squadLogicalSlots:854",
+          "drawPlayer:3844",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 2,
+        "stack": [
+          "squadSlotWorldX:887",
+          "drawPlayer:3844",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 2,
+        "stack": [
+          "(anonymous):3848",
+          "drawPlayer:3844",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 1,
+        "stack": [
+          "restore:0",
+          "drawPlayer:3844",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 1,
+        "stack": [
+          "drawSprite:3072",
+          "drawPlayer:3844",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 1,
+        "stack": [
+          "soldierHeightAt:880",
+          "drawPlayer:3844",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      }
+    ],
+    "drawImage": [
+      {
+        "samples": 47,
+        "stack": [
+          "drawImage:0",
+          "drawSprite:3072",
+          "drawEnemy:3430",
+          "drawEnemies:3627",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 12,
+        "stack": [
+          "drawImage:0",
+          "drawSprite:3072",
+          "drawPlayer:3844",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 11,
+        "stack": [
+          "drawImage:0",
+          "drawPlayer:3844",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 8,
+        "stack": [
+          "drawImage:0",
+          "drawSprite:3072",
+          "overlay:3500",
+          "drawEnemy:3430",
+          "drawEnemies:3627",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 5,
+        "stack": [
+          "drawImage:0",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 2,
+        "stack": [
+          "drawImage:0",
+          "drawBossRig:3558",
+          "drawBoss:3570",
+          "drawEnemies:3627",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 2,
+        "stack": [
+          "drawImage:0",
+          "drawDynamicEnvironment:2939",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      }
+    ],
+    "drawBridgeFurniture": [
+      {
+        "samples": 55,
+        "stack": [
+          "closePath:0",
+          "drawBridgeFurniture:2659",
+          "drawDynamicEnvironment:2939",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 23,
+        "stack": [
+          "drawBridgeFurniture:2659",
+          "drawDynamicEnvironment:2939",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 17,
+        "stack": [
+          "roundRect:0",
+          "drawBridgeFurniture:2659",
+          "drawDynamicEnvironment:2939",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 12,
+        "stack": [
+          "fill:0",
+          "drawBridgeFurniture:2659",
+          "drawDynamicEnvironment:2939",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 12,
+        "stack": [
+          "lineTo:0",
+          "drawBridgeFurniture:2659",
+          "drawDynamicEnvironment:2939",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 5,
+        "stack": [
+          "ellipse:0",
+          "drawBridgeFurniture:2659",
+          "drawDynamicEnvironment:2939",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 4,
+        "stack": [
+          "moveTo:0",
+          "drawBridgeFurniture:2659",
+          "drawDynamicEnvironment:2939",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 3,
+        "stack": [
+          "rect:0",
+          "drawBridgeFurniture:2659",
+          "drawDynamicEnvironment:2939",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 2,
+        "stack": [
+          "roadHalfWidth:87",
+          "bridgeHalfWidth:91",
+          "bridgeHalfWidth:507",
+          "edgePoint:2666",
+          "drawBridgeFurniture:2659",
+          "drawDynamicEnvironment:2939",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 1,
+        "stack": [
+          "addColorStop:0",
+          "drawBridgeFurniture:2659",
+          "drawDynamicEnvironment:2939",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 1,
+        "stack": [
+          "edgePoint:2666",
+          "drawBridgeFurniture:2659",
+          "drawDynamicEnvironment:2939",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      },
+      {
+        "samples": 1,
+        "stack": [
+          "bridgeHalfWidth:91",
+          "bridgeHalfWidth:507",
+          "drawBridgeFurniture:2659",
+          "drawDynamicEnvironment:2939",
+          "draw:4084",
+          "loop:4534",
+          "(root):0"
+        ]
+      }
+    ]
+  }
+}

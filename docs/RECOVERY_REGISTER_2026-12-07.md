@@ -33,13 +33,17 @@ August/September validation results are not evidence for this candidate.
 | R018 | P0 | Native Deploy fails on intermediate `d533c0e` with `DISABLED` undefined. | Removing the webdriver mute shortcut left one stale ambient-start guard. | `b31c82d` removes stale reference; `43f61de` contains actual audio unlock regression under webdriver. Failed browser report retained. | Fixed; native Deploy replay required on final source |
 | R019 | P1 | Dense simultaneous kills create unbounded noise nodes and overlapping volume. | Kill/explosion cues lacked aggregation; completed graph nodes not explicitly disconnected. | `fbad3a1`: 32 total SFX voices, clustered cues, onended disconnect; 500-event regression and mute audit. | Unit verified; real browser audio/soak pending |
 | R020 | P1 | 320px HUD places Pause offscreen and upgrade information buttons are undersized. | Desktop dimensions/positioning survive compact layout; icon-only small hit targets. | `256956b`: bounded compact grid, 44px controls, readable cards, modal focus/keyboard repair. Genuine intake screenshots retained. | Implemented; all-size responsive replay pending |
-| R021 | P1 | Rifle core traverses a grunt's visible upper torso with no damage in portrait and landscape. | Ordinary collision tests cover the ground footpoint rather than the drawn body. | Reproduced on `8f343b3`, genuine before frames retained; cached body geometry under repair. | Open |
+| R021 | P1 | Rifle core traverses a grunt's visible upper torso with no damage in portrait and landscape. | Ordinary collision tests cover the ground footpoint rather than the drawn body. | `5ec8fa7`: cached projected body hulls, exact swept ordering, retained shields/caps/frost. Actual body/vehicle hits in the 26-check `3237d9d` browser report. | Fixed in scoped runtime/unit/browser cases; final integrated replay pending |
 | R022 | P1 | Corrected full-squad DPS produces very long ordinary runs. | Previous balance relied on lost firepower; actual-runtime trial survives695–900+s and censored observations. | Gradual post-wave4 growth prototype, to be tested after body hits are corrected. | Failed34/60 diagnostic retained; browser crash investigation and complete matrix pending |
 | R023 | P2 | Landscape boss HUD covers the boss head and combat badges intrude on actors. | Centered multi-row HUD overlaps the boss's projected body. | `7f862a9`: compact bar/hint over left ocean; responsive combat badges. | Genuine portrait/landscape screenshots inspected; final integrated replay pending |
-| R024 | P2 | Capture labels imply a free boss reward and visible dense combat, but show paid armory and enemies near the hidden horizon. | Fixture setup does not match the claimed visual state. | Correct pause/paid/free-reward states and place the same dense actors at visible engagement depth. | Validation tooling repair in progress; original images retained |
-| R025 | P1 | Extreme rate/spread/veteran volleys may hit the1000-projectile budget and stop gaining cadence. | A single deferred volley can block the next due volley. | Measure a legally obtainable advanced build, then preserve logical firepower within bounded visual capacity. | Open hypothesis requiring reproduction; ordinary-cadence test is insufficient |
-| R026 | P2 | Sprinter, reflector and swarmer look like the same grunt despite different behavior. | All share the same unmodified sprite frames. | Bake gold chevrons, silver mirror armor and three violet capsules into existing red silhouettes/LODs. | Candidate implemented; actual pixel inspection pending |
-| R027 | P1 | Gun-truck shells and converted ally rounds use generic origins unrelated to their weapons. | Shared infantry offset applied to vehicle; ally shot starts near feet. | Audit shared enemy/vehicle muzzle transforms and corresponding flash. | Source finding; real-browser reproduction/repair pending |
+| R024 | P2 | Capture labels imply a free boss reward and visible dense combat, but show paid armory and enemies near the hidden horizon. | Fixture setup does not match the claimed visual state. | `dcfa84a`: genuine separate pause/paid/free-reward states and the same 96 dense actors at engagement depth; all 32 capture checks pass on `bfeb188`. | Corrected fixtures; genuine dense/reward/entry/death pixels inspected; final all-state review pending |
+| R025 | P1 | Adjacent paid Rate tiers 33.2 and 33.6 produce identical 238 volleys, 74,064 represented rounds and 76,809.354 damage over 10s on a legally purchased advanced fixture. | A single deferred volley blocks subsequent due volleys at the 1000-projectile capacity. | Exact `2a2e5d1` pressure report retains synthetic funding/boss-allowance scope. Independent review rejected the first packet prototype because later rounds were lost at target death/conversion and Shock/boss-income ordering diverged. | Reproduced; corrected bounded scheduling/packet work not yet accepted or integrated |
+| R026 | P2 | Sprinter, reflector and swarmer look like the same grunt despite different behavior. | All share the same unmodified sprite frames. | Bake gold chevrons, silver mirror armor (including spent cracked state) and two violet capsules matching the actual two-child split. | Implemented; actual identity pixels and immutable-surface pixel parity inspected |
+| R027 | P1 | Gun-truck shells and converted ally rounds use generic origins unrelated to their weapons. | Shared infantry offset applied to vehicle; ally shot starts near feet. | `e6f44ee`: measured per-frame barrel anchors and shared vehicle/converted-weapon geometry; return fire starts at actual impact. | All 26 combat browser cases pass on `3237d9d`, including 16 hostile frame origins and both converted vehicles per viewport; final replay pending |
+| R028 | P1 | Click Deploy while an artwork request is pending: the run starts, then boot resets it to home when artwork arrives. | Deploy is enabled before asynchronous initialization and `prepareCapture(null)` calls `returnHome`. | `6ea6a8b`: native disabled loading state and guarded handler until initialization finishes, clear partial-art notice, usable retry after initialization error. | Baseline reproduced and four actual Chromium startup/recovery cases pass; final browser-matrix replay pending |
+| R029 | P2 | Portrait boss entrance banner overlaps the boss health/hint panel. | Fixed canvas banner Y ignores responsive DOM HUD height. | `61beea3`: measure the actual overlapping HUD once per banner/viewport; keep an 8px gap and offset compact landscape banner beside the HUD. | Genuine 390×844 and 568×320 captures on `12d2622` inspected with no overlap |
+| R030 | P2 | Free reward displays stale points and an unbalanced final card; simultaneous point/casualty feedback overlaps. | Author `display` overrides hidden attribute; odd reward grid left-aligns; unbounded coincident text positions. | `3369150`/`61beea3`: reliable hidden behavior, centered odd reward, exact short-window feedback totals and nonoverlapping placement, readable boss entry/death payoff. | Exact reward/entry/death screenshots inspected; feedback total regressions pass; final motion review pending |
+| R031 | P1 | One extra Rate purchase at 39.99999999999992 consumes 948,834 points for a negligible rounding remainder. | Floating-point accumulation disagrees with the 40-rate cap. | `03db93d`: normalize the supported cap and reject paid/free no-op upgrades, preserving real later slow-gate recovery. | Production-purchase regression and before/after evidence retained |
 
 ## Baseline evidence
 
@@ -58,6 +62,26 @@ Complete current-source feature matrix, natural runs on every difficulty, projec
 current browser matrix, 20 boss cycles, runtime-consistent balance seeds,
 60-second throttled stress, five-minute soak, independent visual review, source
 revision and deployment verification, reviewed branch consolidation/archival.
+
+The current complete 30-run tuning pilot is also a **failure**, not a release
+certificate: the Veteran non-weak median is 630.65s and four focused builds
+exceed 600s. The next growth prototype remains isolated pending corrected
+firing and a new pilot. The original ten policies and full 500-run matrix remain
+required. Counter-aware purchase-order comparisons do not replace the weak
+ordering witness or the original acceptance policies.
+
+Rendering remains open. Immutable actor surfaces have exact pixel parity and
+reduce repeated canvas snapshots, but the measured 4× stress p95 still fails.
+The `12d2622` opaque/no-clear experiment changed zero fixture pixels but did not
+improve cadence, so neither surface change was adopted. All raw trials remain.
+The latest live draw probe measures the complete background draw rather than
+an otherwise redundant clear, and observed one actual complete draw per rAF.
+
+A source/art checkpoint is published on `recovery/comprehensive-2026-12-07` at
+`a0d3e1525e11c675fd080c58a5784720485973f1`, matching local runtime/source through
+`8842936`. It is explicitly work in progress, with evidence transfer and later
+repairs still to follow. Remote main remains at the intake revision; no final
+release, archive tag or branch deletion is claimed.
 
 Chromium CDN installation failed. Official Debian rootless Chromium headless-shell
 installation succeeded, alongside Playwright Firefox and WebKit. These are real

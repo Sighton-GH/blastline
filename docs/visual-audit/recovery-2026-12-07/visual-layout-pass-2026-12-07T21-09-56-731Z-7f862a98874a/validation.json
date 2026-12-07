@@ -1,0 +1,4087 @@
+{
+  "generatedAt": "2026-12-07T21:10:40.661Z",
+  "revision": "7f862a98874a72154adcdde8978bd255898e23fd",
+  "dirty": false,
+  "runtimeMatchesRevision": true,
+  "runtimeSha256": {
+    "assets/blastline/branding/logo-primary.webp": "c946ff08d08e2a20aab562a4dd2487700a49b921de269a416d5310608e35c72d",
+    "assets/blastline/characters/boss.webp": "91b388a019890d3d8fa1ca7d07f45a6f5aa75ccd538eaee37aa98ba7301dd175",
+    "assets/blastline/characters/enemy-elite-1.webp": "4a8946d2019f23a57f0818635f1f32ca4401f829cc33184d149757ef4be9840a",
+    "assets/blastline/characters/enemy-elite-2.webp": "240d891bcfcc19e66acd7d99451b632cc5e1dcadc5f9d44393fab80e555e320a",
+    "assets/blastline/characters/enemy-elite-3.webp": "5dc55f283284030ac2b14a7940e5d75d479fa2a0745409a32990075db5e72603",
+    "assets/blastline/characters/enemy-elite-4.webp": "ceb2ff4f3c9b385bb2150fe5f96bad35f95b15a9a80a228babe8b765371c23f7",
+    "assets/blastline/characters/enemy-elite.webp": "4a8946d2019f23a57f0818635f1f32ca4401f829cc33184d149757ef4be9840a",
+    "assets/blastline/characters/enemy-grunt-1.webp": "c04bb86cf23953e326595d9e895f8c39862fcfb86080ee52b7f7a24e0fe24d4a",
+    "assets/blastline/characters/enemy-grunt-2.webp": "17fcca468de075493fcfad1b78ca8b925f6f4843139a1e156d6b5a2a9b22f101",
+    "assets/blastline/characters/enemy-grunt-3.webp": "bb89fca60f08b3c9216b21dfa61e5959404408efb226d39fb0fef45d580315eb",
+    "assets/blastline/characters/enemy-grunt-4.webp": "ce0bdd93821962cb2a098eb8a4b55e4705a62585cef6e0b5a7e62c367920b90b",
+    "assets/blastline/characters/enemy-grunt.webp": "c04bb86cf23953e326595d9e895f8c39862fcfb86080ee52b7f7a24e0fe24d4a",
+    "assets/blastline/characters/enemy-special-1.webp": "05a3790147ae6af5c212b41c363c74d2c59a9a1dc537e4718fc6775812473d22",
+    "assets/blastline/characters/enemy-special-2.webp": "dbd60702964568f5c0aa9d5478a114e45a6180536c60e37cfbfb195b7ba4811b",
+    "assets/blastline/characters/enemy-special-3.webp": "3aea38f083b08e4b4d02b7a1d2bb1b34ee8208585e1a66356b43e9e4c092ed06",
+    "assets/blastline/characters/enemy-special-4.webp": "914cdb221635291b262272ed43bccbebd347dbab232b89043df039ddbf4a881a",
+    "assets/blastline/characters/enemy-special.webp": "05a3790147ae6af5c212b41c363c74d2c59a9a1dc537e4718fc6775812473d22",
+    "assets/blastline/characters/home-hero.webp": "eafe77d1a239b0d6522bd4e34f48122b4c2d50e843e9278ed740b4b7c503854c",
+    "assets/blastline/characters/player-run-1.webp": "4e5cf906326943ff50d099022cbf0a86fcaa55515e5f3bc2f9758bd2d5982797",
+    "assets/blastline/characters/player-run-2.webp": "bdca033c4024093f0d5c0225bd12d12cabefb171a96e1fb275bd991a4626b0bc",
+    "assets/blastline/characters/player-run-3.webp": "f6a3cf6957f22d2c75f62a836297fb400b1a0a7e3be2e5cdd28c1d82c3e074af",
+    "assets/blastline/characters/player-run-4.webp": "433d3b881b3306de97314af0097d0fa40a271555306afe7edb08f4bb69935bf2",
+    "assets/blastline/characters/player-run-bulwark-1.webp": "2697398f5661839611267a3ddc53e0f01a7c7bd2c64c805a562992109ac95299",
+    "assets/blastline/characters/player-run-bulwark-2.webp": "a86117b2bcb5e42c7f953ba1aa46facde96abb68cc7d8f6be8e1d6c8911ab029",
+    "assets/blastline/characters/player-run-bulwark-3.webp": "bca73106f0b2c71ef848ec987fa7ace993bf3dfa7faa375d48cc4ebbd2810c61",
+    "assets/blastline/characters/player-run-bulwark-4.webp": "37cb9cf7fb6961dbe3775218f4f146ef13974c05ccb2ae0050fa08b045e07faf",
+    "assets/blastline/characters/player-run-gunner-1.webp": "de20160cb8383f7742271600f8ce49bd8076763471272d3d4fe4b782ead31db6",
+    "assets/blastline/characters/player-run-gunner-2.webp": "118c268eb48798dc88f950f42755752d81da3fcbdd1757a01b7b7dcde4d68725",
+    "assets/blastline/characters/player-run-gunner-3.webp": "b94d9961c242f18b95f6d419be2bd364f5ebce5971e08570a968ff33ede09fc1",
+    "assets/blastline/characters/player-run-gunner-4.webp": "13294733079f890002a0664e16292dc2b955f8db4a6f9dc06848a7bb740e69fc",
+    "assets/blastline/characters/player-run-heavy-1.webp": "fca243dac53ffe65629f8a77635b8a092f5e9b5f7d10f3d45226326f31fdbb61",
+    "assets/blastline/characters/player-run-heavy-2.webp": "e13a5ff7856d1c809c257f6637d9b6872ea62dff13af007dd40779f0023c2704",
+    "assets/blastline/characters/player-run-heavy-3.webp": "4704e172eae6a5f3b901062830298aee8ea5348b468cb150f8dcb51d61d83d60",
+    "assets/blastline/characters/player-run-heavy-4.webp": "3ddbf69003ac645806f9e94207f72440ce1a4a2dcad26dc809afc780eed64e6f",
+    "assets/blastline/characters/player-run-lancer-1.webp": "1f4072b6470a5cb8d16052c2d59b850f0072fa3c74afea177d57c3e68cf4b188",
+    "assets/blastline/characters/player-run-lancer-2.webp": "4d01e571cdcdcea7a1744c3ce3de6d7ce660d589086c8196895392b0384ddfb1",
+    "assets/blastline/characters/player-run-lancer-3.webp": "e0bd0c8726c45ba628e8875707046df0d50fe1cd7c810246668ad699581ccfc1",
+    "assets/blastline/characters/player-run-lancer-4.webp": "1a610bbdcd61565804c023a1588bea2961900c256068d9d878e2d4f6f0ece6bb",
+    "assets/blastline/characters/player-run-marksman-1.webp": "109756da82c22a243b13f1398a2300a4fd2b78b3b9a67367769ad17917684449",
+    "assets/blastline/characters/player-run-marksman-2.webp": "da3f0e12e3538e0e2c8131f6572ef3a68172c05d38f03f57ea4728fb794f66d7",
+    "assets/blastline/characters/player-run-marksman-3.webp": "1f24759998f6f5b824e445a0f0f533708e93d6c8e4a6b1eced7467a41feb2502",
+    "assets/blastline/characters/player-run-marksman-4.webp": "8b5cdf765204c4b0b660c7644ed851e6ddf23ea08658995aefcfe2371f07973d",
+    "assets/blastline/characters/player-run-runner-1.webp": "bf577c64f5b4b5d06f7e4cbb7958b71293de8737b7c95e10ef3221e02845b205",
+    "assets/blastline/characters/player-run-runner-2.webp": "ca785d97ba53d38469ffc31d5ab8546915b65901f14f16ce1b24469440a9a8e2",
+    "assets/blastline/characters/player-run-runner-3.webp": "d04abe6fa61d24cd06238670e8be60eb1c3683ce394b1e11500792a8dee8e505",
+    "assets/blastline/characters/player-run-runner-4.webp": "5a5e8719d46b5a0df4eb00415d0a35793dd42bbfa6157fd031aac170a7fa277b",
+    "assets/blastline/characters/player-run-scatter-1.webp": "1ccdc0334280a3a5e1b12fe39eacf0af5a59039d598dd691669ea999dd4e5240",
+    "assets/blastline/characters/player-run-scatter-2.webp": "1c8336b746618d0513aa8ff4b1a806b2c47a47ee3b13ca4c99e744945cf67cbd",
+    "assets/blastline/characters/player-run-scatter-3.webp": "73d7c03403c34d88323278c8f937c78a92c665b97dc06d84d6a63a61f6957644",
+    "assets/blastline/characters/player-run-scatter-4.webp": "abc77313567b981c67c9aab51465645d63450e791b8ba92568322a16914e9898",
+    "assets/blastline/characters/player-run-trick-1.webp": "d29a163ea3b865eeac94c9c662cf0aa2a0079ca0e3dcbac67ce8e0247fd01954",
+    "assets/blastline/characters/player-run-trick-2.webp": "e12bb092a40bc67bf20c51f19151b3581c8541dde5b54416033af302c6f08d48",
+    "assets/blastline/characters/player-run-trick-3.webp": "ce906cfed0839f42bc81a0a0a4445d83b2092e9605c897699ac2118e9f77299e",
+    "assets/blastline/characters/player-run-trick-4.webp": "90cb533543c6fe5c5d8febe20fb134d7959bde76fd16114fa4299a63c92dd71e",
+    "assets/blastline/environment/asphalt.webp": "9e13a190c3205b57417501f5da0dd01051a3e54ea312a35c842b2b699499b024",
+    "assets/blastline/environment/bridge-tower-far.webp": "a8ae7d019bb4a7d7c960cfd15fa6200e5c41b98a83cc9496d384dfa811c5ecfc",
+    "assets/blastline/environment/bridge-tower-near.webp": "baaf9ab2a3d049fc91b5db46fd45937bf22cb75f83925d1d843dc95fae3fd78e",
+    "assets/blastline/environment/ocean-surface-v2.webp": "75b489181537d4bfd7282f9938751dbfa94aefa8b56b1774e5a03586a7f037fa",
+    "assets/blastline/environment/ocean-surface.webp": "84b7c6763886bd32d4cb000096fafb0741acd8208dfc24b6a10571c7d4f8eea5",
+    "assets/blastline/environment/ocean-whitecaps.webp": "80180c9af427d6a816de8d1b4adab5ebe0b7c487310ba6bec12d8c3a79110659",
+    "assets/blastline/ui/upgrade-armor.webp": "49b41fbf7c137ffffc711de6d69011a0541b2e2a15b93ddb9d3af5e3f4208026",
+    "assets/blastline/ui/upgrade-ordnance.webp": "12f6050d59a86c9478f49171c0cb2861735ed7f02bcc69d4b50fca20c5a754d9",
+    "assets/blastline/ui/upgrade-power.webp": "2ae6895851e4979080829e9e66cb479ed33635266c75ab647bb02ad394613222",
+    "assets/blastline/ui/upgrade-rate.webp": "1600e19213d81162c56f3772b46985c88d6fb7471d94d71cefded1e429ddc591",
+    "assets/blastline/ui/upgrade-spread.webp": "037019a3997251fe7b7d357ae26c39f9e815977e1069ff1b4abe1d87fc3c6941",
+    "assets/blastline/ui/upgrade-troops.webp": "c66c64f5a867d2dd960e81f472c478bba9691a53242233b46b536265ec1506ff",
+    "assets/blastline/ui/upgrade-velocity.webp": "21a25469fd6069cf289f86f2d83bb120eb56617e9b571fc6738c8978fb1ab643",
+    "assets/favicon.svg": "e58a0955a0c974e71b6d1f754bd270f3cb81b8448fb7181d476011137a647152",
+    "assets/portrait.webp": "39dd96796045e98a04e6f6a6490d0777cd034195d5c46aba6766e95e66d7c5d0",
+    "assets/seo/share-card.png": "00d23a2ed01fb8680e57156e26b8481bc484b88d6aea144ce2ab5afe250391b2",
+    "assets/source/blastline/01-environment-master.png": "b2427916ff3d2846c5ef1e560f841b0dcc1e6b2822c98d7c1b602fc5228fc115",
+    "assets/source/blastline/02-player-swat-master.png": "cff29bed601396afa761eaba849a78cddcbfd7484624e791c3e89fb66a8fe9c9",
+    "assets/source/blastline/03-enemies-elites-boss-master.png": "a57cb7998e227b7bcf77ff8600ccaf9639877e2aaaf39e01ea882e600ffa43b6",
+    "assets/source/blastline/04-gates-master.png": "b4c38d857a6ef1cf8d57010a2d7e757e346ced367cc46d9d0775dad869361822",
+    "assets/source/blastline/05-vfx-master.png": "d78d19c908a4e03fbd475047d2940c68743f0d41cbff297496913a9256132885",
+    "assets/source/blastline/06-hud-master.png": "3e2806dec472439d928fb873f1f3972714aa073493bc907b11fc7335f87b9cf4",
+    "assets/source/blastline/07-upgrade-ui-master.png": "408ea191786acbd044989ad1ace40ef935213e5acd05ae0f60ea39e585e73192",
+    "assets/source/blastline/08-victory-game-over-master.png": "7b4779f9ef5728961a2853f03692358be31e83f7b12df1243cdc64bb145abc47",
+    "assets/source/blastline/09-branding-master.png": "ffe3900a43383ac35ceb25f301d2ab21b1d07984a1c59018ebd38db0bf2cfa78",
+    "assets/source/blastline/10-home-master.png": "8ebbf1f343e5cef9b5a0e78907309cca636b140c813860b020c13d316ca22ac3",
+    "assets/source/blastline/ocean-surface-v2-source.png": "14a85444dd2f3a49c33dae44007f0a8518aeee67c615dd216205d161d80c26e4",
+    "assets/source/blastline/ocean-surface-v2.md": "7868df60e28cd0dcd9cda73e7bb3ae68ee78dbae2966d1434ff5f682dcb39ed8",
+    "assets/source/blastline/recovery-2026-12-07/ordnance-icon.png": "471fe0e306afa6d1265d08b10765e133d01dc7a3dbee826017b8e8b4855d719f",
+    "index.html": "fd97f7d813b890cb340c94fd0e7a9191bf9fba7f20c9665fcbb1657b14af2a6e",
+    "src/actor-render.mjs": "afff6eb42f0eea2550760cd2971474db7a440bde889b6e0edba9bd54210529bc",
+    "src/audio.mjs": "6c17843168d201d46b15cea49cafbca8badf43e5ecffff3013ef0486f4da2db8",
+    "src/balance.mjs": "981e0f08a2421023bba5ad423beb53f813abd579aa1c603d84eb296cd22a8f5b",
+    "src/balance2.mjs": "4d16b793ca3f4e0fd0929acc887a3a3e0fdfe2826a1ccf52a1538e870b4b5ceb",
+    "src/boats.mjs": "9ac66a796d63c6f7c23898b649215b979a76287c8deffe459a87caa7e361cd6c",
+    "src/combat-geometry.mjs": "49eff590a6e9c9682d0147ed9a5c5aa13e36ddc041341c256229d1d3c46e05e0",
+    "src/core.mjs": "0d592ee6a908d78276c18d58ce55f64973eccb62aaa28672909a15c02dee9d9b",
+    "src/encounters.mjs": "484db9392cdc1692717ecc1d66ade343792099322906794144b9946f31a7335d",
+    "src/enemy-render.mjs": "932937dfb1b91cf44a206fceb74343616a510744aee5f7321257d588e20f77c0",
+    "src/game.js": "ae04696c7b4e1eeb37fb7b61cd8d3ebfd23cc61db60afd81402d0f9c4ab76cfb",
+    "src/meta.mjs": "f4816a8fc41cef4abafbfec56c7a6110ba979ea349eab1705f443e67b8f89cab",
+    "src/production-render.mjs": "95e54e8dd8cfeecc3c39980be74ecf2667d09e39b5ab275d370ae18c55b6f21e",
+    "src/projectile-render.mjs": "a005a0ce4d684614a883d12bf0331c323d2fc819bed9707a8c6e81d3115992f8",
+    "src/projectiles.mjs": "433498928881eaa62ee1163782b4416f49f0bc91c1349f01fd8c5405506697f6",
+    "src/projection.mjs": "b3700754473a51f69050fcb92e503c7e684d8bad70aa3dff106db035d35f96de",
+    "styles.css": "e79961e4ea019e86a15fa4bb90376694ba1a8a60649ed160fe77ced1628a8360"
+  },
+  "sourceSnapshot": {
+    "capturedAt": "2026-12-07T21:09:56.536Z",
+    "sha256": "17eb24a79f324f11bd45d6763309512c77a5e090bfc4c8dd04d2cf651d0e2c7b",
+    "bytes": 27115777,
+    "servedFrozenRuntime": true,
+    "changedOnDiskDuringRun": [],
+    "workspaceRevisionAtEnd": "7f862a98874a72154adcdde8978bd255898e23fd"
+  },
+  "browser": {
+    "name": "chromium",
+    "version": "156.0.8078.114",
+    "executableOverride": "/workspace/scratch/d24462a695cd/apt-state/chromium-runtime/usr/lib/chromium/chromium-headless-shell"
+  },
+  "environment": {
+    "platform": "linux",
+    "arch": "x64",
+    "cpuModels": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "logicalCpus": 9,
+    "totalMemory": 10451402752
+  },
+  "scope": "captures-only",
+  "fullSoak": false,
+  "durations": {
+    "normalMs": 3000,
+    "stressMs": 8000,
+    "soakMs": 15000
+  },
+  "thresholds": {
+    "normalP95Ms": 16.7,
+    "stress4xP95Ms": 33.3,
+    "framesOver50Fraction": 0.01,
+    "heapGrowthFraction": 0.15,
+    "entityCaps": {
+      "enemies": 220,
+      "playerBullets": 720,
+      "enemyBullets": 150,
+      "stressParticles": 100
+    }
+  },
+  "targetViewports": {
+    "portrait": {
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 1,
+      "touch": true
+    },
+    "landscape": {
+      "width": 1365,
+      "height": 768,
+      "deviceScaleFactor": 1
+    }
+  },
+  "pass": true,
+  "automatedFullMatrixPassed": false,
+  "manualVisualReview": "Required separately; automated captures do not establish a visual score or natural play quality.",
+  "checks": {
+    "portrait-home:safeArea": true,
+    "portrait-home:hudOverlap": true,
+    "portrait-home:planarDeck": true,
+    "portrait-home:roadCorridorWidth": true,
+    "portrait-home:towerClearance": true,
+    "portrait-home:vanishingPoint": true,
+    "portrait-home:finiteFarPlane": true,
+    "portrait-home:perspectiveSpeedRatio": true,
+    "portrait-home:sharedProjectionScale": true,
+    "portrait-home:cableAndHangerAnchors": true,
+    "portrait-home:entityGrounding": true,
+    "portrait-home:waterExcludedFromDeck": true,
+    "portrait-home:removedPresentation": true,
+    "portrait-home:waterContinuity": true,
+    "portrait-horde:safeArea": true,
+    "portrait-horde:hudOverlap": true,
+    "portrait-horde:planarDeck": true,
+    "portrait-horde:roadCorridorWidth": true,
+    "portrait-horde:towerClearance": true,
+    "portrait-horde:vanishingPoint": true,
+    "portrait-horde:finiteFarPlane": true,
+    "portrait-horde:perspectiveSpeedRatio": true,
+    "portrait-horde:sharedProjectionScale": true,
+    "portrait-horde:cableAndHangerAnchors": true,
+    "portrait-horde:entityGrounding": true,
+    "portrait-horde:waterExcludedFromDeck": true,
+    "portrait-horde:removedPresentation": true,
+    "portrait-horde:waterContinuity": true,
+    "portrait-gate:safeArea": true,
+    "portrait-gate:hudOverlap": true,
+    "portrait-gate:planarDeck": true,
+    "portrait-gate:roadCorridorWidth": true,
+    "portrait-gate:towerClearance": true,
+    "portrait-gate:vanishingPoint": true,
+    "portrait-gate:finiteFarPlane": true,
+    "portrait-gate:perspectiveSpeedRatio": true,
+    "portrait-gate:sharedProjectionScale": true,
+    "portrait-gate:cableAndHangerAnchors": true,
+    "portrait-gate:entityGrounding": true,
+    "portrait-gate:waterExcludedFromDeck": true,
+    "portrait-gate:removedPresentation": true,
+    "portrait-gate:waterContinuity": true,
+    "portrait-dense:safeArea": true,
+    "portrait-dense:hudOverlap": true,
+    "portrait-dense:planarDeck": true,
+    "portrait-dense:roadCorridorWidth": true,
+    "portrait-dense:towerClearance": true,
+    "portrait-dense:vanishingPoint": true,
+    "portrait-dense:finiteFarPlane": true,
+    "portrait-dense:perspectiveSpeedRatio": true,
+    "portrait-dense:sharedProjectionScale": true,
+    "portrait-dense:cableAndHangerAnchors": true,
+    "portrait-dense:entityGrounding": true,
+    "portrait-dense:waterExcludedFromDeck": true,
+    "portrait-dense:removedPresentation": true,
+    "portrait-dense:waterContinuity": true,
+    "portrait-frenzy:safeArea": true,
+    "portrait-frenzy:hudOverlap": true,
+    "portrait-frenzy:planarDeck": true,
+    "portrait-frenzy:roadCorridorWidth": true,
+    "portrait-frenzy:towerClearance": true,
+    "portrait-frenzy:vanishingPoint": true,
+    "portrait-frenzy:finiteFarPlane": true,
+    "portrait-frenzy:perspectiveSpeedRatio": true,
+    "portrait-frenzy:sharedProjectionScale": true,
+    "portrait-frenzy:cableAndHangerAnchors": true,
+    "portrait-frenzy:entityGrounding": true,
+    "portrait-frenzy:waterExcludedFromDeck": true,
+    "portrait-frenzy:removedPresentation": true,
+    "portrait-frenzy:waterContinuity": true,
+    "portrait-shop:safeArea": true,
+    "portrait-shop:hudOverlap": true,
+    "portrait-shop:planarDeck": true,
+    "portrait-shop:roadCorridorWidth": true,
+    "portrait-shop:towerClearance": true,
+    "portrait-shop:vanishingPoint": true,
+    "portrait-shop:finiteFarPlane": true,
+    "portrait-shop:perspectiveSpeedRatio": true,
+    "portrait-shop:sharedProjectionScale": true,
+    "portrait-shop:cableAndHangerAnchors": true,
+    "portrait-shop:entityGrounding": true,
+    "portrait-shop:waterExcludedFromDeck": true,
+    "portrait-shop:removedPresentation": true,
+    "portrait-shop:waterContinuity": true,
+    "portrait-reward:safeArea": true,
+    "portrait-reward:hudOverlap": true,
+    "portrait-reward:planarDeck": true,
+    "portrait-reward:roadCorridorWidth": true,
+    "portrait-reward:towerClearance": true,
+    "portrait-reward:vanishingPoint": true,
+    "portrait-reward:finiteFarPlane": true,
+    "portrait-reward:perspectiveSpeedRatio": true,
+    "portrait-reward:sharedProjectionScale": true,
+    "portrait-reward:cableAndHangerAnchors": true,
+    "portrait-reward:entityGrounding": true,
+    "portrait-reward:waterExcludedFromDeck": true,
+    "portrait-reward:removedPresentation": true,
+    "portrait-reward:waterContinuity": true,
+    "portrait-revive:safeArea": true,
+    "portrait-revive:hudOverlap": true,
+    "portrait-revive:planarDeck": true,
+    "portrait-revive:roadCorridorWidth": true,
+    "portrait-revive:towerClearance": true,
+    "portrait-revive:vanishingPoint": true,
+    "portrait-revive:finiteFarPlane": true,
+    "portrait-revive:perspectiveSpeedRatio": true,
+    "portrait-revive:sharedProjectionScale": true,
+    "portrait-revive:cableAndHangerAnchors": true,
+    "portrait-revive:entityGrounding": true,
+    "portrait-revive:waterExcludedFromDeck": true,
+    "portrait-revive:removedPresentation": true,
+    "portrait-revive:waterContinuity": true,
+    "portrait-boss-phase-1:safeArea": true,
+    "portrait-boss-phase-1:hudOverlap": true,
+    "portrait-boss-phase-1:planarDeck": true,
+    "portrait-boss-phase-1:roadCorridorWidth": true,
+    "portrait-boss-phase-1:towerClearance": true,
+    "portrait-boss-phase-1:vanishingPoint": true,
+    "portrait-boss-phase-1:finiteFarPlane": true,
+    "portrait-boss-phase-1:perspectiveSpeedRatio": true,
+    "portrait-boss-phase-1:sharedProjectionScale": true,
+    "portrait-boss-phase-1:cableAndHangerAnchors": true,
+    "portrait-boss-phase-1:entityGrounding": true,
+    "portrait-boss-phase-1:waterExcludedFromDeck": true,
+    "portrait-boss-phase-1:removedPresentation": true,
+    "portrait-boss-phase-1:waterContinuity": true,
+    "portrait-boss-phase-3:safeArea": true,
+    "portrait-boss-phase-3:hudOverlap": true,
+    "portrait-boss-phase-3:planarDeck": true,
+    "portrait-boss-phase-3:roadCorridorWidth": true,
+    "portrait-boss-phase-3:towerClearance": true,
+    "portrait-boss-phase-3:vanishingPoint": true,
+    "portrait-boss-phase-3:finiteFarPlane": true,
+    "portrait-boss-phase-3:perspectiveSpeedRatio": true,
+    "portrait-boss-phase-3:sharedProjectionScale": true,
+    "portrait-boss-phase-3:cableAndHangerAnchors": true,
+    "portrait-boss-phase-3:entityGrounding": true,
+    "portrait-boss-phase-3:waterExcludedFromDeck": true,
+    "portrait-boss-phase-3:removedPresentation": true,
+    "portrait-boss-phase-3:waterContinuity": true,
+    "portrait-chaos:safeArea": true,
+    "portrait-chaos:hudOverlap": true,
+    "portrait-chaos:planarDeck": true,
+    "portrait-chaos:roadCorridorWidth": true,
+    "portrait-chaos:towerClearance": true,
+    "portrait-chaos:vanishingPoint": true,
+    "portrait-chaos:finiteFarPlane": true,
+    "portrait-chaos:perspectiveSpeedRatio": true,
+    "portrait-chaos:sharedProjectionScale": true,
+    "portrait-chaos:cableAndHangerAnchors": true,
+    "portrait-chaos:entityGrounding": true,
+    "portrait-chaos:waterExcludedFromDeck": true,
+    "portrait-chaos:removedPresentation": true,
+    "portrait-chaos:waterContinuity": true,
+    "portrait-gameover:safeArea": true,
+    "portrait-gameover:hudOverlap": true,
+    "portrait-gameover:planarDeck": true,
+    "portrait-gameover:roadCorridorWidth": true,
+    "portrait-gameover:towerClearance": true,
+    "portrait-gameover:vanishingPoint": true,
+    "portrait-gameover:finiteFarPlane": true,
+    "portrait-gameover:perspectiveSpeedRatio": true,
+    "portrait-gameover:sharedProjectionScale": true,
+    "portrait-gameover:cableAndHangerAnchors": true,
+    "portrait-gameover:entityGrounding": true,
+    "portrait-gameover:waterExcludedFromDeck": true,
+    "portrait-gameover:removedPresentation": true,
+    "portrait-gameover:waterContinuity": true,
+    "landscape-home:safeArea": true,
+    "landscape-home:hudOverlap": true,
+    "landscape-home:planarDeck": true,
+    "landscape-home:roadCorridorWidth": true,
+    "landscape-home:towerClearance": true,
+    "landscape-home:vanishingPoint": true,
+    "landscape-home:finiteFarPlane": true,
+    "landscape-home:perspectiveSpeedRatio": true,
+    "landscape-home:sharedProjectionScale": true,
+    "landscape-home:cableAndHangerAnchors": true,
+    "landscape-home:entityGrounding": true,
+    "landscape-home:waterExcludedFromDeck": true,
+    "landscape-home:removedPresentation": true,
+    "landscape-home:waterContinuity": true,
+    "landscape-horde:safeArea": true,
+    "landscape-horde:hudOverlap": true,
+    "landscape-horde:planarDeck": true,
+    "landscape-horde:roadCorridorWidth": true,
+    "landscape-horde:towerClearance": true,
+    "landscape-horde:vanishingPoint": true,
+    "landscape-horde:finiteFarPlane": true,
+    "landscape-horde:perspectiveSpeedRatio": true,
+    "landscape-horde:sharedProjectionScale": true,
+    "landscape-horde:cableAndHangerAnchors": true,
+    "landscape-horde:entityGrounding": true,
+    "landscape-horde:waterExcludedFromDeck": true,
+    "landscape-horde:removedPresentation": true,
+    "landscape-horde:waterContinuity": true,
+    "landscape-gate:safeArea": true,
+    "landscape-gate:hudOverlap": true,
+    "landscape-gate:planarDeck": true,
+    "landscape-gate:roadCorridorWidth": true,
+    "landscape-gate:towerClearance": true,
+    "landscape-gate:vanishingPoint": true,
+    "landscape-gate:finiteFarPlane": true,
+    "landscape-gate:perspectiveSpeedRatio": true,
+    "landscape-gate:sharedProjectionScale": true,
+    "landscape-gate:cableAndHangerAnchors": true,
+    "landscape-gate:entityGrounding": true,
+    "landscape-gate:waterExcludedFromDeck": true,
+    "landscape-gate:removedPresentation": true,
+    "landscape-gate:waterContinuity": true,
+    "landscape-dense:safeArea": true,
+    "landscape-dense:hudOverlap": true,
+    "landscape-dense:planarDeck": true,
+    "landscape-dense:roadCorridorWidth": true,
+    "landscape-dense:towerClearance": true,
+    "landscape-dense:vanishingPoint": true,
+    "landscape-dense:finiteFarPlane": true,
+    "landscape-dense:perspectiveSpeedRatio": true,
+    "landscape-dense:sharedProjectionScale": true,
+    "landscape-dense:cableAndHangerAnchors": true,
+    "landscape-dense:entityGrounding": true,
+    "landscape-dense:waterExcludedFromDeck": true,
+    "landscape-dense:removedPresentation": true,
+    "landscape-dense:waterContinuity": true,
+    "landscape-frenzy:safeArea": true,
+    "landscape-frenzy:hudOverlap": true,
+    "landscape-frenzy:planarDeck": true,
+    "landscape-frenzy:roadCorridorWidth": true,
+    "landscape-frenzy:towerClearance": true,
+    "landscape-frenzy:vanishingPoint": true,
+    "landscape-frenzy:finiteFarPlane": true,
+    "landscape-frenzy:perspectiveSpeedRatio": true,
+    "landscape-frenzy:sharedProjectionScale": true,
+    "landscape-frenzy:cableAndHangerAnchors": true,
+    "landscape-frenzy:entityGrounding": true,
+    "landscape-frenzy:waterExcludedFromDeck": true,
+    "landscape-frenzy:removedPresentation": true,
+    "landscape-frenzy:waterContinuity": true,
+    "landscape-shop:safeArea": true,
+    "landscape-shop:hudOverlap": true,
+    "landscape-shop:planarDeck": true,
+    "landscape-shop:roadCorridorWidth": true,
+    "landscape-shop:towerClearance": true,
+    "landscape-shop:vanishingPoint": true,
+    "landscape-shop:finiteFarPlane": true,
+    "landscape-shop:perspectiveSpeedRatio": true,
+    "landscape-shop:sharedProjectionScale": true,
+    "landscape-shop:cableAndHangerAnchors": true,
+    "landscape-shop:entityGrounding": true,
+    "landscape-shop:waterExcludedFromDeck": true,
+    "landscape-shop:removedPresentation": true,
+    "landscape-shop:waterContinuity": true,
+    "landscape-reward:safeArea": true,
+    "landscape-reward:hudOverlap": true,
+    "landscape-reward:planarDeck": true,
+    "landscape-reward:roadCorridorWidth": true,
+    "landscape-reward:towerClearance": true,
+    "landscape-reward:vanishingPoint": true,
+    "landscape-reward:finiteFarPlane": true,
+    "landscape-reward:perspectiveSpeedRatio": true,
+    "landscape-reward:sharedProjectionScale": true,
+    "landscape-reward:cableAndHangerAnchors": true,
+    "landscape-reward:entityGrounding": true,
+    "landscape-reward:waterExcludedFromDeck": true,
+    "landscape-reward:removedPresentation": true,
+    "landscape-reward:waterContinuity": true,
+    "landscape-revive:safeArea": true,
+    "landscape-revive:hudOverlap": true,
+    "landscape-revive:planarDeck": true,
+    "landscape-revive:roadCorridorWidth": true,
+    "landscape-revive:towerClearance": true,
+    "landscape-revive:vanishingPoint": true,
+    "landscape-revive:finiteFarPlane": true,
+    "landscape-revive:perspectiveSpeedRatio": true,
+    "landscape-revive:sharedProjectionScale": true,
+    "landscape-revive:cableAndHangerAnchors": true,
+    "landscape-revive:entityGrounding": true,
+    "landscape-revive:waterExcludedFromDeck": true,
+    "landscape-revive:removedPresentation": true,
+    "landscape-revive:waterContinuity": true,
+    "landscape-boss-phase-1:safeArea": true,
+    "landscape-boss-phase-1:hudOverlap": true,
+    "landscape-boss-phase-1:planarDeck": true,
+    "landscape-boss-phase-1:roadCorridorWidth": true,
+    "landscape-boss-phase-1:towerClearance": true,
+    "landscape-boss-phase-1:vanishingPoint": true,
+    "landscape-boss-phase-1:finiteFarPlane": true,
+    "landscape-boss-phase-1:perspectiveSpeedRatio": true,
+    "landscape-boss-phase-1:sharedProjectionScale": true,
+    "landscape-boss-phase-1:cableAndHangerAnchors": true,
+    "landscape-boss-phase-1:entityGrounding": true,
+    "landscape-boss-phase-1:waterExcludedFromDeck": true,
+    "landscape-boss-phase-1:removedPresentation": true,
+    "landscape-boss-phase-1:waterContinuity": true,
+    "landscape-boss-phase-3:safeArea": true,
+    "landscape-boss-phase-3:hudOverlap": true,
+    "landscape-boss-phase-3:planarDeck": true,
+    "landscape-boss-phase-3:roadCorridorWidth": true,
+    "landscape-boss-phase-3:towerClearance": true,
+    "landscape-boss-phase-3:vanishingPoint": true,
+    "landscape-boss-phase-3:finiteFarPlane": true,
+    "landscape-boss-phase-3:perspectiveSpeedRatio": true,
+    "landscape-boss-phase-3:sharedProjectionScale": true,
+    "landscape-boss-phase-3:cableAndHangerAnchors": true,
+    "landscape-boss-phase-3:entityGrounding": true,
+    "landscape-boss-phase-3:waterExcludedFromDeck": true,
+    "landscape-boss-phase-3:removedPresentation": true,
+    "landscape-boss-phase-3:waterContinuity": true,
+    "landscape-chaos:safeArea": true,
+    "landscape-chaos:hudOverlap": true,
+    "landscape-chaos:planarDeck": true,
+    "landscape-chaos:roadCorridorWidth": true,
+    "landscape-chaos:towerClearance": true,
+    "landscape-chaos:vanishingPoint": true,
+    "landscape-chaos:finiteFarPlane": true,
+    "landscape-chaos:perspectiveSpeedRatio": true,
+    "landscape-chaos:sharedProjectionScale": true,
+    "landscape-chaos:cableAndHangerAnchors": true,
+    "landscape-chaos:entityGrounding": true,
+    "landscape-chaos:waterExcludedFromDeck": true,
+    "landscape-chaos:removedPresentation": true,
+    "landscape-chaos:waterContinuity": true,
+    "landscape-gameover:safeArea": true,
+    "landscape-gameover:hudOverlap": true,
+    "landscape-gameover:planarDeck": true,
+    "landscape-gameover:roadCorridorWidth": true,
+    "landscape-gameover:towerClearance": true,
+    "landscape-gameover:vanishingPoint": true,
+    "landscape-gameover:finiteFarPlane": true,
+    "landscape-gameover:perspectiveSpeedRatio": true,
+    "landscape-gameover:sharedProjectionScale": true,
+    "landscape-gameover:cableAndHangerAnchors": true,
+    "landscape-gameover:entityGrounding": true,
+    "landscape-gameover:waterExcludedFromDeck": true,
+    "landscape-gameover:removedPresentation": true,
+    "landscape-gameover:waterContinuity": true,
+    "portraitDenseCrowd": true,
+    "landscapeDenseCrowd": true,
+    "portraitAndLandscapeProfiles": true,
+    "portraitFrenzyPresentation": true,
+    "landscapeFrenzyPresentation": true,
+    "noConsoleErrors": true,
+    "noFailedRequests": true,
+    "noHttpErrors": true,
+    "noSourceMastersAtRuntime": true,
+    "generatedOceanRuntimeAsset": true
+  },
+  "failures": [],
+  "performance": {},
+  "captures": {
+    "portrait-home": {
+      "filename": "portrait-home.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 1,
+      "seed": 0,
+      "wave": 1,
+      "difficulty": "veteran",
+      "phase": "home",
+      "entityCounts": {
+        "squad": 14,
+        "enemies": 0,
+        "playerBullets": 0,
+        "enemyBullets": 0,
+        "particles": 0,
+        "telegraphs": 0
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 1.4333333334264655
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 60.4722222222222,
+        "projection": {
+          "horizon": -16.88,
+          "deckBottom": 865.0999999999999,
+          "vanishingX": 195,
+          "vanishingRoadWidth": 125.35714285714286,
+          "vanishingBridgeWidth": 132.87857142857143,
+          "roadWidthRatio": 0.9,
+          "minProjectedStep": 10.461017395888234,
+          "maxProjectedStep": 72.82403669724772,
+          "projectedSpeedRatio": 6.961467889908265,
+          "cableAnchorError": 0,
+          "hangerAnchorError": 0,
+          "towerClearance": 4.755424528301887,
+          "towerHeightScaleError": 0,
+          "profile": "portrait",
+          "leftMaxDeviation": 2.842170943040401e-14,
+          "rightMaxDeviation": 5.684341886080802e-14,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.37650602409638556,
+              "roadScale": 0.37650602409638556,
+              "enemyScale": 0.37650602409638556,
+              "gateScale": 0.37650602409638556,
+              "shadowScale": 0.37650602409638556
+            },
+            {
+              "y": 0.24,
+              "scale": 0.4222972972972973,
+              "roadScale": 0.4222972972972973,
+              "enemyScale": 0.4222972972972973,
+              "gateScale": 0.4222972972972973,
+              "shadowScale": 0.4222972972972973
+            },
+            {
+              "y": 0.5,
+              "scale": 0.5263157894736842,
+              "roadScale": 0.5263157894736842,
+              "enemyScale": 0.5263157894736842,
+              "gateScale": 0.5263157894736842,
+              "shadowScale": 0.5263157894736842
+            },
+            {
+              "y": 0.76,
+              "scale": 0.6983240223463687,
+              "roadScale": 0.6983240223463687,
+              "enemyScale": 0.6983240223463687,
+              "gateScale": 0.6983240223463687,
+              "shadowScale": 0.6983240223463687
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 0,
+          "visibleEntityCount": 0,
+          "groundedEntityCount": 0,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": false,
+          "text": "FRENZY0.0s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    },
+    "portrait-horde": {
+      "filename": "portrait-horde.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 1,
+      "seed": 705,
+      "wave": 1,
+      "difficulty": "veteran",
+      "phase": "playing",
+      "entityCounts": {
+        "squad": 24,
+        "enemies": 36,
+        "playerBullets": 24,
+        "enemyBullets": 0,
+        "particles": 0,
+        "telegraphs": 0
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 1.966666666790843
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [
+          {
+            "id": "hud-cluster hud-primary",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          },
+          {
+            "id": "hud-cluster hud-run",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          },
+          {
+            "id": "floatingStats",
+            "rect": {
+              "x": 8,
+              "y": 60,
+              "width": 201,
+              "height": 36.390625,
+              "top": 60,
+              "right": 209,
+              "bottom": 96.390625,
+              "left": 8
+            }
+          }
+        ],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 60.4722222222222,
+        "projection": {
+          "horizon": -16.88,
+          "deckBottom": 865.0999999999999,
+          "vanishingX": 195,
+          "vanishingRoadWidth": 125.35714285714286,
+          "vanishingBridgeWidth": 132.87857142857143,
+          "roadWidthRatio": 0.9,
+          "minProjectedStep": 10.461017395888234,
+          "maxProjectedStep": 72.82403669724772,
+          "projectedSpeedRatio": 6.961467889908265,
+          "cableAnchorError": 0,
+          "hangerAnchorError": 0,
+          "towerClearance": 4.755424528301887,
+          "towerHeightScaleError": 0,
+          "profile": "portrait",
+          "leftMaxDeviation": 2.842170943040401e-14,
+          "rightMaxDeviation": 5.684341886080802e-14,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.37650602409638556,
+              "roadScale": 0.37650602409638556,
+              "enemyScale": 0.37650602409638556,
+              "gateScale": 0.37650602409638556,
+              "shadowScale": 0.37650602409638556
+            },
+            {
+              "y": 0.24,
+              "scale": 0.4222972972972973,
+              "roadScale": 0.4222972972972973,
+              "enemyScale": 0.4222972972972973,
+              "gateScale": 0.4222972972972973,
+              "shadowScale": 0.4222972972972973
+            },
+            {
+              "y": 0.5,
+              "scale": 0.5263157894736842,
+              "roadScale": 0.5263157894736842,
+              "enemyScale": 0.5263157894736842,
+              "gateScale": 0.5263157894736842,
+              "shadowScale": 0.5263157894736842
+            },
+            {
+              "y": 0.76,
+              "scale": 0.6983240223463687,
+              "roadScale": 0.6983240223463687,
+              "enemyScale": 0.6983240223463687,
+              "gateScale": 0.6983240223463687,
+              "shadowScale": 0.6983240223463687
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 0,
+          "visibleEntityCount": 36,
+          "groundedEntityCount": 36,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": false,
+          "text": "FRENZY0.0s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    },
+    "portrait-gate": {
+      "filename": "portrait-gate.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 1,
+      "seed": 704,
+      "wave": 1,
+      "difficulty": "veteran",
+      "phase": "playing",
+      "entityCounts": {
+        "squad": 20,
+        "enemies": 18,
+        "playerBullets": 0,
+        "enemyBullets": 0,
+        "particles": 0,
+        "telegraphs": 0
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 1.5666666667287548
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [
+          {
+            "id": "hud-cluster hud-primary",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          },
+          {
+            "id": "hud-cluster hud-run",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          },
+          {
+            "id": "floatingStats",
+            "rect": {
+              "x": 8,
+              "y": 60,
+              "width": 201,
+              "height": 36.390625,
+              "top": 60,
+              "right": 209,
+              "bottom": 96.390625,
+              "left": 8
+            }
+          }
+        ],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 60.4722222222222,
+        "projection": {
+          "horizon": -16.88,
+          "deckBottom": 865.0999999999999,
+          "vanishingX": 195,
+          "vanishingRoadWidth": 125.35714285714286,
+          "vanishingBridgeWidth": 132.87857142857143,
+          "roadWidthRatio": 0.9,
+          "minProjectedStep": 10.461017395888234,
+          "maxProjectedStep": 72.82403669724772,
+          "projectedSpeedRatio": 6.961467889908265,
+          "cableAnchorError": 0,
+          "hangerAnchorError": 0,
+          "towerClearance": 4.755424528301887,
+          "towerHeightScaleError": 0,
+          "profile": "portrait",
+          "leftMaxDeviation": 2.842170943040401e-14,
+          "rightMaxDeviation": 5.684341886080802e-14,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.37650602409638556,
+              "roadScale": 0.37650602409638556,
+              "enemyScale": 0.37650602409638556,
+              "gateScale": 0.37650602409638556,
+              "shadowScale": 0.37650602409638556
+            },
+            {
+              "y": 0.24,
+              "scale": 0.4222972972972973,
+              "roadScale": 0.4222972972972973,
+              "enemyScale": 0.4222972972972973,
+              "gateScale": 0.4222972972972973,
+              "shadowScale": 0.4222972972972973
+            },
+            {
+              "y": 0.5,
+              "scale": 0.5263157894736842,
+              "roadScale": 0.5263157894736842,
+              "enemyScale": 0.5263157894736842,
+              "gateScale": 0.5263157894736842,
+              "shadowScale": 0.5263157894736842
+            },
+            {
+              "y": 0.76,
+              "scale": 0.6983240223463687,
+              "roadScale": 0.6983240223463687,
+              "enemyScale": 0.6983240223463687,
+              "gateScale": 0.6983240223463687,
+              "shadowScale": 0.6983240223463687
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 0,
+          "visibleEntityCount": 17,
+          "groundedEntityCount": 17,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": false,
+          "text": "FRENZY0.0s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    },
+    "portrait-dense": {
+      "filename": "portrait-dense.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 1,
+      "seed": 705,
+      "wave": 12,
+      "difficulty": "veteran",
+      "phase": "playing",
+      "entityCounts": {
+        "squad": 48,
+        "enemies": 96,
+        "playerBullets": 48,
+        "enemyBullets": 0,
+        "particles": 0,
+        "telegraphs": 0
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 2.3999999999068677
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [
+          {
+            "id": "hud-cluster hud-primary",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          },
+          {
+            "id": "hud-cluster hud-run",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          },
+          {
+            "id": "floatingStats",
+            "rect": {
+              "x": 8,
+              "y": 60,
+              "width": 201,
+              "height": 36.390625,
+              "top": 60,
+              "right": 209,
+              "bottom": 96.390625,
+              "left": 8
+            }
+          }
+        ],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 60.4722222222222,
+        "projection": {
+          "horizon": -16.88,
+          "deckBottom": 865.0999999999999,
+          "vanishingX": 195,
+          "vanishingRoadWidth": 125.35714285714286,
+          "vanishingBridgeWidth": 132.87857142857143,
+          "roadWidthRatio": 0.9,
+          "minProjectedStep": 10.461017395888234,
+          "maxProjectedStep": 72.82403669724772,
+          "projectedSpeedRatio": 6.961467889908265,
+          "cableAnchorError": 0,
+          "hangerAnchorError": 0,
+          "towerClearance": 4.755424528301887,
+          "towerHeightScaleError": 0,
+          "profile": "portrait",
+          "leftMaxDeviation": 2.842170943040401e-14,
+          "rightMaxDeviation": 5.684341886080802e-14,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.37650602409638556,
+              "roadScale": 0.37650602409638556,
+              "enemyScale": 0.37650602409638556,
+              "gateScale": 0.37650602409638556,
+              "shadowScale": 0.37650602409638556
+            },
+            {
+              "y": 0.24,
+              "scale": 0.4222972972972973,
+              "roadScale": 0.4222972972972973,
+              "enemyScale": 0.4222972972972973,
+              "gateScale": 0.4222972972972973,
+              "shadowScale": 0.4222972972972973
+            },
+            {
+              "y": 0.5,
+              "scale": 0.5263157894736842,
+              "roadScale": 0.5263157894736842,
+              "enemyScale": 0.5263157894736842,
+              "gateScale": 0.5263157894736842,
+              "shadowScale": 0.5263157894736842
+            },
+            {
+              "y": 0.76,
+              "scale": 0.6983240223463687,
+              "roadScale": 0.6983240223463687,
+              "enemyScale": 0.6983240223463687,
+              "gateScale": 0.6983240223463687,
+              "shadowScale": 0.6983240223463687
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 0,
+          "visibleEntityCount": 32,
+          "groundedEntityCount": 32,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": false,
+          "text": "FRENZY0.0s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    },
+    "portrait-frenzy": {
+      "filename": "portrait-frenzy.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 1,
+      "seed": 706,
+      "wave": 1,
+      "difficulty": "veteran",
+      "phase": "playing",
+      "entityCounts": {
+        "squad": 24,
+        "enemies": 36,
+        "playerBullets": 72,
+        "enemyBullets": 0,
+        "particles": 0,
+        "telegraphs": 0
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 1.3000000001241763
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [
+          {
+            "id": "hud-cluster hud-primary",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          },
+          {
+            "id": "hud-cluster hud-run",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          },
+          {
+            "id": "floatingStats",
+            "rect": {
+              "x": 8,
+              "y": 60,
+              "width": 201,
+              "height": 36.390625,
+              "top": 60,
+              "right": 209,
+              "bottom": 96.390625,
+              "left": 8
+            }
+          },
+          {
+            "id": "frenzyBadge",
+            "rect": {
+              "x": 284,
+              "y": 60,
+              "width": 98,
+              "height": 34,
+              "top": 60,
+              "right": 382,
+              "bottom": 94,
+              "left": 284
+            }
+          }
+        ],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 54.61111111111112,
+        "projection": {
+          "horizon": -16.88,
+          "deckBottom": 865.0999999999999,
+          "vanishingX": 195,
+          "vanishingRoadWidth": 125.35714285714286,
+          "vanishingBridgeWidth": 132.87857142857143,
+          "roadWidthRatio": 0.9,
+          "minProjectedStep": 10.461017395888234,
+          "maxProjectedStep": 72.82403669724772,
+          "projectedSpeedRatio": 6.961467889908265,
+          "cableAnchorError": 0,
+          "hangerAnchorError": 0,
+          "towerClearance": 4.755424528301887,
+          "towerHeightScaleError": 0,
+          "profile": "portrait",
+          "leftMaxDeviation": 2.842170943040401e-14,
+          "rightMaxDeviation": 5.684341886080802e-14,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.37650602409638556,
+              "roadScale": 0.37650602409638556,
+              "enemyScale": 0.37650602409638556,
+              "gateScale": 0.37650602409638556,
+              "shadowScale": 0.37650602409638556
+            },
+            {
+              "y": 0.24,
+              "scale": 0.4222972972972973,
+              "roadScale": 0.4222972972972973,
+              "enemyScale": 0.4222972972972973,
+              "gateScale": 0.4222972972972973,
+              "shadowScale": 0.4222972972972973
+            },
+            {
+              "y": 0.5,
+              "scale": 0.5263157894736842,
+              "roadScale": 0.5263157894736842,
+              "enemyScale": 0.5263157894736842,
+              "gateScale": 0.5263157894736842,
+              "shadowScale": 0.5263157894736842
+            },
+            {
+              "y": 0.76,
+              "scale": 0.6983240223463687,
+              "roadScale": 0.6983240223463687,
+              "enemyScale": 0.6983240223463687,
+              "gateScale": 0.6983240223463687,
+              "shadowScale": 0.6983240223463687
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 0,
+          "visibleEntityCount": 36,
+          "groundedEntityCount": 36,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": true,
+          "text": "FRENZY6.4s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    },
+    "portrait-shop": {
+      "filename": "portrait-shop.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 1,
+      "seed": 704,
+      "wave": 7,
+      "difficulty": "veteran",
+      "phase": "paused",
+      "entityCounts": {
+        "squad": 37,
+        "enemies": 0,
+        "playerBullets": 0,
+        "enemyBullets": 0,
+        "particles": 0,
+        "telegraphs": 0
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 1.0999999999379118
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [
+          {
+            "id": "hud-cluster hud-primary",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          },
+          {
+            "id": "hud-cluster hud-run",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          },
+          {
+            "id": "floatingStats",
+            "rect": {
+              "x": 8,
+              "y": 60,
+              "width": 201,
+              "height": 36.390625,
+              "top": 60,
+              "right": 209,
+              "bottom": 96.390625,
+              "left": 8
+            }
+          }
+        ],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 60.4722222222222,
+        "projection": {
+          "horizon": -16.88,
+          "deckBottom": 865.0999999999999,
+          "vanishingX": 195,
+          "vanishingRoadWidth": 125.35714285714286,
+          "vanishingBridgeWidth": 132.87857142857143,
+          "roadWidthRatio": 0.9,
+          "minProjectedStep": 10.461017395888234,
+          "maxProjectedStep": 72.82403669724772,
+          "projectedSpeedRatio": 6.961467889908265,
+          "cableAnchorError": 0,
+          "hangerAnchorError": 0,
+          "towerClearance": 4.755424528301887,
+          "towerHeightScaleError": 0,
+          "profile": "portrait",
+          "leftMaxDeviation": 2.842170943040401e-14,
+          "rightMaxDeviation": 5.684341886080802e-14,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.37650602409638556,
+              "roadScale": 0.37650602409638556,
+              "enemyScale": 0.37650602409638556,
+              "gateScale": 0.37650602409638556,
+              "shadowScale": 0.37650602409638556
+            },
+            {
+              "y": 0.24,
+              "scale": 0.4222972972972973,
+              "roadScale": 0.4222972972972973,
+              "enemyScale": 0.4222972972972973,
+              "gateScale": 0.4222972972972973,
+              "shadowScale": 0.4222972972972973
+            },
+            {
+              "y": 0.5,
+              "scale": 0.5263157894736842,
+              "roadScale": 0.5263157894736842,
+              "enemyScale": 0.5263157894736842,
+              "gateScale": 0.5263157894736842,
+              "shadowScale": 0.5263157894736842
+            },
+            {
+              "y": 0.76,
+              "scale": 0.6983240223463687,
+              "roadScale": 0.6983240223463687,
+              "enemyScale": 0.6983240223463687,
+              "gateScale": 0.6983240223463687,
+              "shadowScale": 0.6983240223463687
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 0,
+          "visibleEntityCount": 0,
+          "groundedEntityCount": 0,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": false,
+          "text": "FRENZY0.0s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    },
+    "portrait-reward": {
+      "filename": "portrait-reward.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 1,
+      "seed": 706,
+      "wave": 5,
+      "difficulty": "veteran",
+      "phase": "armory",
+      "entityCounts": {
+        "squad": 14,
+        "enemies": 0,
+        "playerBullets": 0,
+        "enemyBullets": 0,
+        "particles": 0,
+        "telegraphs": 0
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 4.0999999999379115
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 60.4722222222222,
+        "projection": {
+          "horizon": -16.88,
+          "deckBottom": 865.0999999999999,
+          "vanishingX": 195,
+          "vanishingRoadWidth": 125.35714285714286,
+          "vanishingBridgeWidth": 132.87857142857143,
+          "roadWidthRatio": 0.9,
+          "minProjectedStep": 10.461017395888234,
+          "maxProjectedStep": 72.82403669724772,
+          "projectedSpeedRatio": 6.961467889908265,
+          "cableAnchorError": 0,
+          "hangerAnchorError": 0,
+          "towerClearance": 4.755424528301887,
+          "towerHeightScaleError": 0,
+          "profile": "portrait",
+          "leftMaxDeviation": 2.842170943040401e-14,
+          "rightMaxDeviation": 5.684341886080802e-14,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.37650602409638556,
+              "roadScale": 0.37650602409638556,
+              "enemyScale": 0.37650602409638556,
+              "gateScale": 0.37650602409638556,
+              "shadowScale": 0.37650602409638556
+            },
+            {
+              "y": 0.24,
+              "scale": 0.4222972972972973,
+              "roadScale": 0.4222972972972973,
+              "enemyScale": 0.4222972972972973,
+              "gateScale": 0.4222972972972973,
+              "shadowScale": 0.4222972972972973
+            },
+            {
+              "y": 0.5,
+              "scale": 0.5263157894736842,
+              "roadScale": 0.5263157894736842,
+              "enemyScale": 0.5263157894736842,
+              "gateScale": 0.5263157894736842,
+              "shadowScale": 0.5263157894736842
+            },
+            {
+              "y": 0.76,
+              "scale": 0.6983240223463687,
+              "roadScale": 0.6983240223463687,
+              "enemyScale": 0.6983240223463687,
+              "gateScale": 0.6983240223463687,
+              "shadowScale": 0.6983240223463687
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 0,
+          "visibleEntityCount": 0,
+          "groundedEntityCount": 0,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": false,
+          "text": "FRENZY0.0s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    },
+    "portrait-revive": {
+      "filename": "portrait-revive.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 1,
+      "seed": 706,
+      "wave": 9,
+      "difficulty": "veteran",
+      "phase": "recovery",
+      "entityCounts": {
+        "squad": 13,
+        "enemies": 0,
+        "playerBullets": 0,
+        "enemyBullets": 0,
+        "particles": 9,
+        "telegraphs": 0
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 0.8666666666977108
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [
+          {
+            "id": "hud-cluster hud-primary",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          },
+          {
+            "id": "hud-cluster hud-run",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          },
+          {
+            "id": "floatingStats",
+            "rect": {
+              "x": 8,
+              "y": 60,
+              "width": 201,
+              "height": 36.390625,
+              "top": 60,
+              "right": 209,
+              "bottom": 96.390625,
+              "left": 8
+            }
+          }
+        ],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 60.4722222222222,
+        "projection": {
+          "horizon": -16.88,
+          "deckBottom": 865.0999999999999,
+          "vanishingX": 195,
+          "vanishingRoadWidth": 125.35714285714286,
+          "vanishingBridgeWidth": 132.87857142857143,
+          "roadWidthRatio": 0.9,
+          "minProjectedStep": 10.461017395888234,
+          "maxProjectedStep": 72.82403669724772,
+          "projectedSpeedRatio": 6.961467889908265,
+          "cableAnchorError": 0,
+          "hangerAnchorError": 0,
+          "towerClearance": 4.755424528301887,
+          "towerHeightScaleError": 0,
+          "profile": "portrait",
+          "leftMaxDeviation": 2.842170943040401e-14,
+          "rightMaxDeviation": 5.684341886080802e-14,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.37650602409638556,
+              "roadScale": 0.37650602409638556,
+              "enemyScale": 0.37650602409638556,
+              "gateScale": 0.37650602409638556,
+              "shadowScale": 0.37650602409638556
+            },
+            {
+              "y": 0.24,
+              "scale": 0.4222972972972973,
+              "roadScale": 0.4222972972972973,
+              "enemyScale": 0.4222972972972973,
+              "gateScale": 0.4222972972972973,
+              "shadowScale": 0.4222972972972973
+            },
+            {
+              "y": 0.5,
+              "scale": 0.5263157894736842,
+              "roadScale": 0.5263157894736842,
+              "enemyScale": 0.5263157894736842,
+              "gateScale": 0.5263157894736842,
+              "shadowScale": 0.5263157894736842
+            },
+            {
+              "y": 0.76,
+              "scale": 0.6983240223463687,
+              "roadScale": 0.6983240223463687,
+              "enemyScale": 0.6983240223463687,
+              "gateScale": 0.6983240223463687,
+              "shadowScale": 0.6983240223463687
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 0,
+          "visibleEntityCount": 0,
+          "groundedEntityCount": 0,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": false,
+          "text": "FRENZY0.0s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    },
+    "portrait-boss-phase-1": {
+      "filename": "portrait-boss-p1.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 1,
+      "seed": 712,
+      "wave": 8,
+      "difficulty": "veteran",
+      "phase": "boss",
+      "entityCounts": {
+        "squad": 36,
+        "enemies": 0,
+        "playerBullets": 36,
+        "enemyBullets": 0,
+        "particles": 0,
+        "telegraphs": 0
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 1.1666666666666667
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [
+          {
+            "id": "hud-cluster hud-primary",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          },
+          {
+            "id": "hud-cluster hud-run",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          },
+          {
+            "id": "floatingStats",
+            "rect": {
+              "x": 8,
+              "y": 60,
+              "width": 201,
+              "height": 36.390625,
+              "top": 60,
+              "right": 209,
+              "bottom": 96.390625,
+              "left": 8
+            }
+          },
+          {
+            "id": "bossHud",
+            "rect": {
+              "x": 10,
+              "y": 105,
+              "width": 370,
+              "height": 79.5,
+              "top": 105,
+              "right": 380,
+              "bottom": 184.5,
+              "left": 10
+            }
+          }
+        ],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 60.4722222222222,
+        "projection": {
+          "horizon": -16.88,
+          "deckBottom": 865.0999999999999,
+          "vanishingX": 195,
+          "vanishingRoadWidth": 125.35714285714286,
+          "vanishingBridgeWidth": 132.87857142857143,
+          "roadWidthRatio": 0.9,
+          "minProjectedStep": 10.461017395888234,
+          "maxProjectedStep": 72.82403669724772,
+          "projectedSpeedRatio": 6.961467889908265,
+          "cableAnchorError": 0,
+          "hangerAnchorError": 0,
+          "towerClearance": 4.755424528301887,
+          "towerHeightScaleError": 0,
+          "profile": "portrait",
+          "leftMaxDeviation": 2.842170943040401e-14,
+          "rightMaxDeviation": 5.684341886080802e-14,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.37650602409638556,
+              "roadScale": 0.37650602409638556,
+              "enemyScale": 0.37650602409638556,
+              "gateScale": 0.37650602409638556,
+              "shadowScale": 0.37650602409638556
+            },
+            {
+              "y": 0.24,
+              "scale": 0.4222972972972973,
+              "roadScale": 0.4222972972972973,
+              "enemyScale": 0.4222972972972973,
+              "gateScale": 0.4222972972972973,
+              "shadowScale": 0.4222972972972973
+            },
+            {
+              "y": 0.5,
+              "scale": 0.5263157894736842,
+              "roadScale": 0.5263157894736842,
+              "enemyScale": 0.5263157894736842,
+              "gateScale": 0.5263157894736842,
+              "shadowScale": 0.5263157894736842
+            },
+            {
+              "y": 0.76,
+              "scale": 0.6983240223463687,
+              "roadScale": 0.6983240223463687,
+              "enemyScale": 0.6983240223463687,
+              "gateScale": 0.6983240223463687,
+              "shadowScale": 0.6983240223463687
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 0,
+          "visibleEntityCount": 1,
+          "groundedEntityCount": 1,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": false,
+          "text": "FRENZY0.0s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    },
+    "portrait-boss-phase-3": {
+      "filename": "portrait-boss-p3.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 1,
+      "seed": 712,
+      "wave": 15,
+      "difficulty": "veteran",
+      "phase": "boss",
+      "entityCounts": {
+        "squad": 42,
+        "enemies": 0,
+        "playerBullets": 42,
+        "enemyBullets": 0,
+        "particles": 24,
+        "telegraphs": 1
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 34.63333333345751
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [
+          {
+            "id": "hud-cluster hud-primary",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          },
+          {
+            "id": "hud-cluster hud-run",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          },
+          {
+            "id": "floatingStats",
+            "rect": {
+              "x": 8,
+              "y": 60,
+              "width": 201,
+              "height": 36.390625,
+              "top": 60,
+              "right": 209,
+              "bottom": 96.390625,
+              "left": 8
+            }
+          },
+          {
+            "id": "bossHud",
+            "rect": {
+              "x": 10,
+              "y": 105,
+              "width": 370,
+              "height": 79.5,
+              "top": 105,
+              "right": 380,
+              "bottom": 184.5,
+              "left": 10
+            }
+          }
+        ],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 60.4722222222222,
+        "projection": {
+          "horizon": -16.88,
+          "deckBottom": 865.0999999999999,
+          "vanishingX": 195,
+          "vanishingRoadWidth": 125.35714285714286,
+          "vanishingBridgeWidth": 132.87857142857143,
+          "roadWidthRatio": 0.9,
+          "minProjectedStep": 10.461017395888234,
+          "maxProjectedStep": 72.82403669724772,
+          "projectedSpeedRatio": 6.961467889908265,
+          "cableAnchorError": 0,
+          "hangerAnchorError": 0,
+          "towerClearance": 4.755424528301887,
+          "towerHeightScaleError": 0,
+          "profile": "portrait",
+          "leftMaxDeviation": 2.842170943040401e-14,
+          "rightMaxDeviation": 5.684341886080802e-14,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.37650602409638556,
+              "roadScale": 0.37650602409638556,
+              "enemyScale": 0.37650602409638556,
+              "gateScale": 0.37650602409638556,
+              "shadowScale": 0.37650602409638556
+            },
+            {
+              "y": 0.24,
+              "scale": 0.4222972972972973,
+              "roadScale": 0.4222972972972973,
+              "enemyScale": 0.4222972972972973,
+              "gateScale": 0.4222972972972973,
+              "shadowScale": 0.4222972972972973
+            },
+            {
+              "y": 0.5,
+              "scale": 0.5263157894736842,
+              "roadScale": 0.5263157894736842,
+              "enemyScale": 0.5263157894736842,
+              "gateScale": 0.5263157894736842,
+              "shadowScale": 0.5263157894736842
+            },
+            {
+              "y": 0.76,
+              "scale": 0.6983240223463687,
+              "roadScale": 0.6983240223463687,
+              "enemyScale": 0.6983240223463687,
+              "gateScale": 0.6983240223463687,
+              "shadowScale": 0.6983240223463687
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 0,
+          "visibleEntityCount": 1,
+          "groundedEntityCount": 1,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": false,
+          "text": "FRENZY0.0s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    },
+    "portrait-chaos": {
+      "filename": "portrait-chaos.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 1,
+      "seed": 909,
+      "wave": 24,
+      "difficulty": "elite",
+      "phase": "boss",
+      "entityCounts": {
+        "squad": 60,
+        "enemies": 180,
+        "playerBullets": 996,
+        "enemyBullets": 0,
+        "particles": 80,
+        "telegraphs": 2
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 5.299999999968956
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [
+          {
+            "id": "hud-cluster hud-primary",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          },
+          {
+            "id": "hud-cluster hud-run",
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "width": 0,
+              "height": 0,
+              "top": 0,
+              "right": 0,
+              "bottom": 0,
+              "left": 0
+            }
+          },
+          {
+            "id": "floatingStats",
+            "rect": {
+              "x": 8,
+              "y": 60,
+              "width": 201,
+              "height": 36.390625,
+              "top": 60,
+              "right": 209,
+              "bottom": 96.390625,
+              "left": 8
+            }
+          },
+          {
+            "id": "bossHud",
+            "rect": {
+              "x": 10,
+              "y": 105,
+              "width": 370,
+              "height": 79.5,
+              "top": 105,
+              "right": 380,
+              "bottom": 184.5,
+              "left": 10
+            }
+          }
+        ],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 57.323529411764696,
+        "projection": {
+          "horizon": -16.88,
+          "deckBottom": 865.0999999999999,
+          "vanishingX": 195,
+          "vanishingRoadWidth": 125.35714285714286,
+          "vanishingBridgeWidth": 132.87857142857143,
+          "roadWidthRatio": 0.9,
+          "minProjectedStep": 10.461017395888234,
+          "maxProjectedStep": 72.82403669724772,
+          "projectedSpeedRatio": 6.961467889908265,
+          "cableAnchorError": 0,
+          "hangerAnchorError": 0,
+          "towerClearance": 4.755424528301887,
+          "towerHeightScaleError": 0,
+          "profile": "portrait",
+          "leftMaxDeviation": 2.842170943040401e-14,
+          "rightMaxDeviation": 5.684341886080802e-14,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.37650602409638556,
+              "roadScale": 0.37650602409638556,
+              "enemyScale": 0.37650602409638556,
+              "gateScale": 0.37650602409638556,
+              "shadowScale": 0.37650602409638556
+            },
+            {
+              "y": 0.24,
+              "scale": 0.4222972972972973,
+              "roadScale": 0.4222972972972973,
+              "enemyScale": 0.4222972972972973,
+              "gateScale": 0.4222972972972973,
+              "shadowScale": 0.4222972972972973
+            },
+            {
+              "y": 0.5,
+              "scale": 0.5263157894736842,
+              "roadScale": 0.5263157894736842,
+              "enemyScale": 0.5263157894736842,
+              "gateScale": 0.5263157894736842,
+              "shadowScale": 0.5263157894736842
+            },
+            {
+              "y": 0.76,
+              "scale": 0.6983240223463687,
+              "roadScale": 0.6983240223463687,
+              "enemyScale": 0.6983240223463687,
+              "gateScale": 0.6983240223463687,
+              "shadowScale": 0.6983240223463687
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 0,
+          "visibleEntityCount": 181,
+          "groundedEntityCount": 181,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": false,
+          "text": "FRENZY0.0s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    },
+    "portrait-gameover": {
+      "filename": "portrait-gameover.png",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "deviceScaleFactor": 1,
+      "seed": 708,
+      "wave": 11,
+      "difficulty": "veteran",
+      "phase": "game-over",
+      "entityCounts": {
+        "squad": 1,
+        "enemies": 0,
+        "playerBullets": 0,
+        "enemyBullets": 0,
+        "particles": 0,
+        "telegraphs": 0
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 1.0666666667287548
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 60.4722222222222,
+        "projection": {
+          "horizon": -16.88,
+          "deckBottom": 865.0999999999999,
+          "vanishingX": 195,
+          "vanishingRoadWidth": 125.35714285714286,
+          "vanishingBridgeWidth": 132.87857142857143,
+          "roadWidthRatio": 0.9,
+          "minProjectedStep": 10.461017395888234,
+          "maxProjectedStep": 72.82403669724772,
+          "projectedSpeedRatio": 6.961467889908265,
+          "cableAnchorError": 0,
+          "hangerAnchorError": 0,
+          "towerClearance": 4.755424528301887,
+          "towerHeightScaleError": 0,
+          "profile": "portrait",
+          "leftMaxDeviation": 2.842170943040401e-14,
+          "rightMaxDeviation": 5.684341886080802e-14,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.37650602409638556,
+              "roadScale": 0.37650602409638556,
+              "enemyScale": 0.37650602409638556,
+              "gateScale": 0.37650602409638556,
+              "shadowScale": 0.37650602409638556
+            },
+            {
+              "y": 0.24,
+              "scale": 0.4222972972972973,
+              "roadScale": 0.4222972972972973,
+              "enemyScale": 0.4222972972972973,
+              "gateScale": 0.4222972972972973,
+              "shadowScale": 0.4222972972972973
+            },
+            {
+              "y": 0.5,
+              "scale": 0.5263157894736842,
+              "roadScale": 0.5263157894736842,
+              "enemyScale": 0.5263157894736842,
+              "gateScale": 0.5263157894736842,
+              "shadowScale": 0.5263157894736842
+            },
+            {
+              "y": 0.76,
+              "scale": 0.6983240223463687,
+              "roadScale": 0.6983240223463687,
+              "enemyScale": 0.6983240223463687,
+              "gateScale": 0.6983240223463687,
+              "shadowScale": 0.6983240223463687
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 0,
+          "visibleEntityCount": 0,
+          "groundedEntityCount": 0,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": false,
+          "text": "FRENZY0.0s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    },
+    "landscape-home": {
+      "filename": "landscape-home.png",
+      "viewport": {
+        "width": 1365,
+        "height": 768
+      },
+      "deviceScaleFactor": 1,
+      "seed": 0,
+      "wave": 1,
+      "difficulty": "veteran",
+      "phase": "home",
+      "entityCounts": {
+        "squad": 14,
+        "enemies": 0,
+        "playerBullets": 0,
+        "enemyBullets": 0,
+        "particles": 0,
+        "telegraphs": 0
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 1
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 87.1111111111111,
+        "projection": {
+          "horizon": -122.88,
+          "deckBottom": 787.1999999999999,
+          "vanishingX": 682.5,
+          "vanishingRoadWidth": 163.8,
+          "vanishingBridgeWidth": 193.284,
+          "roadWidthRatio": 0.6,
+          "minProjectedStep": 7.584000000000003,
+          "maxProjectedStep": 151.68000000000006,
+          "projectedSpeedRatio": 20,
+          "cableAnchorError": 1.4210854715202004e-14,
+          "hangerAnchorError": 0,
+          "towerClearance": 20.515189393939465,
+          "towerHeightScaleError": 0,
+          "profile": "landscape",
+          "leftMaxDeviation": 1.1368683772161603e-13,
+          "rightMaxDeviation": 1.1368683772161603e-13,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.2136752136752137,
+              "roadScale": 0.21367521367521372,
+              "enemyScale": 0.2136752136752137,
+              "gateScale": 0.21367521367521372,
+              "shadowScale": 0.21367521367521372
+            },
+            {
+              "y": 0.24,
+              "scale": 0.24752475247524752,
+              "roadScale": 0.24752475247524755,
+              "enemyScale": 0.24752475247524752,
+              "gateScale": 0.24752475247524752,
+              "shadowScale": 0.24752475247524752
+            },
+            {
+              "y": 0.5,
+              "scale": 0.3333333333333333,
+              "roadScale": 0.3333333333333333,
+              "enemyScale": 0.3333333333333333,
+              "gateScale": 0.3333333333333333,
+              "shadowScale": 0.3333333333333333
+            },
+            {
+              "y": 0.76,
+              "scale": 0.5102040816326531,
+              "roadScale": 0.5102040816326531,
+              "enemyScale": 0.5102040816326531,
+              "gateScale": 0.5102040816326531,
+              "shadowScale": 0.5102040816326531
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 2.7755575615628914e-17,
+          "visibleEntityCount": 0,
+          "groundedEntityCount": 0,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": false,
+          "text": "FRENZY0.0s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    },
+    "landscape-horde": {
+      "filename": "landscape-horde.png",
+      "viewport": {
+        "width": 1365,
+        "height": 768
+      },
+      "deviceScaleFactor": 1,
+      "seed": 705,
+      "wave": 1,
+      "difficulty": "veteran",
+      "phase": "playing",
+      "entityCounts": {
+        "squad": 24,
+        "enemies": 36,
+        "playerBullets": 24,
+        "enemyBullets": 0,
+        "particles": 0,
+        "telegraphs": 0
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 1.3666666666977108
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [
+          {
+            "id": "hud-cluster hud-primary",
+            "rect": {
+              "x": 303.5,
+              "y": 11,
+              "width": 294,
+              "height": 54,
+              "top": 11,
+              "right": 597.5,
+              "bottom": 65,
+              "left": 303.5
+            }
+          },
+          {
+            "id": "hud-cluster hud-run",
+            "rect": {
+              "x": 753.5,
+              "y": 11,
+              "width": 308,
+              "height": 54,
+              "top": 11,
+              "right": 1061.5,
+              "bottom": 65,
+              "left": 753.5
+            }
+          },
+          {
+            "id": "floatingStats",
+            "rect": {
+              "x": 18,
+              "y": 12,
+              "width": 245,
+              "height": 40.796875,
+              "top": 12,
+              "right": 263,
+              "bottom": 52.796875,
+              "left": 18
+            }
+          }
+        ],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 87.1111111111111,
+        "projection": {
+          "horizon": -122.88,
+          "deckBottom": 787.1999999999999,
+          "vanishingX": 682.5,
+          "vanishingRoadWidth": 163.8,
+          "vanishingBridgeWidth": 193.284,
+          "roadWidthRatio": 0.6,
+          "minProjectedStep": 7.584000000000003,
+          "maxProjectedStep": 151.68000000000006,
+          "projectedSpeedRatio": 20,
+          "cableAnchorError": 1.4210854715202004e-14,
+          "hangerAnchorError": 0,
+          "towerClearance": 20.515189393939465,
+          "towerHeightScaleError": 0,
+          "profile": "landscape",
+          "leftMaxDeviation": 1.1368683772161603e-13,
+          "rightMaxDeviation": 1.1368683772161603e-13,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.2136752136752137,
+              "roadScale": 0.21367521367521372,
+              "enemyScale": 0.2136752136752137,
+              "gateScale": 0.21367521367521372,
+              "shadowScale": 0.21367521367521372
+            },
+            {
+              "y": 0.24,
+              "scale": 0.24752475247524752,
+              "roadScale": 0.24752475247524755,
+              "enemyScale": 0.24752475247524752,
+              "gateScale": 0.24752475247524752,
+              "shadowScale": 0.24752475247524752
+            },
+            {
+              "y": 0.5,
+              "scale": 0.3333333333333333,
+              "roadScale": 0.3333333333333333,
+              "enemyScale": 0.3333333333333333,
+              "gateScale": 0.3333333333333333,
+              "shadowScale": 0.3333333333333333
+            },
+            {
+              "y": 0.76,
+              "scale": 0.5102040816326531,
+              "roadScale": 0.5102040816326531,
+              "enemyScale": 0.5102040816326531,
+              "gateScale": 0.5102040816326531,
+              "shadowScale": 0.5102040816326531
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 2.7755575615628914e-17,
+          "visibleEntityCount": 36,
+          "groundedEntityCount": 36,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": false,
+          "text": "FRENZY0.0s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    },
+    "landscape-gate": {
+      "filename": "landscape-gate.png",
+      "viewport": {
+        "width": 1365,
+        "height": 768
+      },
+      "deviceScaleFactor": 1,
+      "seed": 704,
+      "wave": 1,
+      "difficulty": "veteran",
+      "phase": "playing",
+      "entityCounts": {
+        "squad": 20,
+        "enemies": 18,
+        "playerBullets": 0,
+        "enemyBullets": 0,
+        "particles": 0,
+        "telegraphs": 0
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 2.3666666666977108
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [
+          {
+            "id": "hud-cluster hud-primary",
+            "rect": {
+              "x": 303.5,
+              "y": 11,
+              "width": 294,
+              "height": 54,
+              "top": 11,
+              "right": 597.5,
+              "bottom": 65,
+              "left": 303.5
+            }
+          },
+          {
+            "id": "hud-cluster hud-run",
+            "rect": {
+              "x": 753.5,
+              "y": 11,
+              "width": 308,
+              "height": 54,
+              "top": 11,
+              "right": 1061.5,
+              "bottom": 65,
+              "left": 753.5
+            }
+          },
+          {
+            "id": "floatingStats",
+            "rect": {
+              "x": 18,
+              "y": 12,
+              "width": 245,
+              "height": 40.796875,
+              "top": 12,
+              "right": 263,
+              "bottom": 52.796875,
+              "left": 18
+            }
+          }
+        ],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 87.1111111111111,
+        "projection": {
+          "horizon": -122.88,
+          "deckBottom": 787.1999999999999,
+          "vanishingX": 682.5,
+          "vanishingRoadWidth": 163.8,
+          "vanishingBridgeWidth": 193.284,
+          "roadWidthRatio": 0.6,
+          "minProjectedStep": 7.584000000000003,
+          "maxProjectedStep": 151.68000000000006,
+          "projectedSpeedRatio": 20,
+          "cableAnchorError": 1.4210854715202004e-14,
+          "hangerAnchorError": 0,
+          "towerClearance": 20.515189393939465,
+          "towerHeightScaleError": 0,
+          "profile": "landscape",
+          "leftMaxDeviation": 1.1368683772161603e-13,
+          "rightMaxDeviation": 1.1368683772161603e-13,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.2136752136752137,
+              "roadScale": 0.21367521367521372,
+              "enemyScale": 0.2136752136752137,
+              "gateScale": 0.21367521367521372,
+              "shadowScale": 0.21367521367521372
+            },
+            {
+              "y": 0.24,
+              "scale": 0.24752475247524752,
+              "roadScale": 0.24752475247524755,
+              "enemyScale": 0.24752475247524752,
+              "gateScale": 0.24752475247524752,
+              "shadowScale": 0.24752475247524752
+            },
+            {
+              "y": 0.5,
+              "scale": 0.3333333333333333,
+              "roadScale": 0.3333333333333333,
+              "enemyScale": 0.3333333333333333,
+              "gateScale": 0.3333333333333333,
+              "shadowScale": 0.3333333333333333
+            },
+            {
+              "y": 0.76,
+              "scale": 0.5102040816326531,
+              "roadScale": 0.5102040816326531,
+              "enemyScale": 0.5102040816326531,
+              "gateScale": 0.5102040816326531,
+              "shadowScale": 0.5102040816326531
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 2.7755575615628914e-17,
+          "visibleEntityCount": 17,
+          "groundedEntityCount": 17,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": false,
+          "text": "FRENZY0.0s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    },
+    "landscape-dense": {
+      "filename": "landscape-dense.png",
+      "viewport": {
+        "width": 1365,
+        "height": 768
+      },
+      "deviceScaleFactor": 1,
+      "seed": 705,
+      "wave": 12,
+      "difficulty": "veteran",
+      "phase": "playing",
+      "entityCounts": {
+        "squad": 48,
+        "enemies": 96,
+        "playerBullets": 48,
+        "enemyBullets": 0,
+        "particles": 0,
+        "telegraphs": 0
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 1.5333333333643775
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [
+          {
+            "id": "hud-cluster hud-primary",
+            "rect": {
+              "x": 303.5,
+              "y": 11,
+              "width": 294,
+              "height": 54,
+              "top": 11,
+              "right": 597.5,
+              "bottom": 65,
+              "left": 303.5
+            }
+          },
+          {
+            "id": "hud-cluster hud-run",
+            "rect": {
+              "x": 753.5,
+              "y": 11,
+              "width": 308,
+              "height": 54,
+              "top": 11,
+              "right": 1061.5,
+              "bottom": 65,
+              "left": 753.5
+            }
+          },
+          {
+            "id": "floatingStats",
+            "rect": {
+              "x": 18,
+              "y": 12,
+              "width": 245,
+              "height": 40.796875,
+              "top": 12,
+              "right": 263,
+              "bottom": 52.796875,
+              "left": 18
+            }
+          }
+        ],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 87.1111111111111,
+        "projection": {
+          "horizon": -122.88,
+          "deckBottom": 787.1999999999999,
+          "vanishingX": 682.5,
+          "vanishingRoadWidth": 163.8,
+          "vanishingBridgeWidth": 193.284,
+          "roadWidthRatio": 0.6,
+          "minProjectedStep": 7.584000000000003,
+          "maxProjectedStep": 151.68000000000006,
+          "projectedSpeedRatio": 20,
+          "cableAnchorError": 1.4210854715202004e-14,
+          "hangerAnchorError": 0,
+          "towerClearance": 20.515189393939465,
+          "towerHeightScaleError": 0,
+          "profile": "landscape",
+          "leftMaxDeviation": 1.1368683772161603e-13,
+          "rightMaxDeviation": 1.1368683772161603e-13,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.2136752136752137,
+              "roadScale": 0.21367521367521372,
+              "enemyScale": 0.2136752136752137,
+              "gateScale": 0.21367521367521372,
+              "shadowScale": 0.21367521367521372
+            },
+            {
+              "y": 0.24,
+              "scale": 0.24752475247524752,
+              "roadScale": 0.24752475247524755,
+              "enemyScale": 0.24752475247524752,
+              "gateScale": 0.24752475247524752,
+              "shadowScale": 0.24752475247524752
+            },
+            {
+              "y": 0.5,
+              "scale": 0.3333333333333333,
+              "roadScale": 0.3333333333333333,
+              "enemyScale": 0.3333333333333333,
+              "gateScale": 0.3333333333333333,
+              "shadowScale": 0.3333333333333333
+            },
+            {
+              "y": 0.76,
+              "scale": 0.5102040816326531,
+              "roadScale": 0.5102040816326531,
+              "enemyScale": 0.5102040816326531,
+              "gateScale": 0.5102040816326531,
+              "shadowScale": 0.5102040816326531
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 2.7755575615628914e-17,
+          "visibleEntityCount": 32,
+          "groundedEntityCount": 32,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": false,
+          "text": "FRENZY0.0s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    },
+    "landscape-frenzy": {
+      "filename": "landscape-frenzy.png",
+      "viewport": {
+        "width": 1365,
+        "height": 768
+      },
+      "deviceScaleFactor": 1,
+      "seed": 706,
+      "wave": 1,
+      "difficulty": "veteran",
+      "phase": "playing",
+      "entityCounts": {
+        "squad": 24,
+        "enemies": 36,
+        "playerBullets": 72,
+        "enemyBullets": 0,
+        "particles": 0,
+        "telegraphs": 0
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 1.533333333209157
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [
+          {
+            "id": "hud-cluster hud-primary",
+            "rect": {
+              "x": 303.5,
+              "y": 11,
+              "width": 294,
+              "height": 54,
+              "top": 11,
+              "right": 597.5,
+              "bottom": 65,
+              "left": 303.5
+            }
+          },
+          {
+            "id": "hud-cluster hud-run",
+            "rect": {
+              "x": 753.5,
+              "y": 11,
+              "width": 308,
+              "height": 54,
+              "top": 11,
+              "right": 1061.5,
+              "bottom": 65,
+              "left": 753.5
+            }
+          },
+          {
+            "id": "floatingStats",
+            "rect": {
+              "x": 18,
+              "y": 12,
+              "width": 245,
+              "height": 40.796875,
+              "top": 12,
+              "right": 263,
+              "bottom": 52.796875,
+              "left": 18
+            }
+          },
+          {
+            "id": "frenzyBadge",
+            "rect": {
+              "x": 18,
+              "y": 718,
+              "width": 101.875,
+              "height": 38,
+              "top": 718,
+              "right": 119.875,
+              "bottom": 756,
+              "left": 18
+            }
+          }
+        ],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 70.55555555555557,
+        "projection": {
+          "horizon": -122.88,
+          "deckBottom": 787.1999999999999,
+          "vanishingX": 682.5,
+          "vanishingRoadWidth": 163.8,
+          "vanishingBridgeWidth": 193.284,
+          "roadWidthRatio": 0.6,
+          "minProjectedStep": 7.584000000000003,
+          "maxProjectedStep": 151.68000000000006,
+          "projectedSpeedRatio": 20,
+          "cableAnchorError": 1.4210854715202004e-14,
+          "hangerAnchorError": 0,
+          "towerClearance": 20.515189393939465,
+          "towerHeightScaleError": 0,
+          "profile": "landscape",
+          "leftMaxDeviation": 1.1368683772161603e-13,
+          "rightMaxDeviation": 1.1368683772161603e-13,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.2136752136752137,
+              "roadScale": 0.21367521367521372,
+              "enemyScale": 0.2136752136752137,
+              "gateScale": 0.21367521367521372,
+              "shadowScale": 0.21367521367521372
+            },
+            {
+              "y": 0.24,
+              "scale": 0.24752475247524752,
+              "roadScale": 0.24752475247524755,
+              "enemyScale": 0.24752475247524752,
+              "gateScale": 0.24752475247524752,
+              "shadowScale": 0.24752475247524752
+            },
+            {
+              "y": 0.5,
+              "scale": 0.3333333333333333,
+              "roadScale": 0.3333333333333333,
+              "enemyScale": 0.3333333333333333,
+              "gateScale": 0.3333333333333333,
+              "shadowScale": 0.3333333333333333
+            },
+            {
+              "y": 0.76,
+              "scale": 0.5102040816326531,
+              "roadScale": 0.5102040816326531,
+              "enemyScale": 0.5102040816326531,
+              "gateScale": 0.5102040816326531,
+              "shadowScale": 0.5102040816326531
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 2.7755575615628914e-17,
+          "visibleEntityCount": 36,
+          "groundedEntityCount": 36,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": true,
+          "text": "FRENZY6.4s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    },
+    "landscape-shop": {
+      "filename": "landscape-shop.png",
+      "viewport": {
+        "width": 1365,
+        "height": 768
+      },
+      "deviceScaleFactor": 1,
+      "seed": 704,
+      "wave": 7,
+      "difficulty": "veteran",
+      "phase": "paused",
+      "entityCounts": {
+        "squad": 37,
+        "enemies": 0,
+        "playerBullets": 0,
+        "enemyBullets": 0,
+        "particles": 0,
+        "telegraphs": 0
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 2.066666666728755
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [
+          {
+            "id": "hud-cluster hud-primary",
+            "rect": {
+              "x": 303.5,
+              "y": 11,
+              "width": 294,
+              "height": 54,
+              "top": 11,
+              "right": 597.5,
+              "bottom": 65,
+              "left": 303.5
+            }
+          },
+          {
+            "id": "hud-cluster hud-run",
+            "rect": {
+              "x": 753.5,
+              "y": 11,
+              "width": 308,
+              "height": 54,
+              "top": 11,
+              "right": 1061.5,
+              "bottom": 65,
+              "left": 753.5
+            }
+          },
+          {
+            "id": "floatingStats",
+            "rect": {
+              "x": 18,
+              "y": 12,
+              "width": 245,
+              "height": 40.796875,
+              "top": 12,
+              "right": 263,
+              "bottom": 52.796875,
+              "left": 18
+            }
+          }
+        ],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 87.1111111111111,
+        "projection": {
+          "horizon": -122.88,
+          "deckBottom": 787.1999999999999,
+          "vanishingX": 682.5,
+          "vanishingRoadWidth": 163.8,
+          "vanishingBridgeWidth": 193.284,
+          "roadWidthRatio": 0.6,
+          "minProjectedStep": 7.584000000000003,
+          "maxProjectedStep": 151.68000000000006,
+          "projectedSpeedRatio": 20,
+          "cableAnchorError": 1.4210854715202004e-14,
+          "hangerAnchorError": 0,
+          "towerClearance": 20.515189393939465,
+          "towerHeightScaleError": 0,
+          "profile": "landscape",
+          "leftMaxDeviation": 1.1368683772161603e-13,
+          "rightMaxDeviation": 1.1368683772161603e-13,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.2136752136752137,
+              "roadScale": 0.21367521367521372,
+              "enemyScale": 0.2136752136752137,
+              "gateScale": 0.21367521367521372,
+              "shadowScale": 0.21367521367521372
+            },
+            {
+              "y": 0.24,
+              "scale": 0.24752475247524752,
+              "roadScale": 0.24752475247524755,
+              "enemyScale": 0.24752475247524752,
+              "gateScale": 0.24752475247524752,
+              "shadowScale": 0.24752475247524752
+            },
+            {
+              "y": 0.5,
+              "scale": 0.3333333333333333,
+              "roadScale": 0.3333333333333333,
+              "enemyScale": 0.3333333333333333,
+              "gateScale": 0.3333333333333333,
+              "shadowScale": 0.3333333333333333
+            },
+            {
+              "y": 0.76,
+              "scale": 0.5102040816326531,
+              "roadScale": 0.5102040816326531,
+              "enemyScale": 0.5102040816326531,
+              "gateScale": 0.5102040816326531,
+              "shadowScale": 0.5102040816326531
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 2.7755575615628914e-17,
+          "visibleEntityCount": 0,
+          "groundedEntityCount": 0,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": false,
+          "text": "FRENZY0.0s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    },
+    "landscape-reward": {
+      "filename": "landscape-reward.png",
+      "viewport": {
+        "width": 1365,
+        "height": 768
+      },
+      "deviceScaleFactor": 1,
+      "seed": 706,
+      "wave": 5,
+      "difficulty": "veteran",
+      "phase": "armory",
+      "entityCounts": {
+        "squad": 14,
+        "enemies": 0,
+        "playerBullets": 0,
+        "enemyBullets": 0,
+        "particles": 0,
+        "telegraphs": 0
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 1
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 87.1111111111111,
+        "projection": {
+          "horizon": -122.88,
+          "deckBottom": 787.1999999999999,
+          "vanishingX": 682.5,
+          "vanishingRoadWidth": 163.8,
+          "vanishingBridgeWidth": 193.284,
+          "roadWidthRatio": 0.6,
+          "minProjectedStep": 7.584000000000003,
+          "maxProjectedStep": 151.68000000000006,
+          "projectedSpeedRatio": 20,
+          "cableAnchorError": 1.4210854715202004e-14,
+          "hangerAnchorError": 0,
+          "towerClearance": 20.515189393939465,
+          "towerHeightScaleError": 0,
+          "profile": "landscape",
+          "leftMaxDeviation": 1.1368683772161603e-13,
+          "rightMaxDeviation": 1.1368683772161603e-13,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.2136752136752137,
+              "roadScale": 0.21367521367521372,
+              "enemyScale": 0.2136752136752137,
+              "gateScale": 0.21367521367521372,
+              "shadowScale": 0.21367521367521372
+            },
+            {
+              "y": 0.24,
+              "scale": 0.24752475247524752,
+              "roadScale": 0.24752475247524755,
+              "enemyScale": 0.24752475247524752,
+              "gateScale": 0.24752475247524752,
+              "shadowScale": 0.24752475247524752
+            },
+            {
+              "y": 0.5,
+              "scale": 0.3333333333333333,
+              "roadScale": 0.3333333333333333,
+              "enemyScale": 0.3333333333333333,
+              "gateScale": 0.3333333333333333,
+              "shadowScale": 0.3333333333333333
+            },
+            {
+              "y": 0.76,
+              "scale": 0.5102040816326531,
+              "roadScale": 0.5102040816326531,
+              "enemyScale": 0.5102040816326531,
+              "gateScale": 0.5102040816326531,
+              "shadowScale": 0.5102040816326531
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 2.7755575615628914e-17,
+          "visibleEntityCount": 0,
+          "groundedEntityCount": 0,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": false,
+          "text": "FRENZY0.0s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    },
+    "landscape-revive": {
+      "filename": "landscape-revive.png",
+      "viewport": {
+        "width": 1365,
+        "height": 768
+      },
+      "deviceScaleFactor": 1,
+      "seed": 706,
+      "wave": 9,
+      "difficulty": "veteran",
+      "phase": "recovery",
+      "entityCounts": {
+        "squad": 13,
+        "enemies": 0,
+        "playerBullets": 0,
+        "enemyBullets": 0,
+        "particles": 9,
+        "telegraphs": 0
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 0.9666666666356226
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [
+          {
+            "id": "hud-cluster hud-primary",
+            "rect": {
+              "x": 303.5,
+              "y": 11,
+              "width": 294,
+              "height": 54,
+              "top": 11,
+              "right": 597.5,
+              "bottom": 65,
+              "left": 303.5
+            }
+          },
+          {
+            "id": "hud-cluster hud-run",
+            "rect": {
+              "x": 753.5,
+              "y": 11,
+              "width": 308,
+              "height": 54,
+              "top": 11,
+              "right": 1061.5,
+              "bottom": 65,
+              "left": 753.5
+            }
+          },
+          {
+            "id": "floatingStats",
+            "rect": {
+              "x": 18,
+              "y": 12,
+              "width": 245,
+              "height": 40.796875,
+              "top": 12,
+              "right": 263,
+              "bottom": 52.796875,
+              "left": 18
+            }
+          }
+        ],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 87.1111111111111,
+        "projection": {
+          "horizon": -122.88,
+          "deckBottom": 787.1999999999999,
+          "vanishingX": 682.5,
+          "vanishingRoadWidth": 163.8,
+          "vanishingBridgeWidth": 193.284,
+          "roadWidthRatio": 0.6,
+          "minProjectedStep": 7.584000000000003,
+          "maxProjectedStep": 151.68000000000006,
+          "projectedSpeedRatio": 20,
+          "cableAnchorError": 1.4210854715202004e-14,
+          "hangerAnchorError": 0,
+          "towerClearance": 20.515189393939465,
+          "towerHeightScaleError": 0,
+          "profile": "landscape",
+          "leftMaxDeviation": 1.1368683772161603e-13,
+          "rightMaxDeviation": 1.1368683772161603e-13,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.2136752136752137,
+              "roadScale": 0.21367521367521372,
+              "enemyScale": 0.2136752136752137,
+              "gateScale": 0.21367521367521372,
+              "shadowScale": 0.21367521367521372
+            },
+            {
+              "y": 0.24,
+              "scale": 0.24752475247524752,
+              "roadScale": 0.24752475247524755,
+              "enemyScale": 0.24752475247524752,
+              "gateScale": 0.24752475247524752,
+              "shadowScale": 0.24752475247524752
+            },
+            {
+              "y": 0.5,
+              "scale": 0.3333333333333333,
+              "roadScale": 0.3333333333333333,
+              "enemyScale": 0.3333333333333333,
+              "gateScale": 0.3333333333333333,
+              "shadowScale": 0.3333333333333333
+            },
+            {
+              "y": 0.76,
+              "scale": 0.5102040816326531,
+              "roadScale": 0.5102040816326531,
+              "enemyScale": 0.5102040816326531,
+              "gateScale": 0.5102040816326531,
+              "shadowScale": 0.5102040816326531
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 2.7755575615628914e-17,
+          "visibleEntityCount": 0,
+          "groundedEntityCount": 0,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": false,
+          "text": "FRENZY0.0s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    },
+    "landscape-boss-phase-1": {
+      "filename": "landscape-boss-p1.png",
+      "viewport": {
+        "width": 1365,
+        "height": 768
+      },
+      "deviceScaleFactor": 1,
+      "seed": 712,
+      "wave": 8,
+      "difficulty": "veteran",
+      "phase": "boss",
+      "entityCounts": {
+        "squad": 36,
+        "enemies": 0,
+        "playerBullets": 36,
+        "enemyBullets": 0,
+        "particles": 0,
+        "telegraphs": 0
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 1.200000000031044
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [
+          {
+            "id": "hud-cluster hud-primary",
+            "rect": {
+              "x": 303.5,
+              "y": 11,
+              "width": 294,
+              "height": 54,
+              "top": 11,
+              "right": 597.5,
+              "bottom": 65,
+              "left": 303.5
+            }
+          },
+          {
+            "id": "hud-cluster hud-run",
+            "rect": {
+              "x": 753.5,
+              "y": 11,
+              "width": 308,
+              "height": 54,
+              "top": 11,
+              "right": 1061.5,
+              "bottom": 65,
+              "left": 753.5
+            }
+          },
+          {
+            "id": "floatingStats",
+            "rect": {
+              "x": 18,
+              "y": 12,
+              "width": 245,
+              "height": 40.796875,
+              "top": 12,
+              "right": 263,
+              "bottom": 52.796875,
+              "left": 18
+            }
+          },
+          {
+            "id": "bossHud",
+            "rect": {
+              "x": 18,
+              "y": 76,
+              "width": 280,
+              "height": 95,
+              "top": 76,
+              "right": 298,
+              "bottom": 171,
+              "left": 18
+            }
+          }
+        ],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 87.1111111111111,
+        "projection": {
+          "horizon": -122.88,
+          "deckBottom": 787.1999999999999,
+          "vanishingX": 682.5,
+          "vanishingRoadWidth": 163.8,
+          "vanishingBridgeWidth": 193.284,
+          "roadWidthRatio": 0.6,
+          "minProjectedStep": 7.584000000000003,
+          "maxProjectedStep": 151.68000000000006,
+          "projectedSpeedRatio": 20,
+          "cableAnchorError": 1.4210854715202004e-14,
+          "hangerAnchorError": 0,
+          "towerClearance": 20.515189393939465,
+          "towerHeightScaleError": 0,
+          "profile": "landscape",
+          "leftMaxDeviation": 1.1368683772161603e-13,
+          "rightMaxDeviation": 1.1368683772161603e-13,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.2136752136752137,
+              "roadScale": 0.21367521367521372,
+              "enemyScale": 0.2136752136752137,
+              "gateScale": 0.21367521367521372,
+              "shadowScale": 0.21367521367521372
+            },
+            {
+              "y": 0.24,
+              "scale": 0.24752475247524752,
+              "roadScale": 0.24752475247524755,
+              "enemyScale": 0.24752475247524752,
+              "gateScale": 0.24752475247524752,
+              "shadowScale": 0.24752475247524752
+            },
+            {
+              "y": 0.5,
+              "scale": 0.3333333333333333,
+              "roadScale": 0.3333333333333333,
+              "enemyScale": 0.3333333333333333,
+              "gateScale": 0.3333333333333333,
+              "shadowScale": 0.3333333333333333
+            },
+            {
+              "y": 0.76,
+              "scale": 0.5102040816326531,
+              "roadScale": 0.5102040816326531,
+              "enemyScale": 0.5102040816326531,
+              "gateScale": 0.5102040816326531,
+              "shadowScale": 0.5102040816326531
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 2.7755575615628914e-17,
+          "visibleEntityCount": 1,
+          "groundedEntityCount": 1,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": false,
+          "text": "FRENZY0.0s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    },
+    "landscape-boss-phase-3": {
+      "filename": "landscape-boss-p3.png",
+      "viewport": {
+        "width": 1365,
+        "height": 768
+      },
+      "deviceScaleFactor": 1,
+      "seed": 712,
+      "wave": 15,
+      "difficulty": "veteran",
+      "phase": "boss",
+      "entityCounts": {
+        "squad": 42,
+        "enemies": 0,
+        "playerBullets": 42,
+        "enemyBullets": 0,
+        "particles": 24,
+        "telegraphs": 1
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 1.733333333240201
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [
+          {
+            "id": "hud-cluster hud-primary",
+            "rect": {
+              "x": 303.5,
+              "y": 11,
+              "width": 294,
+              "height": 54,
+              "top": 11,
+              "right": 597.5,
+              "bottom": 65,
+              "left": 303.5
+            }
+          },
+          {
+            "id": "hud-cluster hud-run",
+            "rect": {
+              "x": 753.5,
+              "y": 11,
+              "width": 308,
+              "height": 54,
+              "top": 11,
+              "right": 1061.5,
+              "bottom": 65,
+              "left": 753.5
+            }
+          },
+          {
+            "id": "floatingStats",
+            "rect": {
+              "x": 18,
+              "y": 12,
+              "width": 245,
+              "height": 40.796875,
+              "top": 12,
+              "right": 263,
+              "bottom": 52.796875,
+              "left": 18
+            }
+          },
+          {
+            "id": "bossHud",
+            "rect": {
+              "x": 18,
+              "y": 76,
+              "width": 280,
+              "height": 95,
+              "top": 76,
+              "right": 298,
+              "bottom": 171,
+              "left": 18
+            }
+          }
+        ],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 87.1111111111111,
+        "projection": {
+          "horizon": -122.88,
+          "deckBottom": 787.1999999999999,
+          "vanishingX": 682.5,
+          "vanishingRoadWidth": 163.8,
+          "vanishingBridgeWidth": 193.284,
+          "roadWidthRatio": 0.6,
+          "minProjectedStep": 7.584000000000003,
+          "maxProjectedStep": 151.68000000000006,
+          "projectedSpeedRatio": 20,
+          "cableAnchorError": 1.4210854715202004e-14,
+          "hangerAnchorError": 0,
+          "towerClearance": 20.515189393939465,
+          "towerHeightScaleError": 0,
+          "profile": "landscape",
+          "leftMaxDeviation": 1.1368683772161603e-13,
+          "rightMaxDeviation": 1.1368683772161603e-13,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.2136752136752137,
+              "roadScale": 0.21367521367521372,
+              "enemyScale": 0.2136752136752137,
+              "gateScale": 0.21367521367521372,
+              "shadowScale": 0.21367521367521372
+            },
+            {
+              "y": 0.24,
+              "scale": 0.24752475247524752,
+              "roadScale": 0.24752475247524755,
+              "enemyScale": 0.24752475247524752,
+              "gateScale": 0.24752475247524752,
+              "shadowScale": 0.24752475247524752
+            },
+            {
+              "y": 0.5,
+              "scale": 0.3333333333333333,
+              "roadScale": 0.3333333333333333,
+              "enemyScale": 0.3333333333333333,
+              "gateScale": 0.3333333333333333,
+              "shadowScale": 0.3333333333333333
+            },
+            {
+              "y": 0.76,
+              "scale": 0.5102040816326531,
+              "roadScale": 0.5102040816326531,
+              "enemyScale": 0.5102040816326531,
+              "gateScale": 0.5102040816326531,
+              "shadowScale": 0.5102040816326531
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 2.7755575615628914e-17,
+          "visibleEntityCount": 1,
+          "groundedEntityCount": 1,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": false,
+          "text": "FRENZY0.0s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    },
+    "landscape-chaos": {
+      "filename": "landscape-chaos.png",
+      "viewport": {
+        "width": 1365,
+        "height": 768
+      },
+      "deviceScaleFactor": 1,
+      "seed": 909,
+      "wave": 24,
+      "difficulty": "elite",
+      "phase": "boss",
+      "entityCounts": {
+        "squad": 60,
+        "enemies": 180,
+        "playerBullets": 996,
+        "enemyBullets": 0,
+        "particles": 80,
+        "telegraphs": 2
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 2.7333333333954215
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [
+          {
+            "id": "hud-cluster hud-primary",
+            "rect": {
+              "x": 303.5,
+              "y": 11,
+              "width": 294,
+              "height": 54,
+              "top": 11,
+              "right": 597.5,
+              "bottom": 65,
+              "left": 303.5
+            }
+          },
+          {
+            "id": "hud-cluster hud-run",
+            "rect": {
+              "x": 753.5,
+              "y": 11,
+              "width": 308,
+              "height": 54,
+              "top": 11,
+              "right": 1061.5,
+              "bottom": 65,
+              "left": 753.5
+            }
+          },
+          {
+            "id": "floatingStats",
+            "rect": {
+              "x": 18,
+              "y": 12,
+              "width": 245,
+              "height": 40.796875,
+              "top": 12,
+              "right": 263,
+              "bottom": 52.796875,
+              "left": 18
+            }
+          },
+          {
+            "id": "bossHud",
+            "rect": {
+              "x": 18,
+              "y": 76,
+              "width": 280,
+              "height": 81.5,
+              "top": 76,
+              "right": 298,
+              "bottom": 157.5,
+              "left": 18
+            }
+          }
+        ],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 88.17647058823529,
+        "projection": {
+          "horizon": -122.88,
+          "deckBottom": 787.1999999999999,
+          "vanishingX": 682.5,
+          "vanishingRoadWidth": 163.8,
+          "vanishingBridgeWidth": 193.284,
+          "roadWidthRatio": 0.6,
+          "minProjectedStep": 7.584000000000003,
+          "maxProjectedStep": 151.68000000000006,
+          "projectedSpeedRatio": 20,
+          "cableAnchorError": 1.4210854715202004e-14,
+          "hangerAnchorError": 0,
+          "towerClearance": 20.515189393939465,
+          "towerHeightScaleError": 0,
+          "profile": "landscape",
+          "leftMaxDeviation": 1.1368683772161603e-13,
+          "rightMaxDeviation": 1.1368683772161603e-13,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.2136752136752137,
+              "roadScale": 0.21367521367521372,
+              "enemyScale": 0.2136752136752137,
+              "gateScale": 0.21367521367521372,
+              "shadowScale": 0.21367521367521372
+            },
+            {
+              "y": 0.24,
+              "scale": 0.24752475247524752,
+              "roadScale": 0.24752475247524755,
+              "enemyScale": 0.24752475247524752,
+              "gateScale": 0.24752475247524752,
+              "shadowScale": 0.24752475247524752
+            },
+            {
+              "y": 0.5,
+              "scale": 0.3333333333333333,
+              "roadScale": 0.3333333333333333,
+              "enemyScale": 0.3333333333333333,
+              "gateScale": 0.3333333333333333,
+              "shadowScale": 0.3333333333333333
+            },
+            {
+              "y": 0.76,
+              "scale": 0.5102040816326531,
+              "roadScale": 0.5102040816326531,
+              "enemyScale": 0.5102040816326531,
+              "gateScale": 0.5102040816326531,
+              "shadowScale": 0.5102040816326531
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 2.7755575615628914e-17,
+          "visibleEntityCount": 181,
+          "groundedEntityCount": 181,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": false,
+          "text": "FRENZY0.0s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    },
+    "landscape-gameover": {
+      "filename": "landscape-gameover.png",
+      "viewport": {
+        "width": 1365,
+        "height": 768
+      },
+      "deviceScaleFactor": 1,
+      "seed": 708,
+      "wave": 11,
+      "difficulty": "veteran",
+      "phase": "game-over",
+      "entityCounts": {
+        "squad": 1,
+        "enemies": 0,
+        "playerBullets": 0,
+        "enemyBullets": 0,
+        "particles": 0,
+        "telegraphs": 0
+      },
+      "frameTimeSummary": {
+        "synchronousDrawMeanMs": 1.7666666666045785
+      },
+      "runtimeAssetCount": 53,
+      "audit": {
+        "visibleBoxes": [],
+        "overlaps": [],
+        "safeArea": true,
+        "maxWaterJump": 87.1111111111111,
+        "projection": {
+          "horizon": -122.88,
+          "deckBottom": 787.1999999999999,
+          "vanishingX": 682.5,
+          "vanishingRoadWidth": 163.8,
+          "vanishingBridgeWidth": 193.284,
+          "roadWidthRatio": 0.6,
+          "minProjectedStep": 7.584000000000003,
+          "maxProjectedStep": 151.68000000000006,
+          "projectedSpeedRatio": 20,
+          "cableAnchorError": 1.4210854715202004e-14,
+          "hangerAnchorError": 0,
+          "towerClearance": 20.515189393939465,
+          "towerHeightScaleError": 0,
+          "profile": "landscape",
+          "leftMaxDeviation": 1.1368683772161603e-13,
+          "rightMaxDeviation": 1.1368683772161603e-13,
+          "sharedScaleSamples": [
+            {
+              "y": 0.08,
+              "scale": 0.2136752136752137,
+              "roadScale": 0.21367521367521372,
+              "enemyScale": 0.2136752136752137,
+              "gateScale": 0.21367521367521372,
+              "shadowScale": 0.21367521367521372
+            },
+            {
+              "y": 0.24,
+              "scale": 0.24752475247524752,
+              "roadScale": 0.24752475247524755,
+              "enemyScale": 0.24752475247524752,
+              "gateScale": 0.24752475247524752,
+              "shadowScale": 0.24752475247524752
+            },
+            {
+              "y": 0.5,
+              "scale": 0.3333333333333333,
+              "roadScale": 0.3333333333333333,
+              "enemyScale": 0.3333333333333333,
+              "gateScale": 0.3333333333333333,
+              "shadowScale": 0.3333333333333333
+            },
+            {
+              "y": 0.76,
+              "scale": 0.5102040816326531,
+              "roadScale": 0.5102040816326531,
+              "enemyScale": 0.5102040816326531,
+              "gateScale": 0.5102040816326531,
+              "shadowScale": 0.5102040816326531
+            },
+            {
+              "y": 1,
+              "scale": 1,
+              "roadScale": 1,
+              "enemyScale": 1,
+              "gateScale": 1,
+              "shadowScale": 1
+            }
+          ],
+          "sharedScaleError": 2.7755575615628914e-17,
+          "visibleEntityCount": 0,
+          "groundedEntityCount": 0,
+          "entityGroundingError": 0
+        },
+        "waterMask": {
+          "maxDeckAlpha": 0,
+          "minWaterAlpha": 255
+        },
+        "frenzy": {
+          "centerAlpha": 0,
+          "borderAlpha": 131,
+          "cornerAlpha": 214
+        },
+        "frenzyBadge": {
+          "visible": false,
+          "text": "FRENZY0.0s"
+        },
+        "removedPresentation": {
+          "enemyPanelAbsent": true,
+          "safeWordingAbsent": true
+        }
+      }
+    }
+  },
+  "runtimeRequests": [
+    "/",
+    "/assets/blastline/branding/logo-primary.webp",
+    "/assets/blastline/characters/boss.webp",
+    "/assets/blastline/characters/enemy-elite-1.webp",
+    "/assets/blastline/characters/enemy-elite-2.webp",
+    "/assets/blastline/characters/enemy-elite-3.webp",
+    "/assets/blastline/characters/enemy-elite-4.webp",
+    "/assets/blastline/characters/enemy-grunt-1.webp",
+    "/assets/blastline/characters/enemy-grunt-2.webp",
+    "/assets/blastline/characters/enemy-grunt-3.webp",
+    "/assets/blastline/characters/enemy-grunt-4.webp",
+    "/assets/blastline/characters/enemy-special-1.webp",
+    "/assets/blastline/characters/enemy-special-2.webp",
+    "/assets/blastline/characters/enemy-special-3.webp",
+    "/assets/blastline/characters/enemy-special-4.webp",
+    "/assets/blastline/characters/home-hero.webp",
+    "/assets/blastline/characters/player-run-1.webp",
+    "/assets/blastline/characters/player-run-2.webp",
+    "/assets/blastline/characters/player-run-3.webp",
+    "/assets/blastline/characters/player-run-4.webp",
+    "/assets/blastline/characters/player-run-bulwark-1.webp",
+    "/assets/blastline/characters/player-run-bulwark-2.webp",
+    "/assets/blastline/characters/player-run-bulwark-3.webp",
+    "/assets/blastline/characters/player-run-bulwark-4.webp",
+    "/assets/blastline/characters/player-run-gunner-1.webp",
+    "/assets/blastline/characters/player-run-gunner-2.webp",
+    "/assets/blastline/characters/player-run-gunner-3.webp",
+    "/assets/blastline/characters/player-run-gunner-4.webp",
+    "/assets/blastline/characters/player-run-heavy-1.webp",
+    "/assets/blastline/characters/player-run-heavy-2.webp",
+    "/assets/blastline/characters/player-run-heavy-3.webp",
+    "/assets/blastline/characters/player-run-heavy-4.webp",
+    "/assets/blastline/characters/player-run-lancer-1.webp",
+    "/assets/blastline/characters/player-run-lancer-2.webp",
+    "/assets/blastline/characters/player-run-lancer-3.webp",
+    "/assets/blastline/characters/player-run-lancer-4.webp",
+    "/assets/blastline/characters/player-run-marksman-1.webp",
+    "/assets/blastline/characters/player-run-marksman-2.webp",
+    "/assets/blastline/characters/player-run-marksman-3.webp",
+    "/assets/blastline/characters/player-run-marksman-4.webp",
+    "/assets/blastline/characters/player-run-runner-1.webp",
+    "/assets/blastline/characters/player-run-runner-2.webp",
+    "/assets/blastline/characters/player-run-runner-3.webp",
+    "/assets/blastline/characters/player-run-runner-4.webp",
+    "/assets/blastline/characters/player-run-scatter-1.webp",
+    "/assets/blastline/characters/player-run-scatter-2.webp",
+    "/assets/blastline/characters/player-run-scatter-3.webp",
+    "/assets/blastline/characters/player-run-scatter-4.webp",
+    "/assets/blastline/characters/player-run-trick-1.webp",
+    "/assets/blastline/characters/player-run-trick-2.webp",
+    "/assets/blastline/characters/player-run-trick-3.webp",
+    "/assets/blastline/characters/player-run-trick-4.webp",
+    "/assets/blastline/environment/asphalt.webp",
+    "/assets/blastline/environment/ocean-surface-v2.webp",
+    "/assets/blastline/environment/ocean-whitecaps.webp",
+    "/assets/blastline/ui/upgrade-armor.webp",
+    "/assets/blastline/ui/upgrade-ordnance.webp",
+    "/assets/blastline/ui/upgrade-power.webp",
+    "/assets/blastline/ui/upgrade-rate.webp",
+    "/assets/blastline/ui/upgrade-spread.webp",
+    "/assets/blastline/ui/upgrade-troops.webp",
+    "/assets/portrait.webp",
+    "/src/actor-render.mjs",
+    "/src/audio.mjs",
+    "/src/boats.mjs",
+    "/src/combat-geometry.mjs",
+    "/src/core.mjs",
+    "/src/encounters.mjs",
+    "/src/enemy-render.mjs",
+    "/src/game.js",
+    "/src/meta.mjs",
+    "/src/production-render.mjs",
+    "/src/projectile-render.mjs",
+    "/src/projectiles.mjs",
+    "/src/projection.mjs",
+    "/styles.css"
+  ],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "httpErrors": [],
+  "unexpectedError": null
+}

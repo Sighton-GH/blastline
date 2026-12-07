@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-07",
+  "kind": "deterministic pure-function reproductions; not browser evidence",
+  "baseline": "f213a7b865536c5a87d68ae894424de8d2d071de",
+  "candidate": "5c06682",
+  "before": {
+    "startArmorAndPlates": [
+      0,
+      2
+    ],
+    "fortify": {
+      "plates": 2,
+      "capacity": 2,
+      "armor": 6
+    },
+    "wideDensity": 0,
+    "cappedVelocityPurchaseAccepted": true,
+    "veteranizeWithOneOrdinaryTroop": true,
+    "usedThirdReservePurchaseAccepted": true,
+    "exclusiveRewardGranted": true,
+    "supplyAfterSpending": {
+      "points": 260,
+      "supply": 500
+    },
+    "waveOneMillionGruntHp": "Infinity",
+    "difficultyKillRewards": {
+      "recruit": 13,
+      "veteran": 13,
+      "elite": 13
+    },
+    "vehicleRewards": {
+      "technical": 13,
+      "transport": 13
+    }
+  },
+  "after": {
+    "startArmorAndPlates": [
+      2,
+      2
+    ],
+    "fortify": {
+      "plates": 8,
+      "capacity": 8,
+      "armor": 8
+    },
+    "wideDensity": -1,
+    "cappedVelocityPurchaseAccepted": false,
+    "veteranizeWithOneOrdinaryTroop": false,
+    "usedThirdReservePurchaseAccepted": false,
+    "exclusiveRewardGranted": false,
+    "supplyAfterSpending": {
+      "points": 260,
+      "supply": 260
+    },
+    "waveOneMillionGruntHp": "1000000000000",
+    "difficultyKillRewards": {
+      "recruit": 26,
+      "veteran": 13,
+      "elite": 10
+    },
+    "vehicleRewards": {
+      "technical": 46,
+      "transport": 80
+    }
+  }
+}

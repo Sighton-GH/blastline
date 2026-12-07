@@ -37,7 +37,7 @@ const manifest = {
   revision, dirty, sourceHashes: hashes, runtimeSnapshot: snapshotMetadata, harnessHash, policyHash,
   hardware: { cpus: os.cpus().length, memory: os.totalmem(), platform: process.platform },
   parameters: { difficulties, policies, inputs, maxWallSeconds, decisionMs, smoke },
-  qaCalls: ['getState (read)', 'ambient (read)', 'enemyBulletList (read)', 'frameMetrics (read)'],
+  qaCalls: ['getState (read)', 'ambient (read)', 'enemyBulletList (read)', 'frameMetrics (read)', 'projectileAudit (read at run end)'],
 };
 fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
@@ -185,7 +185,7 @@ async function executeRun(difficulty, policy, input, runIndex) {
       } else { invalid.push({ reason: 'unexpected state', state: state.state }); break; }
       await wait(Math.max(0, decisionMs - (Date.now() - iteration)));
     }
-    const ending = await page.evaluate(() => ({ state: __blastlineTest.getState(), combatSeconds: __blastlineTest.ambient(), frames: __blastlineTest.frameMetrics() }));
+    const ending = await page.evaluate(() => ({ state: __blastlineTest.getState(), combatSeconds: __blastlineTest.ambient(), frames: __blastlineTest.frameMetrics(), firing: __blastlineTest.projectileAudit?.().logical || null }));
     finalState = ending.state;
     let retry = null;
     if (finalState.state === 'game-over') {
@@ -199,7 +199,7 @@ async function executeRun(difficulty, policy, input, runIndex) {
       await screenshot('returned-home');
     }
     motion = await stopMotion(); stopMotion = null;
-    const result = { name, difficulty, policy, input, viewport, starting: { seed: starting.seed, troops: starting.troops, power: starting.power, lives: starting.lives, upgrades: starting.upgradeTiers }, wallSeconds: elapsed, combatSeconds: ending.combatSeconds, state: finalState.state, censored: finalState.state !== 'game-over', wave: finalState.wave, troops: finalState.troops, points: finalState.skillPoints, kills: finalState.kills, recoveries, bossHistory: finalState.bossHistory || [], purchases, transitions, screenshots, motion, frames: ending.frames, retry, errors: runErrors, invalid, uninterrupted: true, qaMutations: 0 };
+    const result = { name, difficulty, policy, input, viewport, starting: { seed: starting.seed, troops: starting.troops, power: starting.power, lives: starting.lives, upgrades: starting.upgradeTiers }, wallSeconds: elapsed, combatSeconds: ending.combatSeconds, state: finalState.state, censored: finalState.state !== 'game-over', wave: finalState.wave, troops: finalState.troops, points: finalState.skillPoints, kills: finalState.kills, recoveries, bossHistory: finalState.bossHistory || [], firing: ending.firing, purchases, transitions, screenshots, motion, frames: ending.frames, retry, errors: runErrors, invalid, uninterrupted: true, qaMutations: 0 };
     fs.writeFileSync(path.join(directory, 'result.json'), JSON.stringify(result, null, 2) + '\n');
     return result;
   } catch (error) {

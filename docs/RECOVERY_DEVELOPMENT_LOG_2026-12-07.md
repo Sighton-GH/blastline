@@ -134,3 +134,57 @@ Historical balance-test names now identify themselves as aggregate/proposal
 proxies; no assertion or threshold was relaxed. Their passing results cannot
 stand in for actual production-run duration. Historical August acceptance
 claims are explicitly marked superseded by the December recovery findings.
+
+## Body hits, weapon identity, feedback and startup recovery
+
+Integrated projected enemy body hulls and frame-specific enemy/vehicle muzzles.
+The `3237d9d` replay passes 26 real browser checks, including torso and vehicle
+armor impacts, massive-shell troop loss, native controls and every ordinary
+hostile animation frame plus both converted vehicles. These are scoped combat
+fixtures, not full natural-play acceptance. Four source-sprite defects were
+cleaned with original image edits: one stray neighbor fragment and three baked
+muzzle flames. The masters, prompts, original frames and optimized runtime
+derivatives are retained; actual pixel dimensions drive updated muzzle anchors.
+
+Boss entry and defeat now have readable screen-space announcements; the defeated
+boss stays visible during its existing reward delay, with an armor fall, ring
+and debris. Consecutive combat feedback preserves exact totals while avoiding
+overlap. A stale balance on free rewards was caused by CSS overriding `hidden`.
+The free three-card layout now centers the final card. A genuine portrait entry
+capture caught a further HUD/banner overlap; the final placement measures the
+actual DOM HUD once per banner/viewport. The corrected portrait and compact
+landscape pixels were inspected in the `12d2622` surface experiment.
+
+Startup testing found another independent defect. On the baseline, a native
+Deploy click during a delayed artwork request enters `playing`; completion of
+boot then silently returns to `home`. `6ea6a8b` keeps Deploy disabled with a clear
+loading status until preparation completes. Four Chromium startup cases pass:
+the retained baseline reproduction, fixed early pointer/keyboard interaction,
+an intentionally missing asset with honest fallback notice and usable Deploy,
+and a one-time injected initialization failure followed by a genuine retry
+reload and successful run. Screenshots and exact source manifests are retained.
+
+## Performance decisions and continued rejection of incomplete candidates
+
+Immutable image sources reduce repeated Canvas resource snapshots while keeping
+all actors/effects and exact pixels. The stress threshold still fails. The
+`12d2622` experiment tests alpha:false and removing the redundant surface clear:
+all six pixel fixtures are identical, but the live 4× controls are 83.4ms p95,
+opaque is 83.4ms, and opaque/no-clear is 150ms. No demonstrated improvement, so
+production remains unchanged. Both controls and failed trials are retained.
+
+The advanced Rate plateau is now reproduced, not hypothetical. A first bounded
+packet prototype was independently rejected before integration: grouped
+overkill loses later logical rounds, Taming drops residual rounds, Shock arcs
+fail to retarget after a secondary dies, and the boss can pay hit income after
+the killing logical event. Fixing cadence arithmetic alone is insufficient.
+The projectile reviewer is correcting lifecycle/path ordering, and the balance
+reviewer is retaining executable independent failure probes. No stationary-DPS
+comparison will be used as proof of correct crowd behavior.
+
+The first complete 30-run tuning pilot fails the intended duration range.
+Original policy coverage and thresholds remain intact. Later growth values and
+boss health are isolated until the projectile corrections and combined pilot
+are accepted. Earlier incomplete/censored/crashed diagnostic reports remain
+available with their limitations. A source/art checkpoint is published on the
+explicitly unfinished recovery branch; remote main is unchanged.

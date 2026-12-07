@@ -94,7 +94,19 @@ Reinforcement boats first launch after nine combat seconds, then every 24 second
 
 Bosses rotate Redline Juggernaut, Bridge Reaper, Iron Marshal and Scarlet Engine. Each has a distinct named build counter and visible phase response. Shared attack vocabulary includes aimed volleys, safe-gap volleys, suppression, escorts and cascading warnings. Telegraphs preserve a real safe lane. Phases change attack behavior without artificial damage-delay invulnerability. After 45 boss seconds, enrage ramps cadence over 60 seconds to end stalled fights.
 
+The preceding armory previews the upcoming boss and its actual counter before
+the player spends their picks: Pierce/Critical for Juggernaut, Fire Rate/Velocity
+for Reaper, Multishot for Marshal, and current intact Plates for Engine. These
+stats improve the boss's damage-resistance gate. Marshal still reflects every
+fifth landed hit; Multishot does not remove that return fire. Engine snapshots
+current plates on arrival, so capacity alone does not grant that resistance bonus.
+
 A boss death pays its reward once, clears dangerous transients and allows the visible death payoff before opening a free selection. Normally show three unique applicable upgrades. If fewer than three meaningful upgrades remain, show only valid choices; if none remain, open the paid armory directly with a clear continuation. A free choice cannot be collected twice, be capped, or unlock the mutually exclusive weapon partner. After the reward, paid picks are available for the new armory visit. Continue advances the wave once.
+
+When an owned non-utility line has an eligible tier, include one such line in
+the reward choices. If all owned lines are capped, include an eligible utility
+reward when available. This gives players an option that preserves a planned
+fourth line, while the other random choices can still widen their build.
 
 ## 11. Permanent tracks and offline cache
 

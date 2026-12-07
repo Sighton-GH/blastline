@@ -1,0 +1,158 @@
+{
+  "generatedAt": "2026-12-07T20:57:07.379Z",
+  "revision": "d533c0eb354be9a0adfc43b663d285338f6824d8",
+  "dirty": false,
+  "runtimeSha256": {
+    "src/game.js": "2a0840bbe759f0e2590f05a279ecf172d770b1ae32ea289f44afa2a0d9648105",
+    "src/core.mjs": "15c0297e7386c7767a552a9d60e4c14a5028be3a24d07904888bc6daed5c5d68",
+    "styles.css": "9f86a4a82567937cdd1a8d31645b1c5d1d609ad2163aadb39cb3b6bee15a5ad3",
+    "index.html": "fd97f7d813b890cb340c94fd0e7a9191bf9fba7f20c9665fcbb1657b14af2a6e"
+  },
+  "browser": {
+    "name": "chromium",
+    "version": "156.0.8078.114",
+    "executableOverride": "/workspace/scratch/d24462a695cd/apt-state/chromium-runtime/usr/lib/chromium/chromium-headless-shell"
+  },
+  "environment": {
+    "platform": "linux",
+    "arch": "x64",
+    "cpuModels": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "logicalCpus": 9,
+    "totalMemory": 10451402752
+  },
+  "scope": "performance-only",
+  "fullSoak": false,
+  "durations": {
+    "normalMs": 3000,
+    "stressMs": 8000,
+    "soakMs": 15000
+  },
+  "thresholds": {
+    "normalP95Ms": 16.7,
+    "stress4xP95Ms": 33.3,
+    "framesOver50Fraction": 0.01,
+    "heapGrowthFraction": 0.15,
+    "entityCaps": {
+      "enemies": 220,
+      "playerBullets": 720,
+      "enemyBullets": 150,
+      "stressParticles": 100
+    }
+  },
+  "targetViewports": {
+    "portrait": {
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 1,
+      "touch": true
+    },
+    "landscape": {
+      "width": 1365,
+      "height": 768,
+      "deviceScaleFactor": 1
+    }
+  },
+  "pass": false,
+  "automatedFullMatrixPassed": false,
+  "manualVisualReview": "Required separately; automated captures do not establish a visual score or natural play quality.",
+  "checks": {
+    "noConsoleErrors": false,
+    "noFailedRequests": true,
+    "noHttpErrors": true,
+    "noSourceMastersAtRuntime": true,
+    "generatedOceanRuntimeAsset": true
+  },
+  "failures": [
+    {
+      "name": "performance:exception",
+      "details": "page.waitForFunction: Timeout 30000ms exceeded.\n    at newPage (/workspace/scratch/d24462a695cd/blastline/tools/final-browser-validation.mjs:224:16)\n    at async runPerformanceValidation (/workspace/scratch/d24462a695cd/blastline/tools/final-browser-validation.mjs:511:18)\n    at async runSection (/workspace/scratch/d24462a695cd/blastline/tools/final-browser-validation.mjs:90:9)\n    at async file:///workspace/scratch/d24462a695cd/blastline/tools/final-browser-validation.mjs:604:5"
+    },
+    {
+      "name": "noConsoleErrors",
+      "details": [
+        "performance-mobile:page:DISABLED is not defined"
+      ]
+    }
+  ],
+  "performance": {},
+  "captures": {},
+  "runtimeRequests": [
+    "/",
+    "/assets/blastline/branding/logo-primary.webp",
+    "/assets/blastline/characters/boss.webp",
+    "/assets/blastline/characters/enemy-elite-1.webp",
+    "/assets/blastline/characters/enemy-elite-2.webp",
+    "/assets/blastline/characters/enemy-elite-3.webp",
+    "/assets/blastline/characters/enemy-elite-4.webp",
+    "/assets/blastline/characters/enemy-grunt-1.webp",
+    "/assets/blastline/characters/enemy-grunt-2.webp",
+    "/assets/blastline/characters/enemy-grunt-3.webp",
+    "/assets/blastline/characters/enemy-grunt-4.webp",
+    "/assets/blastline/characters/enemy-special-1.webp",
+    "/assets/blastline/characters/enemy-special-2.webp",
+    "/assets/blastline/characters/enemy-special-3.webp",
+    "/assets/blastline/characters/enemy-special-4.webp",
+    "/assets/blastline/characters/home-hero.webp",
+    "/assets/blastline/characters/player-run-1.webp",
+    "/assets/blastline/characters/player-run-2.webp",
+    "/assets/blastline/characters/player-run-3.webp",
+    "/assets/blastline/characters/player-run-4.webp",
+    "/assets/blastline/characters/player-run-bulwark-1.webp",
+    "/assets/blastline/characters/player-run-bulwark-2.webp",
+    "/assets/blastline/characters/player-run-bulwark-3.webp",
+    "/assets/blastline/characters/player-run-bulwark-4.webp",
+    "/assets/blastline/characters/player-run-gunner-1.webp",
+    "/assets/blastline/characters/player-run-gunner-2.webp",
+    "/assets/blastline/characters/player-run-gunner-3.webp",
+    "/assets/blastline/characters/player-run-gunner-4.webp",
+    "/assets/blastline/characters/player-run-heavy-1.webp",
+    "/assets/blastline/characters/player-run-heavy-2.webp",
+    "/assets/blastline/characters/player-run-heavy-3.webp",
+    "/assets/blastline/characters/player-run-heavy-4.webp",
+    "/assets/blastline/characters/player-run-lancer-1.webp",
+    "/assets/blastline/characters/player-run-lancer-2.webp",
+    "/assets/blastline/characters/player-run-lancer-3.webp",
+    "/assets/blastline/characters/player-run-lancer-4.webp",
+    "/assets/blastline/characters/player-run-marksman-1.webp",
+    "/assets/blastline/characters/player-run-marksman-2.webp",
+    "/assets/blastline/characters/player-run-marksman-3.webp",
+    "/assets/blastline/characters/player-run-marksman-4.webp",
+    "/assets/blastline/characters/player-run-runner-1.webp",
+    "/assets/blastline/characters/player-run-runner-2.webp",
+    "/assets/blastline/characters/player-run-runner-3.webp",
+    "/assets/blastline/characters/player-run-runner-4.webp",
+    "/assets/blastline/characters/player-run-scatter-1.webp",
+    "/assets/blastline/characters/player-run-scatter-2.webp",
+    "/assets/blastline/characters/player-run-scatter-3.webp",
+    "/assets/blastline/characters/player-run-scatter-4.webp",
+    "/assets/blastline/characters/player-run-trick-1.webp",
+    "/assets/blastline/characters/player-run-trick-2.webp",
+    "/assets/blastline/characters/player-run-trick-3.webp",
+    "/assets/blastline/characters/player-run-trick-4.webp",
+    "/assets/blastline/environment/asphalt.webp",
+    "/assets/blastline/environment/ocean-surface-v2.webp",
+    "/assets/blastline/environment/ocean-whitecaps.webp",
+    "/assets/portrait.webp",
+    "/src/audio.mjs",
+    "/src/boats.mjs",
+    "/src/combat-geometry.mjs",
+    "/src/core.mjs",
+    "/src/encounters.mjs",
+    "/src/enemy-render.mjs",
+    "/src/game.js",
+    "/src/meta.mjs",
+    "/src/production-render.mjs",
+    "/src/projectile-render.mjs",
+    "/src/projectiles.mjs",
+    "/src/projection.mjs",
+    "/styles.css"
+  ],
+  "consoleErrors": [
+    "performance-mobile:page:DISABLED is not defined"
+  ],
+  "failedRequests": [],
+  "httpErrors": [],
+  "unexpectedError": null
+}

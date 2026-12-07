@@ -1,0 +1,668 @@
+{
+  "revision": "b02c5567df505b308cbc7b3c1ebc02da1ce77eda",
+  "sources": {
+    "src/game.js": "6754d5fa6f441e63cd8cef3aa6d86c6c4171ea05046cf3bd031a962bdbb3d76f",
+    "src/projectiles.mjs": "bac79b687880b275b8ff8a7f57f3fc36538bcbb80f608a38d247c081c103dfc1",
+    "src/combat-geometry.mjs": "49eff590a6e9c9682d0147ed9a5c5aa13e36ddc041341c256229d1d3c46e05e0",
+    "src/projection.mjs": "b3700754473a51f69050fcb92e503c7e684d8bad70aa3dff106db035d35f96de",
+    "index.html": "9f0318bfd0288d2589a742851dab0143ce0323425eb2f0cd5ca70bb8bbb51d41",
+    "styles.css": "6fe2e5c9c683eda99a1185221b7dd8e81e10b4ea90d1a8cea2e6b0e4cfc9c69f"
+  },
+  "browser": "156.0.8078.114",
+  "startedAt": "2026-12-07T20:54:48.755Z",
+  "scope": "Real Chromium DOM controls and labelled deterministic combat fixtures; these are not complete natural-run or performance acceptance.",
+  "checks": [
+    {
+      "name": "portrait:natural keyboard, pointer, pause and resume",
+      "pass": true,
+      "details": {
+        "left": -0.420262349788695,
+        "right": 0.7393504007259837,
+        "pausedSimulationTime": 0.7166666666666672
+      }
+    },
+    {
+      "name": "portrait:fixture kinetic damage, shield and near miss",
+      "pass": true,
+      "details": {
+        "hit": {
+          "id": 1,
+          "type": "grunt",
+          "x": 0,
+          "y": 0.5,
+          "hp": 7,
+          "shield": 0,
+          "dead": false,
+          "charmed": false
+        },
+        "miss": {
+          "id": 1,
+          "type": "grunt",
+          "x": 0,
+          "y": 0.5,
+          "hp": 10,
+          "shield": 2,
+          "dead": false,
+          "charmed": false
+        }
+      }
+    },
+    {
+      "name": "portrait:fixture large hostile shell actually damages the squad",
+      "pass": true,
+      "details": {
+        "troops": 12,
+        "liveHostiles": 0
+      }
+    },
+    {
+      "name": "portrait:fixture reverse ricochet lifetime",
+      "pass": true,
+      "details": {
+        "remaining": 0
+      }
+    },
+    {
+      "name": "portrait:fixture saturated 1920 rounds complete without starvation",
+      "pass": true,
+      "details": {
+        "emitted": [
+          960,
+          32
+        ],
+        "initialCount": 992,
+        "initialPending": {
+          "cursor": 2,
+          "soldiers": 60,
+          "emitted": 32
+        },
+        "peak": 992,
+        "shotsEmitted": 1920,
+        "completedVolleys": 2,
+        "pending": null,
+        "remaining": 0
+      }
+    },
+    {
+      "name": "portrait:fixture boss missile follows the warned lane",
+      "pass": true,
+      "details": {
+        "shot": {
+          "kind": "hazard",
+          "lane": 0,
+          "x": -0.3572797166780968,
+          "y": 0.6684968586171611,
+          "previousX": -0.35214090175890056,
+          "previousY": 0.6635014915298134,
+          "vx": -0.3083288951517768,
+          "vy": 0.29972202524086317,
+          "radius": 0.17,
+          "damage": 2,
+          "color": "#ff543f",
+          "age": 0.03333333333333333,
+          "collisionResolved": false,
+          "dead": false,
+          "targetX": -0.58,
+          "targetY": 0.885,
+          "flightTime": 0.7556797848790688
+        },
+        "crossingX": -0.58
+      }
+    },
+    {
+      "name": "portrait:fixture boss visible hull takes real damage above its feet",
+      "pass": true,
+      "details": {
+        "start": {
+          "x": 0,
+          "y": 0.7411525386668394,
+          "screenX": 195,
+          "screenY": 584.7740689655171
+        },
+        "boss": {
+          "x": 0,
+          "y": 0.75,
+          "hp": 990,
+          "shape": {
+            "x": 195.0757347932638,
+            "y": 527.8992226018628,
+            "radiusX": 39.78000000000001,
+            "radiusY": 53.04000000000001
+          }
+        }
+      }
+    },
+    {
+      "name": "portrait:fixture pooled enemies return without stale charm",
+      "pass": true,
+      "details": {
+        "id": 1,
+        "type": "grunt",
+        "x": 0,
+        "y": 0.5,
+        "hp": 1,
+        "shield": 0,
+        "dead": false,
+        "charmed": false
+      }
+    },
+    {
+      "name": "portrait:genuine ordered massive-shell motion frames",
+      "pass": true,
+      "details": {
+        "frames": [
+          {
+            "kind": "hazard",
+            "lane": 0,
+            "x": -0.38595740471205814,
+            "y": 0.6607134521366808,
+            "previousX": -0.38126841678690954,
+            "previousY": 0.6552936271073166,
+            "vx": -0.2813392755089148,
+            "vy": 0.3251895017618479,
+            "radius": 0.17,
+            "damage": 2,
+            "color": "#ff543f",
+            "age": 0.08333333333333333,
+            "collisionResolved": false,
+            "dead": false,
+            "targetX": -0.58,
+            "targetY": 0.885,
+            "flightTime": 0.7730436304005955
+          },
+          {
+            "kind": "hazard",
+            "lane": 0,
+            "x": -0.40002436848750395,
+            "y": 0.6769729272247731,
+            "previousX": -0.39533538056235534,
+            "previousY": 0.671553102195409,
+            "vx": -0.2813392755089148,
+            "vy": 0.3251895017618479,
+            "radius": 0.17,
+            "damage": 2,
+            "color": "#ff543f",
+            "age": 0.13333333333333333,
+            "collisionResolved": false,
+            "dead": false,
+            "targetX": -0.58,
+            "targetY": 0.885,
+            "flightTime": 0.7730436304005955
+          },
+          {
+            "kind": "hazard",
+            "lane": 0,
+            "x": -0.41409133226294975,
+            "y": 0.6932324023128654,
+            "previousX": -0.40940234433780115,
+            "previousY": 0.6878125772835013,
+            "vx": -0.2813392755089148,
+            "vy": 0.3251895017618479,
+            "radius": 0.17,
+            "damage": 2,
+            "color": "#ff543f",
+            "age": 0.18333333333333332,
+            "collisionResolved": false,
+            "dead": false,
+            "targetX": -0.58,
+            "targetY": 0.885,
+            "flightTime": 0.7730436304005955
+          },
+          {
+            "kind": "hazard",
+            "lane": 0,
+            "x": -0.42815829603839556,
+            "y": 0.7094918774009578,
+            "previousX": -0.42346930811324696,
+            "previousY": 0.7040720523715936,
+            "vx": -0.2813392755089148,
+            "vy": 0.3251895017618479,
+            "radius": 0.17,
+            "damage": 2,
+            "color": "#ff543f",
+            "age": 0.2333333333333333,
+            "collisionResolved": false,
+            "dead": false,
+            "targetX": -0.58,
+            "targetY": 0.885,
+            "flightTime": 0.7730436304005955
+          },
+          {
+            "kind": "hazard",
+            "lane": 0,
+            "x": -0.44222525981384136,
+            "y": 0.7257513524890501,
+            "previousX": -0.43753627188869276,
+            "previousY": 0.720331527459686,
+            "vx": -0.2813392755089148,
+            "vy": 0.3251895017618479,
+            "radius": 0.17,
+            "damage": 2,
+            "color": "#ff543f",
+            "age": 0.2833333333333333,
+            "collisionResolved": false,
+            "dead": false,
+            "targetX": -0.58,
+            "targetY": 0.885,
+            "flightTime": 0.7730436304005955
+          },
+          {
+            "kind": "hazard",
+            "lane": 0,
+            "x": -0.45629222358928717,
+            "y": 0.7420108275771424,
+            "previousX": -0.45160323566413857,
+            "previousY": 0.7365910025477783,
+            "vx": -0.2813392755089148,
+            "vy": 0.3251895017618479,
+            "radius": 0.17,
+            "damage": 2,
+            "color": "#ff543f",
+            "age": 0.3333333333333333,
+            "collisionResolved": false,
+            "dead": false,
+            "targetX": -0.58,
+            "targetY": 0.885,
+            "flightTime": 0.7730436304005955
+          },
+          {
+            "kind": "hazard",
+            "lane": 0,
+            "x": -0.470359187364733,
+            "y": 0.7582703026652348,
+            "previousX": -0.4656701994395844,
+            "previousY": 0.7528504776358707,
+            "vx": -0.2813392755089148,
+            "vy": 0.3251895017618479,
+            "radius": 0.17,
+            "damage": 2,
+            "color": "#ff543f",
+            "age": 0.3833333333333333,
+            "collisionResolved": false,
+            "dead": false,
+            "targetX": -0.58,
+            "targetY": 0.885,
+            "flightTime": 0.7730436304005955
+          },
+          {
+            "kind": "hazard",
+            "lane": 0,
+            "x": -0.4844261511401788,
+            "y": 0.7745297777533271,
+            "previousX": -0.4797371632150302,
+            "previousY": 0.769109952723963,
+            "vx": -0.2813392755089148,
+            "vy": 0.3251895017618479,
+            "radius": 0.17,
+            "damage": 2,
+            "color": "#ff543f",
+            "age": 0.4333333333333333,
+            "collisionResolved": false,
+            "dead": false,
+            "targetX": -0.58,
+            "targetY": 0.885,
+            "flightTime": 0.7730436304005955
+          },
+          {
+            "kind": "hazard",
+            "lane": 0,
+            "x": -0.4984931149156246,
+            "y": 0.7907892528414194,
+            "previousX": -0.493804126990476,
+            "previousY": 0.7853694278120553,
+            "vx": -0.2813392755089148,
+            "vy": 0.3251895017618479,
+            "radius": 0.17,
+            "damage": 2,
+            "color": "#ff543f",
+            "age": 0.4833333333333333,
+            "collisionResolved": false,
+            "dead": false,
+            "targetX": -0.58,
+            "targetY": 0.885,
+            "flightTime": 0.7730436304005955
+          }
+        ]
+      }
+    },
+    {
+      "name": "landscape:natural keyboard, pointer, pause and resume",
+      "pass": true,
+      "details": {
+        "left": -0.4171691798984647,
+        "right": 0.809744632191978,
+        "pausedSimulationTime": 0.7000000000000005
+      }
+    },
+    {
+      "name": "landscape:fixture kinetic damage, shield and near miss",
+      "pass": true,
+      "details": {
+        "hit": {
+          "id": 1,
+          "type": "grunt",
+          "x": 0,
+          "y": 0.5,
+          "hp": 7,
+          "shield": 0,
+          "dead": false,
+          "charmed": false
+        },
+        "miss": {
+          "id": 1,
+          "type": "grunt",
+          "x": 0,
+          "y": 0.5,
+          "hp": 10,
+          "shield": 2,
+          "dead": false,
+          "charmed": false
+        }
+      }
+    },
+    {
+      "name": "landscape:fixture large hostile shell actually damages the squad",
+      "pass": true,
+      "details": {
+        "troops": 12,
+        "liveHostiles": 0
+      }
+    },
+    {
+      "name": "landscape:fixture reverse ricochet lifetime",
+      "pass": true,
+      "details": {
+        "remaining": 0
+      }
+    },
+    {
+      "name": "landscape:fixture saturated 1920 rounds complete without starvation",
+      "pass": true,
+      "details": {
+        "emitted": [
+          960,
+          32
+        ],
+        "initialCount": 992,
+        "initialPending": {
+          "cursor": 2,
+          "soldiers": 60,
+          "emitted": 32
+        },
+        "peak": 992,
+        "shotsEmitted": 1920,
+        "completedVolleys": 2,
+        "pending": null,
+        "remaining": 0
+      }
+    },
+    {
+      "name": "landscape:fixture boss missile follows the warned lane",
+      "pass": true,
+      "details": {
+        "shot": {
+          "kind": "hazard",
+          "lane": 0,
+          "x": -0.39091192600711033,
+          "y": 0.6213291573229816,
+          "previousX": -0.3867353980647105,
+          "previousY": 0.6155052646851091,
+          "vx": -0.250591676543988,
+          "vy": 0.34943355827234635,
+          "radius": 0.17,
+          "damage": 2,
+          "color": "#ff543f",
+          "age": 0.03333333333333333,
+          "collisionResolved": false,
+          "dead": false,
+          "targetX": -0.58,
+          "targetY": 0.885,
+          "flightTime": 0.7878997922065105
+        },
+        "crossingX": -0.5800000000000001
+      }
+    },
+    {
+      "name": "landscape:fixture boss visible hull takes real damage above its feet",
+      "pass": true,
+      "details": {
+        "start": {
+          "x": 0,
+          "y": 0.7350587366194938,
+          "screenX": 682.5,
+          "screenY": 318.9568
+        },
+        "boss": {
+          "x": 0,
+          "y": 0.75,
+          "hp": 990,
+          "shape": {
+            "x": 682.6228205878087,
+            "y": 229.20863286545813,
+            "radiusX": 64.512,
+            "radiusY": 86.01600000000002
+          }
+        }
+      }
+    },
+    {
+      "name": "landscape:fixture pooled enemies return without stale charm",
+      "pass": true,
+      "details": {
+        "id": 1,
+        "type": "grunt",
+        "x": 0,
+        "y": 0.5,
+        "hp": 1,
+        "shield": 0,
+        "dead": false,
+        "charmed": false
+      }
+    },
+    {
+      "name": "landscape:genuine ordered massive-shell motion frames",
+      "pass": true,
+      "details": {
+        "frames": [
+          {
+            "kind": "hazard",
+            "lane": 0,
+            "x": -0.4267124205075544,
+            "y": 0.6072486686310521,
+            "previousX": -0.42324957883873443,
+            "previousY": 0.6009741297087252,
+            "vx": -0.20777050012920023,
+            "vy": 0.376472335339613,
+            "radius": 0.17,
+            "damage": 2,
+            "color": "#ff543f",
+            "age": 0.08333333333333333,
+            "collisionResolved": false,
+            "dead": false,
+            "targetX": -0.58,
+            "targetY": 0.885,
+            "flightTime": 0.8211068834625624
+          },
+          {
+            "kind": "hazard",
+            "lane": 0,
+            "x": -0.4371009455140144,
+            "y": 0.6260722853980327,
+            "previousX": -0.4336381038451944,
+            "previousY": 0.6197977464757058,
+            "vx": -0.20777050012920023,
+            "vy": 0.376472335339613,
+            "radius": 0.17,
+            "damage": 2,
+            "color": "#ff543f",
+            "age": 0.13333333333333333,
+            "collisionResolved": false,
+            "dead": false,
+            "targetX": -0.58,
+            "targetY": 0.885,
+            "flightTime": 0.8211068834625624
+          },
+          {
+            "kind": "hazard",
+            "lane": 0,
+            "x": -0.4474894705204744,
+            "y": 0.6448959021650134,
+            "previousX": -0.4440266288516544,
+            "previousY": 0.6386213632426865,
+            "vx": -0.20777050012920023,
+            "vy": 0.376472335339613,
+            "radius": 0.17,
+            "damage": 2,
+            "color": "#ff543f",
+            "age": 0.18333333333333332,
+            "collisionResolved": false,
+            "dead": false,
+            "targetX": -0.58,
+            "targetY": 0.885,
+            "flightTime": 0.8211068834625624
+          },
+          {
+            "kind": "hazard",
+            "lane": 0,
+            "x": -0.45787799552693437,
+            "y": 0.663719518931994,
+            "previousX": -0.4544151538581144,
+            "previousY": 0.6574449800096671,
+            "vx": -0.20777050012920023,
+            "vy": 0.376472335339613,
+            "radius": 0.17,
+            "damage": 2,
+            "color": "#ff543f",
+            "age": 0.2333333333333333,
+            "collisionResolved": false,
+            "dead": false,
+            "targetX": -0.58,
+            "targetY": 0.885,
+            "flightTime": 0.8211068834625624
+          },
+          {
+            "kind": "hazard",
+            "lane": 0,
+            "x": -0.46826652053339435,
+            "y": 0.6825431356989746,
+            "previousX": -0.46480367886457435,
+            "previousY": 0.6762685967766477,
+            "vx": -0.20777050012920023,
+            "vy": 0.376472335339613,
+            "radius": 0.17,
+            "damage": 2,
+            "color": "#ff543f",
+            "age": 0.2833333333333333,
+            "collisionResolved": false,
+            "dead": false,
+            "targetX": -0.58,
+            "targetY": 0.885,
+            "flightTime": 0.8211068834625624
+          },
+          {
+            "kind": "hazard",
+            "lane": 0,
+            "x": -0.47865504553985433,
+            "y": 0.7013667524659553,
+            "previousX": -0.47519220387103434,
+            "previousY": 0.6950922135436284,
+            "vx": -0.20777050012920023,
+            "vy": 0.376472335339613,
+            "radius": 0.17,
+            "damage": 2,
+            "color": "#ff543f",
+            "age": 0.3333333333333333,
+            "collisionResolved": false,
+            "dead": false,
+            "targetX": -0.58,
+            "targetY": 0.885,
+            "flightTime": 0.8211068834625624
+          },
+          {
+            "kind": "hazard",
+            "lane": 0,
+            "x": -0.4890435705463143,
+            "y": 0.7201903692329359,
+            "previousX": -0.4855807288774943,
+            "previousY": 0.713915830310609,
+            "vx": -0.20777050012920023,
+            "vy": 0.376472335339613,
+            "radius": 0.17,
+            "damage": 2,
+            "color": "#ff543f",
+            "age": 0.3833333333333333,
+            "collisionResolved": false,
+            "dead": false,
+            "targetX": -0.58,
+            "targetY": 0.885,
+            "flightTime": 0.8211068834625624
+          },
+          {
+            "kind": "hazard",
+            "lane": 0,
+            "x": -0.4994320955527743,
+            "y": 0.7390139859999165,
+            "previousX": -0.4959692538839543,
+            "previousY": 0.7327394470775896,
+            "vx": -0.20777050012920023,
+            "vy": 0.376472335339613,
+            "radius": 0.17,
+            "damage": 2,
+            "color": "#ff543f",
+            "age": 0.4333333333333333,
+            "collisionResolved": false,
+            "dead": false,
+            "targetX": -0.58,
+            "targetY": 0.885,
+            "flightTime": 0.8211068834625624
+          },
+          {
+            "kind": "hazard",
+            "lane": 0,
+            "x": -0.5098206205592344,
+            "y": 0.7578376027668972,
+            "previousX": -0.5063577788904143,
+            "previousY": 0.7515630638445703,
+            "vx": -0.20777050012920023,
+            "vy": 0.376472335339613,
+            "radius": 0.17,
+            "damage": 2,
+            "color": "#ff543f",
+            "age": 0.4833333333333333,
+            "collisionResolved": false,
+            "dead": false,
+            "targetX": -0.58,
+            "targetY": 0.885,
+            "flightTime": 0.8211068834625624
+          }
+        ]
+      }
+    }
+  ],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "captures": [
+    "portrait-natural-controls.webp",
+    "portrait-massive-motion-00.webp",
+    "portrait-massive-motion-01.webp",
+    "portrait-massive-motion-02.webp",
+    "portrait-massive-motion-03.webp",
+    "portrait-massive-motion-04.webp",
+    "portrait-massive-motion-05.webp",
+    "portrait-massive-motion-06.webp",
+    "portrait-massive-motion-07.webp",
+    "portrait-massive-motion-08.webp",
+    "landscape-natural-controls.webp",
+    "landscape-massive-motion-00.webp",
+    "landscape-massive-motion-01.webp",
+    "landscape-massive-motion-02.webp",
+    "landscape-massive-motion-03.webp",
+    "landscape-massive-motion-04.webp",
+    "landscape-massive-motion-05.webp",
+    "landscape-massive-motion-06.webp",
+    "landscape-massive-motion-07.webp",
+    "landscape-massive-motion-08.webp"
+  ],
+  "finishedAt": "2026-12-07T20:54:54.797Z",
+  "pass": true
+}

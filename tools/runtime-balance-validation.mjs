@@ -14,6 +14,7 @@ import { captureRuntimeSnapshot, snapshotMatchesGitTree } from './validation-sna
 const ROOT = path.resolve(process.env.BLASTLINE_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
 const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i < 0 ? fallback : process.argv[i + 1]; };
 const seedCount = Math.max(1, Math.floor(Number(arg('--seeds', '100'))));
+const seedStart = Math.max(1, Math.floor(Number(arg('--seed-start', '1'))));
 const searchCount = Math.max(0, Math.floor(Number(arg('--random-search', '200'))));
 const secondsLimit = Math.max(30, Number(arg('--seconds', '900')));
 const workers = Math.max(1, Math.min(3, Math.floor(Number(arg('--workers', '2')))));
@@ -21,7 +22,10 @@ const decisionSeconds = Math.max(.1, Math.min(1, Number(arg('--decision-seconds'
 const pilot = process.argv.includes('--pilot');
 const startPaused = process.argv.includes('--start-paused');
 const difficulties = arg('--difficulties', 'recruit,veteran,elite').split(',');
-const policies = ['balanced', 'power', 'ordnance', 'spread', 'critPierce', 'defense', 'elemental', 'economy', 'random', 'weak'];
+const standardPolicies = ['balanced', 'power', 'ordnance', 'spread', 'critPierce', 'defense', 'elemental', 'economy', 'random', 'weak'];
+const policies = arg('--policies', standardPolicies.join(',')).split(',');
+const crossPolicies = process.argv.includes('--cross-policies');
+if (policies.some(policy => ![...standardPolicies, 'elementalCounter', 'elementalPrepared'].includes(policy))) throw new Error('Unknown runtime policy');
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
 const dirty = execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], { cwd: ROOT, encoding: 'utf8' }).trim();
 // Snapshot all executable files AND image assets before opening pages so
@@ -53,14 +57,15 @@ const executablePath = process.env.BLASTLINE_CHROMIUM_PATH;
 let browser;
 const runs = [], failures = [], errors = [];
 let deterministic = null;
-const jobs = Array.from({ length: seedCount }, (_, i) => difficulties.map(difficulty => ({ seed: i + 1, difficulty, policy: policies[i % policies.length], section: 'difficulty-matrix' }))).flat();
+const jobs = Array.from({ length: seedCount }, (_, i) => difficulties.flatMap(difficulty =>
+  (crossPolicies ? policies : [policies[i % policies.length]]).map(policy => ({ seed: seedStart + i, difficulty, policy, section: 'difficulty-matrix' })))).flat();
 // Twenty purchase orders play the same ten environment seeds: 200 actual runs.
 // Matched seeds let the search report dominance, rather than confusing lucky
 // waves with a strong order. Incomplete pilot groups never satisfy coverage.
 const searchOrders = 20, searchSeeds = Math.ceil(searchCount / searchOrders);
 for (let i = 0; i < searchCount; i += 1) jobs.push({ seed: 10001 + Math.floor(i / searchOrders), policySeed: 20001 + i % searchOrders, difficulty: 'veteran', policy: 'random', section: 'random-policy-search' });
 const began = Date.now();
-const parameters = { seedCount, searchCount, searchOrders, searchSeeds, secondsLimit, workers, decisionSeconds, pilot, startPaused, difficulties, policies };
+const parameters = { seedCount, seedStart, searchCount, searchOrders, searchSeeds, secondsLimit, workers, decisionSeconds, pilot, startPaused, difficulties, policies, crossPolicies };
 const hardware = { cpus: os.cpus().length, memory: os.totalmem(), platform: process.platform };
 const controlFile = path.join(output, 'control.json'), statusFile = path.join(output, 'status.json');
 fs.writeFileSync(controlFile, JSON.stringify({ paused: startPaused }) + '\n');
@@ -146,7 +151,8 @@ function runPolicy({ seed, policySeed = seed, difficulty, policy, secondsLimit, 
     kills: state.kills, score: state.score, points: state.skillPoints, troops: state.troops, lives: state.lives, recoveries,
     volleyDrops: state.volleyDrops, boatsDeliveredTroops: state.boatsDeliveredTroops, onScreenKills: state.killViz?.onScreen || 0,
     recordedKills: state.killViz?.kills || 0, meanVisibleLife: state.killViz?.kills ? state.killViz.visibleSum / state.killViz.kills : 0,
-    bossHistory: state.bossHistory || [], purchases, gateChoices, samples, invalid,
+    bossHistory: state.bossHistory || [], firing: qa.projectileAudit?.().logical || null,
+    purchases, gateChoices, samples, invalid,
   };
 }
 
@@ -251,7 +257,7 @@ finally {
     noDominantRandomOrder: matchedSeeds >= 10 && dominantSearch.orders.every(x => x.winShare <= .3) && searchRuns.every(r => !r.censored),
     openingBossCombat: firstBosses.length >= Math.max(3, Math.floor(seedCount * .5)) && openingBoss.medianSeconds >= 10 && openingBoss.medianSeconds <= 20 && openingBoss.fightsWithoutShots === 0,
   };
-  const coverageComplete = seedCount >= 100 && searchCount >= 200 && ['recruit','veteran','elite'].every(d => difficulties.includes(d));
+  const coverageComplete = seedCount >= 100 && searchCount >= 200 && ['recruit','veteran','elite'].every(d => difficulties.includes(d)) && standardPolicies.every(policy => policies.includes(policy));
   const technicalPass = runs.length === jobs.length && failures.length === 0 && errors.length === 0 && deterministic === true && sourceMatchesRevision;
   const report = { kind: 'accelerated deterministic policies using actual game update(); not natural play, rendering, or human-rated fun', revision, dirty, sourceHashes: hashes, runtimeSnapshot: snapshotMetadata, harnessHash, policyHash, browser: browser?.version(), hardware, parameters, completed: runs.length, expected: jobs.length, matrix, openingBoss, randomSearch: summaryFor(searchRuns), dominantSearch, statistics: 'Conventional median: average the middle pair for an even sample count. Censored runs remain flagged and fail duration gates.', elapsedWallSeconds: (Date.now() - began) / 1000, errors, failures, acceptance: { technicalPass, coverageComplete, designChecks, balancePass: technicalPass && coverageComplete && Object.values(designChecks).every(Boolean), designTargetSeconds: [300, 600], note: 'Simulation target misses fail the balance gate; even a passing simulation still needs natural gameplay and visual/performance acceptance.' } };
   fs.writeFileSync(path.join(output, 'summary.json'), JSON.stringify(report, null, 2) + '\n');

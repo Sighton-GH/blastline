@@ -266,6 +266,7 @@ h1, h2 { margin: 0; color: #fff; font-size: clamp(36px, 6vw, 58px); font-weight:
 .play-button { display: grid; width: min(310px, 82%); min-height: 70px; align-content: center; margin: 0 auto; border-color: #fff2a2; background: linear-gradient(180deg, #ffe45e, #ffb313 52%, #df7607); box-shadow: 0 7px 0 #a95305, 0 16px 30px rgba(178,94,3,.35), inset 0 3px rgba(255,255,255,.42); text-shadow: 0 3px 0 rgba(133,64,0,.55); }
 .play-button span { font-size: 30px; line-height: 1; }
 .play-button small { margin-top: 3px; font-size: 8px; letter-spacing: .17em; }
+.asset-status { margin: 10px 0 0; color: #d5f1ff; font-size: 12px; line-height: 1.4; text-align: center; }
 .controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 11px; margin: 12px auto 7px; color: #d7eaf4; font-size: 9px; font-weight: 900; letter-spacing: .06em; }
 .controls span::before { margin-right: 5px; content: "•"; color: #4fdcff; }
 .fresh-run-note { margin: 6px 0 0; color: #8fb3c4; font-size: 9px; }
@@ -326,6 +327,9 @@ h1, h2 { margin: 0; color: #fff; font-size: clamp(36px, 6vw, 58px); font-weight:
 .upcoming-boss { flex: 0 0 auto; display: grid; gap: 3px; margin: 1px 0 8px; padding: 8px 11px; border: 1px solid rgba(255,204,87,.42); border-radius: 10px; background: rgba(5,25,39,.72); text-align: left; }
 .upcoming-boss strong { color: #ffda7c; font-size: 12px; letter-spacing: .025em; }
 .upcoming-boss span { color: #d7eaf5; font-size: 12px; line-height: 1.35; }
+@media (orientation: portrait), (max-width: 650px) {
+  .reward-grid.free-rewards .reward-cell:last-child:nth-child(odd) { grid-column: 1 / -1; width: calc(50% - 5px); justify-self: center; }
+}
 .reward-card .synergy.short { color: #ff847d; }
 .reward-grid { display: grid; flex: 1 1 auto; min-height: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; overflow-y: auto; overflow-x: clip; padding: 8px 3px 12px; -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 34px), transparent 100%); mask-image: linear-gradient(to bottom, #000 0, #000 calc(100% - 34px), transparent 100%); }
 .reward-grid.at-end { -webkit-mask-image: none; mask-image: none; }

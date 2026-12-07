@@ -1,0 +1,293 @@
+{
+  "first": {
+    "seed": 314159,
+    "policySeed": 314159,
+    "difficulty": "veteran",
+    "policy": "balanced",
+    "priorities": [
+      "damage",
+      "fireRate",
+      "piercing",
+      "armor"
+    ],
+    "starting": {
+      "troops": 14,
+      "power": 1,
+      "armor": 2,
+      "points": 0,
+      "lives": 0
+    },
+    "seconds": 90.183,
+    "state": "boss",
+    "censored": true,
+    "wave": 3,
+    "kills": 573,
+    "score": 37573,
+    "points": 8791,
+    "troops": 32,
+    "lives": 0,
+    "recoveries": 0,
+    "volleyDrops": 0,
+    "boatsDeliveredTroops": 12,
+    "onScreenKills": 573,
+    "recordedKills": 573,
+    "meanVisibleLife": 0.537550901687005,
+    "bossHistory": [
+      {
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 6000,
+        "startedAt": 79.99999999999675,
+        "duration": null,
+        "outcome": null,
+        "damageApplied": 3729.5125000000594,
+        "hits": 1945,
+        "firstHitAt": 0.6000000000000002,
+        "warnings": 4,
+        "shots": 4,
+        "firstWarningAt": 5.483333333333319,
+        "firstShotAt": 6.416666666666649,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 5.566666666666652
+          }
+        ]
+      }
+    ],
+    "purchases": [
+      {
+        "wave": 1,
+        "id": "damage",
+        "free": false,
+        "cost": 320,
+        "tier": 1
+      },
+      {
+        "wave": 1,
+        "id": "fireRate",
+        "free": false,
+        "cost": 300,
+        "tier": 1
+      },
+      {
+        "wave": 2,
+        "id": "damage",
+        "free": false,
+        "cost": 1280,
+        "tier": 2
+      },
+      {
+        "wave": 2,
+        "id": "piercing",
+        "free": false,
+        "cost": 540,
+        "tier": 1
+      }
+    ],
+    "gateChoices": [
+      {
+        "pair": 1,
+        "wave": 1,
+        "lane": 0
+      },
+      {
+        "pair": 2,
+        "wave": 2,
+        "lane": 1
+      },
+      {
+        "pair": 3,
+        "wave": 3,
+        "lane": 2
+      }
+    ],
+    "samples": [
+      {
+        "seconds": 0,
+        "wave": 1,
+        "troops": 14,
+        "points": 0,
+        "power": 1,
+        "armor": 2,
+        "upgrades": {}
+      },
+      {
+        "seconds": 26.02,
+        "wave": 2,
+        "troops": 27,
+        "points": 1268,
+        "power": 2,
+        "armor": 2,
+        "upgrades": {
+          "damage": 1,
+          "fireRate": 1
+        }
+      },
+      {
+        "seconds": 52.68,
+        "wave": 3,
+        "troops": 30,
+        "points": 984,
+        "power": 4,
+        "armor": 2,
+        "upgrades": {
+          "damage": 2,
+          "fireRate": 1,
+          "piercing": 1
+        }
+      }
+    ],
+    "invalid": []
+  },
+  "repeated": {
+    "seed": 314159,
+    "policySeed": 314159,
+    "difficulty": "veteran",
+    "policy": "balanced",
+    "priorities": [
+      "damage",
+      "fireRate",
+      "piercing",
+      "armor"
+    ],
+    "starting": {
+      "troops": 14,
+      "power": 1,
+      "armor": 2,
+      "points": 0,
+      "lives": 0
+    },
+    "seconds": 90.183,
+    "state": "boss",
+    "censored": true,
+    "wave": 3,
+    "kills": 573,
+    "score": 37573,
+    "points": 8791,
+    "troops": 32,
+    "lives": 0,
+    "recoveries": 0,
+    "volleyDrops": 0,
+    "boatsDeliveredTroops": 12,
+    "onScreenKills": 573,
+    "recordedKills": 573,
+    "meanVisibleLife": 0.537550901687005,
+    "bossHistory": [
+      {
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 6000,
+        "startedAt": 79.99999999999675,
+        "duration": null,
+        "outcome": null,
+        "damageApplied": 3729.5125000000594,
+        "hits": 1945,
+        "firstHitAt": 0.6000000000000002,
+        "warnings": 4,
+        "shots": 4,
+        "firstWarningAt": 5.483333333333319,
+        "firstShotAt": 6.416666666666649,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 5.566666666666652
+          }
+        ]
+      }
+    ],
+    "purchases": [
+      {
+        "wave": 1,
+        "id": "damage",
+        "free": false,
+        "cost": 320,
+        "tier": 1
+      },
+      {
+        "wave": 1,
+        "id": "fireRate",
+        "free": false,
+        "cost": 300,
+        "tier": 1
+      },
+      {
+        "wave": 2,
+        "id": "damage",
+        "free": false,
+        "cost": 1280,
+        "tier": 2
+      },
+      {
+        "wave": 2,
+        "id": "piercing",
+        "free": false,
+        "cost": 540,
+        "tier": 1
+      }
+    ],
+    "gateChoices": [
+      {
+        "pair": 1,
+        "wave": 1,
+        "lane": 0
+      },
+      {
+        "pair": 2,
+        "wave": 2,
+        "lane": 1
+      },
+      {
+        "pair": 3,
+        "wave": 3,
+        "lane": 2
+      }
+    ],
+    "samples": [
+      {
+        "seconds": 0,
+        "wave": 1,
+        "troops": 14,
+        "points": 0,
+        "power": 1,
+        "armor": 2,
+        "upgrades": {}
+      },
+      {
+        "seconds": 26.02,
+        "wave": 2,
+        "troops": 27,
+        "points": 1268,
+        "power": 2,
+        "armor": 2,
+        "upgrades": {
+          "damage": 1,
+          "fireRate": 1
+        }
+      },
+      {
+        "seconds": 52.68,
+        "wave": 3,
+        "troops": 30,
+        "points": 984,
+        "power": 4,
+        "armor": 2,
+        "upgrades": {
+          "damage": 2,
+          "fireRate": 1,
+          "piercing": 1
+        }
+      }
+    ],
+    "invalid": []
+  },
+  "pass": true
+}

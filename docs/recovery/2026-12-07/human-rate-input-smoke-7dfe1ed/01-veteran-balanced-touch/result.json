@@ -1,0 +1,137 @@
+{
+  "name": "01-veteran-balanced-touch",
+  "difficulty": "veteran",
+  "policy": "balanced",
+  "input": "touch",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "starting": {
+    "seed": 1381367466,
+    "troops": 14,
+    "power": 1,
+    "lives": 0,
+    "upgrades": {}
+  },
+  "wallSeconds": 35.442,
+  "combatSeconds": 31.833333333332806,
+  "state": "playing",
+  "censored": true,
+  "wave": 2,
+  "troops": 37,
+  "points": 4122,
+  "kills": 392,
+  "recoveries": 0,
+  "purchases": [
+    {
+      "wave": 1,
+      "id": "damage",
+      "free": false,
+      "cost": 320,
+      "tier": 1
+    },
+    {
+      "wave": 1,
+      "id": "fireRate",
+      "free": false,
+      "cost": 300,
+      "tier": 1
+    }
+  ],
+  "transitions": [
+    {
+      "wallSeconds": 0,
+      "combatSeconds": 0.083,
+      "state": "playing",
+      "wave": 1,
+      "playerX": 0,
+      "target": 0,
+      "troops": 14,
+      "points": 0,
+      "kills": 0,
+      "lives": 0,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 14
+    },
+    {
+      "wallSeconds": 26.681,
+      "combatSeconds": 26.017,
+      "state": "armory",
+      "wave": 1,
+      "playerX": -1.8253316305328732e-25,
+      "target": 0,
+      "troops": 37,
+      "points": 3085,
+      "kills": 257,
+      "lives": 0,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 172
+    },
+    {
+      "wallSeconds": 29.283,
+      "combatSeconds": 26.017,
+      "state": "playing",
+      "wave": 2,
+      "playerX": 0,
+      "target": 0,
+      "troops": 37,
+      "points": 2465,
+      "kills": 257,
+      "lives": 0,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 0
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "000-home.png",
+      "wallSeconds": 0
+    },
+    {
+      "file": "001-wave-1-playing.png",
+      "wallSeconds": 0
+    },
+    {
+      "file": "002-frenzy-wave-1.png",
+      "wallSeconds": 3.001
+    },
+    {
+      "file": "003-gate-wave-1.png",
+      "wallSeconds": 12.126
+    },
+    {
+      "file": "004-wave-1-armory.png",
+      "wallSeconds": 26.681
+    },
+    {
+      "file": "005-wave-2-playing.png",
+      "wallSeconds": 29.283
+    },
+    {
+      "file": "006-frenzy-wave-2.png",
+      "wallSeconds": 30.804
+    }
+  ],
+  "motion": {
+    "frames": 320,
+    "observedSeconds": 35.631908893585205,
+    "video": "full-run.mp4",
+    "error": null
+  },
+  "frames": {
+    "samples": 1879,
+    "p50": 16.69999999999891,
+    "p95": 16.799999999999272,
+    "over50": 0.0031931878658861094,
+    "max": 266.70000000000437
+  },
+  "retry": null,
+  "errors": [],
+  "invalid": [],
+  "uninterrupted": true,
+  "qaMutations": 0
+}

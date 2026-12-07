@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium, firefox, webkit } from 'playwright';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
-import { installFrameProbe, measureFrames, normalizeRefreshQuantization } from './browser-metrics.mjs';
+import { installFrameProbe, measureFrames, normalizeRefreshQuantization, summarizeFrameWindow } from './browser-metrics.mjs';
 import { captureRuntimeSnapshot, snapshotMatchesGitTree } from './validation-snapshot.mjs';
 import { makeLegalAdvancedBuild } from './legal-build-fixture.mjs';
 
@@ -580,19 +580,40 @@ async function runPerformanceValidation() {
   const initialHeap = await heapUsage(cdp);
   const entitySamples = [];
   const soakStart = Date.now();
-  while (Date.now() - soakStart < SOAK_DURATION_MS) {
-    await page.waitForTimeout(Math.max(0, Math.min(5000, SOAK_DURATION_MS - (Date.now() - soakStart))));
-    const sample = await page.evaluate(() => {
-      const state = __blastlineTest.getState();
-      return { squad: state.visibleSquad, enemies: state.activeEnemies, bullets: state.bullets, enemyBullets: state.enemyBullets, particles: state.particles, created: state.pool, surfaces: document.querySelectorAll('canvas').length };
-    });
-    entitySamples.push({ elapsedMs: Date.now() - soakStart, ...sample });
-  }
+  // Keep every callback/draw while sampling the same running game. The frame
+  // probe releases its page-side arrays before the final garbage collection.
+  const [soakFrames] = await Promise.all([
+    measureFrames(page, SOAK_DURATION_MS),
+    (async () => {
+      while (Date.now() - soakStart < SOAK_DURATION_MS) {
+        await page.waitForTimeout(Math.max(0, Math.min(5000, SOAK_DURATION_MS - (Date.now() - soakStart))));
+        const sample = await page.evaluate(() => {
+          const state = __blastlineTest.getState();
+          return { squad: state.visibleSquad, enemies: state.activeEnemies, bullets: state.bullets, enemyBullets: state.enemyBullets, particles: state.particles, created: state.pool, surfaces: document.querySelectorAll('canvas').length };
+        });
+        entitySamples.push({ elapsedMs: Date.now() - soakStart, ...sample });
+      }
+    })(),
+  ]);
   const finalHeap = await heapUsage(cdp);
   const heapGrowth = initialHeap ? (finalHeap - initialHeap) / initialHeap : 0;
-  performance.soak = { durationMs: Date.now() - soakStart, initialHeap, finalHeap, heapGrowth, entitySamples };
-  record('soakHeapGrowthAtMost15Percent', heapGrowth <= .15, performance.soak);
-  record('soakEntitiesRemainBounded', entitySamples.every(sample => sample.squad >= 60 && sample.enemies >= 180 && sample.enemies <= 220 && sample.bullets <= 720 && sample.enemyBullets <= 150 && sample.particles <= 100), entitySamples);
+  const timelineSpan = (soakFrames.rafTimestamps.at(-1) ?? 0) - (soakFrames.rafTimestamps[0] ?? 0);
+  const windowMs = Math.min(30_000, SOAK_DURATION_MS / 3);
+  const windows = timelineSpan > 0 ? {
+    opening: summarizeFrameWindow(soakFrames, 0, Math.min(windowMs, timelineSpan)),
+    closing: summarizeFrameWindow(soakFrames, Math.max(0, timelineSpan - windowMs), timelineSpan),
+  } : {};
+  performance.soak = { durationMs: Date.now() - soakStart, cpuThrottlingRate: 1, initialHeap, finalHeap, heapGrowth, entitySamples, frames: soakFrames, windows, probeArraysReleasedBeforeFinalHeap: true };
+  recordFrameGates('soak', soakFrames, 1000 / 60);
+  for (const [windowName, evidence] of Object.entries(windows)) {
+    for (const [kind, stats] of Object.entries({ raf: evidence.raf, rendered: evidence.rendered })) {
+      stats.refreshNormalizedP95 = normalizeRefreshQuantization(stats.p95, 1000 / 60);
+      record(`soak:${windowName}:${kind}P95`, stats.samples > 0 && Number(stats.refreshNormalizedP95.toFixed(1)) <= 16.7, stats);
+      record(`soak:${windowName}:${kind}FramesOver50Below1Percent`, stats.samples > 0 && stats.over50 < .01, stats);
+    }
+  }
+  record('soakHeapGrowthAtMost15Percent', Number.isFinite(initialHeap) && initialHeap > 0 && Number.isFinite(finalHeap) && heapGrowth <= .15, { initialHeap, finalHeap, heapGrowth });
+  record('soakEntitiesRemainBounded', entitySamples.length > 0 && entitySamples.every(sample => sample.squad >= 60 && sample.enemies >= 180 && sample.enemies <= 220 && sample.bullets <= 720 && sample.enemyBullets <= 150 && sample.particles <= 100), entitySamples);
   record('soakNoCanvasGrowth', entitySamples.length > 0 && entitySamples.every(sample => sample.surfaces === entitySamples[0].surfaces), entitySamples.map(sample => sample.surfaces));
 
   // Deliberately impossible breadth: individually supported values combined
@@ -737,6 +758,7 @@ const result = {
     stress4xP95Ms: 33.3,
     framesOver50Fraction: .01,
     heapGrowthFraction: .15,
+    soak1xP95Ms: 16.7,
     entityCaps: { enemies: 220, playerBullets: 720, enemyBullets: 150, stressParticles: 100 },
   },
   targetViewports: {
@@ -761,5 +783,5 @@ const report = `${JSON.stringify(result, null, 2)}\n`;
 fs.writeFileSync(path.join(OUTPUT, 'validation.json'), report);
 if (FULL_SOAK) fs.writeFileSync(path.join(OUTPUT, 'validation-full.json'), report);
 fs.writeFileSync(path.join(OUTPUT, 'runtime-asset-manifest.md'), `# Runtime asset manifest\n\nGenerated by the real-browser validator. Source masters are forbidden at runtime.\n\n${result.runtimeRequests.map(requestPath => `- \`${requestPath}\``).join('\n')}\n`);
-console.log(JSON.stringify({ pass: result.pass, automatedFullMatrixPassed: result.automatedFullMatrixPassed, revision: result.revision, failures: result.failures, performance: Object.fromEntries(Object.entries(result.performance).map(([name, value]) => [name, value.raf ? { rafP95: value.raf.p95, renderedP95: value.rendered.p95, renderedOver50: value.rendered.over50, renderedPerRaf: value.renderedPerRaf } : value])), output: OUTPUT }, null, 2));
+console.log(JSON.stringify({ pass: result.pass, automatedFullMatrixPassed: result.automatedFullMatrixPassed, revision: result.revision, failures: result.failures, performance: Object.fromEntries(Object.entries(result.performance).map(([name, value]) => [name, value.raf ? { rafP95: value.raf.p95, renderedP95: value.rendered.p95, renderedOver50: value.rendered.over50, renderedPerRaf: value.renderedPerRaf } : value.frames ? { durationMs: value.durationMs, heapGrowth: value.heapGrowth, rafP95: value.frames.raf.p95, renderedP95: value.frames.rendered.p95, renderedOver50: value.frames.rendered.over50, windows: Object.fromEntries(Object.entries(value.windows).map(([window, stats]) => [window, { rafP95: stats.raf.p95, renderedP95: stats.rendered.p95, renderedOver50: stats.rendered.over50 }])) } : value])), output: OUTPUT }, null, 2));
 if (!result.pass) process.exitCode = 1;

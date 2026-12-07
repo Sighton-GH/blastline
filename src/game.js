@@ -134,7 +134,7 @@ const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
 const dom = Object.fromEntries([
   'menu', 'hud', 'floatingStats', 'frenzyBadge', 'frenzyTimeLabel', 'bossHud', 'bossName', 'bossHint',
   'bossPhaseText', 'bossHealthText', 'bossHealthFill', 'pausePanel', 'rewardPanel', 'rewardKind', 'rewardCards', 'upgradeInfo', 'upgradeInfoTitle', 'upgradeInfoTier', 'upgradeInfoBody', 'upgradeInfoClose',
-  'rewardWave', 'rewardFooter', 'rewardBalance', 'rewardBalanceValue', 'recoveryPanel', 'recoveryCount', 'recoveryReserves', 'gameOverPanel', 'playBtn', 'playDifficulty',
+  'rewardWave', 'rewardFooter', 'rewardBalance', 'rewardBalanceValue', 'recoveryPanel', 'recoveryCount', 'recoveryReserves', 'gameOverPanel', 'playBtn', 'playLabel', 'playDifficulty', 'assetStatus',
   'upcomingBoss', 'upcomingBossName', 'upcomingBossAdvice',
   'pauseBtn', 'resumeBtn', 'restartBtn', 'pauseShopBtn', 'pauseHomeBtn', 'rewardSub', 'retryBtn', 'gameOverHomeBtn', 'difficultyPicker', 'muteBtn', 'metaPanel', 'cacheBanner',
   'waveLabel', 'difficultyLabel', 'phaseLabel', 'waveProgress', 'troopsLabel', 'powerLabel',
@@ -1584,6 +1584,7 @@ function showBossRewards() {
       ? 'Pick a free upgrade. Your build carries through the run.'
       : `Build ${buildLines(run).length}/${MAX_BUILD_LINES} lines - ${buildItemCount(run)}/${itemCapFor(run)} items - ${Math.max(0, MAX_PICKS_PER_VISIT - (run.armoryPicks || 0))}/${MAX_PICKS_PER_VISIT} picks left. Your build carries through the run.`);
   const shopOpen = armoryMode !== 'reward';
+  dom.rewardCards.classList.toggle('free-rewards', !shopOpen);
   const nextBoss = shopOpen && (run.wave + 1) % 3 === 0 ? bossArchetypeForWave(run.wave + 1) : null;
   dom.upcomingBoss.hidden = !nextBoss;
   if (nextBoss) {
@@ -4229,17 +4230,27 @@ function drawBossDefeat() {
 function drawCombatBanner() {
   const banner = run.combatBanner;
   if (!banner) return;
-  const width = Math.min(W - 32, 390);
-  const x = (W - width) / 2;
-  const y = Math.max(152, Math.min(H * .22, 190));
-  const titleSize = Math.min(30, W * .065);
-  const detailSize = Math.min(14, W * .031);
+  const portrait = H >= W;
+  const compactWide = !portrait && H <= 560;
+  const width = compactWide ? Math.min(W * .5, 390) : Math.min(W - 32, 390);
+  const centerX = compactWide ? W * .69 : W / 2;
+  const x = centerX - width / 2;
+  let y = portrait ? Math.max(200, Math.min(H * .22, 220)) : compactWide ? 105 : Math.max(130, Math.min(H * .22, 190));
+  if (banner.viewportWidth !== W || banner.viewportHeight !== H) {
+    const hudBounds = dom.bossHud.classList.contains('hidden') ? null : dom.bossHud.getBoundingClientRect();
+    banner.hudBottom = hudBounds && hudBounds.right > x && hudBounds.left < x + width ? hudBounds.bottom : 0;
+    banner.viewportWidth = W; banner.viewportHeight = H;
+  }
+  y = Math.max(y, banner.hudBottom + 43);
+  banner.bounds = { left:x, right:x+width, top:y-35, bottom:y+34 };
+  const titleSize = Math.min(30, width * .08);
+  const detailSize = Math.max(11, Math.min(14, width * .04));
   ctx.save();
   ctx.globalAlpha = clamp(banner.life / .3, 0, 1);
   ctx.fillStyle = 'rgba(5,24,37,.91)'; ctx.strokeStyle = '#efbc48'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.roundRect(x, y - 35, width, 69, 12); ctx.fill(); ctx.stroke();
-  combatText.draw(ctx, banner.title, '#ffda72', titleSize, W / 2, y - 4);
-  combatText.draw(ctx, banner.detail, '#e5f7ff', detailSize, W / 2, y + 20);
+  combatText.draw(ctx, banner.title, '#ffda72', titleSize, centerX, y - 4);
+  combatText.draw(ctx, banner.detail, '#e5f7ff', detailSize, centerX, y + 20);
   ctx.restore();
 }
 
@@ -4399,7 +4410,11 @@ dom.difficultyPicker.addEventListener('click', event => {
   const option = event.target.closest('[data-difficulty]');
   if (option) { audio.uiClick(); selectDifficulty(option.dataset.difficulty); }
 });
-dom.playBtn.onclick = () => { audio.unlock(); startRun(Date.now() >>> 0, selectedDifficulty); };
+let runtimeReady = false;
+dom.playBtn.onclick = () => {
+  if (!runtimeReady) return;
+  audio.unlock(); startRun(Date.now() >>> 0, selectedDifficulty);
+};
 dom.pauseBtn.onclick = () => { audio.uiClick(); if (state === GAME_STATE.PAUSED_SHOP) closePauseShop(); else state === GAME_STATE.PAUSED ? resumeGame() : pauseGame(); };
 dom.pauseShopBtn.onclick = () => { audio.uiClick(); openPauseShop(); };
 dom.resumeBtn.onclick = () => { audio.uiClick(); resumeGame(); };
@@ -4805,12 +4820,29 @@ function loop(timestamp) {
 }
 
 async function boot() {
-  renderRecords();
-  await loadRuntimeAssets();
-  updateDifficultyPicker();
-  prepareCapture(captureMode);
-  updateHud(true);
-  requestAnimationFrame(loop);
+  try {
+    renderRecords();
+    await loadRuntimeAssets();
+    updateDifficultyPicker();
+    prepareCapture(captureMode);
+    updateHud(true);
+    runtimeReady = true;
+    dom.playBtn.disabled = false;
+    dom.playBtn.setAttribute('aria-busy', 'false');
+    setText(dom.playLabel, 'DEPLOY');
+    dom.assetStatus.hidden = canvas.dataset.assetsReady === 'true';
+    if (!dom.assetStatus.hidden) setText(dom.assetStatus, 'Some artwork could not load. Reload to restore the complete battlefield.');
+    requestAnimationFrame(loop);
+  } catch (error) {
+    canvas.dataset.assetsReady = 'error';
+    dom.playBtn.disabled = false;
+    dom.playBtn.setAttribute('aria-busy', 'false');
+    setText(dom.playLabel, 'TRY AGAIN');
+    setText(dom.assetStatus, 'Unable to prepare the battlefield. Reload and try again.');
+    dom.assetStatus.hidden = false;
+    dom.playBtn.onclick = () => location.reload();
+    console.error('BLASTLINE startup failed', error);
+  }
 }
 
 boot();

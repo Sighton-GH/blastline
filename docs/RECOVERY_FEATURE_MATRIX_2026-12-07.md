@@ -6,15 +6,31 @@
 
 Evidence vocabulary: **unit** means deterministic Node regression coverage; **source** means behavior traced but still needs gameplay observation; **browser pending** means it has not yet received final-candidate browser evidence in this matrix. The integration register and dated browser report may add stronger evidence, with exact source hashes. Existing historical screenshots and the old aggregate balance simulators are not proof of current gameplay.
 
+### Recovery evidence index
+
+Evidence below is scoped to its recorded revision. A previous-candidate pass is
+useful regression evidence, but does not close final integration, motion, balance
+or performance acceptance for a later candidate.
+
+| Key | Evidence | Proven scope and explicit limit |
+| --- | --- | --- |
+| E-INPUT | `docs/recovery/2026-12-07/human-rate-input-smoke-7dfe1ed/` | Real keyboard, mouse and native touch gestures, DOM Deploy/shop controls and live rAF; three 35-second videos and screenshots without errors. All runs intentionally censored; no full-run acceptance. |
+| E-COMBAT | `docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/combat-report.json` | Immutable exact-source Chromium fixture: 24/24 checks, portrait/landscape torso/vehicle/boss hull damage, shield/near miss, real hostile shells, swept reverse lifetime, 1,920-round drain and low-rate cadence. Fixture setup is explicit; not natural balance or stress proof. |
+| E-UI | `docs/visual-audit/recovery-2026-12-07/ui-integrated-2026-12-07T21-06-39-523Z-7dfe1ed133f5/validation.json` | Earlier integration functional report covers shop/rewards/recovery/retry, 20 forced boss cycles, 11 responsive sizes and requests without errors. Later source/visual changes require an exact-candidate replay; forced cycles do not replace natural runs. |
+| E-BOSS | `docs/recovery/2026-12-07/boss-baseline-1c19089/` and `boss-6000-ef3e44d/` | Actual-update baseline finds 0.917–1.450-second opening bosses with zero attacks. Isolated 6,000-HP prototype produces real phase timing and 4–7 shots in the three paired builds. Prototype tuning is not yet accepted production balance. |
+| E-BALANCE | `docs/recovery/2026-12-07/balance-pilot-10-ef3e44d/` | All 30 exact-source actual-update runs end normally; no errors/nonfinite states and deterministic pooled replay. Veteran median 630.650 seconds fails duration target; 100 seeds/difficulty and 200-search coverage remain unrun. A 64.250-second elemental opening fight is an open pacing issue despite the aggregate boss median passing. |
+| E-RATE-CAP | `docs/recovery/2026-12-07/rate-cap/before-after.json`; `tests/fire-rate-cap.test.mjs` | Validator's legal cap case independently reproduced: an 88th purchase spent 948,834 points for 7.8e−14 cadence. Exact-cap normalization and eligibility reject it; later real gate reductions still permit meaningful purchases. |
+| E-REWARD | `docs/recovery/2026-12-07/reward-choice/before-after.json`; `tests/boss-reward-choice.test.mjs` | Reproduced three offered new lines all locking a planned fourth line. Guarantee one eligible owned line (or useful utility fallback), retaining unique choices, meaningful effects, caps and exclusivity. Final browser choice screen pending. |
+
 ## Controls, screens and HUD
 
 | ID | Visible feature | Expected live behavior / source path | Evidence and remaining check |
 | --- | --- | --- | --- |
 | UI-01 | Deploy | `playBtn → startRun`: fresh run, selected mode, only approved permanent bonuses | Source; browser pending: fresh context and repeated starts |
 | UI-02 | Recruit/Veteran/Elite | Radio selection changes actual density, pressure, cadence, recovery and normalized income | `core.test` + `progression-recovery` density regression; browser radio and ordering pending |
-| UI-03 | A/D and arrows | Continuously changes target within road; no stuck keys after blur, pause or restart | Candidate input repairs; browser key/focus audit pending |
-| UI-04 | Mouse steering | Screen/world mapping matches perspective, hover/drag responsive | Source pointer path; browser corners/midpoint pending |
-| UI-05 | Touch drag | No scroll/ghost taps, correct pointer capture and smooth steering | Source; touch/rotation pending |
+| UI-03 | A/D and arrows | Continuously changes target within road; no stuck keys after blur, pause or restart | E-INPUT live keyboard and E-COMBAT movement/pause checks; final key/focus/suspension audit pending |
+| UI-04 | Mouse steering | Screen/world mapping matches perspective, hover/drag responsive | E-INPUT live mouse and E-COMBAT pointer checks; final corners/midpoint and mixed-input check pending |
+| UI-05 | Touch drag | No scroll/ghost taps, correct pointer capture and smooth steering | E-INPUT native touch smoke and E-UI emulated responsive rotation; full live run and physical-device coverage pending |
 | UI-06 | Hold compact | Mouse held or stationary touch hold tightens visible formation; normal touch drag remains steering | `run.compact`/`squadSlotWorldX`; motion/collision exposure pending |
 | UI-07 | Pause / Space / P | Freezes actual simulation and timers, opens run dashboard | Candidate simulation clock; browser freeze/resume pending |
 | UI-08 | Resume | Returns to interrupted playing/boss/recovery phase without catch-up damage | Source `resumeGame`; suspension/visibility pending |
@@ -34,7 +50,7 @@ Evidence vocabulary: **unit** means deterministic Node regression coverage; **so
 | UI-22 | Boss HUD | Actual health/phase/name/counter hint, hides after death | Source; phase-one/three/death screenshots pending |
 | UI-23 | Armory cards | All 16 cards reachable, enabled states match atomic transaction; 2 paid picks per visit | Unit limits; browser full grid, final card, scroll discovery pending |
 | UI-24 | Upgrade `?` / close / Escape / backdrop | Correct item explanation, no accidental purchase, restored focus | Source info dialog; keyboard/touch/modal browser pending |
-| UI-25 | Free reward / Continue | Normally 3 unique meaningful choices; one free claim, then paid armory; next wave once | Reward unit regressions; browser exhausted pool + normal flow pending |
+| UI-25 | Free reward / Continue | Normally 3 unique meaningful choices including an eligible owned line when possible; one free claim, then paid armory; next wave once | E-REWARD regressions, E-UI earlier normal flow; final owned-choice/exhausted-pool flow pending |
 | UI-26 | Recovery | Three protected seconds, meaningful countdown, no combat progression except protected recovery effects | `reviveSession` unit; threat clearing/browser pending |
 | UI-27 | Run Over | Score/wave/kills/mode/combo/salvage match completed run, record once | `recordRunEnd` unit; browser labels and repeat click pending |
 | UI-28 | Loading / missing asset / context recovery | Usable fallback, honest error, no black/stuck surface | Source inspection; browser fault/context-loss test pending |
@@ -46,10 +62,10 @@ Costs use `shopPrice(id, paidCount)`, a polynomial increase; free tiers do not p
 
 | ID | Line / tiers | Exact effect and meaningful tradeoff | Runtime integration / evidence |
 | --- | --- | --- | --- |
-| UP-01 | Squad, repeat until 9,999 troop rail | +8 squad; utility line; cost exponent 1.35 | `applyUpgrade → squadLogicalSlots/fireBurst`; unit purchase/cap; **must confirm extra troops beyond visual cap retain damage** |
+| UP-01 | Squad, repeat until 9,999 troop rail | +8 squad; utility line; cost exponent 1.35; visible slots represent all ordinary/veteran bodies | `squadRepresentation` sampled count/veteran/density unit coverage through 9,999 bodies plus actual `runtime-combat` grouped damage/cap regressions; E-COMBAT volley drain. Final natural high-population balance remains open. |
 | UP-02 | Damage, +1 to 99 power | Raises every round's base power; exclusive with Ordnance; cost exponent 2 | `applyUpgrade → fireBurst.power`; unit + exclusivity; browser damage pending |
 | UP-03 | Ordnance, tiers 1–8 | +2 power and ×0.94 cadence/tier (1.2 lower rail), exclusive with Damage; massive round identity must reflect true hit/effect | Unit tradeoff/exclusivity; projectile reviewer owns muzzle/collision/damage/motion evidence |
-| UP-04 | Fire Rate, +0.4 to 40 volleys/s | More firing opportunities and faster earned pressure, cost exponent 1.8; capacity must not negate upgrade | Unit caps; actual cadence/full-volley pressure pending |
+| UP-04 | Fire Rate, +0.4 to 40 volleys/s | More firing opportunities and faster earned pressure, cost exponent 1.8; capacity must not negate upgrade | E-COMBAT delivers 52/56/60/64 volleys in 10 seconds at 5.2/5.6/6/6.4. E-RATE-CAP fixes the fractional extra tier. **High-rate saturation still reproduced a real no-op; packet repair and regression pending.** |
 | UP-05 | Multishot, tiers 1–5 | 2–6 rounds/source; damage/round ×0.88^(rounds−1), widening fan | Unit tiers/factor; multi-target and boss round-count evidence pending |
 | UP-06 | Plating, +2 current/max to 40 | Each plate absorbs ≤4 damage, breaks; one regenerates/20 combat s | Unit real absorption+alias+cap; browser regen/pause pending |
 | UP-07 | Reserve, acquisitions 1–2 total | One protected redeploy per reserve; utility; no rebuy after both used | New unit regression; natural mid-run recovery pending |
@@ -74,14 +90,14 @@ Common controls: four ordinary build lines, two paid picks/visit, six base items
 | SQ-03 | Gunner / Scatter / Bulwark | Fire Rate / Multishot / Plating role silhouettes | Role mapping unit; visual identity pending |
 | SQ-04 | Lancer / Marksman / Runner / Trick | Pierce / Critical / Velocity / Ricochet role silhouettes | Source role map; browser all variants pending |
 | SQ-05 | Veteran | Larger readable individual, two barrels, latest-body casualty priority | Core conversion unit; no oversized distortion or barrel misalignment pending |
-| FX-01 | Ordinary player round | Base auto-fire: real travel and damage, no arbitrary lane miss | Candidate swept tests; integrated browser damage/motion pending |
+| FX-01 | Ordinary player round | Base auto-fire: real travel and damage, no arbitrary lane miss | E-COMBAT torso/hull damage, actual miss boundary and interpolation checks; final candidate motion and combination replay pending |
 | FX-02 | Large player round / tracer bloom | Ordnance/veteran/critical visual must distinguish projectile core from harmless glow | Owner-specific audit workstream; **not closed by this matrix** |
 | FX-03 | Frenzy core and bonus rounds | Core ×1.25 power; 2 extra55%-power fan rounds; rate ×1.42 and velocity ×1.18 | Source; real cadence/cap/motion pending |
 | FX-04 | Critical hit | Double damage at emission; show corresponding impact; no phantom visual damage | Source; deterministic collision assertions pending |
 | FX-05 | Pierce / ricochet | Multiple distinct hits with physical path and ordered impact | Geometry unit baseline; runtime fixtures pending |
 | FX-06 | Shock arc / frost chill | Actual secondary damage/halt / slowed march, clearly legible effect | Source; actual target-state comparison pending |
 | FX-07 | Tamed ally shot | Converted unit stays/fights in-world for8s; does not block end-of-wave clear | Source; natural/accelerated ally expiry pending |
-| FX-08 | Hostile lane missile / demolition shell | Telegraph → muzzle → warned lane → squad damage, actual radius matches core | Candidate source identity/motion review; real crossing/time pending |
+| FX-08 | Hostile lane missile / demolition shell | Telegraph → muzzle → warned lane → squad damage, actual radius matches core | E-COMBAT real large shell damages squad and crosses warned lane, with genuine ordered motion frames; later muzzle changes/final fairness replay pending |
 | FX-09 | Reflected round | Enemy reflector and Marshal return a real damaging shot toward squad | Source; reverse/collision/danger readability pending |
 | FX-10 | Hostile muzzle sparks | Former zero-damage escort missiles removed; brief decorative particles accompany the one real damaging shell | `099620a`; combat motion fixtures verify the damaging core; final combined-source replay pending |
 | FX-11 | Muzzle flash / ground wash / tracer bloom | Decorative firing feedback tied to emitted rounds | Source; frame alignment and no flash on skipped volley pending |
@@ -129,10 +145,10 @@ All scaled HP/contact values remain finite through wave1,000,000; ordinary waves
 | GA-06 | +22% Rate / −3 Plates | Real defense and capacity−3, rate×1.22 | Before/after real-cost unit; browser consequence pending |
 | GA-07 | +25% Velocity / −4 Squad | BulletSpeed×1.25, troop cost; cap-aware offer | Full-cost generation unit; motion consequence pending |
 | GA-08 | Neutral lane / one resolution | No effect for neutral, encounter resolves once, no hidden second grant | Core lane/resolve unit; natural passage pending |
-| BO-01 | Redline Juggernaut | Armor counter favors Pierce/Crit; phase shifts and real shots | Source archetype, candidate boss-telegraph review; browser every phase pending |
+| BO-01 | Redline Juggernaut | Armor counter favors Pierce/Crit; phase shifts and real shots; counter preview before the preceding armory choices | E-BOSS/E-BALANCE exact phase/shot records; 6,000-HP prototype and greedy elemental 64.25-second fight still under pacing review; new advance guidance needs final browser check |
 | BO-02 | Bridge Reaper | Counter favors Rate/Velocity, lateral boss motion | Source; actual per-archetype motion/escort distinction needs review |
-| BO-03 | Iron Marshal | Reflect shield, every fifth hit return; spread counter | Source; meaningful reflected rounds and damage count pending |
-| BO-04 | Scarlet Engine | Barrage and plating counter | Source; defense bonus/attacks/phase evidence pending |
+| BO-03 | Iron Marshal | Every fifth hit reflects; Multishot reduces hull resistance | Source; weighted/packet hit count and reflected threat under saturation remain open |
+| BO-04 | Scarlet Engine | Barrage; current intact plates at spawn improve damage gate and absorb shots | Source; advance guidance now distinguishes current plates from capacity; final defense/attack phase evidence pending |
 | BO-05 | Aim / safe-gap / suppression / escorts / cascade | Warned lane pressure with a reachable escape lane | Source; safe gap, ordering, overlap fairness pending |
 | BO-06 | Phase transitions / enrage | hp thresholds64%/28%, no damage-delay invulnerability; enrage45s→105s | Source; actual uninterrupted phases/stall resolution pending |
 | BO-07 | Boss death / free reward / next chapter | Pay once, clear threats, visible payoff, exactly one free valid grant, new paid picks | Unit rewards; runtime reset/transition browser pending |
@@ -175,6 +191,10 @@ Pure-function before/after evidence: `docs/recovery/2026-12-07/progression-repro
 | PROG-11 P2 | Initial armor HUD0 despite2 real plates; upgrades leave alias stale | One live resource with synchronized alias | Unit verified; browser pending |
 | PROG-12 P2 | Overkill feedback reports more casualties than squad contained | Lost count is actual casualties; invalid damage safe | Unit verified; browser floater pending |
 | PROG-13 P1 | Profile arithmetic can overflow or admitinvalid values after load | Normalize writes and end-of-run arithmetic; clamp finite totals | Unit verified; browser storage pending |
+| PROG-14 P1 | Troops beyond the visible cap ceased contributing damage despite the Squad promise | Partition all ordinary/veteran bodies over visible sources; preserve per-body armor caps | Unit and E-COMBAT verified; aggregate balance retuning remains open |
+| PROG-15 P1 | Repeated +0.4 additions left 39.99999999999992 and sold an expensive 88th tier | Snap machine roundoff to the supported rail, reject dead paid/free tiers | E-RATE-CAP; final disabled-card check pending |
+| PROG-16 P1 | Three random free rewards could all close an unintended fourth line | Preserve at least one useful owned-line choice, useful utility fallback when appropriate | E-REWARD; final browser pending |
+| PROG-17 P1 | Restored damage exposes overlong runs and the original opening boss dies before any attack | Exact boss telemetry; isolated health/late-pressure prototypes | E-BOSS/E-BALANCE prove original defects and partial improvement; full 500-run and live-play gates remain open |
 
 ## Remaining work and evidence honesty
 

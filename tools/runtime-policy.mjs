@@ -8,6 +8,10 @@ export function createRuntimePolicy({ policy = 'balanced', policySeed = 1 } = {}
     ordnance: ['heavyOrdnance', 'piercing', 'criticalChance', 'armor'], spread: ['multishot', 'ricochet', 'fireRate', 'damage'],
     critPierce: ['criticalChance', 'piercing', 'damage', 'projectileSpeed'], defense: ['armor', 'frost', 'damage', 'fireRate'],
     elemental: ['shock', 'frost', 'multishot', 'damage'], economy: ['logistics', 'taming', 'fireRate', 'damage'],
+    // Explicit comparison policy: retain Shock/Frost identity but buy the
+    // announced first-boss counter before committing the fourth build line.
+    elementalCounter: ['shock', 'damage', 'piercing', 'frost'],
+    elementalPrepared: ['shock', 'frost', 'multishot', 'damage'],
     weak: ['projectileSpeed', 'veteranTraining', 'logistics', 'taming'],
   };
   const pool = ['damage', 'heavyOrdnance', 'fireRate', 'piercing', 'criticalChance', 'projectileSpeed', 'multishot', 'ricochet', 'armor', 'frost', 'shock', 'logistics', 'taming', 'veteranTraining'];
@@ -23,6 +27,14 @@ export function createRuntimePolicy({ policy = 'balanced', policySeed = 1 } = {}
         let value = index < 0 ? -20 : 18 - index * 2 - tier * 2.4;
         if (id === 'reinforcements') value = state.troops < 15 ? 34 : state.troops < 28 ? 14 : 1;
         if (id === 'extraLife') value = state.wave >= 4 && state.lives === 0 ? 24 : 0;
+        if (policy === 'elementalCounter' && !free && state.wave === 2) {
+          if (id === 'piercing' && tier === 0) value = 40;
+          if (id === 'damage' && tier < 2) value = 39;
+        }
+        if (policy === 'elementalPrepared' && !free && state.wave <= 2) {
+          if (id === 'damage' && tier < state.wave) value = 40;
+          if (state.wave === 2 && id === 'multishot' && tier === 0) value = 39;
+        }
         if (free) value += tier === 0 && index < 0 ? -4 : 0;
         if (value > bestScore) { bestScore = value; best = id; }
       }

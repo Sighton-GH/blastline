@@ -1,15 +1,16 @@
 // External instrumentation: measure callbacks AND real game-canvas redraws.
-// This wraps the canvas clear without changing game state, time or render policy.
+// Count the full-canvas background image, which starts every actual scene draw.
+// This remains valid for opaque surfaces that do not need a redundant clear.
 export async function installFrameProbe(page) {
   await page.addInitScript(() => {
     const probe = { active: false, draws: [], drawWallTimes: [] };
-    const clearRect = CanvasRenderingContext2D.prototype.clearRect;
-    CanvasRenderingContext2D.prototype.clearRect = function (...args) {
-      if (probe.active && this.canvas.id === 'game') {
+    const drawImage = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function (...args) {
+      if (probe.active && this.canvas.id === 'game' && args.length === 5 && args[1] === 0 && args[2] === 0 && args[3] === innerWidth && args[4] === innerHeight) {
         probe.draws.push(document.timeline.currentTime ?? performance.now());
         probe.drawWallTimes.push(performance.now());
       }
-      return clearRect.apply(this, args);
+      return drawImage.apply(this, args);
     };
     globalThis.__blastlineFrameProbe = probe;
   });
@@ -44,7 +45,7 @@ export async function measureFrames(page, durationMs) {
       else {
         probe.active = false;
         const after = __blastlineTest.getState();
-        resolve({
+        const captured = {
           durationMs: performance.now() - started,
           rafTimestamps,
           drawTimestamps: probe.draws,
@@ -55,7 +56,13 @@ export async function measureFrames(page, durationMs) {
           },
           entities: { squad: after.visibleSquad, enemies: after.activeEnemies, bullets: after.bullets, enemyBullets: after.enemyBullets, particles: after.particles, telegraphs: after.telegraphs.length },
           renderScale: after.renderScale,
-        });
+        };
+        // The serialized evidence belongs in the runner, not in the page's
+        // long-lived probe. Otherwise a five-minute sample inflates the heap
+        // comparison with instrumentation arrays rather than gameplay data.
+        probe.draws = [];
+        probe.drawWallTimes = [];
+        resolve(captured);
       }
     }
     requestAnimationFrame(frame);
@@ -68,6 +75,23 @@ export async function measureFrames(page, durationMs) {
     drawWall: summarizeIntervals(intervals(raw.drawWallTimestamps)),
     renderedPerRaf: raw.rafTimestamps.length ? raw.drawTimestamps.length / raw.rafTimestamps.length : 0,
     evidenceKind: 'Headless browser rAF and actual game-canvas draw starts; physical display presentation is not measured.',
+  };
+}
+
+// Include the full interval when it crosses a window boundary. Trimming it
+// would hide exactly the long stall that opening/closing soak windows detect.
+export function summarizeFrameWindow(measurement, startOffsetMs, endOffsetMs) {
+  if (!Number.isFinite(startOffsetMs) || !Number.isFinite(endOffsetMs)
+      || startOffsetMs < 0 || endOffsetMs <= startOffsetMs) throw new Error('Invalid frame evidence window');
+  const origin = measurement.rafTimestamps[0] ?? 0;
+  const start = origin + startOffsetMs;
+  const end = origin + endOffsetMs;
+  const intervals = timestamps => timestamps.slice(1).flatMap((value, index) =>
+    value >= start && timestamps[index] < end ? [value - timestamps[index]] : []);
+  return {
+    startOffsetMs, endOffsetMs, includesWholeBoundaryIntervals: true,
+    raf: summarizeIntervals(intervals(measurement.rafTimestamps)),
+    rendered: summarizeIntervals(intervals(measurement.drawTimestamps)),
   };
 }
 

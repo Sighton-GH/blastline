@@ -1,0 +1,114 @@
+{
+  "name": "03-veteran-elemental-mouse",
+  "difficulty": "veteran",
+  "policy": "elemental",
+  "input": "mouse",
+  "viewport": {
+    "width": 1365,
+    "height": 768
+  },
+  "starting": {
+    "seed": 1381443080,
+    "troops": 14,
+    "power": 1,
+    "lives": 0,
+    "upgrades": {}
+  },
+  "wallSeconds": 35.25,
+  "combatSeconds": 26.01666666666647,
+  "state": "playing",
+  "censored": true,
+  "wave": 2,
+  "troops": 37,
+  "points": 1085,
+  "kills": 169,
+  "recoveries": 0,
+  "purchases": [
+    {
+      "wave": 1,
+      "id": "shock",
+      "free": false,
+      "cost": 520,
+      "tier": 1
+    },
+    {
+      "wave": 1,
+      "id": "frost",
+      "free": false,
+      "cost": 480,
+      "tier": 1
+    }
+  ],
+  "transitions": [
+    {
+      "wallSeconds": 0,
+      "combatSeconds": 0,
+      "state": "playing",
+      "wave": 1,
+      "playerX": 0,
+      "target": 0,
+      "troops": 14,
+      "points": 0,
+      "kills": 0,
+      "lives": 0,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 0
+    },
+    {
+      "wallSeconds": 28.628,
+      "combatSeconds": 26.017,
+      "state": "armory",
+      "wave": 1,
+      "playerX": -0.45335736509890107,
+      "target": -0.58,
+      "troops": 37,
+      "points": 2085,
+      "kills": 169,
+      "lives": 0,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 194
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "000-home.png",
+      "wallSeconds": 0
+    },
+    {
+      "file": "001-wave-1-playing.png",
+      "wallSeconds": 0
+    },
+    {
+      "file": "002-frenzy-wave-1.png",
+      "wallSeconds": 6.023
+    },
+    {
+      "file": "003-gate-wave-1.png",
+      "wallSeconds": 24.423
+    },
+    {
+      "file": "004-wave-1-armory.png",
+      "wallSeconds": 28.628
+    }
+  ],
+  "motion": {
+    "frames": 243,
+    "observedSeconds": 31.34874701499939,
+    "video": "full-run.mp4",
+    "error": null
+  },
+  "frames": {
+    "samples": 1455,
+    "p50": 16.699999999999818,
+    "p95": 33.30000000000109,
+    "over50": 0.016494845360824743,
+    "max": 550.0999999999985
+  },
+  "retry": null,
+  "errors": [],
+  "invalid": [],
+  "uninterrupted": true,
+  "qaMutations": 0
+}

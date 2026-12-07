@@ -107,7 +107,8 @@
             <button class="difficulty-option selected" type="button" data-difficulty="veteran" role="radio" aria-checked="true"><b>VETERAN</b><span>Intended fight</span></button>
             <button class="difficulty-option" type="button" data-difficulty="elite" role="radio" aria-checked="false"><b>ELITE</b><span>125% density</span></button>
           </div>
-          <button id="playBtn" class="primary play-button" type="button"><span>DEPLOY</span><small id="playDifficulty">VETERAN RUN</small></button>
+          <button id="playBtn" class="primary play-button" type="button" disabled aria-busy="true"><span id="playLabel">LOADING</span><small id="playDifficulty">VETERAN RUN</small></button>
+          <p id="assetStatus" class="asset-status" role="status">Preparing squad and battlefield…</p>
           <div class="controls"><span>DRAG / A D / ← →</span><span>AUTO FIRE</span><span>SPACE / P PAUSE</span></div>
           <div id="cacheBanner" class="cache-banner" hidden></div>
           <div id="metaPanel" class="meta-panel" aria-label="Field upgrades"></div>
