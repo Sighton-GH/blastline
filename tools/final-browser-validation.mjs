@@ -2,13 +2,29 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
+import os from 'node:os';
+import { execFileSync } from 'node:child_process';
+import { installFrameProbe, measureFrames, normalizeRefreshQuantization } from './browser-metrics.mjs';
+import { captureRuntimeSnapshot, snapshotMatchesGitTree } from './validation-snapshot.mjs';
+import { makeLegalAdvancedBuild } from './legal-build-fixture.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUTPUT_NAME = 'production-redesign-2026-09-19';
+const REVISION = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
+const SNAPSHOT = captureRuntimeSnapshot(ROOT);
+const RUNTIME_MATCHES_REVISION = snapshotMatchesGitTree(SNAPSHOT, execFileSync('git', ['ls-tree', '-r', REVISION], { cwd: ROOT, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 }));
+const DIRTY = !RUNTIME_MATCHES_REVISION || Boolean(execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], { cwd: ROOT, encoding: 'utf8' }).trim());
+// The catalog assertions and browser must use the same captured implementation.
+const CORE = await import(`data:text/javascript;base64,${SNAPSHOT.read('src/core.mjs').toString('base64')}`);
+const { SHOP_CATALOG } = CORE;
+const RUN_ID = `${new Date().toISOString().replace(/[:.]/g, '-')}-${REVISION.slice(0, 12)}${DIRTY ? '-dirty' : ''}`;
+const OUTPUT_NAME = `recovery-2026-12-07/${process.env.BLASTLINE_RUN_LABEL ? `${process.env.BLASTLINE_RUN_LABEL}-` : ''}${RUN_ID}`;
 const OUTPUT = path.join(ROOT, 'docs', 'visual-audit', OUTPUT_NAME);
 const FULL_SOAK = process.env.BLASTLINE_FULL_SOAK === '1';
 const PERF_ONLY = process.argv.includes('--perf-only');
+const FUNCTIONAL_ONLY = process.argv.includes('--functional-only');
+const CAPTURES_ONLY = process.argv.includes('--captures-only');
+const BROWSER_NAME = process.env.BLASTLINE_BROWSER || 'chromium';
 const STRESS_DURATION_MS = FULL_SOAK ? 60_000 : 8_000;
 const SOAK_DURATION_MS = FULL_SOAK ? 300_000 : 15_000;
 const NORMAL_DURATION_MS = FULL_SOAK ? 8_000 : 3_000;
@@ -29,6 +45,16 @@ const server = http.createServer((request, response) => {
     response.writeHead(403).end('Forbidden');
     return;
   }
+  const captured = SNAPSHOT.read(relative);
+  if (captured) {
+    response.writeHead(200, { 'Cache-Control': 'no-store', 'Content-Type': MIME.get(path.extname(target)) || 'application/octet-stream' });
+    response.end(captured);
+    return;
+  }
+  if (SNAPSHOT.owns(relative)) {
+    response.writeHead(404).end('Not present in the runtime snapshot');
+    return;
+  }
   fs.readFile(target, (error, data) => {
     if (error) {
       response.writeHead(error.code === 'ENOENT' ? 404 : 500).end(error.message);
@@ -45,9 +71,13 @@ await new Promise((resolve, reject) => {
 });
 
 const baseURL = `http://127.0.0.1:${server.address().port}`;
-const browser = await chromium.launch({ headless: true });
+const engine = { chromium, firefox, webkit }[BROWSER_NAME];
+if (!engine) throw new Error(`Unsupported browser: ${BROWSER_NAME}`);
+const browser = await engine.launch({ headless: true, ...(process.env.BLASTLINE_CHROMIUM_PATH && BROWSER_NAME === 'chromium' ? { executablePath: process.env.BLASTLINE_CHROMIUM_PATH } : {}) });
+const browserVersion = browser.version();
 const errors = [];
 const failedRequests = [];
+const httpErrors = [];
 const requests = new Set();
 const checks = {};
 const failures = [];
@@ -59,18 +89,23 @@ function record(name, pass, details = null) {
   if (!pass) failures.push({ name, details });
 }
 
-function normalizeRefreshQuantization(value, expectedInterval) {
-  return Math.abs(value - expectedInterval) <= .25 ? expectedInterval : value;
-}
-
 function observe(page, label) {
   page.on('console', message => { if (message.type() === 'error') errors.push(`${label}:console:${message.text()}`); });
   page.on('pageerror', error => errors.push(`${label}:page:${error.message}`));
   page.on('request', request => requests.add(new URL(request.url()).pathname));
+  page.on('response', response => { if (response.status() >= 400) httpErrors.push(`${label}:${response.status()}:${response.url()}`); });
   page.on('requestfailed', request => {
     const errorText = request.failure()?.errorText;
     if (errorText !== 'net::ERR_ABORTED') failedRequests.push(`${label}:${request.url()}:${errorText}`);
   });
+}
+
+async function runSection(name, callback) {
+  const prior = new Set(browser.contexts());
+  try { await callback(); } catch (error) {
+    failures.push({ name: `${name}:exception`, details: error.stack || error.message });
+    for (const context of browser.contexts()) if (!prior.has(context)) await context.close().catch(() => {});
+  }
 }
 
 async function waitReady(page) {
@@ -80,7 +115,7 @@ async function waitReady(page) {
 }
 
 async function visualAudit(page) {
-  return page.evaluate(() => {
+  return page.evaluate(async () => {
     const visibleBoxes = [...document.querySelectorAll('#hud:not(.hidden) .hud-primary, #hud:not(.hidden) .hud-run, #floatingStats:not(.hidden), #frenzyBadge:not(.hidden), #comboBadge:not(.hidden), #bossHud:not(.hidden)')]
       .map((element, index) => ({ id: element.id || element.className || `cluster-${index}`, rect: element.getBoundingClientRect().toJSON() }));
     const overlap = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
@@ -112,11 +147,19 @@ async function visualAudit(page) {
       }
     }
     const pageText = document.body.innerText;
+    const { createProjection, projectGround } = await import('/src/projection.mjs');
+    const projection = createProjection(innerWidth, innerHeight);
+    const hudBottom = Math.max(0, ...visibleBoxes.map(item => item.rect.bottom));
+    const engagementEnemies = __blastlineTest.getState().sampleEnemies.filter(enemy => {
+      const point = projectGround(projection, enemy.x, enemy.y);
+      return point.visible && point.x >= 0 && point.x <= innerWidth && point.y >= hudBottom + 48 && point.y <= innerHeight;
+    }).length;
     return {
       visibleBoxes,
       overlaps,
       safeArea,
       maxWaterJump,
+      engagementEnemies,
       projection: __blastlineTest.projectionAudit(),
       waterMask: __blastlineTest.waterMaskAudit(),
       frenzy: __blastlineTest.frenzyAudit(),
@@ -141,7 +184,18 @@ async function captureState(context, viewportName, mode) {
   const filename = `${label.replaceAll('boss-phase-', 'boss-p')}.png`;
   const state = await page.evaluate(() => __blastlineTest.getState());
   const audit = await visualAudit(page);
-  const drawCostMs = await page.evaluate(() => __blastlineTest.benchmarkDraw(36));
+  const flow = await page.evaluate(() => ({
+    state: __blastlineTest.getState().state,
+    pauseVisible: document.querySelector('#pausePanel').classList.contains('visible'),
+    armoryVisible: document.querySelector('#rewardPanel').classList.contains('visible'),
+    kind: document.querySelector('#rewardKind').textContent,
+    balanceVisible: document.querySelector('#rewardBalance').getClientRects().length > 0,
+    balance: Number(document.querySelector('#rewardBalanceValue').textContent.replace(/\D/g, '')),
+    cards: [...document.querySelectorAll('#rewardCards .reward-card')].map(card => ({ id: card.dataset.upgrade, disabled: card.disabled, detail: card.querySelector('.synergy')?.textContent || '' })),
+    continueDisabled: document.querySelector('.armory-continue')?.disabled ?? null,
+  }));
+  // Captures are frozen fixtures; synchronous draw benchmarks are diagnostic only.
+  const drawCostMs = await page.evaluate(() => __blastlineTest.benchmarkDraw(3));
   await page.screenshot({ path: path.join(OUTPUT, filename) });
   captures[label] = {
     filename,
@@ -157,10 +211,18 @@ async function captureState(context, viewportName, mode) {
     },
     frameTimeSummary: { synchronousDrawMeanMs: drawCostMs },
     runtimeAssetCount: Number(await page.locator('#game').getAttribute('data-asset-count')),
+    flow,
     audit,
   };
   record(`${label}:safeArea`, audit.safeArea, audit.visibleBoxes);
   record(`${label}:hudOverlap`, audit.overlaps.length === 0, audit.overlaps);
+  if (mode === 'pause') record(`${label}:pauseDashboard`, flow.state === 'paused' && flow.pauseVisible && !flow.armoryVisible, flow);
+  if (mode === 'shop') record(`${label}:pausedPaidShop`, flow.state === 'paused-shop' && flow.armoryVisible && !flow.pauseVisible && flow.kind === 'PAUSED' && flow.cards.length === SHOP_CATALOG.length, flow);
+  if (mode === 'armory') record(`${label}:paidArmory`, flow.state === 'armory' && flow.armoryVisible && flow.kind === 'WAVE CLEARED' && flow.cards.length === SHOP_CATALOG.length && flow.cards.some(card => !card.disabled) && flow.balanceVisible && flow.balance === state.skillPoints, flow);
+  if (mode === 'boss-reward') record(`${label}:freeBossReward`, flow.state === 'armory' && flow.armoryVisible && flow.kind === 'BOSS DOWN' && flow.cards.length === 3 && flow.cards.every(card => !card.disabled && card.detail === 'FREE UPGRADE') && flow.continueDisabled && !flow.balanceVisible, flow);
+  if (mode === 'boss-entrance') record(`${label}:bossEntrance`, state.boss?.phase === 1 && state.boss.hp === state.boss.maxHp && state.boss.y < 0, state.boss);
+  if (mode === 'boss-death') record(`${label}:bossDeathBeat`, state.state === 'boss' && !state.boss && state.particles > 0 && !flow.armoryVisible, { state: state.state, boss: state.boss, particles: state.particles, flow });
+  if (mode === 'dense') record(`${label}:crowdInVisibleCombatArea`, audit.engagementEnemies >= 80, audit.engagementEnemies);
   record(`${label}:planarDeck`, audit.projection.leftMaxDeviation < .1 && audit.projection.rightMaxDeviation < .1, audit.projection);
   // Renamed from wideRoad: the true-perspective camera (see docs/BLASTLINE_GAME_SPECIFICATION.md
   // §13) deliberately narrows the road to 60%/71% of the viewport (landscape/portrait) so the
@@ -194,6 +256,7 @@ async function captureState(context, viewportName, mode) {
 async function newPage(context, label, home = false) {
   const page = await context.newPage();
   observe(page, label);
+  await installFrameProbe(page);
   await page.addInitScript(() => { Date.now = () => 1760000000000; });
   await page.goto(`${baseURL}/?qa=1`, { waitUntil: 'networkidle' });
   await waitReady(page);
@@ -204,31 +267,6 @@ async function newPage(context, label, home = false) {
   return page;
 }
 
-async function measureRaf(page, durationMs) {
-  return page.evaluate(duration => new Promise(resolve => {
-    const values = [];
-    let first = 0;
-    let previous = 0;
-    function frame(timestamp) {
-      if (!first) first = timestamp;
-      if (previous) values.push(timestamp - previous);
-      previous = timestamp;
-      if (timestamp - first < duration) requestAnimationFrame(frame);
-      else {
-        const sorted = values.slice(5).sort((a, b) => a - b);
-        const percentile = value => sorted[Math.min(sorted.length - 1, Math.floor((sorted.length - 1) * value))] || 0;
-        resolve({
-          samples: sorted.length,
-          p50: percentile(.5),
-          p95: percentile(.95),
-          max: sorted.at(-1) || 0,
-          over50: sorted.length ? sorted.filter(value => value > 50).length / sorted.length : 0,
-        });
-      }
-    }
-    requestAnimationFrame(frame);
-  }), durationMs);
-}
 
 async function heapUsage(session) {
   await session.send('HeapProfiler.collectGarbage');
@@ -237,7 +275,7 @@ async function heapUsage(session) {
 }
 
 async function runInteractionValidation() {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: BROWSER_NAME !== 'firefox' });
   const page = await newPage(context, 'natural-interaction', true);
 
   record('homeRecordLabels', (await page.locator('#homeBestCombo').textContent()).trim() === '×0' && !(await page.locator('#careerStrip').textContent()).includes('RUNS'));
@@ -271,6 +309,14 @@ async function runInteractionValidation() {
   const paused = await page.evaluate(() => __blastlineTest.getState());
   record('pauseFreezesSimulation', paused.state === 'paused' && paused.waveTime === pauseBefore.waveTime && paused.bullets === pauseBefore.bullets, { pauseBefore, paused });
   record('pauseHasNoShop', (await page.locator('[data-shop]').count()) === 0 && (await page.locator('#shopGrid').count()) === 0);
+  await page.click('#pauseShopBtn');
+  const pauseShopBefore = await page.evaluate(() => __blastlineTest.getState());
+  record('pauseShopOpensWithoutAdvancingWave', pauseShopBefore.state === 'paused-shop' && pauseShopBefore.wave === paused.wave, pauseShopBefore);
+  await page.waitForTimeout(200);
+  const pauseShopAfter = await page.evaluate(() => __blastlineTest.getState());
+  record('pauseShopFreezesSimulation', pauseShopAfter.waveTime === pauseShopBefore.waveTime && pauseShopAfter.bullets === pauseShopBefore.bullets, { before: pauseShopBefore.waveTime, after: pauseShopAfter.waveTime });
+  await page.locator('.armory-continue').click();
+  record('pauseShopBackReturnsToPause', (await page.evaluate(() => __blastlineTest.getState())).state === 'paused');
   await page.click('#resumeBtn');
   record('resumeFromDashboard', (await page.evaluate(() => __blastlineTest.getState())).state === 'playing');
   await page.evaluate(() => { __blastlineTest.setPoints(2000); __blastlineTest.forceReward(); });
@@ -294,7 +340,7 @@ async function runInteractionValidation() {
   await page.waitForTimeout(250);
   const shopCount = await page.locator('#rewardCards .reward-card').count();
   const continueEnabled = await page.locator('.armory-continue').isEnabled();
-  record('bossRewardPickUnlocksArmoryShop', shopCount === 16 && continueEnabled, { shopCount, continueEnabled });
+  record('bossRewardPickUnlocksArmoryShop', shopCount === SHOP_CATALOG.length && continueEnabled, { shopCount, continueEnabled });
   const waveBeforeRewardContinue = (await page.evaluate(() => __blastlineTest.getState())).wave;
   await page.locator('.armory-continue').click();
   const afterRewardContinue = await page.evaluate(() => __blastlineTest.getState());
@@ -378,7 +424,7 @@ async function runInteractionValidation() {
   await page.locator('.reward-card:not(:disabled)').first().click();
   await page.waitForTimeout(200);
   const rewards = await page.locator('.reward-card').evaluateAll(cards => cards.map(card => card.dataset.upgrade));
-  record('sixteenArmoryChoices', rewards.length === 16 && new Set(rewards).size === 16, rewards);
+  record('completeArmoryCatalog', rewards.length === SHOP_CATALOG.length && new Set(rewards).size === SHOP_CATALOG.length && SHOP_CATALOG.every(item => rewards.includes(item.id)), rewards);
   await page.locator('.reward-card:not(:disabled)').first().click();
   await page.locator('.armory-continue').click();
   record('bossArmoryTransition', (await page.evaluate(() => __blastlineTest.getState())).wave === 9 && (await page.evaluate(() => __blastlineTest.getState())).state === 'playing');
@@ -398,34 +444,106 @@ async function runInteractionValidation() {
   await context.close();
 }
 
+async function runResponsiveValidation() {
+  const viewports = [[320,568], [360,800], [390,664], [390,844], [430,932], [768,1024], [1024,768], [1280,720], [1365,768], [1440,900], [1920,1080]];
+  const auditControls = async (page, selector) => page.locator(selector).evaluateAll(elements => elements.map(element => {
+    const box = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    return { id: element.id || element.className, visible: box.width > 0 && box.height > 0 && style.visibility !== 'hidden', box: box.toJSON(), enabled: !element.disabled };
+  }));
+  for (const [width, height] of viewports) {
+    const label = `${width}x${height}`;
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: width === 430 ? 3 : 1, hasTouch: width < 500, isMobile: width < 500 && BROWSER_NAME !== 'firefox' });
+    const page = await newPage(context, `responsive-${label}`, true);
+    await page.locator('#playBtn').scrollIntoViewIfNeeded();
+    const homeButtons = await auditControls(page, '#playBtn');
+    record(`${label}:deployReachable`, homeButtons.every(item => item.visible && item.box.left >= 0 && item.box.right <= width && item.box.top >= 0 && item.box.bottom <= height), homeButtons);
+    await page.click('#playBtn');
+    const hud = await visualAudit(page);
+    const controls = await auditControls(page, '#pauseBtn, #muteBtn');
+    record(`${label}:hudWithinViewport`, hud.safeArea && hud.overlaps.length === 0, hud.visibleBoxes);
+    record(`${label}:combatControlsReachable`, controls.every(item => item.visible && item.box.left >= 0 && item.box.right <= width && item.box.top >= 0 && item.box.bottom <= height), controls);
+    record(`${label}:combatTouchTargets`, width >= 500 || controls.every(item => item.box.width >= 36 && item.box.height >= 36), controls);
+    await page.click('#pauseBtn');
+    await page.locator('#pauseShopBtn').scrollIntoViewIfNeeded();
+    await page.click('#pauseShopBtn');
+    record(`${label}:pauseShopVisible`, (await page.evaluate(() => __blastlineTest.getState())).state === 'paused-shop');
+    const last = page.locator('#rewardCards .reward-cell').last();
+    await last.scrollIntoViewIfNeeded();
+    const lastRect = await last.boundingBox();
+    const continueRect = await page.locator('.armory-continue').boundingBox();
+    record(`${label}:lastArmoryCardReachable`, lastRect && lastRect.y >= 0 && lastRect.y + lastRect.height <= height && continueRect && lastRect.y + lastRect.height <= continueRect.y + 4, { lastRect, continueRect });
+    const infoButton = last.locator('button').last();
+    await infoButton.click();
+    record(`${label}:upgradeInfoVisible`, await page.locator('#upgradeInfo').isVisible() && Boolean((await page.locator('#upgradeInfoBody').textContent()).trim()));
+    await page.locator('#upgradeInfoClose').click();
+    record(`${label}:upgradeInfoDismisses`, !(await page.locator('#upgradeInfo').isVisible()));
+    await page.locator('.armory-continue').click();
+    await page.locator('#resumeBtn').click();
+    const beforeResize = await page.evaluate(() => __blastlineTest.getState());
+    await page.setViewportSize({ width: height, height: width });
+    await page.waitForTimeout(100);
+    const rotated = await page.evaluate(() => __blastlineTest.getState());
+    record(`${label}:rotationPreservesRun`, rotated.wave === beforeResize.wave && rotated.state === 'playing' && Number.isFinite(rotated.playerX), rotated);
+    if (width === 320 || width === 390 || width === 1365) await page.screenshot({ path: path.join(OUTPUT, `responsive-${label}-rotated.png`) });
+    await context.close();
+  }
+}
+
 const DIFFICULTY_RECOVERY = { recruit: 16, veteran: 13, elite: 10 };
 
 async function runEndlessProgression() {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
-  const page = await newPage(context, 'twenty-wave-progression');
+  const page = await newPage(context, 'twenty-boss-progression');
   const progression = [];
-  for (let expected = 1; expected <= 20; expected += 1) {
-    const bossState = await page.evaluate(() => { __blastlineTest.forceBoss(); return __blastlineTest.getState(); });
-    progression.push({ wave: bossState.wave, boss: Boolean(bossState.boss) });
-    await page.evaluate(() => __blastlineTest.defeatBoss());
+  for (let expected = 1; expected <= 60; expected += 1) {
+    await page.evaluate(() => {
+      __blastlineTest.setBuild({ protectedFor: 1000 });
+      __blastlineTest.setWaveTime(__blastlineTest.getState().waveDuration);
+      __blastlineTest.advance(1 / 30);
+    });
+    const completed = await page.evaluate(() => __blastlineTest.getState());
+    const expectedBoss = expected % 3 === 0;
+    record(`wave${expected}:bossCadence`, expectedBoss ? completed.state === 'boss' && Boolean(completed.boss) : completed.state === 'armory' && !completed.boss, { wave: completed.wave, phase: completed.state, boss: completed.boss });
+    if (expectedBoss) await page.evaluate(() => __blastlineTest.defeatBoss());
     await page.waitForFunction(() => __blastlineTest.getState().state === 'armory');
-    await page.waitForFunction(() => [...document.images].every(image => image.complete && image.naturalWidth > 0));
-    await page.locator('#rewardCards .reward-card').first().click();
+    if (expectedBoss) {
+      const cards = await page.locator('#rewardCards .reward-card').evaluateAll(elements => elements.map(element => ({ id: element.dataset.upgrade, disabled: element.disabled })));
+      record(`wave${expected}:threeAvailableRewards`, cards.length === 3 && new Set(cards.map(card => card.id)).size === 3 && cards.every(card => !card.disabled), cards);
+      await page.locator('#rewardCards .reward-card:not(:disabled)').first().click();
+    }
     await page.waitForFunction(() => { const button = document.querySelector('.armory-continue'); return button && !button.disabled; });
     await page.locator('.armory-continue').click();
     await page.waitForFunction(wave => __blastlineTest.getState().wave === wave && __blastlineTest.getState().state === 'playing', expected + 1);
+    progression.push({ wave: expected, boss: expectedBoss, nextState: (await page.evaluate(() => __blastlineTest.getState())).state });
   }
   const final = await page.evaluate(() => __blastlineTest.getState());
-  record('twentyWaveEndlessProgression', progression.length === 20 && progression.every((item, index) => item.wave === index + 1 && item.boss) && final.wave === 21 && final.state === 'playing', { progression, finalWave: final.wave });
-  record('noVictoryLoop', !progression.some(item => item.state === 'victory') && final.state !== 'victory');
+  record('twentyBossEndlessProgression', progression.length === 60 && progression.filter(item => item.boss).length === 20 && final.wave === 61 && final.state === 'playing', { progression, finalWave: final.wave });
+  record('noVictoryLoop', progression.every(item => item.nextState === 'playing') && final.state !== 'victory');
+  await page.click('#muteBtn');
   await page.evaluate(() => { window.localStorage.setItem('unrelated-sentinel', 'keep'); });
   await page.reload({ waitUntil: 'networkidle' });
   await waitReady(page);
-  const storage = await page.evaluate(() => ({ keys: Object.keys(window.localStorage), state: __blastlineTest.getState() }));
+  const storage = await page.evaluate(() => ({ keys: Object.keys(window.localStorage), state: __blastlineTest.getState(), unrelated: localStorage.getItem('unrelated-sentinel'), muted: document.querySelector('#muteBtn').getAttribute('aria-pressed') }));
   record('reloadStartsFresh', storage.state.state === 'home' && storage.state.wave === 1 && storage.state.score === 0 && storage.state.skillPoints === 0 && storage.state.troops === 14, storage);
-  record('onlyPersonalRecordPersistence', storage.keys.filter(key => key.toLowerCase().includes('blastline')).every(key => key === 'blastline-records-v1' || key === 'blastline.profile.v1'), storage.keys);
+  record('onlyApprovedPersistence', storage.keys.filter(key => key.toLowerCase().includes('blastline')).every(key => ['blastline-records-v1', 'blastline.profile.v1', 'blastline.muted.v1'].includes(key)) && storage.unrelated === 'keep', storage.keys);
+  record('mutePersists', storage.muted === 'true', storage.muted);
   record('recordsDoNotLeakIntoFreshRun', storage.state.records && storage.state.score === 0 && storage.state.wave === 1 && storage.state.purchaseCounts && Object.keys(storage.state.purchaseCounts).length === 0, storage.state);
   await context.close();
+}
+
+function recordFrameGates(name, measurement, targetInterval) {
+  for (const [kind, stats] of Object.entries({ raf: measurement.raf, rendered: measurement.rendered })) {
+    stats.refreshNormalizedP95 = normalizeRefreshQuantization(stats.p95, targetInterval);
+    record(`${name}:${kind}P95`, stats.samples > 0 && Number(stats.refreshNormalizedP95.toFixed(1)) <= Number(targetInterval.toFixed(1)), stats);
+    record(`${name}:${kind}FramesOver50Below1Percent`, stats.samples > 0 && stats.over50 < .01, stats);
+  }
+  record(`${name}:rendersEveryCallback`, measurement.renderedPerRaf >= .98, measurement.renderedPerRaf);
+  const sim = measurement.simulation;
+  const elapsedSimulation = sim.after.simulationTime != null && sim.before.simulationTime != null
+    ? sim.after.simulationTime - sim.before.simulationTime
+    : sim.after.state === 'boss' ? sim.after.bossTime - sim.before.bossTime : sim.after.waveTime - sim.before.waveTime;
+  record(`${name}:simulationAdvances`, elapsedSimulation > 0, { ...sim, elapsedSimulation, wallSeconds: measurement.durationMs / 1000 });
 }
 
 async function runPerformanceValidation() {
@@ -434,51 +552,82 @@ async function runPerformanceValidation() {
     const page = await newPage(context, `performance-${name}`);
     await page.evaluate(() => { __blastlineTest.setWave(8); __blastlineTest.setTroops(42); __blastlineTest.spawnFormation('wall', 80); });
     await page.waitForTimeout(800);
-    performance[name] = await measureRaf(page, NORMAL_DURATION_MS);
-    performance[name].refreshNormalizedP95 = normalizeRefreshQuantization(performance[name].p95, 1000 / 60);
-    const roundedP95 = Number(performance[name].refreshNormalizedP95.toFixed(1));
-    record(`${name}P95AtMost16_7ms`, roundedP95 <= 16.7, performance[name]);
+    performance[name] = await measureFrames(page, NORMAL_DURATION_MS);
+    recordFrameGates(name, performance[name], 1000 / 60);
     await context.close();
   }
 
+  if (BROWSER_NAME !== 'chromium') {
+    record('chromiumRequiredForThrottlingAndHeap', false, `${BROWSER_NAME} has no supported Playwright CDP CPU-throttling/heap probe; run Chromium acceptance separately.`);
+    return;
+  }
   const context = await browser.newContext({ viewport: { width: 1365, height: 768 }, deviceScaleFactor: 1 });
   const page = await newPage(context, 'performance-stress');
   const cdp = await context.newCDPSession(page);
   const stressStart = await page.evaluate(() => __blastlineTest.stressScene());
-  record('stressSceneEntityMinimums', stressStart.visibleSquad === 48 && stressStart.activeEnemies >= 180 && Boolean(stressStart.boss) && stressStart.telegraphs.length >= 2, stressStart);
+  record('stressSceneEntityMinimums', stressStart.visibleSquad >= 60 && stressStart.activeEnemies >= 180 && stressStart.boss?.phase === 3 && stressStart.telegraphs.length >= 2, stressStart);
   await page.waitForTimeout(2000);
-  performance.stressBenchmarks1x = await page.evaluate(() => ({ drawMs: __blastlineTest.benchmarkDraw(20), updateMs: __blastlineTest.benchmarkUpdate(60) }));
+  await page.screenshot({ path: path.join(OUTPUT, 'stress-before-timing.png') });
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  performance.stressBenchmarks4x = await page.evaluate(() => ({
-    drawMs: __blastlineTest.benchmarkDraw(12),
-    updateMs: __blastlineTest.benchmarkUpdate(30),
-    layers: __blastlineTest.benchmarkLayers(8),
-  }));
-  // Let synchronous diagnostics, JIT compilation, and any pending GC settle before
-  // measuring animation cadence. Otherwise the diagnostic itself contaminates the
-  // first seconds of the frame sample on slower hosts.
-  await page.waitForTimeout(3500);
-  performance.stress4x = await measureRaf(page, STRESS_DURATION_MS);
+  await page.waitForTimeout(1000);
+  performance.stress4x = await measureFrames(page, STRESS_DURATION_MS);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-  performance.stress4x.refreshNormalizedP95 = normalizeRefreshQuantization(performance.stress4x.p95, 1000 / 30);
-  const roundedStressP95 = Number(performance.stress4x.refreshNormalizedP95.toFixed(1));
-  record('stress4xP95AtMost33_3ms', roundedStressP95 <= 33.3, performance.stress4x);
-  record('stressFramesOver50Below1Percent', performance.stress4x.over50 < .01, performance.stress4x);
+  recordFrameGates('stress4x', performance.stress4x, 1000 / 30);
+  record('stressSustainsCrowd', performance.stress4x.entities.squad >= 60 && performance.stress4x.entities.enemies >= 180, performance.stress4x.entities);
+  await page.screenshot({ path: path.join(OUTPUT, 'stress-after-timing.png') });
 
-  await page.waitForTimeout(3500);
+  await page.waitForTimeout(1000);
   const initialHeap = await heapUsage(cdp);
   const entitySamples = [];
   const soakStart = Date.now();
   while (Date.now() - soakStart < SOAK_DURATION_MS) {
-    await page.waitForTimeout(Math.min(5000, SOAK_DURATION_MS - (Date.now() - soakStart)));
-    const state = await page.evaluate(() => __blastlineTest.getState());
-    entitySamples.push({ enemies: state.activeEnemies, bullets: state.bullets, enemyBullets: state.enemyBullets, particles: state.particles, created: state.pool });
+    await page.waitForTimeout(Math.max(0, Math.min(5000, SOAK_DURATION_MS - (Date.now() - soakStart))));
+    const sample = await page.evaluate(() => {
+      const state = __blastlineTest.getState();
+      return { squad: state.visibleSquad, enemies: state.activeEnemies, bullets: state.bullets, enemyBullets: state.enemyBullets, particles: state.particles, created: state.pool, surfaces: document.querySelectorAll('canvas').length };
+    });
+    entitySamples.push({ elapsedMs: Date.now() - soakStart, ...sample });
   }
   const finalHeap = await heapUsage(cdp);
   const heapGrowth = initialHeap ? (finalHeap - initialHeap) / initialHeap : 0;
-  performance.soak = { durationMs: SOAK_DURATION_MS, initialHeap, finalHeap, heapGrowth, entitySamples };
+  performance.soak = { durationMs: Date.now() - soakStart, initialHeap, finalHeap, heapGrowth, entitySamples };
   record('soakHeapGrowthAtMost15Percent', heapGrowth <= .15, performance.soak);
-  record('soakEntitiesRemainBounded', entitySamples.every(sample => sample.enemies >= 180 && sample.enemies <= 220 && sample.bullets <= 720 && sample.enemyBullets <= 150 && sample.particles <= 100), entitySamples);
+  record('soakEntitiesRemainBounded', entitySamples.every(sample => sample.squad >= 60 && sample.enemies >= 180 && sample.enemies <= 220 && sample.bullets <= 720 && sample.enemyBullets <= 150 && sample.particles <= 100), entitySamples);
+  record('soakNoCanvasGrowth', entitySamples.length > 0 && entitySamples.every(sample => sample.surfaces === entitySamples[0].surfaces), entitySamples.map(sample => sample.surfaces));
+
+  // Deliberately impossible breadth: individually supported values combined
+  // beyond four build lines. Keep this explicit synthetic case for robustness;
+  // it is not evidence that a player can purchase the whole combination.
+  const maxStart = await page.evaluate(({ maximum, frenzySeconds }) => {
+    __blastlineTest.stressScene();
+    __blastlineTest.setBuild({ ...maximum, ricochet: 3, shock: 3, frost: 3 });
+    __blastlineTest.setVeterans(60);
+    __blastlineTest.setFrenzy(frenzySeconds);
+    return __blastlineTest.getState();
+  }, { maximum: { fireRate: CORE.MAX_FIRE_RATE, projectiles: CORE.MAX_PROJECTILES, bulletSpeed: CORE.MAX_BULLET_SPEED, pierce: CORE.MAX_PIERCE }, frenzySeconds: STRESS_DURATION_MS / 1000 + 5 });
+  await page.waitForTimeout(1000);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  performance.syntheticCombinedMaxima4x = await measureFrames(page, STRESS_DURATION_MS);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  performance.syntheticCombinedMaxima4x.fixture = { kind: 'Synthetic combination of individually supported maxima; exceeds the legal four-line breadth. QA population and sustained-Frenzy fixture.', starting: maxStart };
+  recordFrameGates('syntheticCombinedMaxima4x', performance.syntheticCombinedMaxima4x, 1000 / 30);
+
+  const legalBuild = makeLegalAdvancedBuild(CORE);
+  const legalStart = await page.evaluate(({ build, frenzySeconds }) => {
+    __blastlineTest.stressScene();
+    __blastlineTest.setBuild({ ...build.player, formationDensity: 4, protectedFor: 1_000_000 });
+    __blastlineTest.setUpgradeTiers(build.upgradeTiers);
+    __blastlineTest.setFrenzy(frenzySeconds);
+    return __blastlineTest.getState();
+  }, { build: legalBuild, frenzySeconds: STRESS_DURATION_MS / 1000 + 2 });
+  record('legalAdvancedBuildRules', legalBuild.lines.length <= CORE.MAX_BUILD_LINES && legalBuild.items <= legalBuild.itemCap && legalBuild.purchases.every(purchase => purchase.picksThisVisit <= CORE.MAX_PICKS_PER_VISIT), legalBuild);
+  record('legalAdvancedBuildApplied', legalStart.fireRate === legalBuild.player.fireRate && legalStart.projectiles === legalBuild.player.projectiles && legalStart.pierce === legalBuild.player.pierce && legalStart.troops === legalBuild.player.troops, legalStart);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  performance.legalAdvancedBuild4x = await measureFrames(page, STRESS_DURATION_MS);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  performance.legalAdvancedBuild4x.fixture = { ...legalBuild, starting: legalStart, explicitQaOverrides: { formationDensity: 4, protection: 'Held for the workload sample', frenzy: 'Held for the workload sample', combatWave: 24, population: 'Same 180-enemy phase-three stress fixture' } };
+  recordFrameGates('legalAdvancedBuild4x', performance.legalAdvancedBuild4x, 1000 / 30);
+  performance.layerDiagnostics = await page.evaluate(() => ({ drawMs: __blastlineTest.benchmarkDraw(6), updateMs: __blastlineTest.benchmarkUpdate(12), layers: __blastlineTest.benchmarkLayers(3) }));
   await context.close();
 }
 
@@ -510,14 +659,18 @@ async function makeDifferenceBoard(label, baselineRelative, captureKey) {
 let unexpectedError = null;
 try {
   if (PERF_ONLY) {
-    await runPerformanceValidation();
+    await runSection('performance', runPerformanceValidation);
+  } else if (FUNCTIONAL_ONLY) {
+    await runSection('interaction', runInteractionValidation);
+    await runSection('progression', runEndlessProgression);
+    await runSection('responsive', runResponsiveValidation);
   } else {
     const portrait = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
-    for (const mode of ['home', 'horde', 'gate', 'dense', 'frenzy', 'shop', 'reward', 'revive', 'boss-phase-1', 'boss-phase-3', 'chaos', 'gameover']) await captureState(portrait, 'portrait', mode);
+    for (const mode of ['home', 'horde', 'gate', 'dense', 'frenzy', 'pause', 'shop', 'armory', 'boss-reward', 'revive', 'boss-entrance', 'boss-phase-1', 'boss-phase-3', 'boss-death', 'chaos', 'gameover']) await captureState(portrait, 'portrait', mode);
   await portrait.close();
 
   const landscape = await browser.newContext({ viewport: { width: 1365, height: 768 }, deviceScaleFactor: 1 });
-  for (const mode of ['home', 'horde', 'gate', 'dense', 'frenzy', 'shop', 'reward', 'revive', 'boss-phase-1', 'boss-phase-3', 'chaos', 'gameover']) await captureState(landscape, 'landscape', mode);
+  for (const mode of ['home', 'horde', 'gate', 'dense', 'frenzy', 'pause', 'shop', 'armory', 'boss-reward', 'revive', 'boss-entrance', 'boss-phase-1', 'boss-phase-3', 'boss-death', 'chaos', 'gameover']) await captureState(landscape, 'landscape', mode);
   await landscape.close();
 
   record('portraitDenseCrowd', captures['portrait-dense'].entityCounts.squad >= 48 && captures['portrait-dense'].entityCounts.enemies >= 80, captures['portrait-dense'].entityCounts);
@@ -532,9 +685,12 @@ try {
     );
   }
 
-  await runInteractionValidation();
-  await runEndlessProgression();
-  await runPerformanceValidation();
+  if (!CAPTURES_ONLY) {
+    await runSection('interaction', runInteractionValidation);
+    await runSection('progression', runEndlessProgression);
+    await runSection('responsive', runResponsiveValidation);
+    await runSection('performance', runPerformanceValidation);
+  }
 
   await makeComparisonBoard('home', 'docs/art-reference/high-quality/01-home-screen.png', 'landscape-home');
   await makeComparisonBoard('gameplay', 'docs/art-reference/high-quality/02-gameplay-lane-choice.png', 'landscape-horde');
@@ -543,7 +699,8 @@ try {
   await makeComparisonBoard('frenzy', 'docs/art-reference/high-quality/10-endgame-chaos.png', 'landscape-frenzy');
   await makeComparisonBoard('boss', 'docs/art-reference/high-quality/06-boss-battle.png', 'landscape-boss-phase-3');
   await makeComparisonBoard('shop', 'docs/art-reference/high-quality/07-between-waves-upgrades.png', 'landscape-shop');
-  await makeComparisonBoard('armory', 'docs/art-reference/high-quality/07-between-waves-upgrades.png', 'landscape-reward');
+  await makeComparisonBoard('armory', 'docs/art-reference/high-quality/07-between-waves-upgrades.png', 'landscape-armory');
+  await makeComparisonBoard('boss-reward', 'docs/art-reference/high-quality/07-between-waves-upgrades.png', 'landscape-boss-reward');
   await makeComparisonBoard('chaos', 'docs/art-reference/high-quality/10-endgame-chaos.png', 'landscape-chaos');
   await makeComparisonBoard('game-over', 'docs/art-reference/high-quality/09-game-over.png', 'landscape-gameover');
   await makeDifferenceBoard('portrait-gameplay', 'docs/visual-audit/final-2026-08-15/mobile-gameplay.png', 'portrait-horde');
@@ -559,11 +716,20 @@ try {
 
 record('noConsoleErrors', errors.length === 0, errors);
 record('noFailedRequests', failedRequests.length === 0, failedRequests);
+record('noHttpErrors', httpErrors.length === 0, httpErrors);
 record('noSourceMastersAtRuntime', ![...requests].some(requestPath => requestPath.includes('/assets/source/')), [...requests]);
 record('generatedOceanRuntimeAsset', [...requests].some(requestPath => requestPath.endsWith('/ocean-surface-v2.webp')), [...requests]);
 
 const result = {
   generatedAt: new Date().toISOString(),
+  revision: REVISION,
+  dirty: DIRTY,
+  runtimeMatchesRevision: RUNTIME_MATCHES_REVISION,
+  runtimeSha256: Object.fromEntries(Object.entries(SNAPSHOT.manifest).map(([file, metadata]) => [file, metadata.sha256])),
+  sourceSnapshot: { capturedAt: SNAPSHOT.capturedAt, sha256: SNAPSHOT.sha256, bytes: SNAPSHOT.bytes, servedFrozenRuntime: true, changedOnDiskDuringRun: SNAPSHOT.changedFiles(), workspaceRevisionAtEnd: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim() },
+  browser: { name: BROWSER_NAME, version: browserVersion, executableOverride: process.env.BLASTLINE_CHROMIUM_PATH || null },
+  environment: { platform: os.platform(), arch: os.arch(), cpuModels: [...new Set(os.cpus().map(cpu => cpu.model))], logicalCpus: os.cpus().length, totalMemory: os.totalmem() },
+  scope: PERF_ONLY ? 'performance-only' : FUNCTIONAL_ONLY ? 'functional-only' : CAPTURES_ONLY ? 'captures-only' : 'all',
   fullSoak: FULL_SOAK,
   durations: { normalMs: NORMAL_DURATION_MS, stressMs: STRESS_DURATION_MS, soakMs: SOAK_DURATION_MS },
   thresholds: {
@@ -578,6 +744,8 @@ const result = {
     landscape: { width: 1365, height: 768, deviceScaleFactor: 1 },
   },
   pass: failures.length === 0,
+  automatedFullMatrixPassed: FULL_SOAK && !PERF_ONLY && !FUNCTIONAL_ONLY && !CAPTURES_ONLY && BROWSER_NAME === 'chromium' && failures.length === 0,
+  manualVisualReview: 'Required separately; automated captures do not establish a visual score or natural play quality.',
   checks,
   failures,
   performance,
@@ -585,6 +753,7 @@ const result = {
   runtimeRequests: [...requests].sort(),
   consoleErrors: errors,
   failedRequests,
+  httpErrors,
   unexpectedError: unexpectedError?.message || null,
 };
 
@@ -592,5 +761,5 @@ const report = `${JSON.stringify(result, null, 2)}\n`;
 fs.writeFileSync(path.join(OUTPUT, 'validation.json'), report);
 if (FULL_SOAK) fs.writeFileSync(path.join(OUTPUT, 'validation-full.json'), report);
 fs.writeFileSync(path.join(OUTPUT, 'runtime-asset-manifest.md'), `# Runtime asset manifest\n\nGenerated by the real-browser validator. Source masters are forbidden at runtime.\n\n${result.runtimeRequests.map(requestPath => `- \`${requestPath}\``).join('\n')}\n`);
-console.log(JSON.stringify({ pass: result.pass, failures: result.failures, performance: result.performance, output: OUTPUT }, null, 2));
+console.log(JSON.stringify({ pass: result.pass, automatedFullMatrixPassed: result.automatedFullMatrixPassed, revision: result.revision, failures: result.failures, performance: Object.fromEntries(Object.entries(result.performance).map(([name, value]) => [name, value.raf ? { rafP95: value.raf.p95, renderedP95: value.rendered.p95, renderedOver50: value.rendered.over50, renderedPerRaf: value.renderedPerRaf } : value])), output: OUTPUT }, null, 2));
 if (!result.pass) process.exitCode = 1;

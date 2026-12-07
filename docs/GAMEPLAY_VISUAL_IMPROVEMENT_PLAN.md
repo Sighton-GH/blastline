@@ -1,5 +1,13 @@
 # BLASTLINE endless-overhaul implementation status
 
+> **Historical August report — not current release acceptance.** The December
+> recovery reproduced defects in gameplay and in the old stress validator,
+> including rendering only one frame in three and reducing the stress scene.
+> The historical acceptance claims below do not certify the current game.
+> Follow `CODEX_BLASTLINE_RECOVERY_MANDATE.md`, the recovery register, and the
+> exact-revision evidence under `docs/recovery/2026-12-07/` and
+> `docs/visual-audit/recovery-2026-12-07/` for the active acceptance work.
+
 This document records the August 2026 overhaul. Gameplay authority lives in `BLASTLINE_GAME_SPECIFICATION.md`; exact evidence requirements live in `VALIDATION.md`.
 
 ## Completed systems

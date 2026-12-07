@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#06344d" />
   <title>Blastline — Endless Bridge Defense Game</title>
   <meta name="description" content="Blastline is a free endless bridge-defense game that runs in your browser. Build a firing line, upgrade your squad in the armory, and hold the bridge against escalating waves." />
@@ -51,7 +51,7 @@
       <p>Blastline needs JavaScript to run. Enable JavaScript and reload to play.</p>
     </noscript>
     <div id="stage">
-      <canvas id="game" aria-label="BLASTLINE endless bridge combat game"></canvas>
+      <canvas id="game" tabindex="0" aria-label="BLASTLINE endless bridge combat game. Steer with A and D or arrow keys. P pauses."></canvas>
     </div>
 
     <header id="hud" class="panel hidden" aria-label="Run status">
@@ -76,7 +76,7 @@
       <div class="stat troops"><span>SQUAD</span><b id="troopsLabel">14</b></div>
       <div class="stat"><span>POWER</span><b id="powerLabel">1</b></div>
       <div class="stat rate"><span>RATE</span><b id="rateLabel">5.2</b></div>
-      <div class="stat armor"><span>ARMOR</span><b id="armorLabel">0</b></div>
+      <div class="stat armor"><span>PLATES</span><b id="armorLabel">2/2</b></div>
     </section>
 
     <section id="frenzyBadge" class="panel hidden" aria-label="Frenzy time remaining">
@@ -103,7 +103,7 @@
         <div class="home-actions">
           <p class="difficulty-heading">SELECT DIFFICULTY</p>
           <div id="difficultyPicker" class="difficulty-picker" role="radiogroup" aria-label="Difficulty">
-            <button class="difficulty-option" type="button" data-difficulty="recruit" role="radio" aria-checked="false"><b>RECRUIT</b><span>80% pressure</span></button>
+            <button class="difficulty-option" type="button" data-difficulty="recruit" role="radio" aria-checked="false"><b>RECRUIT</b><span>Room to recover</span></button>
             <button class="difficulty-option selected" type="button" data-difficulty="veteran" role="radio" aria-checked="true"><b>VETERAN</b><span>Intended fight</span></button>
             <button class="difficulty-option" type="button" data-difficulty="elite" role="radio" aria-checked="false"><b>ELITE</b><span>125% density</span></button>
           </div>
@@ -142,6 +142,9 @@
         <h2>ARMORY</h2>
         <p id="rewardSub" class="reward-sub">Spend Points or continue. Your build carries through the run.</p>
         <p id="rewardBalance" class="reward-balance" hidden>POINTS <b id="rewardBalanceValue">0</b></p>
+        <aside id="upcomingBoss" class="upcoming-boss" hidden aria-label="Upcoming boss counter">
+          <strong id="upcomingBossName"></strong><span id="upcomingBossAdvice"></span>
+        </aside>
         <div id="rewardCards" class="reward-grid"></div>
         <div id="rewardFooter" class="reward-footer"></div>
         <div id="upgradeInfo" class="upgrade-info hidden" role="dialog" aria-modal="false" aria-labelledby="upgradeInfoTitle">

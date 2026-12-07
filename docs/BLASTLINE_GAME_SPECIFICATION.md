@@ -1,274 +1,116 @@
-# BLASTLINE — Authoritative Endless-Session Specification
+# BLASTLINE — Current gameplay and presentation contract
 
-**Status:** Authoritative v2 gameplay and presentation contract<br>
-**Platform:** Static HTML/CSS/Canvas browser game<br>
-**Primary QA viewports:** 390 × 844 and 1365 × 768 at DPR 1
+**Reconciled:** December 7, 2026. **Platform:** static HTML/CSS/Canvas browser game.
+**Primary viewports:** 390 × 844 and 1365 × 768. **Release contract:** `CODEX_BLASTLINE_RECOVERY_MANDATE.md`.
 
 ## 1. Authority and identity
 
-This document is the source of truth for BLASTLINE rules, state transitions, progression, interactions, and acceptance. Visual references under `docs/art-reference/` direct composition and style but are not browser evidence. Tests must follow this specification; stale code and earlier fixed-campaign documents do not override it.
+BLASTLINE is an endless bridge shooter: steer a blue firing line continuously across a three-lane suspension bridge, melt visible red formations, choose meaningful gate trades, develop a distinct build and survive escalating pressure. A boss appears after every third wave. Every cleared wave opens the armory; bosses first offer one free upgrade. There is no final wave or Victory state.
 
-BLASTLINE is an endless, session-based bridge shooter. The player steers a blue squad freely across a wide suspension-bridge deck, automatically fires at slow red formations, makes lane decisions, defeats a boss after every wave, and specializes a build until the squad is defeated.
+The December recovery mandate supersedes historical acceptance claims. September 19–20 owner-directed progression and subsequent implemented gameplay decisions supersede the August specification. `REDESIGN_PROGRESSION.md` preserves that design history and provisional simulation results; its earliest proposed numbers are not current constants. The old `blastline-codex-package/CODEX_PROMPT.md` is historical and names an obsolete repository/campaign. Visual references direct style, never serve as current browser evidence.
 
-The run has no final wave, Victory state, account, backend, lifetime currency, or persistent progression.
+This document describes the maintained contract. `RECOVERY_FEATURE_MATRIX_2026-12-07.md` distinguishes implemented behavior, deterministic test evidence and browser evidence still required. Nothing here declares the current recovery release accepted.
 
-## 2. Session contract
+## 2. Run state and allowed persistence
 
-Each page load starts from a clean home screen. Starting, retrying, refreshing, or reopening creates a fresh in-memory session with:
+Each deployment/retry starts a new in-memory run: wave 1, zero score/points/kills, zero reserves, zero purchases/upgrades, clean transient entities and fresh timers. The selected difficulty and permanent starting bonuses are applied. An abandoned run is not restored on reload.
 
-- difficulty;
-- wave and phase;
-- score and kill count;
-- skill points;
-- reserve lives;
-- purchase counts and upgrade tiers;
-- player combat statistics;
-- current pooled combat entities.
+The only persistent gameplay records are local-device personal bests/run count, mute preference and the approved meta profile. The profile stores salvage, permanent track tiers, total earned salvage, best score/wave, last-seen timestamp and run count. There is no account/backend. Legacy, malformed or unavailable storage must not crash startup, introduce invalid numeric state or erase valid known tracks.
 
-BLASTLINE must not read or write its progression through `localStorage`, cookies, IndexedDB, or a backend. An unrelated storage key owned by another page feature must not affect the run.
+Score measures performance and cannot be spent. Points buy current-run upgrades. Salvage buys permanent field upgrades on the home screen. Combo multiplies score only, never spendable points.
 
-Score is unspendable performance feedback. Skill points are the only shop currency.
+## 3. States and transitions
 
-## 3. States and legal transitions
+| State | Meaning and legal exits |
+| --- | --- |
+| `home` | Choose difficulty, inspect records, buy permanent tracks; Deploy → `playing` |
+| `playing` | Ordinary wave; clear → `armory`, or → `boss` every third wave; pause/recovery/game over as appropriate |
+| `boss` | Boss encounter and escorts; defeat → visible death payoff → `armory` free-reward phase |
+| `armory` | Simulation frozen; choose one free boss reward when offered, then at most two paid picks; Continue → next wave |
+| `paused` | Frozen run dashboard; Resume → interrupted active state; Shop → `paused-shop`; Restart/Home |
+| `paused-shop` | Same purchase rules and remaining visit picks, while frozen; Back → `paused` |
+| `recovery` | Consume reserve once, clear threats and run a protected three-second countdown; then resume interrupted phase |
+| `game-over` | Bank salvage/records once; Redeploy or Change Mode |
 
-Canonical states:
+`BOSS_REWARD` is a compatibility enum alias for `armory`, not an extra runtime state. Every new cleared-wave/boss armory grants two paid picks; reopening the pause shop does not refresh them. Pause, armory and game over freeze combat time and cooldowns. Resuming after suspension never catches up a long absence as damage.
 
-- `home`
-- `playing`
-- `boss`
-- `boss-reward`
-- `paused`
-- `recovery`
-- `game-over`
+## 4. Difficulty and endless escalation
 
-Legal flow:
+| Mode | Formation density | Incoming pressure | Cadence factor | Reserve squad floor |
+| --- | ---: | ---: | ---: | ---: |
+| Recruit | 0.50 | 0.78 | 0.76 | 16 |
+| Veteran (default) | 1.00 | 1.00 | 1.00 | 13 |
+| Elite | 1.25 | 1.25 | 1.20 | 10 |
 
-```text
-HOME → PLAYING → BOSS → BOSS_REWARD → PLAYING → …
-           ↘ PAUSED ↗       ↘ PAUSED ↗
-PLAYING/BOSS → RECOVERY → previous combat phase
-PLAYING/BOSS → GAME_OVER → fresh PLAYING or HOME
-```
+`getWaveConfig()` carries all these relevant live factors, including density for normalized kill income. Wave duration starts at 26 seconds and increases to 38 seconds; clearing surviving hostiles can extend a wave. Density approaches the 220-enemy safety limit; speed remains bounded. Ordinary enemy health scales exponentially (grunt ×1.62 per wave; other types ×1.5), contact ×1.16. Numeric rails preserve finite values at extreme wave indices without changing ordinary-run values. Boss health scales by boss index and all bosses have three phases.
 
-`paused`, `boss-reward`, and `game-over` freeze simulation. Recovery runs only its protected countdown/effects. Defeating a boss always increments the wave after reward selection. No transition may reach Victory or wrap to Wave 1.
+The design target remains finite well-played runs around 5–10 minutes with meaningful Recruit/Veteran/Elite ordering. Existing aggregate policy simulations are historical modeling evidence; actual fixed-step runtime simulations and natural gameplay must validate this target after repairs. Passing proxy simulations alone is insufficient.
 
-Game Over occurs only when the squad reaches zero and no reserve life remains.
+## 5. Steering, lanes and camera
 
-## 4. Difficulty
+Canonical lane centers are −0.58, 0, +0.58 with logical half-width 0.255. Continuous steering is bounded to ±0.86; it does not snap to lanes. A/D, arrows, mouse and touch use one screen/world mapping. Hold-to-compact tightens the formation while allowing steering; ordinary touch drags must not accidentally trigger the hold gesture. Keyboard activation of focused buttons must retain native behavior.
 
-The home screen offers exactly three modes. Veteran is selected by default.
+Lane-bound enemies, gates and warnings keep legal placement, with reachable safe space. Enemies do not laterally chase the player after choosing a formation lane. Hostile aimed volleys may target the squad's lane with a readable warning.
 
-- **Recruit:** approximately 80% incoming pressure, slower hostile cadence, and a larger revival floor.
-- **Veteran:** intended default pressure, timing, and recovery.
-- **Elite:** 125% horde density, stronger/faster attack patterns, and a smaller revival floor.
+The camera uses one pinhole 1/Z projection for deck, footpoints, sprites, gates, shots and shadows. World y=0 is a finite-width far gameplay plane below the horizon. Landscape and portrait have distinct camera profiles. The flat deck has straight edges and leaves ocean visible at foreground corners; only suspension cables curve. Towers/rails frame the corridor with correct foreground occlusion.
 
-Difficulty changes formation density, encounter pressure, hostile cadence, and recovery margins. It must not rely on extreme ordinary-enemy health or speed.
+## 6. Squad, firing and meaningful projectiles
 
-## 5. Endless waves
+Troops determine combat strength; individual visible sprites represent the squad up to a bounded display budget (maximum 60). Additional troops must retain a meaningful contribution instead of becoming an ineffective purchase after the visual cap. Build roles are weighted by owned upgrade tiers and use recognizable silhouettes. Veterans combine two ordinary soldiers into one body, fire two slightly stronger rounds and are last to fall. A conversion needs at least six squad and two ordinary soldiers.
 
-`getWaveConfig(waveIndex, difficulty)` is the sole wave-configuration interface. It must return finite, bounded, deterministic values for every integer wave from 1 through at least 1,000,000.
+Ordinary firing, multishot, critical rounds, Ordnance, veteran barrels, Frenzy bonus rounds, pierce, ricochet, shock, frost, taming, reflected shots and hostile shells must each have a traceable damage/effect path. Every real projectile needs a matching visible size, collision footprint, muzzle origin, lifetime and impact. Decorative bloom is visually subordinate to the real damaging core. Large art alone does not imply an undocumented explosion.
 
-- Wave duration begins at 45 seconds and rises gradually to a 65-second cap.
-- Every wave ends with a boss.
-- Density, formations, composition, projectiles, and boss patterns carry most escalation.
-- Early encounters are readable; mid-run encounters target roughly 80–120 enemies; late stress may render 180 simultaneous enemies.
-- Active enemies are hard-capped at 220.
-- Ordinary movement speed and health remain bounded at high waves.
-- Boss health and cadence scale without numeric overflow.
+Aim assistance must be bounded and deliberate; there is no arbitrary off-screen damage. Enemies become damageable only after entering the visible engagement plane. Bosses remain reachable at spawn by the current bounded assist/range behavior. Swept relative-motion collision must handle fast shots, moving targets, near misses, reverse ricochets and contact order. A projectile cannot repeatedly hit one enemy unintentionally. Piercing is consumed before ricochet; ricochet transfers 60% damage per bounce. Whole-volley capacity policy must preserve complete visible firing and avoid starvation at supported legal builds.
 
-Wave 1 teaches a clear positive-versus-negative gate. Later waves use real tradeoffs.
+Frenzy is earned from kills, temporarily increases cadence/speed/damage and adds two softer fan rounds per firing source. Every friendly/hostile projectile type needs actual motion and damage evidence under normal and dense workloads.
 
-## 6. Lanes and steering
+## 7. Armory, build structure and currency
 
-The game has three canonical logical lanes shared by spawning, rendering, movement, collisions, telegraphs, and QA:
+The catalog contains 16 lines: Squad, Damage, Ordnance, Fire Rate, Multishot, Plating, Reserve, Pierce, Critical, Velocity, Taming Rounds, Logistics, Veteranize, Ricochet, Shock Rounds and Frost Rounds. `SHOP_CATALOG`, `applyUpgrade`, `purchaseUpgrade` and the feature matrix define exact values.
 
-```text
-centers: -0.58, 0, +0.58
-logical half-width: 0.255
-```
+Ordinary purchases respect four distinct non-utility build lines, two paid picks per visit and a six-item base limit plus two items per defeated boss. Squad/Reserve are utility exemptions. Free boss rewards can bypass breadth/item purchase limits, but never Damage/Ordnance exclusivity or a real stat limit. Price increases polynomially with paid purchase count; free rewards increase tiers without pretending they were paid purchases.
 
-The player steers continuously within the road limit; movement is not snapped to a lane. Every gate, pickup, hazard, enemy, formation member, and hostile telegraph receives a lane and remains inside that lane for its lifetime. Formations retain their assigned line and never laterally track the player.
+Logistics earns 4% of banked points per tier at a true wave/boss clear, up to 20%. Banked interest can buy beyond the item limit at full price, while other limits still apply. The supply ledger cannot exceed the current point bank or reuse already-spent interest.
 
-Standard gate encounters occupy two lanes and leave one clearly readable neutral/safe lane. Gates may not drift, cross lane boundaries, overlap each other, or share their decision zone with unavoidable enemies.
+Damage and Ordnance are mutually exclusive weapon forms. Ordnance adds two power and slows cadence 6% per tier (eight tiers); Damage adds one power with more gradual scaling. Velocity, power, cadence, troop count and piercing have finite runtime safety limits. Purchases at a real limit must be disabled and cannot consume points/picks for no effect. Labels must describe actual effects and limits, including gate/permanent bonuses.
 
-## 7. Squad and projectiles
+## 8. Plating, gates and reserves
 
-The visible squad grows with troop count and formation-density upgrades. Each visible soldier is an individual sprite with a stable logical slot. Auto-fire emits straight, non-homing projectiles from the visible muzzle slots. Moving after a shot does not alter its line.
+The live defense resource is `plates`; `armor` is a compatibility display alias. The starting squad has two plates. Each absorbs up to four incoming damage and breaks; a heavier hit can consume several plates and cause casualties. One plate regenerates every 20 active combat seconds up to `platesMax`. Plating purchases add two current plates and two capacity, to a 40-plate limit.
 
-Combat upgrades may change:
+Gates resolve once from the squad's lane and expose all benefits/costs. The first wave teaches +10 squad versus −6 squad and a neutral lane. Later choices include +16 squad/−12% rate, +1 power/wider formation, +6 plates/−2 squad, +22% rate/−3 plates and +25% shot speed/−4 squad. Plate gates alter real defense and regenerating capacity. Wider formation must visibly widen from the default; minimum density is −3. Gate generation avoids a capped benefit or a cost the current build cannot pay. Standard encounters offer two choices and a neutral lane; at an extreme exhausted build fewer honest choices leave additional neutral space rather than advertise a fake trade.
 
-- troop count;
-- damage;
-- cadence;
-- projectile speed;
-- multishot;
-- piercing;
-- critical-hit chance;
-- armor;
-- formation density;
-- frenzy duration;
-- recovery strength;
-- reserve lives.
+Two reserves can be acquired in total during a run, including free rewards, following the September locked finite-run design. Used reserves cannot be bought indefinitely. A reserve restores the mode's floor plus any retained Recovery bonus, preserves upgrades/score/wave, clears nearby threats, and protects the full countdown. Game Over occurs only after the squad reaches zero without a reserve.
 
-Projectile saturation must skip a volley that cannot fit rather than emit a misleading partial-squad volley. Gameplay projectiles are pooled and bounded independently from VFX.
+## 9. Enemies, events and boats
 
-## 8. Enemies and formations
+The 13 ordinary enemy/vehicle types are grunt, gunner, shield, heavy, demolition, sprinter, reflector, swarmer, warden, bulwark, sapper, technical and transport. Their base stats, scaling, introduction waves and behavior must agree with the matrix and runtime. Wardens protect nearby allies; bulwarks cap damage per hit; sappers explode on death and breach for full contact damage; reflectors return the first hit; swarmers split into two grunts; transports spill four; technicals fire while approaching.
 
-Canonical ordinary classes:
+From wave 4, deterministic wave events add a surge, strafe or elite. The rotating elite roster is Warden Prime, Bulwark Prime and the Demolisher. Boss waves do not also schedule an elite. Fresh pooled enemies/particles must reset every optional field; a recycled/dead source cannot emit another object's queued attack.
 
-- **Grunt:** one hit, slow march.
-- **Gunner:** one hit, infrequent lane-telegraphed shot.
-- **Shield bearer:** low health plus a visible shield layer.
-- **Heavy:** three to five hits, slowest march, larger contact damage.
-- **Demolition unit:** delayed lane hazard with an explicit response window.
+Reinforcement boats first launch after nine combat seconds, then every 24 seconds, alternating channels with at most two active. They approach in the ocean, hold beside the bridge, deliver once, unload and leave. The award is 3–8 troops depending on the launch wave. Boats, arrival awards and timing reset correctly between runs.
 
-Canonical formation vocabulary:
+## 10. Bosses and rewards
 
-- wall;
-- wedge;
-- column;
-- staggered;
-- protected-core;
-- split-lane.
+Bosses rotate Redline Juggernaut, Bridge Reaper, Iron Marshal and Scarlet Engine. Each has a distinct named build counter and visible phase response. Shared attack vocabulary includes aimed volleys, safe-gap volleys, suppression, escorts and cascading warnings. Telegraphs preserve a real safe lane. Phases change attack behavior without artificial damage-delay invulnerability. After 45 boss seconds, enrage ramps cadence over 60 seconds to end stalled fights.
 
-Composition should change with wave number while retaining readable silhouettes and lanes. Killing enemies awards score. Skill points come from kill milestones, elite-class kills, and bosses.
+A boss death pays its reward once, clears dangerous transients and allows the visible death payoff before opening a free selection. Normally show three unique applicable upgrades. If fewer than three meaningful upgrades remain, show only valid choices; if none remain, open the paid armory directly with a clear continuation. A free choice cannot be collected twice, be capped, or unlock the mutually exclusive weapon partner. After the reward, paid picks are available for the new armory visit. Continue advances the wave once.
 
-## 9. Gates
+## 11. Permanent tracks and offline cache
 
-Each gate option declares its lane, tone, label, subtitle, and one or more stat effects. Encounters resolve once when the squad reaches the decision line.
+| Track | Effect | Maximum tiers |
+| --- | --- | ---: |
+| Veteran Rifles | +1 starting power every four tiers | 20 |
+| Standing Reserve | +4 starting squad per tier | 20 |
+| Scavengers | +4% run-end salvage per tier | 25 |
+| Supply Lines | +6% offline cache rate per tier | 25 |
 
-Wave 1 pairs an obvious benefit with an obvious penalty. Later examples include:
+The base offline rate is 10 salvage/hour, capped at eight hours away; the home screen explains a collected cache. Profiles are validated on load/save and arithmetic remains finite. Run-end salvage scales from score, bosses and wave; records update once. These are approved permanent bonuses, not persistence of a failed run's purchases/currency/entities.
 
-- more troops for lower fire rate;
-- damage for wider/less dense formation exposure;
-- armor for a small troop loss;
-- faster fire for reduced per-shot power.
+## 12. Interface, presentation and acceptance
 
-The neutral lane applies no gate effect. Tradeoff text must expose both sides before contact.
+Home, meta cards, all difficulty choices, combat HUD, pause dashboard, pause shop, complete armory, upgrade details, boss reward, boss hints/health, recovery and Run Over must fit the mandate's viewport matrix and remain keyboard/touch usable. Hidden panels cannot receive input. Stats remain accurate and legible. Mute, reduced motion, visible focus, meaningful disabled explanations and recoverable loading failures are required.
 
-## 10. Skill points and pause shop
+Blue/red visual identity, coherent turquoise ocean, rigid bridge geometry, convincing lighting, individual sprites, readable shadows/weapon alignment and controlled impact effects remain central. Original artwork is permitted when it solves an actual deficiency; source masters are excluded from runtime requests and screenshots must come from the real game. Audio must convey firing, impacts, warnings and reward feedback without clipping or excessive work.
 
-The pause screen is a run dashboard with Resume, current build, controls, Restart Run, and the full shop. Purchases are allowed only while paused.
-
-The shop contains:
-
-- Reinforcements
-- Damage
-- Fire Rate
-- Velocity
-- Multishot
-- Piercing
-- Critical Hits
-- Armor
-- Formation
-- Frenzy
-- Recovery
-- Extra Life
-
-Each repeat purchase costs more than the prior one. Each upgrade has a defined cap. Insufficient points leave the entire session unchanged and show useful feedback. Extra lives cost skill points, are capped at two reserves, and cannot exceed that cap through rewards.
-
-## 11. Bosses and rewards
-
-Every boss uses deterministic patterns selected from:
-
-- aimed straight volleys;
-- spreads with a safe gap;
-- lane suppression;
-- summoned formations;
-- cascading hazards.
-
-Bosses have two phases early and three phases later. Phase thresholds alter cadence and available patterns; the final phase is visibly enraged. Telegraphs must appear before unavoidable damage.
-
-Defeating a boss:
-
-1. clears immediate combat threats;
-2. awards score and skill points;
-3. pauses at `boss-reward`;
-4. presents exactly three unique, free upgrade cards;
-5. shows each card’s next tier and synergy;
-6. applies one selected reward;
-7. increments the wave and resumes `playing`.
-
-## 12. Reserve-life recovery
-
-The session may hold at most two reserves. When lethal damage occurs with a reserve available:
-
-1. consume one reserve;
-2. clear hostile projectiles, contact threats, gates, hazards, and telegraphs near the player;
-3. retain wave, score, points, purchases, and upgrades;
-4. restore at least the difficulty-scaled squad floor plus Recovery bonuses;
-5. enter a three-second protected countdown;
-6. resume the interrupted combat phase.
-
-Protection prevents troop loss for its full displayed duration.
-
-## 13. Camera, bridge, and ocean
-
-Portrait and landscape use separate camera profiles; neither is a stretched copy of the other.
-
-The camera is a true pinhole-perspective projection: `worldY` is linear in distance from the
-camera, and `depthScale(y) = 1 / (depthRatio − (depthRatio − 1)·y)` maps it to a screen scale.
-`worldY = 0` — where enemies spawn and gates first appear — is a real, finite-width reference
-plane sitting below the horizon at `depthScale = 1/depthRatio`, not a zero-width vanishing point;
-the horizon itself is approached only as `worldY → −∞`. `depthRatio` (landscape 5.0, portrait 5.6)
-is the one knob that controls how hard the far field compresses, tuned by rendering the road
-against the concept boards rather than picked from the math alone.
-
-- The planar road projects to straight deck edges and occupies the central 55–72% of the
-  foreground width depending on camera profile, leaving visible ocean at both foreground corners.
-- Tower bases, cables, trusses, rails, shoulders, anchors, and lamps frame the corridor without
-  covering enemies or dividing the playable road; the near tower's above-deck portion is
-  redrawn in a foreground pass after entities so distant enemies can never render in front of
-  structure that is visually closer to the camera.
-- Landscape uses a lower, wider cinematic view.
-- Portrait preserves side structure and ocean while keeping the full decision space visible.
-
-The ocean is one coordinated system: continuous turquoise base, perspective-scaled texture, restrained animated glints/whitecaps, and horizon haze. It may not show rectangular bands, palette seams, or conflicting wave directions.
-
-Lighting uses one coherent upper-left sun direction across environment, characters, shadows, and VFX.
-
-## 14. HUD and overlays
-
-The combat HUD exposes wave, difficulty, phase, score, skill points, reserves, squad size, damage, fire rate, armor, hostile count, and boss health when relevant. It must not show coins, lifetime totals, six-wave labels, or Victory messaging.
-
-Required overlays:
-
-- difficulty-driven home/deploy screen;
-- pause dashboard and shop;
-- three-card boss reward;
-- protected revive countdown;
-- dimensional boss-health treatment;
-- Run Over summary with score, wave, kills, and mode.
-
-Dynamic values remain live HTML/Canvas text and are not baked into artwork.
-
-## 15. Runtime architecture
-
-Canvas 2D remains the rendering platform. Required performance properties:
-
-- cached static environment on its own canvas;
-- transparent combat canvas for animated content;
-- fixed 60 Hz simulation step with render interpolation, clamped suspension delta, and bounded catch-up;
-- pooled enemies, player projectiles, hostile projectiles, particles, floaters, and telegraphs;
-- three lane partitions with longitudinal collision buckets;
-- offscreen culling and hard entity caps;
-- pre-scaled sprite LOD and reduced distant/dense animation detail;
-- adaptive gameplay backing scale while DOM UI and static environment remain sharp;
-- cached text updates rather than per-frame DOM mutation.
-
-All visible soldiers and enemies remain genuine individual sprites. Dense LOD may reduce shadows, distant animation frequency, or redundant projectile drawing, but not substitute a painted crowd image for gameplay entities.
-
-## 16. Validation contract
-
-Release acceptance requires:
-
-- unit coverage for infinite formulas, high-wave stability, difficulty, lanes, gates, shop pricing/caps/spending, rewards, revival, reset, and no persistence;
-- deterministic 100-seed simulations for all three difficulties and multiple build archetypes;
-- a natural-input Chromium matrix including touch;
-- at least 20 accelerated boss cycles with no Victory loop;
-- hard rAF, >50 ms, heap, and entity-count assertions;
-- genuine portrait and landscape browser captures for every required state;
-- manual screenshot scores of at least 4/5 in every critical category and at least 4.2/5 overall;
-- no unresolved bridge, water, density, or performance defect.
-
-Exact commands, durations, artifacts, and failure interpretation are defined in `docs/VALIDATION.md`.
+Release requires fresh unit and runtime regressions, natural browser gameplay across all difficulties, 100-seed runtime-consistent balance evaluation, at least 20 accelerated boss cycles, responsive visual/motion review, and exact-candidate performance evidence. Normal mobile/desktop p95 ≤16.7 ms; 4× throttled dense stress p95 ≤33.3 ms and <1% frames over 50 ms; full stress 60 seconds and soak five minutes with ≤15% measured heap growth. Both rAF and actual render/simulation cadence matter. No benchmark-only frame skipping, masked failures or claims based solely on historical passing reports.

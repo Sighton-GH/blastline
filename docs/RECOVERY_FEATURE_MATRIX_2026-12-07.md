@@ -1,0 +1,181 @@
+# BLASTLINE recovery feature → behavior → evidence matrix
+
+**Started:** 2026-12-07. **Baseline:** `f213a7b865536c5a87d68ae894424de8d2d071de`.
+**Scope:** current static runtime, September owner progression, December recovery mandate.
+**This is an audit inventory, not a declaration that every row passed.**
+
+Evidence vocabulary: **unit** means deterministic Node regression coverage; **source** means behavior traced but still needs gameplay observation; **browser pending** means it has not yet received final-candidate browser evidence in this matrix. The integration register and dated browser report may add stronger evidence, with exact source hashes. Existing historical screenshots and the old aggregate balance simulators are not proof of current gameplay.
+
+## Controls, screens and HUD
+
+| ID | Visible feature | Expected live behavior / source path | Evidence and remaining check |
+| --- | --- | --- | --- |
+| UI-01 | Deploy | `playBtn → startRun`: fresh run, selected mode, only approved permanent bonuses | Source; browser pending: fresh context and repeated starts |
+| UI-02 | Recruit/Veteran/Elite | Radio selection changes actual density, pressure, cadence, recovery and normalized income | `core.test` + `progression-recovery` density regression; browser radio and ordering pending |
+| UI-03 | A/D and arrows | Continuously changes target within road; no stuck keys after blur, pause or restart | Candidate input repairs; browser key/focus audit pending |
+| UI-04 | Mouse steering | Screen/world mapping matches perspective, hover/drag responsive | Source pointer path; browser corners/midpoint pending |
+| UI-05 | Touch drag | No scroll/ghost taps, correct pointer capture and smooth steering | Source; touch/rotation pending |
+| UI-06 | Hold compact | Mouse held or stationary touch hold tightens visible formation; normal touch drag remains steering | `run.compact`/`squadSlotWorldX`; motion/collision exposure pending |
+| UI-07 | Pause / Space / P | Freezes actual simulation and timers, opens run dashboard | Candidate simulation clock; browser freeze/resume pending |
+| UI-08 | Resume | Returns to interrupted playing/boss/recovery phase without catch-up damage | Source `resumeGame`; suspension/visibility pending |
+| UI-09 | Pause Shop / Back | Frozen purchases with same remaining visit limit; Back preserves phase/build | Source; repeat-entry exploit and focus pending |
+| UI-10 | Restart / Home | Clear transients and reset state; no salvage double credit or old inputs | `createCleanRun` unit; browser pending |
+| UI-11 | Redeploy / Change Mode | Game-over controls restart or return to selector; records remain | `core/meta` unit; browser pending |
+| UI-12 | Mute | Actual audio disabled, aria state and persisted preference agree | Source mute handler; listening/browser pending |
+| UI-13 | Field upgrade cards | Spend salvage atomically; disable insufficient/max tier; start bonuses apply | `meta.test` + numeric sanitation; browser refresh/purchase pending |
+| UI-14 | Supply cache banner | Explains earned offline salvage once; at most 8 hours | `meta.test` accrual; browser returning session pending |
+| UI-15 | Personal records | Best score/wave/combo survive reload; no run state restored | Source + record test; malformed/unavailable storage browser pending |
+| UI-16 | Score | Performance score including combo; never a shop balance | `defeatEnemy` score/points split; browser consistency pending |
+| UI-17 | Points | Current run spendable balance, prices/remaining change correctly | Atomic purchase and density unit regressions; browser extreme layout pending |
+| UI-18 | Wave / Mode / Phase / progress | Match actual config/state; no six-wave victory | `getWaveConfig`, snapshot and state unit tests; browser all phases pending |
+| UI-19 | Reserves | Current lives, maximum two acquired per run; decrements once at recovery | New finite-reserve unit; browser countdown and double-hit pending |
+| UI-20 | Squad / Power / Rate / Plates | Actual stats including permanent/gate bonuses; armor alias equals plates | New plating alias/cap regressions; browser labels/extreme digits pending |
+| UI-21 | Frenzy / Combo | Only show active time/multiplier; timer freezes correctly | Source clock path; browser real-time badge behavior pending |
+| UI-22 | Boss HUD | Actual health/phase/name/counter hint, hides after death | Source; phase-one/three/death screenshots pending |
+| UI-23 | Armory cards | All 16 cards reachable, enabled states match atomic transaction; 2 paid picks per visit | Unit limits; browser full grid, final card, scroll discovery pending |
+| UI-24 | Upgrade `?` / close / Escape / backdrop | Correct item explanation, no accidental purchase, restored focus | Source info dialog; keyboard/touch/modal browser pending |
+| UI-25 | Free reward / Continue | Normally 3 unique meaningful choices; one free claim, then paid armory; next wave once | Reward unit regressions; browser exhausted pool + normal flow pending |
+| UI-26 | Recovery | Three protected seconds, meaningful countdown, no combat progression except protected recovery effects | `reviveSession` unit; threat clearing/browser pending |
+| UI-27 | Run Over | Score/wave/kills/mode/combo/salvage match completed run, record once | `recordRunEnd` unit; browser labels and repeat click pending |
+| UI-28 | Loading / missing asset / context recovery | Usable fallback, honest error, no black/stuck surface | Source inspection; browser fault/context-loss test pending |
+| UI-29 | Focus / reduced motion / safe-area layout | Visible focus, hidden panels inert, controls accessible at mandated sizes | Browser pending all responsive states |
+
+## Every armory line and tier
+
+Costs use `shopPrice(id, paidCount)`, a polynomial increase; free tiers do not pretend to be paid purchases. The live cap check also checks resulting stats, so gate/permanent bonuses cannot create a paid no-op. Rows describe every tier through their repeated increment or explicit finite range.
+
+| ID | Line / tiers | Exact effect and meaningful tradeoff | Runtime integration / evidence |
+| --- | --- | --- | --- |
+| UP-01 | Squad, repeat until 9,999 troop rail | +8 squad; utility line; cost exponent 1.35 | `applyUpgrade → squadLogicalSlots/fireBurst`; unit purchase/cap; **must confirm extra troops beyond visual cap retain damage** |
+| UP-02 | Damage, +1 to 99 power | Raises every round's base power; exclusive with Ordnance; cost exponent 2 | `applyUpgrade → fireBurst.power`; unit + exclusivity; browser damage pending |
+| UP-03 | Ordnance, tiers 1–8 | +2 power and ×0.94 cadence/tier (1.2 lower rail), exclusive with Damage; massive round identity must reflect true hit/effect | Unit tradeoff/exclusivity; projectile reviewer owns muzzle/collision/damage/motion evidence |
+| UP-04 | Fire Rate, +0.4 to 40 volleys/s | More firing opportunities and faster earned pressure, cost exponent 1.8; capacity must not negate upgrade | Unit caps; actual cadence/full-volley pressure pending |
+| UP-05 | Multishot, tiers 1–5 | 2–6 rounds/source; damage/round ×0.88^(rounds−1), widening fan | Unit tiers/factor; multi-target and boss round-count evidence pending |
+| UP-06 | Plating, +2 current/max to 40 | Each plate absorbs ≤4 damage, breaks; one regenerates/20 combat s | Unit real absorption+alias+cap; browser regen/pause pending |
+| UP-07 | Reserve, acquisitions 1–2 total | One protected redeploy per reserve; utility; no rebuy after both used | New unit regression; natural mid-run recovery pending |
+| UP-08 | Pierce, +1 to 24 extra targets | +1 additional distinct target before stop/bounce; cost exponent 1.9 | Unit stat/cap; swept ordering/re-hit/browser pending |
+| UP-09 | Critical, tiers 1–17 | +3 percentage points/tier to 50%; real critical impact doubles damage | Unit cap; deterministic hit/ricochet crit behavior pending |
+| UP-10 | Velocity, +15% to 2.4× base | Earlier arrival and higher speed with swept collision; gates share cap | New no-op regression; speed/muzzle/motion pending |
+| UP-11 | Taming, tiers 1–3 | First hit only: 6/12/18% convert chance; 2/3/4 ally cap; 8 s on-field ally; −6% round damage/tier; bosses/elites resist | Unit tiers, `updateBullets`/ally update; duration/first-hit/pool tests and natural use pending |
+| UP-12 | Logistics, tiers 1–5 | 4/8/12/16/20% wave-clear bank interest; takes build line; banked supply can break item cap at full price | Unit tier, supply accounting; real clear payout and no repeat award pending |
+| UP-13 | Veteranize, valid repeated conversions | Two ordinary bodies → one veteran; squad −1, veteran +1; two 1.05× barrels; last casualties; ≥6 squad and ≥2 ordinary | New invalid-body unit; render/count/muzzle/full-volley browser pending |
+| UP-14 | Ricochet, tiers 1–3 | 1–3 bounces, each 60% of previous hit; pierce consumed first; target within allowed nearby range | Unit cap, candidate spatial geometry; actual ordering/crit/hit identity pending |
+| UP-15 | Shock, tiers 1–3 | 12/24/36% arc chance; nearest visible second enemy receives60% and brief halt; −7% round damage/tier | Unit tiers; `updateBullets` arc/warden/cap and halt-clock tests pending |
+| UP-16 | Frost, tiers 1–3 | Every hit chills by11/22/33% for1.6 combat seconds, refresh; −5% round damage/tier | Unit tiers; timed actual march/pause/pool behavior pending |
+
+Common controls: four ordinary build lines, two paid picks/visit, six base items +2/boss, utility exemptions, free boss reward bypass of breadth/item purchase limits, mutual-exclusive weapon forms retained. Unit evidence covers atomic insufficient funds, rising prices, item/line/pick limits, supply break and invalid numbers. Browser evidence must verify truthful disabled copy and current data, not only static DOM counts.
+
+## Troop roles and combat effects
+
+| ID | Feature | Actual role | Evidence / remaining work |
+| --- | --- | --- | --- |
+| SQ-01 | Rifleman | Default individual unit when no mapped build line owned | `squadRoleForSlot` unit; actual sprite/muzzle review pending |
+| SQ-02 | Heavy | Damage/Ordnance visual role weighted by tier; same squad-wide purchased stats | Role unit; distinct silhouette and correct ordnance source pending |
+| SQ-03 | Gunner / Scatter / Bulwark | Fire Rate / Multishot / Plating role silhouettes | Role mapping unit; visual identity pending |
+| SQ-04 | Lancer / Marksman / Runner / Trick | Pierce / Critical / Velocity / Ricochet role silhouettes | Source role map; browser all variants pending |
+| SQ-05 | Veteran | Larger readable individual, two barrels, latest-body casualty priority | Core conversion unit; no oversized distortion or barrel misalignment pending |
+| FX-01 | Ordinary player round | Base auto-fire: real travel and damage, no arbitrary lane miss | Candidate swept tests; integrated browser damage/motion pending |
+| FX-02 | Large player round / tracer bloom | Ordnance/veteran/critical visual must distinguish projectile core from harmless glow | Owner-specific audit workstream; **not closed by this matrix** |
+| FX-03 | Frenzy core and bonus rounds | Core ×1.25 power; 2 extra55%-power fan rounds; rate ×1.42 and velocity ×1.18 | Source; real cadence/cap/motion pending |
+| FX-04 | Critical hit | Double damage at emission; show corresponding impact; no phantom visual damage | Source; deterministic collision assertions pending |
+| FX-05 | Pierce / ricochet | Multiple distinct hits with physical path and ordered impact | Geometry unit baseline; runtime fixtures pending |
+| FX-06 | Shock arc / frost chill | Actual secondary damage/halt / slowed march, clearly legible effect | Source; actual target-state comparison pending |
+| FX-07 | Tamed ally shot | Converted unit stays/fights in-world for8s; does not block end-of-wave clear | Source; natural/accelerated ally expiry pending |
+| FX-08 | Hostile lane missile / demolition shell | Telegraph → muzzle → warned lane → squad damage, actual radius matches core | Candidate source identity/motion review; real crossing/time pending |
+| FX-09 | Reflected round | Enemy reflector and Marshal return a real damaging shot toward squad | Source; reverse/collision/danger readability pending |
+| FX-10 | Hostile muzzle sparks | Former zero-damage escort missiles removed; brief decorative particles accompany the one real damaging shell | `099620a`; combat motion fixtures verify the damaging core; final combined-source replay pending |
+| FX-11 | Muzzle flash / ground wash / tracer bloom | Decorative firing feedback tied to emitted rounds | Source; frame alignment and no flash on skipped volley pending |
+| FX-12 | Hit flash / blood/sparks / corpses / debris / scorch | Decorative impacts/death, bounded life/caches/pool reuse | Candidate particle reset; pixel/motion/pool stress pending |
+| FX-13 | Floaters / combo / frenzy cue | Correct values and timer; combo score-only, no duplicate economic payout | Unit reward claims; real visual clutter/overkill count pending |
+| FX-14 | Camera shake / hit stop | Impact feel respecting reduced motion; no hidden time debt | Source; frame pacing and reduced motion pending |
+
+## Enemies, formations and waves
+
+| ID | Type / behavior | Gameplay effect | Evidence / remaining work |
+| --- | --- | --- | --- |
+| EN-01 | Grunt | Base1HP/contact1, steeper1.62^wave curve; reward13/density | Core scaling and restored density regression; visible melt pending |
+| EN-02 | Gunner | Base1HP, warned shot targeted at current lane, locks warning | Source attack path; telegraph/muzzle crossing pending |
+| EN-03 | Shield | Base3HP plus shield behavior, distinct silhouette | Source damage layers; shield/body critical/pierce evidence pending |
+| EN-04 | Heavy | Base4HP/contact3, slow approach, higher reward39/density | Core scaling; visible health feedback pending |
+| EN-05 | Demolition | Base2HP, delayed larger lane hazard | Source warning; real safe escape/time pending |
+| EN-06 | Sprinter | Base1HP, faster movement; appears wave2+ | Composition/scaling units; visible motion and sweep pending |
+| EN-07 | Reflector | Base3HP, reflects first hit then behaves normally; wave6+ | Source `reflected` state; reuse/reflection tests pending |
+| EN-08 | Swarmer | Base2HP, splits into2 grunts on death; wave8+ | Source `noSplit`; split capacity/pooling/reward pending |
+| EN-09 | Warden | Base2HP; nearby allied damage factor0.65, never protects wardens | `encounters.test`; aura radius/marking/browser pending |
+| EN-10 | Bulwark | Base6HP; per-hit damage cap2; counter is rate/coverage | `encounters.test`; massive round cap honesty pending |
+| EN-11 | Sapper | Base1HP/contact4; death blast harms nearby enemies; full breach damage | `encounters.test`; chain/contact/double-kill browser pending |
+| EN-12 | Technical | Base6HP/contact3, moving warned ranged fire; wave7+; reward46/density | Core vehicle/reward regression; collision/visual scale pending |
+| EN-13 | Transport | Base14HP/contact6, spills4 grunts on destruction; wave9+; reward80/density | Core vehicle/reward regression; count/placement/budget pending |
+| EN-14 | Warden Prime | Elite, stronger/wider aura, own ranged cadence and reward | Elite roster unit; normal→elite→normal pool regression pending |
+| EN-15 | Bulwark Prime | Elite, larger hp, hit cap3, ranged pressure | Elite roster unit; per-hit cap/visual warning pending |
+| EN-16 | Demolisher | Elite sapper, demolition volleys and blast | Elite roster unit; chain and death reward pending |
+| EN-17 | Formation vocabulary | wall, wedge, column, staggered, protected-core, split-lane | Source generator and lane unit; actual silhouette/overlap pending |
+| EN-18 | Surge / strafe / elite events | Seeded schedule fromwave4; wave4 introduces elite; boss waves exclude elite | `encounters.test` deterministic schedule; motion/delayed strikes pending |
+| EN-19 | Contact / breach | Contact and leaks cause actual troop/plate loss; leaks half except sapper/elite full; min1 | Damage/breach units; input invulnerability/recovery/pause pending |
+| EN-20 | Kill visibility | Ordinary kills only after visible engagement; records visible lifetime | Source instrumentation; actual on-screen proportion pending (no artificial cleanup) |
+| EN-21 | Wave completion | Wait for live threats; charmed allies do not impose dead time; clear opens current armory | Source; natural full wave and no endgame softlock pending |
+
+All scaled HP/contact values remain finite through wave1,000,000; ordinary waves retain exact pre-repair curves. Unit proof is in `progression-recovery.test.mjs`. This is numeric stability, not high-wave balance acceptance.
+
+## Gates, bosses and boats
+
+| ID | Feature | Behavior | Evidence / remaining work |
+| --- | --- | --- | --- |
+| GA-01 | +10 Squad | Gain10 within supported troop bound | `applyGate` units; positive tutorial natural contact pending |
+| GA-02 | −6 Squad | Lose squad to survival floor; displayed penalty and neutral option | Core test; readability/timing pending |
+| GA-03 | +16 Squad / −12% Rate | Both apply; rate cost cannot be offered already at floor | New full-cost offer regression; gameplay pending |
+| GA-04 | +1 Power / Wide Form | +1 power, density−1 down to−3; actual wider formation | New density regression; visible width/road containment pending |
+| GA-05 | +6 Plates / −2 Squad | Current and regenerating capacity+6, squad−2 | Before/after real-damage reproduction; browser HUD pending |
+| GA-06 | +22% Rate / −3 Plates | Real defense and capacity−3, rate×1.22 | Before/after real-cost unit; browser consequence pending |
+| GA-07 | +25% Velocity / −4 Squad | BulletSpeed×1.25, troop cost; cap-aware offer | Full-cost generation unit; motion consequence pending |
+| GA-08 | Neutral lane / one resolution | No effect for neutral, encounter resolves once, no hidden second grant | Core lane/resolve unit; natural passage pending |
+| BO-01 | Redline Juggernaut | Armor counter favors Pierce/Crit; phase shifts and real shots | Source archetype, candidate boss-telegraph review; browser every phase pending |
+| BO-02 | Bridge Reaper | Counter favors Rate/Velocity, lateral boss motion | Source; actual per-archetype motion/escort distinction needs review |
+| BO-03 | Iron Marshal | Reflect shield, every fifth hit return; spread counter | Source; meaningful reflected rounds and damage count pending |
+| BO-04 | Scarlet Engine | Barrage and plating counter | Source; defense bonus/attacks/phase evidence pending |
+| BO-05 | Aim / safe-gap / suppression / escorts / cascade | Warned lane pressure with a reachable escape lane | Source; safe gap, ordering, overlap fairness pending |
+| BO-06 | Phase transitions / enrage | hp thresholds64%/28%, no damage-delay invulnerability; enrage45s→105s | Source; actual uninterrupted phases/stall resolution pending |
+| BO-07 | Boss death / free reward / next chapter | Pay once, clear threats, visible payoff, exactly one free valid grant, new paid picks | Unit rewards; runtime reset/transition browser pending |
+| BT-01 | Approach / docking / troop delivery | First9s, interval24s, channels alternate, deliver3–8 once, depart/despawn | `boats.test` passes deterministic lifecycle; pixel/offload realism pending |
+| BT-02 | Fleet/reset/caps | ≤2 active boats; no duplicate award, frozen on pause, reset run | `boats.test`; real pause/restart and sprite scale pending |
+
+## Meta, sound, renderer and lifetime behavior
+
+| ID | Feature | Behavior | Evidence / remaining work |
+| --- | --- | --- | --- |
+| ME-01 | Veteran Rifles tiers1–20 | Accumulates tier progress; +1 start power every4 tiers | `meta.test`; info progression must state milestones |
+| ME-02 | Standing Reserve tiers1–20 | +4 start squad/tier | `meta.test`; natural larger starter run pending |
+| ME-03 | Scavengers tiers1–25 | +4% earned salvage/tier | Unit exact rewards; run-end display pending |
+| ME-04 | Supply Lines tiers1–25 | +6% offline rate/tier,8h cap | Unit exact accrual; browser load/display pending |
+| ME-05 | Sanitation / migration / private mode | Known finite tiers/totals preserved; invalid data discarded safely | Candidate + new normalize/save/record tests; storage browser pending |
+| AU-01 | Firing / kill / explosion | Correspond to actual events; bounded audio graph/work | Source methods; listening, mute and dense audio profiling pending |
+| AU-02 | UI / purchase / streak / boss cues | Meaningful distinct feedback; autoplay handled | Source; interaction listening/pause audit pending |
+| RE-01 | Cached environment / projection | Straight planar bridge, coherent ocean, correct layer occlusion | Projection unit tests; reference pixel comparison pending |
+| RE-02 | Individual sprite LOD / DPR | Preserve actual separate units; adaptive scale justified by measured cost | Source; render-vs-rAF and full stress pending |
+| RE-03 | Visibility / resize / rotation / bfcache / context recovery | No black frames/stale surfaces/catch-up deaths/input latch | Source hooks; explicit browser fault matrix pending |
+| RE-04 | Pools, arrays, particles, text updates | Bounded counts and complete reuse reset; no persistent heap trend | Candidate tests + source; full5min soak pending |
+| RE-05 | Asset budget/provenance | Runtime derivatives only; no source masters, missing requests or oversized duplicates | Asset manifest/browser requests pending |
+
+## Reproduced progression defects and disposition
+
+Pure-function before/after evidence: `docs/recovery/2026-12-07/progression-reproductions.json`, baseline `f213a7b`, fixed source `5c06682` (following `1d05226`). This file records actual function outputs, not screenshots or performance claims.
+
+| Defect | Baseline reproduction / root cause | Fix / regression | Current status |
+| --- | --- | --- | --- |
+| PROG-01 P1 | Fortify changed armor6 but plates/capacity stayed2; overclock similarly paid no live defense cost | Normalize plate gates and alias; `plating gates alter real damage absorption...` | Unit verified; integrated browser pending |
+| PROG-02 P1 | Wide Form from default density0 clamps to0, grants free power | Allow−3 density, filter non-effective trades; full-cost gate test | Unit verified; visual bounds pending |
+| PROG-03 P1 | Velocity at2.4 and other maxstats accept points/picks for no change | Actual stat cap checks, reward exclusion | Unit verified; UI disabled pending |
+| PROG-04 P1 | Used reserves can be bought indefinitely, contradicting locked finite-run design | Acquisition tier limit2 across paid/free | Unit verified; natural survival retune pending |
+| PROG-05 P1 | 8 troops/7 veterans can buy another 2→1 conversion | Require2 ordinary bodies | Unit verified; displayed requirements pending |
+| PROG-06 P1 | Direct free reward permits Damage+Ordnance; fallback offers locked/capped cards | Keep exclusivity, remove invalid fallback, allow valid breadth exemption | Unit verified; exhausted-pool runtime branch pending |
+| PROG-07 P1 | Spend240 of500 supply; ledger stays500 while bank260 | Ledger cannot exceed remaining bank | Unit verified; browser repeated spending pending |
+| PROG-08 P1 | Enemy HP becomesInfinity at high waves | Existing ordinary curve retained, finite1e12 rail | Unit verified through1m waves |
+| PROG-09 P1 | Wave config omits density; all difficulty kills pay13 | Return actual density; live call now pays26/13/10 per grunt | Unit verified; actual difficulty balance pending |
+| PROG-10 P2 | Technical/transport fall through to grunt13 reward | Add declared46/80 vehicle rewards | Unit verified; live reward display pending |
+| PROG-11 P2 | Initial armor HUD0 despite2 real plates; upgrades leave alias stale | One live resource with synchronized alias | Unit verified; browser pending |
+| PROG-12 P2 | Overkill feedback reports more casualties than squad contained | Lost count is actual casualties; invalid damage safe | Unit verified; browser floater pending |
+| PROG-13 P1 | Profile arithmetic can overflow or admitinvalid values after load | Normalize writes and end-of-run arithmetic; clamp finite totals | Unit verified; browser storage pending |
+
+## Remaining work and evidence honesty
+
+All rows marked browser pending remain open until tied to final-candidate observations. Gameplay semantics repaired in pure functions still require on-screen demonstration and subjective feel review. The runtime policy harness uses actual fixed-step `update()` with no stat/wave advantages, while steering and shopping are scripted policies; its output must not be described as human natural gameplay. Existing `balance.mjs`/`balance2.mjs` model tests do not include all current build limits or real collisions and must not be cited as runtime balance proof. The mandate's raw frame, 60s stress,5min soak, visual-score, input, natural-play and clean integration gates remain independent requirements.

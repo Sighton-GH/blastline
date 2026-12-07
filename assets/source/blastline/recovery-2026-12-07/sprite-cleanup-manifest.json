@@ -1,0 +1,62 @@
+[
+  {
+    "name": "enemy-special-3",
+    "original": {
+      "width": 173,
+      "height": 176
+    },
+    "runtime": {
+      "width": 189,
+      "height": 256,
+      "bytes": 23726,
+      "hasAlpha": true
+    },
+    "master": "assets/source/blastline/recovery-2026-12-07/enemy-special-3-clean.png",
+    "generated": "exec-3c7f1fd6-7c98-48d3-a924-a7f87c89b127.png"
+  },
+  {
+    "name": "enemy-special-4",
+    "original": {
+      "width": 157,
+      "height": 171
+    },
+    "runtime": {
+      "width": 231,
+      "height": 256,
+      "bytes": 23184,
+      "hasAlpha": true
+    },
+    "master": "assets/source/blastline/recovery-2026-12-07/enemy-special-4-clean.png",
+    "generated": "exec-6e9baa74-246e-48dc-8640-d1b5ddbd283a.png"
+  },
+  {
+    "name": "enemy-grunt-4",
+    "original": {
+      "width": 105,
+      "height": 154
+    },
+    "runtime": {
+      "width": 152,
+      "height": 256,
+      "bytes": 13528,
+      "hasAlpha": true
+    },
+    "master": "assets/source/blastline/recovery-2026-12-07/enemy-grunt-4-clean.png",
+    "generated": "exec-83cb7a8d-f477-4de0-bba4-4beada0f6fb1.png"
+  },
+  {
+    "name": "enemy-elite-4",
+    "original": {
+      "width": 129,
+      "height": 190
+    },
+    "runtime": {
+      "width": 208,
+      "height": 256,
+      "bytes": 22500,
+      "hasAlpha": true
+    },
+    "master": "assets/source/blastline/recovery-2026-12-07/enemy-elite-4-clean.png",
+    "generated": "exec-c0176cfe-863e-442d-b60d-8e9429745d0f.png"
+  }
+]

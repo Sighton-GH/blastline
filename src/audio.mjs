@@ -1,7 +1,6 @@
 // Fully procedural WebAudio -- no binary audio assets. The AudioContext is constructed
-// lazily on the first user gesture (unlock()) so autoplay policies never block it, and the
-// whole module is a no-op under navigator.webdriver so the perf validator stays comparable.
-const DISABLED = typeof navigator !== 'undefined' && navigator.webdriver;
+// lazily on the first user gesture (unlock()) so autoplay policies never block it.
+// Browser tests exercise the same audio path as players; automation is not a mute switch.
 
 let ctx = null;
 let masterGain = null;
@@ -13,13 +12,36 @@ let muted = (() => { try { return globalThis.localStorage?.getItem(MUTE_KEY) ===
 let noiseBuffer = null;
 let ambience = null;
 let lastShotAt = -Infinity;
-let shotVoices = 0;
+let activeVoices = 0;
+let peakVoices = 0;
+let droppedVoices = 0;
 
-const MAX_SHOT_VOICES = 8;
+const MAX_SFX_VOICES = 32;
 const SHOT_MIN_INTERVAL = .06;
 
+function releaseVoiceOnEnd(source, ...nodes) {
+  activeVoices += 1;
+  peakVoices = Math.max(peakVoices, activeVoices);
+  let released = false;
+  source.onended = () => {
+    if (released) return;
+    released = true;
+    activeVoices = Math.max(0, activeVoices - 1);
+    source.disconnect();
+    for (const node of nodes) node.disconnect();
+    source.onended = null;
+  };
+}
+
+function voiceAvailable() {
+  if (!ctx || muted || ctx.state === 'closed') return false;
+  if (activeVoices < MAX_SFX_VOICES) return true;
+  droppedVoices += 1;
+  return false;
+}
+
 function ensureContext() {
-  if (DISABLED || ctx) return ctx;
+  if (ctx) return ctx;
   const AudioContextCtor = globalThis.AudioContext || globalThis.webkitAudioContext;
   if (!AudioContextCtor) return null;
   ctx = new AudioContextCtor();
@@ -44,7 +66,7 @@ function getNoiseBuffer() {
 }
 
 function playNoiseBurst({ duration = .05, gain = .04, filterType = 'lowpass', freqStart = 4000, freqEnd = 800, delay = 0 } = {}) {
-  if (!ctx || muted) return;
+  if (!voiceAvailable()) return;
   const t0 = ctx.currentTime + delay;
   const source = ctx.createBufferSource();
   source.buffer = getNoiseBuffer();
@@ -56,12 +78,13 @@ function playNoiseBurst({ duration = .05, gain = .04, filterType = 'lowpass', fr
   g.gain.setValueAtTime(gain, t0);
   g.gain.exponentialRampToValueAtTime(.0001, t0 + duration);
   source.connect(filter).connect(g).connect(sfxGain);
+  releaseVoiceOnEnd(source, filter, g);
   source.start(t0);
   source.stop(t0 + duration + .02);
 }
 
 function playTone({ type = 'sine', freqStart, freqEnd = null, duration = .12, gain = .05, delay = 0 } = {}) {
-  if (!ctx || muted) return;
+  if (!voiceAvailable()) return;
   const t0 = ctx.currentTime + delay;
   const osc = ctx.createOscillator();
   osc.type = type;
@@ -72,18 +95,18 @@ function playTone({ type = 'sine', freqStart, freqEnd = null, duration = .12, ga
   g.gain.exponentialRampToValueAtTime(gain, t0 + .01);
   g.gain.exponentialRampToValueAtTime(.0001, t0 + duration);
   osc.connect(g).connect(sfxGain);
+  releaseVoiceOnEnd(osc, g);
   osc.start(t0);
   osc.stop(t0 + duration + .02);
 }
 
 export function unlock() {
-  if (DISABLED) return;
   const context = ensureContext();
-  if (context && context.state === 'suspended') context.resume();
+  if (context && context.state === 'suspended') context.resume()?.catch(() => {});
   startAmbience();
 }
 
-export function isSupported() { return !DISABLED; }
+export function isSupported() { return Boolean(globalThis.AudioContext || globalThis.webkitAudioContext); }
 export function isMuted() { return muted; }
 export function setMuted(value) {
   muted = Boolean(value);
@@ -95,12 +118,10 @@ export function toggleMute() { setMuted(!muted); return muted; }
 export function shot() {
   if (!ctx || muted) return;
   const t = ctx.currentTime;
-  if (t - lastShotAt < SHOT_MIN_INTERVAL || shotVoices >= MAX_SHOT_VOICES) return;
+  if (t - lastShotAt < SHOT_MIN_INTERVAL) return;
   lastShotAt = t;
-  shotVoices += 1;
   const jitter = 1 + (Math.random() * 2 - 1) * .08;
   playNoiseBurst({ duration: .05, gain: .035, freqStart: 4000 * jitter, freqEnd: 800 * jitter });
-  setTimeout(() => { shotVoices = Math.max(0, shotVoices - 1); }, 60);
 }
 
 let lastHitAt = -Infinity;
@@ -113,13 +134,24 @@ export function hit() {
   playNoiseBurst({ duration: .025, gain: .03, filterType: 'bandpass', freqStart: 2000, freqEnd: 2000 });
 }
 
+let lastKillAt = -Infinity;
 export function kill() {
+  if (!ctx || ctx.currentTime - lastKillAt < .04) return;
+  lastKillAt = ctx.currentTime;
   playNoiseBurst({ duration: .12, gain: .045, freqStart: 1200, freqEnd: 300 });
 }
 
+let lastExplosionAt = -Infinity;
 export function explosion() {
+  if (!ctx || ctx.currentTime - lastExplosionAt < .08) return;
+  lastExplosionAt = ctx.currentTime;
   playNoiseBurst({ duration: .3, gain: .08, freqStart: 900, freqEnd: 100 });
   playTone({ type: 'sawtooth', freqStart: 130, freqEnd: 45, duration: .3, gain: .04 });
+}
+
+export function diagnostics() {
+  return { supported:isSupported(), contextState:ctx?.state || 'locked', muted,
+    activeVoices, peakVoices, droppedVoices, maxVoices:MAX_SFX_VOICES, ambience:Boolean(ambience) };
 }
 
 export function gateGood() {
@@ -167,7 +199,7 @@ export function streak(level = 2) {
 }
 
 function startAmbience() {
-  if (DISABLED || !ctx || ambience) return;
+  if (!ctx || ambience) return;
   const source = ctx.createBufferSource();
   source.buffer = getNoiseBuffer();
   source.loop = true;

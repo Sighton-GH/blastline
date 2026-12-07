@@ -2,6 +2,9 @@ export const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 export const lerp = (a, b, amount) => a + (b - a) * amount;
 export const format = value => Math.round(value).toLocaleString();
 
+const nonnegativeInteger = (value, max = Number.MAX_SAFE_INTEGER) =>
+  Number.isFinite(value) ? clamp(Math.floor(value), 0, max) : 0;
+
 export function mulberry32(seed) {
   return function random() {
     let value = seed += 0x6D2B79F5;
@@ -84,10 +87,17 @@ export const MAX_TROOPS = 9_999; // safety rail, not a design cap (v2: polynomia
 export const MAX_VISIBLE_SQUAD = 60;
 export const MAX_PROJECTILES = 6;
 export const MAX_FIRE_RATE = 40; // safety rail, not a design cap (v2: +0.4/tier additive)
+// Repeated +0.4 purchases can finish a few binary ulps below 40. Treat only
+// numerical roundoff as the limit so that a full-price extra tier cannot buy it.
+const capFireRate = value => value >= MAX_FIRE_RATE - Number.EPSILON * MAX_FIRE_RATE * 32 ? MAX_FIRE_RATE : value;
 export const ENGAGEMENT_Y = 0.04; // horizon gate: enemies take no bullet damage until this far onto the visible field - kills must be seen (Bryan 2026-09-19)
 // Bosses are hittable from spawn (Bryan ruling): no engagement-distance gate;
 // bullet range (culled at y=-.14) is the only limit on boss hit registration.
-export const MAX_PIERCE = 4;
+export const MAX_PIERCE = 24;
+export const MAX_POWER = 99;
+export const MAX_BULLET_SPEED = 2.4;
+export const MIN_FORMATION_DENSITY = -3;
+export const MAX_ENEMY_STAT = 1e12;
 export const MAX_LIVES = 2;
 export const MAX_ACTIVE_ENEMIES = 220;
 
@@ -126,14 +136,14 @@ export const GRUNT_HP_GROWTH = 1.62;
 export function enemyHitPoints(type, wave = 1, growth) {
   const base = (ENEMY_BASE_STATS[type] || ENEMY_BASE_STATS.grunt).hp;
   const w = clamp(Math.floor(Number.isFinite(wave) ? wave : 1), 1, 1_000_000);
-  const g = Number.isFinite(growth) ? growth : (type === 'grunt' ? GRUNT_HP_GROWTH : GENERIC_HP_GROWTH);
-  return Math.max(1, Math.round(base * Math.pow(g, w - 1)));
+  const g = Number.isFinite(growth) && growth >= 1 ? growth : (type === 'grunt' ? GRUNT_HP_GROWTH : GENERIC_HP_GROWTH);
+  return Math.min(MAX_ENEMY_STAT, Math.max(1, Math.round(base * Math.pow(g, w - 1))));
 }
 
 export function enemyContactDamage(type, wave = 1) {
   const base = (ENEMY_BASE_STATS[type] || ENEMY_BASE_STATS.grunt).contact;
   const w = clamp(Math.floor(Number.isFinite(wave) ? wave : 1), 1, 1_000_000);
-  return Math.max(1, Math.round(base * Math.pow(1.16, w - 1)));
+  return Math.min(MAX_ENEMY_STAT, Math.max(1, Math.round(base * Math.pow(1.16, w - 1))));
 }
 
 // v2: multishot adds coverage, not raw multiplication - each extra projectile
@@ -190,6 +200,7 @@ export function getWaveConfig(waveIndex = 1, difficulty = 'veteran') {
   return Object.freeze({
     wave,
     difficulty: mode.id,
+    density: mode.density,
     duration,
     activeTarget,
     activeCap: MAX_ACTIVE_ENEMIES,
@@ -206,19 +217,19 @@ export function getWaveConfig(waveIndex = 1, difficulty = 'veteran') {
 }
 
 export const SHOP_CATALOG = Object.freeze([
-  { id: 'reinforcements', title: 'Squad', short: '+8 squad', baseCost: 240, maxTier: 99, tone: 'cyan', asset: 'assets/blastline/ui/upgrade-troops.webp', synergy: 'More rifles on the line', info: "Adds 8 soldiers to the firing line. Every soldier fires every volley, so a bigger squad multiplies your total output. Scales: +8 squad per tier, no tier cap - the point cost rises with each purchase. Fallen soldiers only come back through this upgrade or squad gates." },
-  { id: 'damage', title: 'Damage', short: '+1 power', baseCost: 320, maxTier: 98, tone: 'gold', asset: 'assets/blastline/ui/upgrade-power.webp', synergy: 'Breaks armored targets', info: "+1 power on every hit. Each round your squad fires lands harder - the most direct answer to armored enemies and bosses. Scales: +1 power per tier, no tier cap - the point cost rises with each purchase." },
-  { id: 'heavyOrdnance', title: 'Ordnance', short: '+2 power, slower volleys', baseCost: 520, maxTier: 8, tone: 'gold', asset: 'assets/blastline/ui/upgrade-power.webp', synergy: 'Pick one damage path', info: "+2 power on every hit, but heavier shells slow every volley 6% per tier. A sidegrade, not an upgrade: each round hits much harder - the answer to armored targets and bosses - but fewer shots means slower Frenzy charge and more overkill wasted on light crowds. Mutually exclusive with the Damage line: pick one damage path per run. Scales: +2 power and -6% cadence per tier, up to 8 tiers; the standard Damage line costs less per point and keeps scaling uncapped past it." },
-  { id: 'fireRate', title: 'Fire Rate', short: '+0.4 cadence', baseCost: 300, maxTier: 9, tone: 'green', asset: 'assets/blastline/ui/upgrade-rate.webp', synergy: 'Builds pressure faster', info: "+0.4 volleys per second. Same bullets, delivered faster - and because you land more hits per second, Frenzy charges faster too. Scales: +0.4 cadence per tier, up to 9 tiers." },
+  { id: 'reinforcements', title: 'Squad', short: '+8 squad', baseCost: 240, maxTier: 99, tone: 'cyan', asset: 'assets/blastline/ui/upgrade-troops.webp', synergy: 'More rifles on the line', info: "Adds 8 soldiers to the firing line. Every soldier fires every volley, so a bigger squad multiplies your total output. Scales: +8 squad per tier, no tier cap - the point cost rises with each purchase. Fallen soldiers return through this upgrade, squad gates, reinforcement boats or a reserve redeployment." },
+  { id: 'damage', title: 'Damage', short: '+1 power', baseCost: 320, maxTier: 98, tone: 'gold', asset: 'assets/blastline/ui/upgrade-power.webp', synergy: 'Breaks armored targets', info: "+1 power on every hit. Each round your squad fires lands harder - the most direct answer to armored enemies and bosses. Scales: +1 power per tier, up to 99 power. The point cost rises with each purchase." },
+  { id: 'heavyOrdnance', title: 'Ordnance', short: '+2 power, slower volleys', baseCost: 520, maxTier: 8, tone: 'gold', asset: 'assets/blastline/ui/upgrade-ordnance.webp', synergy: 'Pick one damage path', info: "+2 power on every hit, but heavier shells slow every volley 6% per tier. A sidegrade, not an upgrade: each round hits much harder - the answer to armored targets and bosses - but fewer shots means slower Frenzy charge and more overkill wasted on light crowds. Mutually exclusive with the Damage line: pick one damage path per run. Scales: +2 power and -6% cadence per tier, up to 8 tiers; the standard Damage line costs less per point and keeps scaling uncapped past it." },
+  { id: 'fireRate', title: 'Fire Rate', short: '+0.4 cadence', baseCost: 300, maxTier: 87, tone: 'green', asset: 'assets/blastline/ui/upgrade-rate.webp', synergy: 'Builds pressure faster', info: "+0.4 volleys per second. Same bullets, delivered faster - and because you land more hits per second, Frenzy charges faster too. Scales: +0.4 cadence per tier, up to 40 volleys per second. The point cost rises with each purchase." },
   { id: 'multishot', title: 'Multishot', short: '+1 round, softer hits', baseCost: 720, maxTier: 5, tone: 'purple', asset: 'assets/blastline/ui/upgrade-spread.webp', synergy: 'Covers more lanes; each extra round trades 12% damage', info: "+1 round per soldier in every volley, but each round hits 12% softer. Covers more lanes at once and shreds crowds. Scales: +1 round per tier, up to 5 tiers. Tradeoff: total damage climbs, but single-target punch per bullet drops." },
-  { id: 'armor', title: 'Plating', short: '+2 plates', baseCost: 260, maxTier: 19, tone: 'steel', asset: 'assets/blastline/ui/upgrade-armor.webp', synergy: 'Each plate absorbs one hit, then regenerates', info: "+2 armor plates. Each plate absorbs one enemy hit before a soldier falls, and broken plates regenerate one at a time during the run. Scales: +2 plates per tier, up to 19 tiers." },
-  { id: 'extraLife', title: 'Reserve', short: '+1 reserve', baseCost: 950, maxTier: MAX_LIVES, tone: 'red', asset: 'assets/blastline/ui/upgrade-armor.webp', synergy: 'Redeploys the squad', info: "+1 reserve. When the squad wipes out, a reserve redeploys the line instead of ending the run. Scales: +1 reserve per tier, up to the reserves cap shown on the card." },
-  { id: 'piercing', title: 'Pierce', short: '+1 pierce', baseCost: 540, maxTier: 24, tone: 'purple', asset: 'assets/blastline/ui/upgrade-spread.webp', synergy: 'Rounds carry through formations', info: "+1 pierce. Rounds punch through one more enemy before stopping, carving through packed formations instead of stopping at the front rank. Scales: +1 pierce per tier, no tier cap - the point cost rises with each purchase." },
+  { id: 'armor', title: 'Plating', short: '+2 plates', baseCost: 260, maxTier: 19, tone: 'steel', asset: 'assets/blastline/ui/upgrade-armor.webp', synergy: 'Each plate absorbs up to 4 damage, then regenerates', info: "+2 current plates and +2 plate capacity. Each plate absorbs up to 4 incoming damage before breaking; heavier hits can break several plates and hurt the squad. One plate regenerates every 20 combat seconds. Capacity stops at 40 plates." },
+  { id: 'extraLife', title: 'Reserve', short: '+1 reserve', baseCost: 950, maxTier: MAX_LIVES, tone: 'red', asset: 'assets/blastline/ui/upgrade-armor.webp', synergy: 'Redeploys the squad', info: "+1 reserve. When the squad wipes out, a reserve redeploys the line instead of ending the run. Only two reserves can be acquired over an entire run, including free boss rewards. A used reserve cannot be bought again." },
+  { id: 'piercing', title: 'Pierce', short: '+1 pierce', baseCost: 540, maxTier: 24, tone: 'purple', asset: 'assets/blastline/ui/upgrade-spread.webp', synergy: 'Rounds carry through formations', info: "+1 pierce. Rounds punch through one more enemy before stopping, carving through packed formations instead of stopping at the front rank. Scales: +1 pierce per tier, up to 24 additional targets per round. The point cost rises with each purchase." },
   { id: 'criticalChance', title: 'Critical', short: '+3% crit', baseCost: 380, maxTier: 17, tone: 'gold', asset: 'assets/blastline/ui/upgrade-power.webp', synergy: 'Heavy hits land harder', info: "+3% chance for any hit to crit. Critical hits deal double damage. Scales: +3% per tier, up to 17 tiers - crit chance is capped at 50% overall." },
-  { id: 'projectileSpeed', title: 'Velocity', short: '+15% velocity', baseCost: 300, maxTier: 7, tone: 'green', asset: 'assets/blastline/ui/upgrade-rate.webp', synergy: 'Rounds arrive sooner', info: "+15% bullet velocity. Rounds cross the bridge sooner, so less fire is wasted on enemies that are already dead and hits land earlier. Scales: +15% per tier, up to 7 tiers." },
+  { id: 'projectileSpeed', title: 'Velocity', short: '+15% velocity', baseCost: 300, maxTier: 7, tone: 'green', asset: 'assets/blastline/ui/upgrade-rate.webp', synergy: 'Rounds arrive sooner', info: "+15% bullet velocity. Rounds cross the bridge sooner, so less fire is wasted on enemies that are already dead and hits land earlier. Scales: +15% per tier, up to 2.4 times base speed. Gate bonuses count toward the same limit." },
   { id: 'taming', title: 'Taming Rounds', short: '6% tame chance, softer hits', baseCost: 640, maxTier: 3, tone: 'purple', asset: 'assets/blastline/ui/upgrade-spread.webp', synergy: 'First hit on an enemy can turn it - it fights for you on the spot', info: "+6% chance per tier that the first hit on an enemy TAMES it: it holds its ground, turns, and fires on the horde for 8 seconds before burning out - the conversion plays out right on the field, never off-screen. Bosses and elites resist. At most 1 + tier charmed allies at once. Tradeoff: pheromone rounds hit 6% softer per tier. Scales: +6% chance and +1 ally cap per tier, up to 3 tiers." },
   { id: 'logistics', title: 'Logistics', short: '+4% supply on banked points', baseCost: 300, maxTier: 5, tone: 'green', asset: 'assets/blastline/ui/upgrade-rate.webp', synergy: 'Eco build - bank to earn', info: "Eco line: at every wave clear, gain bonus supply worth 4% of your banked points per tier (20% at max). The camp crew stockpiles while you hold the bridge. No combat stats at all - it buys future flexibility instead of current power, and it still takes one of your 4 build lines: an economy identity costs a combat line. Banked supply also buys PAST the item cap at full price, so the stockpile converts when a wall arrives. Scales: +4% interest per tier, up to 5 tiers." },
-  { id: 'veteranTraining', title: 'Veteranize', short: '2 squad -> 1 veteran', baseCost: 340, maxTier: 99, tone: 'gold', asset: 'assets/blastline/ui/upgrade-troops.webp', synergy: 'Veterans fire double and hold the line', info: "Two soldiers combine into one veteran: a bigger unit that fires two rounds per volley at slightly higher power and is always the last to fall. Concentrates your fire into fewer bodies - you cover fewer lanes per body, so positioning matters more. Requires at least 6 squad. Scales: one conversion per tier, no tier cap - the point cost rises with each purchase." },
+  { id: 'veteranTraining', title: 'Veteranize', short: '2 squad -> 1 veteran', baseCost: 340, maxTier: 99, tone: 'gold', asset: 'assets/blastline/ui/upgrade-troops.webp', synergy: 'Veterans fire double and hold the line', info: "Two soldiers combine into one veteran: a bigger unit that fires two rounds per volley at slightly higher power and is always the last to fall. Concentrates your fire into fewer bodies - you cover fewer lanes per body, so positioning matters more. Requires at least 6 squad and two ordinary soldiers. Scales: one conversion per tier, no tier cap - the point cost rises with each purchase." },
   { id: 'ricochet', title: 'Ricochet', short: '+1 bounce', baseCost: 460, maxTier: 3, tone: 'cyan', asset: 'assets/blastline/ui/upgrade-spread.webp', synergy: 'Hits bounce to a nearby target at 60% damage - every multishot round bounces on its own', info: "+1 bounce. After a hit, the round jumps to a nearby enemy at 60% damage - and every Multishot round bounces on its own. Scales: +1 bounce per tier, up to 3 tiers." },
   { id: 'shock', title: 'Shock Rounds', short: '12% arc chance, lighter rounds', baseCost: 520, maxTier: 3, tone: 'gold', asset: 'assets/blastline/ui/upgrade-power.webp', synergy: 'Rounds arc to a second enemy and halt it - but every round is 7% lighter per tier', info: "+12% chance per tier that a round arcs on impact: lightning jumps to the nearest visible enemy for 60% of the hit and halts its march for a beat. Tradeoff: charged coils make every round 7% lighter per tier. Scales: +12% arc chance per tier, up to 3 tiers." },
   { id: 'frost', title: 'Frost Rounds', short: 'hits chill march speed', baseCost: 480, maxTier: 3, tone: 'cyan', asset: 'assets/blastline/ui/upgrade-rate.webp', synergy: 'Hits slow the march 11% per tier for 1.6s - but cryo rounds hit 5% softer per tier', info: "Every hit chills: the enemy marches 11% slower per tier for 1.6 seconds (fresh hits refresh it). Chilled enemies stay on the bridge longer - more time to watch them melt. Tradeoff: cryo rounds are subsonic and hit 5% softer per tier. Scales: +11% slow per tier, up to 3 tiers." },
@@ -247,14 +258,14 @@ export const MAX_BUILD_ITEMS_BASE = 6;
 export const ITEM_CAP_PER_BOSS = 2;
 
 export function itemCapFor(session) {
-  return MAX_BUILD_ITEMS_BASE + ITEM_CAP_PER_BOSS * Math.max(0, Math.floor(session?.bossesDefeated || 0));
+  return MAX_BUILD_ITEMS_BASE + ITEM_CAP_PER_BOSS * nonnegativeInteger(session?.bossesDefeated, 1_000_000);
 }
 
 export function buildItemCount(session) {
   const tiers = session?.upgradeTiers || session?.purchaseCounts || {};
   return Object.keys(tiers).reduce((sum, id) => {
     if (!SHOP_BY_ID[id] || UTILITY_UPGRADES.includes(id)) return sum;
-    return sum + Math.max(0, Math.floor(tiers[id] || 0));
+    return sum + nonnegativeInteger(tiers[id]);
   }, 0);
 }
 
@@ -306,7 +317,7 @@ export function initialPlayer() {
     bulletSpeed: 1,
     pierce: 0,
     criticalChance: 0,
-    armor: 0,
+    armor: 2, // compatibility alias: always mirrors current plates
     plates: 2,
     platesMax: 2,
     ricochet: 0,
@@ -322,22 +333,27 @@ export function initialPlayer() {
 }
 
 export function upgradeTier(session, id) {
-  return Math.max(0, Math.floor(session?.upgradeTiers?.[id] || session?.purchaseCounts?.[id] || 0));
+  return nonnegativeInteger(session?.upgradeTiers?.[id] ?? session?.purchaseCounts?.[id] ?? 0);
 }
 
 export function isUpgradeCapped(session, id) {
   const item = SHOP_BY_ID[id];
   if (!item) return true;
-  if (id === 'extraLife') return (session?.lives || 0) >= MAX_LIVES;
+  if (id === 'extraLife') return (session?.lives || 0) >= MAX_LIVES || upgradeTier(session, id) >= MAX_LIVES;
+  if (id === 'reinforcements') return (session?.player?.troops || 0) >= MAX_TROOPS;
+  if (id === 'damage') return (session?.player?.power || 0) >= MAX_POWER;
+  if (id === 'fireRate') return capFireRate(session?.player?.fireRate || 0) >= MAX_FIRE_RATE;
+  if (id === 'projectileSpeed') return (session?.player?.bulletSpeed || 0) >= MAX_BULLET_SPEED;
+  if (id === 'piercing') return (session?.player?.pierce || 0) >= MAX_PIERCE;
   if (id === 'multishot') return upgradeTier(session, id) >= MAX_PROJECTILES - 1;
   if (id === 'criticalChance') return upgradeTier(session, id) >= 17; // 0.03 x 17 = 0.51 > 0.5 cap
   if (id === 'armor') return (session?.player?.platesMax ?? 0) >= MAX_PLATES;
   if (id === 'ricochet') return upgradeTier(session, id) >= 3;
   if (id === 'shock' || id === 'frost') return upgradeTier(session, id) >= 3;
-  if (id === 'heavyOrdnance') return upgradeTier(session, id) >= 8;
+  if (id === 'heavyOrdnance') return upgradeTier(session, id) >= 8 || (session?.player?.power || 0) >= MAX_POWER;
   if (id === 'logistics') return upgradeTier(session, id) >= 5;
   if (id === 'taming') return upgradeTier(session, id) >= 3;
-  if (id === 'veteranTraining') return (session?.player?.troops ?? 0) < 6; // never merge the line below viability
+  if (id === 'veteranTraining') return (session?.player?.troops ?? 0) < 6 || (session.player.troops - (session.player.veterans || 0)) < 2;
   return false; // v2: power, fireRate, troops, pierce, velocity grow polynomially, uncapped
 }
 
@@ -349,25 +365,26 @@ export function shopPrice(id, purchaseCount = 0) {
   const item = SHOP_BY_ID[id];
   if (!item) return Infinity;
   const exponent = SHOP_PRICE_EXPONENTS[id] || 1.7;
-  return Math.max(1, Math.round(item.baseCost * Math.pow(Math.max(0, purchaseCount) + 1, exponent)));
+  return Math.min(Number.MAX_SAFE_INTEGER, Math.max(1, Math.round(item.baseCost * Math.pow(nonnegativeInteger(purchaseCount) + 1, exponent))));
 }
 
 export function applyUpgrade(player, id) {
   const next = { ...player };
   if (id === 'reinforcements') next.troops = Math.min(MAX_TROOPS, next.troops + 8);
-  else if (id === 'damage') next.power = Math.min(99, next.power + 1); // uncapped by design; rail only
+  else if (id === 'damage') next.power = Math.min(MAX_POWER, next.power + 1);
   else if (id === 'heavyOrdnance') {
-    next.power = Math.min(99, next.power + 2);
+    next.power = Math.min(MAX_POWER, next.power + 2);
     next.fireRate = Math.max(1.2, Math.round(next.fireRate * 0.94 * 1000) / 1000);
   }
-  else if (id === 'fireRate') next.fireRate = Math.min(MAX_FIRE_RATE, next.fireRate + 0.4);
-  else if (id === 'projectileSpeed') next.bulletSpeed = Math.min(2.4, next.bulletSpeed * 1.15);
+  else if (id === 'fireRate') next.fireRate = capFireRate(Math.min(MAX_FIRE_RATE, next.fireRate + 0.4));
+  else if (id === 'projectileSpeed') next.bulletSpeed = Math.min(MAX_BULLET_SPEED, next.bulletSpeed * 1.15);
   else if (id === 'multishot') next.projectiles = Math.min(MAX_PROJECTILES, next.projectiles + 1);
-  else if (id === 'piercing') next.pierce = Math.min(24, next.pierce + 1); // rail only
+  else if (id === 'piercing') next.pierce = Math.min(MAX_PIERCE, next.pierce + 1);
   else if (id === 'criticalChance') next.criticalChance = Math.min(0.5, next.criticalChance + 0.03);
   else if (id === 'armor') {
     next.plates = Math.min(MAX_PLATES, (next.plates ?? next.armor ?? 0) + 2);
     next.platesMax = Math.min(MAX_PLATES, (next.platesMax ?? 2) + 2);
+    next.armor = next.plates;
   }
   else if (id === 'ricochet') next.ricochet = Math.min(3, (next.ricochet || 0) + 1);
   else if (id === 'shock') next.shock = Math.min(3, (next.shock || 0) + 1);
@@ -375,7 +392,7 @@ export function applyUpgrade(player, id) {
   else if (id === 'frost') next.frost = Math.min(3, (next.frost || 0) + 1);
   else if (id === 'veteranTraining') {
     // 2 bodies combine into 1 veteran: troops -1, veterans +1.
-    if (next.troops >= 6) { next.troops -= 1; next.veterans = (next.veterans || 0) + 1; }
+    if (next.troops >= 6 && next.troops - (next.veterans || 0) >= 2) { next.troops -= 1; next.veterans = (next.veterans || 0) + 1; }
   }
   else if (id === 'formationDensity') next.formationDensity = Math.min(6, next.formationDensity + 1);
   else if (id === 'frenzyDuration') next.frenzyDuration = Math.min(10, next.frenzyDuration + 0.8);
@@ -421,8 +438,8 @@ export function purchaseUpgrade(session, id) {
   if (isUpgradeCapped(session, id)) return { session, ok: false, reason: 'capped' };
   if (isLineLocked(session, id)) return { session, ok: false, reason: 'line-capped' };
   if ((session.armoryPicks || 0) >= MAX_PICKS_PER_VISIT) return { session, ok: false, reason: 'visit-capped' };
-  const count = Math.max(0, session.purchaseCounts?.[id] || 0);
-  const availablePoints = Number.isFinite(session.points) ? session.points : (session.skillPoints || 0);
+  const count = nonnegativeInteger(session.purchaseCounts?.[id]);
+  const availablePoints = nonnegativeInteger(session.points ?? session.skillPoints);
   const cost = shopPrice(id, count);
   // Supply break (Bryan's eco call, Sep 20): interest banked through Logistics
   // is the eco build's stockpile - it buys PAST the item cap, so a hoarded
@@ -430,7 +447,8 @@ export function purchaseUpgrade(session, id) {
   // tier, line and visit caps and the full point cost still apply, and the
   // break drains the supply ledger by the purchase's cost.
   const itemCapped = isItemCapped(session, id);
-  const supplyBreak = itemCapped && (session.ecoUnspent || 0) >= cost;
+  const supply = Math.min(availablePoints, nonnegativeInteger(session.ecoUnspent));
+  const supplyBreak = itemCapped && supply >= cost;
   if (itemCapped && !supplyBreak) return { session, ok: false, reason: 'item-capped' };
   if (availablePoints < cost) return { session, ok: false, reason: 'insufficient', cost };
   const purchaseCounts = { ...(session.purchaseCounts || {}), [id]: count + 1 };
@@ -440,7 +458,7 @@ export function purchaseUpgrade(session, id) {
     points: availablePoints - cost,
     purchaseCounts,
     upgradeTiers,
-    ecoUnspent: Math.max(0, (session.ecoUnspent || 0) - (supplyBreak ? cost : 0)),
+    ecoUnspent: Math.min(availablePoints - cost, Math.max(0, supply - (supplyBreak ? cost : 0))),
     armoryPicks: (session.armoryPicks || 0) + 1,
   };
   if (id === 'extraLife') next.lives = Math.min(MAX_LIVES, (session.lives || 0) + 1);
@@ -453,8 +471,8 @@ export const GATE_LIBRARY = Object.freeze([
   { id: 'loss', title: '−6 SQUAD', subtitle: 'CASUALTIES', tone: 'red', effects: [{ stat: 'troops', mode: 'add', value: -6 }] },
   { id: 'rapid-ranks', title: '+16 SQUAD / −12% FIRE RATE', subtitle: 'BIGGER, SLOWER', tone: 'cyan', effects: [{ stat: 'troops', mode: 'add', value: 16 }, { stat: 'fireRate', mode: 'multiply', value: 0.88 }] },
   { id: 'glass-cannon', title: '+1 POWER / WIDE FORM', subtitle: 'HARDER, SPREAD OUT', tone: 'gold', effects: [{ stat: 'power', mode: 'add', value: 1 }, { stat: 'formationDensity', mode: 'add', value: -1 }] },
-  { id: 'fortify', title: '+6 ARMOR / −2 SQUAD', subtitle: 'TOUGHER, FEWER', tone: 'steel', effects: [{ stat: 'armor', mode: 'add', value: 6 }, { stat: 'troops', mode: 'add', value: -2 }] },
-  { id: 'overclock', title: '+22% FIRE RATE / −3 ARMOR', subtitle: 'FASTER, FRAGILE', tone: 'purple', effects: [{ stat: 'fireRate', mode: 'multiply', value: 1.22 }, { stat: 'armor', mode: 'add', value: -3 }] },
+  { id: 'fortify', title: '+6 PLATES / −2 SQUAD', subtitle: 'TOUGHER, FEWER', tone: 'steel', effects: [{ stat: 'plates', mode: 'add', value: 6 }, { stat: 'troops', mode: 'add', value: -2 }] },
+  { id: 'overclock', title: '+22% FIRE RATE / −3 PLATES', subtitle: 'FASTER, FRAGILE', tone: 'purple', effects: [{ stat: 'fireRate', mode: 'multiply', value: 1.22 }, { stat: 'plates', mode: 'add', value: -3 }] },
   { id: 'velocity-trade', title: '+25% SHOT SPEED / −4 SQUAD', subtitle: 'HARDER SHOTS, FEWER', tone: 'cyan', effects: [{ stat: 'bulletSpeed', mode: 'multiply', value: 1.25 }, { stat: 'troops', mode: 'add', value: -4 }] },
 ]);
 
@@ -462,17 +480,39 @@ export function applyGate(player, gate) {
   const next = { ...player };
   const effects = gate.effects || legacyGateEffects(gate);
   for (const effect of effects) {
-    const current = Number(next[effect.stat]) || 0;
-    next[effect.stat] = effect.mode === 'multiply' ? current * effect.value : current + effect.value;
+    // Old gate fixtures use `armor`. Plating is the live resource; keep the
+    // current plates, regenerating capacity and compatibility HUD alias in sync.
+    const stat = effect.stat === 'armor' ? 'plates' : effect.stat;
+    const current = Number(next[stat]) || 0;
+    next[stat] = effect.mode === 'multiply' ? current * effect.value : current + effect.value;
+    if (stat === 'plates') {
+      const capacity = next.platesMax ?? current;
+      next.platesMax = effect.mode === 'multiply' ? capacity * effect.value : capacity + effect.value;
+    }
   }
   next.troops = clamp(Math.round(next.troops), 1, MAX_TROOPS);
-  next.power = clamp(next.power, 1, 99);
-  next.fireRate = clamp(next.fireRate, 1.5, MAX_FIRE_RATE);
-  next.bulletSpeed = clamp(next.bulletSpeed, 0.65, 2.4);
-  next.armor = clamp(Math.round(next.armor), 0, MAX_PLATES);
-  next.plates = clamp(Math.round(next.plates ?? next.armor), 0, MAX_PLATES);
-  next.formationDensity = clamp(Math.round(next.formationDensity), 0, 6);
+  next.veterans = Math.min(next.veterans || 0, next.troops);
+  next.power = clamp(next.power, 1, MAX_POWER);
+  next.fireRate = capFireRate(clamp(next.fireRate, 1.5, MAX_FIRE_RATE));
+  next.bulletSpeed = clamp(next.bulletSpeed, 0.65, MAX_BULLET_SPEED);
+  next.platesMax = clamp(Math.round(next.platesMax ?? next.plates ?? next.armor), 0, MAX_PLATES);
+  next.plates = clamp(Math.round(next.plates ?? next.armor), 0, next.platesMax);
+  next.armor = next.plates;
+  next.formationDensity = clamp(Math.round(next.formationDensity), MIN_FORMATION_DENSITY, 6);
   return next;
+}
+
+export function isGateEffective(player, gate) {
+  const after = applyGate(player, gate);
+  // Do not advertise a saturated benefit or a cost the squad cannot pay.
+  // Gate generation uses the current build; the collision path still clamps
+  // safely if combat changes the squad while a gate is approaching.
+  return (gate.effects || legacyGateEffects(gate)).every(effect => {
+    const stat = effect.stat === 'armor' ? 'plates' : effect.stat;
+    const current = Number(player[stat]) || 0;
+    const expected = effect.mode === 'multiply' ? current * effect.value : current + effect.value;
+    return Math.abs(after[stat] - expected) < 1e-9 && Math.abs(after[stat] - current) > 1e-9;
+  });
 }
 
 function legacyGateEffects(gate) {
@@ -484,13 +524,15 @@ function legacyGateEffects(gate) {
   return [];
 }
 
-export function makeGatePair(rng, waveIndex = 1) {
+export function makeGatePair(rng, waveIndex = 1, player) {
   if (waveIndex <= 1) return [GATE_LIBRARY[0], GATE_LIBRARY[1]].map(item => ({ ...item, effects: item.effects.map(effect => ({ ...effect })) }));
-  const tradeoffs = GATE_LIBRARY.slice(2);
-  const first = Math.floor(rng() * tradeoffs.length);
-  let second = Math.floor(rng() * (tradeoffs.length - 1));
-  if (second >= first) second += 1;
-  return [tradeoffs[first], tradeoffs[second]].map(item => ({ ...item, effects: item.effects.map(effect => ({ ...effect })) }));
+  const available = GATE_LIBRARY.slice(2).filter(gate => !player || isGateEffective(player, gate));
+  // At an extreme supported build a stat trade may no longer be possible.
+  // Offer an honest squad option; unused lanes remain neutral, never a fake trade.
+  if (available.length < 2) available.push(...GATE_LIBRARY.slice(0, 2).filter(gate => !player || isGateEffective(player, gate)));
+  const result = [];
+  while (result.length < 2 && available.length) result.push(available.splice(Math.min(available.length - 1, Math.floor(rng() * available.length)), 1)[0]);
+  return result.map(item => ({ ...item, effects: item.effects.map(effect => ({ ...effect })) }));
 }
 
 export function makeGateEncounter(id, options, y = -0.06, rng = () => 0.5) {
@@ -528,14 +570,21 @@ export function gateText(gate) {
 }
 
 export function pickBossRewards(rng, session) {
-  // Line-locked lines are dead picks, so they never enter the reward pool.
-  const available = SHOP_CATALOG.filter(item => item.id !== 'veteranTraining' && !isUpgradeCapped(session, item.id) && !isLineLocked(session, item.id));
-  const source = available.length >= 3 ? available : SHOP_CATALOG.filter(item => item.id !== 'extraLife' || (session?.lives || 0) < MAX_LIVES);
+  // Free boss rewards bypass build breadth/item limits, but never grant a
+  // capped stat or the mutually exclusive Damage/Ordnance weapon form.
+  const source = SHOP_CATALOG.filter(item => item.id !== 'veteranTraining' && !isUpgradeCapped(session, item.id) && !exclusiveLockFor(session, item.id));
   const choices = [];
   const pool = [...source];
+  // A free reward should not force a new fourth line and lock out the player's
+  // planned build. Keep one useful owned line available; when every owned line
+  // is capped, a meaningful utility reward is the non-locking fallback.
+  const owned = source.filter(item => !UTILITY_UPGRADES.includes(item.id) && upgradeTier(session, item.id) > 0);
+  const safeChoice = owned.length ? owned : source.filter(item => UTILITY_UPGRADES.includes(item.id));
   while (choices.length < 3 && pool.length) {
-    const item = pool.splice(Math.floor(rng() * pool.length), 1)[0];
-    const tier = Math.min(item.maxTier, upgradeTier(session, item.id) + 1);
+    const options = choices.length === 0 && safeChoice.length ? safeChoice : pool;
+    const item = options[Math.floor(rng() * options.length)];
+    pool.splice(pool.indexOf(item), 1);
+    const tier = upgradeTier(session, item.id) + 1;
     choices.push({ ...item, tier, tierLabel: `TIER ${tier}`, description: item.short });
   }
   return choices;
@@ -545,7 +594,7 @@ export const pickUpgradeSet = (rng, session = createCleanRun(0)) => pickBossRewa
 
 export function applyBossReward(session, id) {
   const item = SHOP_BY_ID[id];
-  if (!item || isUpgradeCapped(session, id)) return session; // free rewards bypass the 4-line cap (Bryan's call, Sep 20)
+  if (!item || isUpgradeCapped(session, id) || exclusiveLockFor(session, id)) return session;
   const next = {
     ...session,
     upgradeTiers: { ...(session.upgradeTiers || {}), [id]: upgradeTier(session, id) + 1 },
@@ -565,6 +614,30 @@ export function visibleSquadCount(troops, formationDensity = 0) {
   return Math.min(base, cap);
 }
 
+// A displayed soldier represents a share of an oversized squad. Preserve the
+// total ordinary/veteran firing strength without creating thousands of actors
+// or granting every displayed slot veteran barrels when only a minority of
+// the actual squad is trained. Firing and drawing must use the same grouping.
+export function squadRepresentation(troops, veterans = 0, formationDensity = 0) {
+  const total = nonnegativeInteger(troops, MAX_TROOPS);
+  if (!total) return [];
+  const trained = nonnegativeInteger(veterans, total);
+  const count = visibleSquadCount(total, formationDensity);
+  let trainedSlots = trained === 0 ? 0 : Math.max(1, Math.round(count * trained / total));
+  if (trained < total) trainedSlots = Math.min(count - 1, trainedSlots);
+  else trainedSlots = count;
+  const veteranIndices = new Set();
+  for (let index = 0; index < trainedSlots; index += 1) veteranIndices.add(Math.floor(index * count / trainedSlots));
+  const ordinarySlots = count - trainedSlots;
+  return Array.from({ length: count }, (_, index) => {
+    const veteran = veteranIndices.has(index);
+    return {
+      index, veteran,
+      bodies: veteran ? trained / trainedSlots : (total - trained) / ordinarySlots,
+    };
+  });
+}
+
 export function squadColumnCount(visibleCount, formationDensity = 0) {
   const count = Math.max(1, Math.round(visibleCount));
   const compactBonus = Math.max(0, Math.floor(formationDensity / 2));
@@ -578,17 +651,18 @@ export function squadColumnCount(visibleCount, formationDensity = 0) {
 export function applyTroopDamage(player, amount) {
   const next = { ...player };
   if (next.protectedFor > 0) return { player: next, absorbed: 0, lost: 0, protected: true };
-  const incoming = Math.max(0, Math.round(amount));
+  const incoming = Number.isFinite(amount) ? clamp(Math.round(amount), 0, MAX_ENEMY_STAT) : 0;
   const platesAvailable = Math.max(0, Math.round(next.plates ?? next.armor ?? 0));
   const plateAbsorb = Math.min(incoming, platesAvailable * PLATE_CAPACITY);
   const platesUsed = Math.ceil(plateAbsorb / PLATE_CAPACITY);
   next.plates = platesAvailable - platesUsed;
   next.armor = next.plates; // legacy alias, removed with the render integration
   const remaining = incoming - plateAbsorb;
+  const lost = Math.min(next.troops, remaining);
   next.troops = Math.max(0, next.troops - remaining);
   // Veterans hold the line: they are always the last bodies lost.
   next.veterans = Math.min(next.veterans || 0, next.troops);
-  return { player: next, absorbed: plateAbsorb, lost: remaining, protected: false };
+  return { player: next, absorbed: plateAbsorb, lost, protected: false };
 }
 
 export function stateAfterTroopDamage(player, activeState, lives = 0) {
@@ -613,6 +687,8 @@ export function enemyReward(type, killCount = 0, density = 1) {
     warden: { points: 34, frenzy: 2 },
     bulwark: { points: 44, frenzy: 2 },
     sapper: { points: 22, frenzy: 1 },
+    technical: { points: 46, frenzy: 2 },
+    transport: { points: 80, frenzy: 3 },
   };
   const reward = { ...(table[type] || table.grunt) };
   reward.points = Math.max(1, Math.round(reward.points / Math.max(0.25, density)));

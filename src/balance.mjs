@@ -1,3 +1,5 @@
+// Historical aggregate planning model; not used by production gameplay.
+// Real duration/dominance acceptance is tools/runtime-balance-validation.mjs.
 import { DIFFICULTIES, clamp, getWaveConfig, mulberry32 } from './core.mjs';
 
 export const BUILD_ARCHETYPES = Object.freeze({
