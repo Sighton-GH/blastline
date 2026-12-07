@@ -1,9 +1,29 @@
 export const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 export const lerp = (a, b, amount) => a + (b - a) * amount;
 export const format = value => Math.round(value).toLocaleString();
+const COMPACT_UNITS = [[1e3, 'K'], [1e6, 'M'], [1e9, 'B'], [1e12, 'T'], [1e15, 'Q']];
+
+// HUD-sized values retain a useful magnitude through the exact counter limit.
+// Carry a rounded 1000 into the next unit instead of displaying "1000.0K".
+export function formatCompact(value) {
+  const n = Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
+  if (n < 10_000) return format(n);
+  let index = 0;
+  while (index < COMPACT_UNITS.length - 1 && n >= COMPACT_UNITS[index + 1][0]) index += 1;
+  if (index < COMPACT_UNITS.length - 1 && Number((n / COMPACT_UNITS[index][0]).toFixed(1)) >= 1000) index += 1;
+  return `${(n / COMPACT_UNITS[index][0]).toFixed(1)}${COMPACT_UNITS[index][1]}`;
+}
 
 const nonnegativeInteger = (value, max = Number.MAX_SAFE_INTEGER) =>
   Number.isFinite(value) ? clamp(Math.floor(value), 0, max) : 0;
+
+// Currency/score counters share the same exact-integer rail as purchases and
+// profiles. Preserve ordinary rounded awards without allowing an invalid or
+// extreme credit to poison later transactions and displays.
+export function addSafeCounter(current, amount = 0) {
+  const credit = Number.isFinite(amount) ? Math.max(0, Math.round(amount)) : 0;
+  return nonnegativeInteger(nonnegativeInteger(current) + Math.min(Number.MAX_SAFE_INTEGER, credit));
+}
 
 export function mulberry32(seed) {
   return function random() {

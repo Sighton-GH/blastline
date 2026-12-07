@@ -1,0 +1,9 @@
+{
+  "decision": "Rejected: no dependable gain; alternating raster cost worsened. Never imported by production.",
+  "baseRevision": "3237d9d00fd488c9b76b63f516ed9ee6b6c81b90",
+  "prototypeRevision": "6381904ccb91d446d0530206dd18e32f325429d6",
+  "baselineGameSha256": "c897448dbe5eb70f3eec26bfe2582daa7af07474524413e68d17fc857b9654a1",
+  "prototypeRuntimeSha256": "0f902f9fbe3f9430d0675f9e71f1539d9fec892fbd20c27be0765943737c9dae",
+  "prototypeGameSha256": "d3b22f73f09f41fa3dc8822c4d4e6af701fc20dd1bcfd3a6439df9bdb0b76018",
+  "prototypeLampSha256": "c82ed370e7da8134939af23568aa1ea9a3ebf385943ce13a416d209caf46b845"
+}

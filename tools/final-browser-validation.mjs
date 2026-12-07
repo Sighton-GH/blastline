@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { installFrameProbe, measureFrames, normalizeRefreshQuantization, summarizeFrameWindow } from './browser-metrics.mjs';
 import { captureRuntimeSnapshot, snapshotMatchesGitTree } from './validation-snapshot.mjs';
 import { makeLegalAdvancedBuild } from './legal-build-fixture.mjs';
+import { writeValidationCheckpoint } from './validation-checkpoint.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REVISION = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
@@ -83,6 +84,35 @@ const checks = {};
 const failures = [];
 const captures = {};
 const performance = {};
+const sectionProgress = {};
+const performanceEvidence = {};
+
+function checkpoint(phase, details = null) {
+  writeValidationCheckpoint(OUTPUT, {
+    phase, details, revision: REVISION, dirty: DIRTY,
+    runtimeMatchesRevision: RUNTIME_MATCHES_REVISION,
+    sourceSnapshot: { capturedAt: SNAPSHOT.capturedAt, sha256: SNAPSHOT.sha256, bytes: SNAPSHOT.bytes, servedFrozenRuntime: true },
+    browser: { name: BROWSER_NAME, version: browserVersion },
+    scope: PERF_ONLY ? 'performance-only' : FUNCTIONAL_ONLY ? 'functional-only' : CAPTURES_ONLY ? 'captures-only' : 'all',
+    fullSoak: FULL_SOAK,
+    durations: { normalMs: NORMAL_DURATION_MS, stressMs: STRESS_DURATION_MS, soakMs: SOAK_DURATION_MS },
+    sectionProgress, checks, failures: failures.map(({ name }) => name),
+    performanceEvidence, captureNames: Object.keys(captures),
+    consoleErrors: errors, failedRequests, httpErrors,
+  });
+}
+
+function retainPerformance(name) {
+  const filename = `performance-${name}.json`;
+  fs.writeFileSync(path.join(OUTPUT, filename), `${JSON.stringify(performance[name], null, 2)}\n`);
+  performanceEvidence[name] = filename;
+  checkpoint(`performance:${name}:completed`);
+}
+
+// Persist source identity before any long section. Completed raw performance
+// samples are also written immediately; a later process reset cannot erase them.
+fs.writeFileSync(path.join(OUTPUT, 'source-snapshot.json'), `${JSON.stringify({ revision: REVISION, runtimeMatchesRevision: RUNTIME_MATCHES_REVISION, capturedAt: SNAPSHOT.capturedAt, sha256: SNAPSHOT.sha256, manifest: SNAPSHOT.manifest }, null, 2)}\n`);
+checkpoint('browser-ready');
 
 function record(name, pass, details = null) {
   checks[name] = Boolean(pass);
@@ -102,9 +132,15 @@ function observe(page, label) {
 
 async function runSection(name, callback) {
   const prior = new Set(browser.contexts());
+  const previousFailures = failures.length;
+  sectionProgress[name] = { status: 'running', startedAt: new Date().toISOString() };
+  checkpoint(`${name}:started`);
   try { await callback(); } catch (error) {
     failures.push({ name: `${name}:exception`, details: error.stack || error.message });
     for (const context of browser.contexts()) if (!prior.has(context)) await context.close().catch(() => {});
+  } finally {
+    sectionProgress[name] = { ...sectionProgress[name], status: failures.length > previousFailures ? 'finished-with-failures' : 'finished', finishedAt: new Date().toISOString() };
+    checkpoint(`${name}:finished`);
   }
 }
 
@@ -251,6 +287,7 @@ async function captureState(context, viewportName, mode) {
   record(`${label}:removedPresentation`, audit.removedPresentation.enemyPanelAbsent && audit.removedPresentation.safeWordingAbsent, audit.removedPresentation);
   record(`${label}:waterContinuity`, audit.maxWaterJump < 210, audit.maxWaterJump);
   await page.close();
+  checkpoint(`capture:${label}:completed`);
 }
 
 async function newPage(context, label, home = false) {
@@ -554,6 +591,7 @@ async function runPerformanceValidation() {
     await page.waitForTimeout(800);
     performance[name] = await measureFrames(page, NORMAL_DURATION_MS);
     recordFrameGates(name, performance[name], 1000 / 60);
+    retainPerformance(name);
     await context.close();
   }
 
@@ -564,22 +602,28 @@ async function runPerformanceValidation() {
   const context = await browser.newContext({ viewport: { width: 1365, height: 768 }, deviceScaleFactor: 1 });
   const page = await newPage(context, 'performance-stress');
   const cdp = await context.newCDPSession(page);
+  const browserCdp = await browser.newBrowserCDPSession();
+  performance.environment = { systemInfo: await browserCdp.send('SystemInfo.getInfo'), contextAttributes: await page.locator('#game').evaluate(canvas => canvas.getContext('2d').getContextAttributes()) };
+  retainPerformance('environment');
   const stressStart = await page.evaluate(() => __blastlineTest.stressScene());
   record('stressSceneEntityMinimums', stressStart.visibleSquad >= 60 && stressStart.activeEnemies >= 180 && stressStart.boss?.phase === 3 && stressStart.telegraphs.length >= 2, stressStart);
   await page.waitForTimeout(2000);
   await page.screenshot({ path: path.join(OUTPUT, 'stress-before-timing.png') });
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   await page.waitForTimeout(1000);
+  checkpoint('performance:stress4x:started');
   performance.stress4x = await measureFrames(page, STRESS_DURATION_MS);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   recordFrameGates('stress4x', performance.stress4x, 1000 / 30);
   record('stressSustainsCrowd', performance.stress4x.entities.squad >= 60 && performance.stress4x.entities.enemies >= 180, performance.stress4x.entities);
+  retainPerformance('stress4x');
   await page.screenshot({ path: path.join(OUTPUT, 'stress-after-timing.png') });
 
   await page.waitForTimeout(1000);
   const initialHeap = await heapUsage(cdp);
   const entitySamples = [];
   const soakStart = Date.now();
+  checkpoint('performance:soak:started', { initialHeap, startedAt: new Date(soakStart).toISOString() });
   // Keep every callback/draw while sampling the same running game. The frame
   // probe releases its page-side arrays before the final garbage collection.
   const [soakFrames] = await Promise.all([
@@ -589,9 +633,10 @@ async function runPerformanceValidation() {
         await page.waitForTimeout(Math.max(0, Math.min(5000, SOAK_DURATION_MS - (Date.now() - soakStart))));
         const sample = await page.evaluate(() => {
           const state = __blastlineTest.getState();
-          return { squad: state.visibleSquad, enemies: state.activeEnemies, bullets: state.bullets, enemyBullets: state.enemyBullets, particles: state.particles, created: state.pool, surfaces: document.querySelectorAll('canvas').length };
+          return { squad: state.visibleSquad, enemies: state.activeEnemies, bullets: state.bullets, enemyBullets: state.enemyBullets, particles: state.particles, created: state.pool, surfaces: document.querySelectorAll('canvas').length, audio: __blastlineTest.audioAudit?.() ?? null };
         });
         entitySamples.push({ elapsedMs: Date.now() - soakStart, ...sample });
+        checkpoint('performance:soak:running', { initialHeap, elapsedMs: Date.now() - soakStart, entitySamples });
       }
     })(),
   ]);
@@ -614,7 +659,11 @@ async function runPerformanceValidation() {
   }
   record('soakHeapGrowthAtMost15Percent', Number.isFinite(initialHeap) && initialHeap > 0 && Number.isFinite(finalHeap) && heapGrowth <= .15, { initialHeap, finalHeap, heapGrowth });
   record('soakEntitiesRemainBounded', entitySamples.length > 0 && entitySamples.every(sample => sample.squad >= 60 && sample.enemies >= 180 && sample.enemies <= 220 && sample.bullets <= 720 && sample.enemyBullets <= 150 && sample.particles <= 100), entitySamples);
-  record('soakNoCanvasGrowth', entitySamples.length > 0 && entitySamples.every(sample => sample.surfaces === entitySamples[0].surfaces), entitySamples.map(sample => sample.surfaces));
+  // Keep the historical 720 workload gate above. The separate production
+  // physical-projectile ceiling does not replace or relax that expectation.
+  record('soakSampledPhysicalProjectileCap1000', entitySamples.length > 0 && entitySamples.every(sample => sample.bullets <= 1000), { sampledEveryMs: 5000, maximum: Math.max(0, ...entitySamples.map(sample => sample.bullets)), productionCap: 1000, historicalBudget: 720 });
+  record('soakNoCanvasGrowth', entitySamples.length > 0 && entitySamples.every(sample => sample.surfaces === entitySamples[0].surfaces), { scope: 'DOM canvas elements only; does not enumerate offscreen canvases, ImageBitmaps or native graphics memory.', counts: entitySamples.map(sample => sample.surfaces) });
+  retainPerformance('soak');
 
   // Deliberately impossible breadth: individually supported values combined
   // beyond four build lines. Keep this explicit synthetic case for robustness;
@@ -628,10 +677,12 @@ async function runPerformanceValidation() {
   }, { maximum: { fireRate: CORE.MAX_FIRE_RATE, projectiles: CORE.MAX_PROJECTILES, bulletSpeed: CORE.MAX_BULLET_SPEED, pierce: CORE.MAX_PIERCE }, frenzySeconds: STRESS_DURATION_MS / 1000 + 5 });
   await page.waitForTimeout(1000);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  checkpoint('performance:syntheticCombinedMaxima4x:started');
   performance.syntheticCombinedMaxima4x = await measureFrames(page, STRESS_DURATION_MS);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   performance.syntheticCombinedMaxima4x.fixture = { kind: 'Synthetic combination of individually supported maxima; exceeds the legal four-line breadth. QA population and sustained-Frenzy fixture.', starting: maxStart };
   recordFrameGates('syntheticCombinedMaxima4x', performance.syntheticCombinedMaxima4x, 1000 / 30);
+  retainPerformance('syntheticCombinedMaxima4x');
 
   const legalBuild = makeLegalAdvancedBuild(CORE);
   const legalStart = await page.evaluate(({ build, frenzySeconds }) => {
@@ -644,10 +695,12 @@ async function runPerformanceValidation() {
   record('legalAdvancedBuildRules', legalBuild.lines.length <= CORE.MAX_BUILD_LINES && legalBuild.items <= legalBuild.itemCap && legalBuild.purchases.every(purchase => purchase.picksThisVisit <= CORE.MAX_PICKS_PER_VISIT), legalBuild);
   record('legalAdvancedBuildApplied', legalStart.fireRate === legalBuild.player.fireRate && legalStart.projectiles === legalBuild.player.projectiles && legalStart.pierce === legalBuild.player.pierce && legalStart.troops === legalBuild.player.troops, legalStart);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  checkpoint('performance:legalAdvancedBuild4x:started');
   performance.legalAdvancedBuild4x = await measureFrames(page, STRESS_DURATION_MS);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   performance.legalAdvancedBuild4x.fixture = { ...legalBuild, starting: legalStart, explicitQaOverrides: { formationDensity: 4, protection: 'Held for the workload sample', frenzy: 'Held for the workload sample', combatWave: 24, population: 'Same 180-enemy phase-three stress fixture' } };
   recordFrameGates('legalAdvancedBuild4x', performance.legalAdvancedBuild4x, 1000 / 30);
+  retainPerformance('legalAdvancedBuild4x');
   performance.layerDiagnostics = await page.evaluate(() => ({ drawMs: __blastlineTest.benchmarkDraw(6), updateMs: __blastlineTest.benchmarkUpdate(12), layers: __blastlineTest.benchmarkLayers(3) }));
   await context.close();
 }
@@ -782,6 +835,9 @@ const result = {
 const report = `${JSON.stringify(result, null, 2)}\n`;
 fs.writeFileSync(path.join(OUTPUT, 'validation.json'), report);
 if (FULL_SOAK) fs.writeFileSync(path.join(OUTPUT, 'validation-full.json'), report);
+// Only a complete final report supersedes the recovery checkpoint. An aborted
+// process leaves its partial file and already-finished raw samples intact.
+fs.rmSync(path.join(OUTPUT, 'validation-partial.json'), { force: true });
 fs.writeFileSync(path.join(OUTPUT, 'runtime-asset-manifest.md'), `# Runtime asset manifest\n\nGenerated by the real-browser validator. Source masters are forbidden at runtime.\n\n${result.runtimeRequests.map(requestPath => `- \`${requestPath}\``).join('\n')}\n`);
 console.log(JSON.stringify({ pass: result.pass, automatedFullMatrixPassed: result.automatedFullMatrixPassed, revision: result.revision, failures: result.failures, performance: Object.fromEntries(Object.entries(result.performance).map(([name, value]) => [name, value.raf ? { rafP95: value.raf.p95, renderedP95: value.rendered.p95, renderedOver50: value.rendered.over50, renderedPerRaf: value.renderedPerRaf } : value.frames ? { durationMs: value.durationMs, heapGrowth: value.heapGrowth, rafP95: value.frames.raf.p95, renderedP95: value.frames.rendered.p95, renderedOver50: value.frames.rendered.over50, windows: Object.fromEntries(Object.entries(value.windows).map(([window, stats]) => [window, { rafP95: stats.raf.p95, renderedP95: stats.rendered.p95, renderedOver50: stats.rendered.over50 }])) } : value])), output: OUTPUT }, null, 2));
 if (!result.pass) process.exitCode = 1;

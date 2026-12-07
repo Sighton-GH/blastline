@@ -1,0 +1,126 @@
+import { createImmutableSurfaceStore } from './immutable-surfaces.mjs';
+
+const MIN_CACHED_SCALE = .15;
+const FAR_STEP = .005;
+// Above this point every original minimum-pixel clamp is inactive, so one
+// proportional sprite reproduces the entire lamp geometry at any near depth.
+const PROPORTIONAL_SCALE = 1.2 / (168 * .02);
+const FAR_LEVELS = Math.ceil((PROPORTIONAL_SCALE - MIN_CACHED_SCALE) / FAR_STEP);
+const LEVELS = Object.freeze(Array.from({ length: FAR_LEVELS + 1 }, (_, index) => Object.freeze({
+  index,
+  scale: index === FAR_LEVELS ? 1 : MIN_CACHED_SCALE + index * FAR_STEP,
+  resolution: index === FAR_LEVELS ? 2 : 3,
+})));
+
+export function lampGeometry(scale, inward) {
+  const h = 168 * scale;
+  const pw = Math.max(1.5, 8.5 * scale);
+  const glowR = Math.max(3, 24 * scale);
+  return { h, pw, glowR, lx: inward * pw * 2.7, ly: -h };
+}
+
+// Canonical production artwork. This is also the lossless fallback while the
+// immutable sprite atlas is warming and outside its supported depth range.
+export function drawVectorLamp(target, x, y, scale, inward) {
+  const { h, pw, glowR } = lampGeometry(scale, inward);
+  target.fillStyle = 'rgba(16,26,33,.32)';
+  target.beginPath();
+  target.ellipse(x + pw * .3, y + pw * .3, pw * 2, Math.max(.6, pw * .5), 0, 0, Math.PI * 2);
+  target.fill();
+  target.fillStyle = '#141d21';
+  target.fillRect(x - pw * .85, y - Math.max(1.2, h * .02), pw * 1.7, Math.max(1.6, h * .05));
+  target.fillStyle = '#31434b';
+  target.beginPath();
+  target.moveTo(x - pw / 2, y); target.lineTo(x - pw * .28, y - h);
+  target.lineTo(x + pw * .28, y - h); target.lineTo(x + pw / 2, y);
+  target.closePath(); target.fill();
+  target.fillStyle = 'rgba(148,176,190,.4)';
+  target.beginPath();
+  target.moveTo(x - pw / 2, y); target.lineTo(x - pw * .28, y - h);
+  target.lineTo(x - pw * .12, y - h); target.lineTo(x - pw * .3, y);
+  target.closePath(); target.fill();
+  const lx = x + inward * pw * 2.7;
+  const ly = y - h;
+  target.strokeStyle = '#24333a';
+  target.lineWidth = Math.max(1, pw * .4);
+  target.lineCap = 'round';
+  target.beginPath(); target.moveTo(x, ly + h * .03); target.lineTo(lx, ly); target.stroke();
+  target.fillStyle = '#1a272d';
+  target.beginPath();
+  if (target.roundRect) target.roundRect(lx - pw * .85, ly - pw * .55, pw * 1.7, pw * .95, pw * .3);
+  else target.rect(lx - pw * .85, ly - pw * .55, pw * 1.7, pw * .95);
+  target.fill();
+  const glow = target.createRadialGradient(lx, ly + pw * .4, 0, lx, ly + pw * .4, glowR);
+  glow.addColorStop(0, 'rgba(255,216,120,.8)');
+  glow.addColorStop(.4, 'rgba(255,196,92,.26)');
+  glow.addColorStop(1, 'rgba(255,196,92,0)');
+  target.fillStyle = glow;
+  target.beginPath(); target.arc(lx, ly + pw * .4, glowR, 0, Math.PI * 2); target.fill();
+  target.fillStyle = '#ffe9ad';
+  target.beginPath(); target.arc(lx, ly + pw * .4, Math.max(1.4, pw * .48), 0, Math.PI * 2); target.fill();
+  target.fillStyle = 'rgba(255,205,110,.1)';
+  target.beginPath();
+  target.ellipse(lx, y, glowR * 1.15, Math.max(1.5, glowR * .3), 0, 0, Math.PI * 2);
+  target.fill();
+}
+
+export function lampSpriteLevel(scale) {
+  if (!(scale >= MIN_CACHED_SCALE)) return null;
+  if (scale >= PROPORTIONAL_SCALE) return LEVELS[FAR_LEVELS];
+  const index = Math.max(0, Math.min(FAR_LEVELS - 1, Math.round((scale - MIN_CACHED_SCALE) / FAR_STEP)));
+  return LEVELS[index];
+}
+
+function bakeLamp(createCanvas, scale, inward, resolution) {
+  const { h, pw, glowR, lx } = lampGeometry(scale, inward);
+  const left = Math.floor(Math.min(-1.7 * pw, lx - glowR * 1.15) * resolution) - 2;
+  const right = Math.ceil(Math.max(2.3 * pw, lx + glowR * 1.15) * resolution) + 2;
+  const top = Math.floor(Math.min(-h - pw * .55, -h + pw * .4 - glowR) * resolution) - 2;
+  const bottom = Math.ceil(Math.max(pw * .8, -Math.max(1.2, h * .02) + Math.max(1.6, h * .05), Math.max(1.5, glowR * .3)) * resolution) + 2;
+  const canvas = createCanvas();
+  canvas.width = right - left; canvas.height = bottom - top;
+  const context = canvas.getContext('2d');
+  context.setTransform(resolution, 0, 0, resolution, -left, -top);
+  drawVectorLamp(context, 0, 0, scale, inward);
+  return { image: canvas, scale, left: left / resolution, top: top / resolution, width: canvas.width / resolution, height: canvas.height / resolution };
+}
+
+export function createLampSpriteCache({ createCanvas = () => document.createElement('canvas'), createBitmap } = {}) {
+  const store = createImmutableSurfaceStore(createBitmap);
+  const variants = new Map();
+  let prepared = false;
+  let preparing = null;
+  let pixels = 0;
+  let fallbackDraws = 0;
+  let spriteDraws = 0;
+  return {
+    prepare() {
+      if (preparing) return preparing;
+      preparing = (async () => {
+        for (const inward of [-1, 1]) {
+          const levels = [];
+          for (let index = 0; index <= FAR_LEVELS; index += 1) {
+            const near = index === FAR_LEVELS;
+            const sprite = bakeLamp(createCanvas, near ? 1 : MIN_CACHED_SCALE + index * FAR_STEP, inward, near ? 2 : 3);
+            pixels += sprite.image.width * sprite.image.height;
+            sprite.image = await store.convert(sprite.image);
+            levels.push(sprite);
+            store.releaseSources();
+          }
+          variants.set(inward, levels);
+        }
+        prepared = true;
+      })();
+      return preparing;
+    },
+    draw(target, x, y, scale, inward) {
+      const level = lampSpriteLevel(scale);
+      const sprite = prepared && level && variants.get(inward)?.[level.index];
+      if (!sprite) { fallbackDraws += 1; drawVectorLamp(target, x, y, scale, inward); return; }
+      const ratio = scale / sprite.scale;
+      target.drawImage(sprite.image, x + sprite.left * ratio, y + sprite.top * ratio, sprite.width * ratio, sprite.height * ratio);
+      spriteDraws += 1;
+    },
+    audit: () => ({ prepared, variants: variants.size, sprites: [...variants.values()].reduce((sum, values) => sum + values.length, 0), sourcePixels: pixels, maxSprites: (FAR_LEVELS + 1) * 2, fallbackDraws, spriteDraws, ...store.audit() }),
+  };
+}

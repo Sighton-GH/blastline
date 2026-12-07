@@ -107,5 +107,6 @@ export function recordRunEnd(profile, { score = 0, wave = 1, bossesDefeated = 0 
     wave: Math.max(profile.best.wave, wave),
     score: Math.max(profile.best.score, score),
   };
-  return { profile: { ...profile, salvage: nonnegativeInteger(profile.salvage + earned), earned: nonnegativeInteger(profile.earned + earned), best, lastSeen: nonnegativeInteger(now), runs: nonnegativeInteger(profile.runs + 1) }, earned };
+  const salvage = nonnegativeInteger(profile.salvage + earned);
+  return { profile: { ...profile, salvage, earned: nonnegativeInteger(profile.earned + earned), best, lastSeen: nonnegativeInteger(now), runs: nonnegativeInteger(profile.runs + 1) }, earned, credited: salvage - profile.salvage };
 }

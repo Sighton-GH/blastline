@@ -93,6 +93,7 @@ export function aimedHostileVelocity(origin, targetX, speed, targetY = SQUAD_INT
 export function moveProjectile(bullet, dt) {
   bullet.previousX = bullet.x;
   bullet.previousY = bullet.y;
+  bullet.previousAge = bullet.age || 0;
   bullet.x += bullet.vx * dt;
   bullet.y += bullet.vy * dt;
   bullet.age = (bullet.age || 0) + dt;
@@ -145,18 +146,20 @@ export function completeBurstSize(projectiles, frenzy, veteran) {
 // Capped visual formations represent several real shooters per round. Resolve
 // shields and per-hit armour as those individual hits would: shield depletion
 // may soften one hit before the remaining represented hits reach the armour.
-export function groupedHitDamage(enemy, power, sourceCount = 1) {
+export function groupedHitDamage(enemy, power, sourceCount = 1, shield = enemy.shield || 0, result = {}) {
   const sources = Math.max(.0001, sourceCount);
   const perSource = Math.max(0, power) / sources;
-  const absorbed = Math.min(Math.max(0, enemy.shield || 0), Math.max(0, power));
-  if (!perSource) return { absorbed: 0, damage: 0 };
+  const absorbed = Math.min(Math.max(0, shield), Math.max(0, power));
+  result.absorbed=absorbed;
+  if (!perSource) {result.damage=0;return result;}
   const perSourceCap = cappedHitDamage(enemy, perSource);
-  if (perSourceCap >= perSource) return { absorbed, damage: Math.max(0,power-absorbed) };
+  if (perSourceCap >= perSource) {result.damage=Math.max(0,power-absorbed);return result;}
   const fullyBlocked = Math.min(sources, Math.floor(absorbed / perSource));
   const remaining = Math.max(0,sources-fullyBlocked);
   const partial = Math.max(0,absorbed-fullyBlocked*perSource);
-  if (!partial || !remaining) return { absorbed, damage: remaining*perSourceCap };
+  if (!partial || !remaining) {result.damage=remaining*perSourceCap;return result;}
   const firstWeight = Math.min(1,remaining);
   const firstDamage = Math.max(0,perSource*firstWeight-partial);
-  return { absorbed, damage: Math.min(firstDamage,perSourceCap*firstWeight)+(remaining-firstWeight)*perSourceCap };
+  result.damage=Math.min(firstDamage,perSourceCap*firstWeight)+(remaining-firstWeight)*perSourceCap;
+  return result;
 }

@@ -98,7 +98,7 @@ try {
     fs.writeFileSync(path.join(output, `${name}-trace.json.gz`), trace);
     const analysis = analyzeTrace(JSON.parse(zlib.gunzipSync(trace).toString()));
     const highlights = analysis.timings.filter(row => /FinalizeFrame|Snapshot|FireAnimationFrame|RasterTask/.test(row.event));
-    report.trials.push({ index, suppressed: suppressed === 'complete' ? null : suppressed, acceptanceEligible: false, frames, traceHighlights: highlights });
+    report.trials.push({ index, suppressed: suppressed === 'complete' ? null : suppressed, acceptanceEligible: false, cadenceAvailable: suppressed !== 'background', cadenceNote: suppressed === 'background' ? 'The independent production draw probe observes the full-canvas background draw. Omitting that layer removes the probe boundary, so draw cadence is unavailable; retain only trace attribution for this case.' : 'Independent full-canvas background draw boundary.', frames, traceHighlights: highlights });
     if (suppressed === 'complete' && (index === 0 || index === cases.length - 1)) await page.screenshot({ path: path.join(output, `${name}-diagnostic.png`) });
   }
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
@@ -111,5 +111,5 @@ try {
   await new Promise(resolve => server.close(resolve));
   fs.writeFileSync(path.join(output, 'measurements.json'), `${JSON.stringify(report, null, 2)}\n`);
 }
-console.log(JSON.stringify({ output, acceptanceEligible: false, errors: report.errors, trials: report.trials.map(({ index, suppressed, frames, traceHighlights }) => ({ index, suppressed, diagnosticDrawP95: frames.rendered.p95, traceHighlights: traceHighlights.map(row => ({ ...row, meanMs: row.totalMs / row.count })) })) }, null, 2));
+console.log(JSON.stringify({ output, acceptanceEligible: false, errors: report.errors, trials: report.trials.map(({ index, suppressed, frames, traceHighlights, cadenceAvailable }) => ({ index, suppressed, diagnosticDrawP95: cadenceAvailable ? frames.rendered.p95 : null, traceHighlights: traceHighlights.map(row => ({ ...row, meanMs: row.totalMs / row.count })) })) }, null, 2));
 if (report.errors.length) process.exitCode = 1;

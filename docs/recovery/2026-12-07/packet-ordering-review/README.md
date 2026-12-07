@@ -47,3 +47,19 @@ handling primary death alone is insufficient.
 The extended probe also records its own hash and compares remaining logical
 rounds rather than physical object count. The original four-case JSON is kept
 unchanged.
+
+## Corrected candidate: independent recheck
+
+The unchanged five-case probe passed against exact projectile candidate
+`ffbe51f4bf772dc7877efb0eb295e7e990a94fd3`; `after-ffbe51f.json` records the
+actual source and probe hashes. Front-target death, successful conversion,
+nearest-live Shock retargeting, reflection with remaining Pierce, and boss
+first-kill income now match separately resolved rounds in these fixtures.
+
+The correction resolves each logical contact independently, then retains
+surviving routes with their own immutable hit history and critical flags. Review
+also confirmed that queued work snapshots Ordnance form as well as damage stats.
+This closes the five reproduced local ordering failures. It does not establish
+correct sustained delivery, browser frame pacing, natural combat, or final
+balance: the candidate's bounded work/trajectory queues still require real
+browser pressure evidence with delivery lag and debt retained.

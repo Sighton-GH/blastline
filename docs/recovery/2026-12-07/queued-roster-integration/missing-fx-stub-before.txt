@@ -1,0 +1,47 @@
+✖ actual training, damage and boat hooks preserve owed work without resurrecting lost bodies (8.064531ms)
+✖ a rebuilt roster creates fresh debt rather than merging with a damaged older cohort (3.955804ms)
+✖ later veteran casualties retire both old veteran shares and ordinary work carried by converted pairs (2.695659ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 123.785007
+
+✖ failing tests:
+
+test at tests/runtime-projectiles.test.mjs:441:1
+✖ actual training, damage and boat hooks preserve owed work without resurrecting lost bodies (8.064531ms)
+  ReferenceError [Error]: addCombatFloater is not defined
+      at Object.damageSquad (evalmachine.<anonymous>:11:5)
+      at TestContext.<anonymous> (file:///workspace/scratch/d24462a695cd/blastline-balance/tests/runtime-projectiles.test.mjs:456:39)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at tests/runtime-projectiles.test.mjs:466:1
+✖ a rebuilt roster creates fresh debt rather than merging with a damaged older cohort (3.955804ms)
+  ReferenceError [Error]: addCombatFloater is not defined
+      at Object.damageSquad (evalmachine.<anonymous>:11:5)
+      at TestContext.<anonymous> (file:///workspace/scratch/d24462a695cd/blastline-balance/tests/runtime-projectiles.test.mjs:475:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests/runtime-projectiles.test.mjs:482:1
+✖ later veteran casualties retire both old veteran shares and ordinary work carried by converted pairs (2.695659ms)
+  ReferenceError [Error]: addCombatFloater is not defined
+      at Object.damageSquad (evalmachine.<anonymous>:11:5)
+      at TestContext.<anonymous> (file:///workspace/scratch/d24462a695cd/blastline-balance/tests/runtime-projectiles.test.mjs:493:39)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

@@ -21,6 +21,7 @@ or performance acceptance for a later candidate.
 | E-BALANCE | `docs/recovery/2026-12-07/balance-pilot-10-ef3e44d/` | All 30 exact-source actual-update runs end normally; no errors/nonfinite states and deterministic pooled replay. Veteran median 630.650 seconds fails duration target; 100 seeds/difficulty and 200-search coverage remain unrun. A 64.250-second elemental opening fight is an open pacing issue despite the aggregate boss median passing. |
 | E-RATE-CAP | `docs/recovery/2026-12-07/rate-cap/before-after.json`; `tests/fire-rate-cap.test.mjs` | Validator's legal cap case independently reproduced: an 88th purchase spent 948,834 points for 7.8e−14 cadence. Exact-cap normalization and eligibility reject it; later real gate reductions still permit meaningful purchases. |
 | E-REWARD | `docs/recovery/2026-12-07/reward-choice/before-after.json`; `tests/boss-reward-choice.test.mjs` | Reproduced three offered new lines all locking a planned fourth line. Guarantee one eligible owned line (or useful utility fallback), retaining unique choices, meaningful effects, caps and exclusivity. Final browser choice screen pending. |
+| E-MECHANICS | `docs/recovery/2026-12-07/mechanics-first-runtime/report.json` | Exact `911f618` Chromium fixture, 16/16 checks across both reference layouts, zero errors: timed Frost/Taming/plates, Warden limits, real death children, reserve protection/pause/retry/reload and one-time Logistics payouts. 22 genuine captures retained; explicit fixtures do not replace natural runs or later-candidate acceptance. |
 
 ## Controls, screens and HUD
 
@@ -44,7 +45,7 @@ or performance acceptance for a later candidate.
 | UI-16 | Score | Performance score including combo; never a shop balance | `defeatEnemy` score/points split; browser consistency pending |
 | UI-17 | Points | Current run spendable balance, prices/remaining change correctly | Atomic purchase and density unit regressions; browser extreme layout pending |
 | UI-18 | Wave / Mode / Phase / progress | Match actual config/state; no six-wave victory | `getWaveConfig`, snapshot and state unit tests; browser all phases pending |
-| UI-19 | Reserves | Current lives, maximum two acquired per run; decrements once at recovery | New finite-reserve unit; browser countdown and double-hit pending |
+| UI-19 | Reserves | Current lives, maximum two acquired per run; decrements once at recovery | Finite-reserve unit; E-MECHANICS confirms countdown/pause/protected double hit; natural recovery still pending |
 | UI-20 | Squad / Power / Rate / Plates | Actual stats including permanent/gate bonuses; armor alias equals plates | New plating alias/cap regressions; browser labels/extreme digits pending |
 | UI-21 | Frenzy / Combo | Only show active time/multiplier; timer freezes correctly | Source clock path; browser real-time badge behavior pending |
 | UI-22 | Boss HUD | Actual health/phase/name/counter hint, hides after death | Source; phase-one/three/death screenshots pending |
@@ -67,17 +68,17 @@ Costs use `shopPrice(id, paidCount)`, a polynomial increase; free tiers do not p
 | UP-03 | Ordnance, tiers 1–8 | +2 power and ×0.94 cadence/tier (1.2 lower rail), exclusive with Damage; massive round identity must reflect true hit/effect | Unit tradeoff/exclusivity; projectile reviewer owns muzzle/collision/damage/motion evidence |
 | UP-04 | Fire Rate, +0.4 to 40 volleys/s | More firing opportunities and faster earned pressure, cost exponent 1.8; capacity must not negate upgrade | E-COMBAT delivers 52/56/60/64 volleys in 10 seconds at 5.2/5.6/6/6.4. E-RATE-CAP fixes the fractional extra tier. **High-rate saturation still reproduced a real no-op; packet repair and regression pending.** |
 | UP-05 | Multishot, tiers 1–5 | 2–6 rounds/source; damage/round ×0.88^(rounds−1), widening fan | Unit tiers/factor; multi-target and boss round-count evidence pending |
-| UP-06 | Plating, +2 current/max to 40 | Each plate absorbs ≤4 damage, breaks; one regenerates/20 combat s | Unit real absorption+alias+cap; browser regen/pause pending |
+| UP-06 | Plating, +2 current/max to 40 | Each plate absorbs ≤4 damage, breaks; one regenerates/20 combat s | Unit absorption+alias+cap; E-MECHANICS confirms actual absorption and timed regeneration/pause |
 | UP-07 | Reserve, acquisitions 1–2 total | One protected redeploy per reserve; utility; no rebuy after both used | New unit regression; natural mid-run recovery pending |
 | UP-08 | Pierce, +1 to 24 extra targets | +1 additional distinct target before stop/bounce; cost exponent 1.9 | Unit stat/cap; swept ordering/re-hit/browser pending |
 | UP-09 | Critical, tiers 1–17 | +3 percentage points/tier to 50%; real critical impact doubles damage | Unit cap; deterministic hit/ricochet crit behavior pending |
 | UP-10 | Velocity, +15% to 2.4× base | Earlier arrival and higher speed with swept collision; gates share cap | New no-op regression; speed/muzzle/motion pending |
-| UP-11 | Taming, tiers 1–3 | First hit only: 6/12/18% convert chance; 2/3/4 ally cap; 8 s on-field ally; −6% round damage/tier; bosses/elites resist | Unit tiers, `updateBullets`/ally update; duration/first-hit/pool tests and natural use pending |
-| UP-12 | Logistics, tiers 1–5 | 4/8/12/16/20% wave-clear bank interest; takes build line; banked supply can break item cap at full price | Unit tier, supply accounting; real clear payout and no repeat award pending |
+| UP-11 | Taming, tiers 1–3 | First hit only: 6/12/18% convert chance; 2/3/4 ally cap; 8 s on-field ally; −6% round damage/tier; bosses/elites resist | Unit tiers; E-MECHANICS confirms tier-three real conversion/cap/ally damage/expiry/pause; full tier/pool/natural use pending |
+| UP-12 | Logistics, tiers 1–5 | 4/8/12/16/20% wave-clear bank interest; takes build line; banked supply can break item cap at full price | Unit tiers/supply; E-MECHANICS confirms real clear and boss interest with no repeated modal award |
 | UP-13 | Veteranize, valid repeated conversions | Two ordinary bodies → one veteran; squad −1, veteran +1; two 1.05× barrels; last casualties; ≥6 squad and ≥2 ordinary | New invalid-body unit; render/count/muzzle/full-volley browser pending |
 | UP-14 | Ricochet, tiers 1–3 | 1–3 bounces, each 60% of previous hit; pierce consumed first; target within allowed nearby range | Unit cap, candidate spatial geometry; actual ordering/crit/hit identity pending |
 | UP-15 | Shock, tiers 1–3 | 12/24/36% arc chance; nearest visible second enemy receives60% and brief halt; −7% round damage/tier | Unit tiers; `updateBullets` arc/warden/cap and halt-clock tests pending |
-| UP-16 | Frost, tiers 1–3 | Every hit chills by11/22/33% for1.6 combat seconds, refresh; −5% round damage/tier | Unit tiers; timed actual march/pause/pool behavior pending |
+| UP-16 | Frost, tiers 1–3 | Every hit chills by11/22/33% for1.6 combat seconds, refresh; −5% round damage/tier | Unit tiers; E-MECHANICS confirms tier-three actual march/timer/pause; refresh/pool/natural use pending |
 
 Common controls: four ordinary build lines, two paid picks/visit, six base items +2/boss, utility exemptions, free boss reward bypass of breadth/item purchase limits, mutual-exclusive weapon forms retained. Unit evidence covers atomic insufficient funds, rising prices, item/line/pick limits, supply break and invalid numbers. Browser evidence must verify truthful disabled copy and current data, not only static DOM counts.
 
@@ -96,7 +97,7 @@ Common controls: four ordinary build lines, two paid picks/visit, six base items
 | FX-04 | Critical hit | Double damage at emission; show corresponding impact; no phantom visual damage | Source; deterministic collision assertions pending |
 | FX-05 | Pierce / ricochet | Multiple distinct hits with physical path and ordered impact | Geometry unit baseline; runtime fixtures pending |
 | FX-06 | Shock arc / frost chill | Actual secondary damage/halt / slowed march, clearly legible effect | Source; actual target-state comparison pending |
-| FX-07 | Tamed ally shot | Converted unit stays/fights in-world for8s; does not block end-of-wave clear | Source; natural/accelerated ally expiry pending |
+| FX-07 | Tamed ally shot | Converted unit stays/fights in-world for8s; does not block end-of-wave clear | E-MECHANICS confirms actual damage, holding position, expiry and immediate wave clear; natural use pending |
 | FX-08 | Hostile lane missile / demolition shell | Telegraph → muzzle → warned lane → squad damage, actual radius matches core | E-COMBAT real large shell damages squad and crosses warned lane, with genuine ordered motion frames; later muzzle changes/final fairness replay pending |
 | FX-09 | Reflected round | Enemy reflector and Marshal return a real damaging shot toward squad | Source; reverse/collision/danger readability pending |
 | FX-10 | Hostile muzzle sparks | Former zero-damage escort missiles removed; brief decorative particles accompany the one real damaging shell | `099620a`; combat motion fixtures verify the damaging core; final combined-source replay pending |
@@ -116,12 +117,12 @@ Common controls: four ordinary build lines, two paid picks/visit, six base items
 | EN-05 | Demolition | Base2HP, delayed larger lane hazard | Source warning; real safe escape/time pending |
 | EN-06 | Sprinter | Base1HP, faster movement; appears wave2+ | Composition/scaling units; visible motion and sweep pending |
 | EN-07 | Reflector | Base3HP, reflects first hit then behaves normally; wave6+ | Source `reflected` state; reuse/reflection tests pending |
-| EN-08 | Swarmer | Base2HP, splits into2 grunts on death; wave8+ | Source `noSplit`; split capacity/pooling/reward pending |
-| EN-09 | Warden | Base2HP; nearby allied damage factor0.65, never protects wardens | `encounters.test`; aura radius/marking/browser pending |
+| EN-08 | Swarmer | Base2HP, splits into2 grunts on death; wave8+ | E-MECHANICS confirms two real children/one reward; saturated capacity/pooling pending |
+| EN-09 | Warden | Base2HP; nearby allied damage factor0.65, never protects wardens | Unit + E-MECHANICS confirms actual range/damage/nonstacking/dead-source limits; natural marking review pending |
 | EN-10 | Bulwark | Base6HP; per-hit damage cap2; counter is rate/coverage | `encounters.test`; massive round cap honesty pending |
 | EN-11 | Sapper | Base1HP/contact4; death blast harms nearby enemies; full breach damage | `encounters.test`; chain/contact/double-kill browser pending |
 | EN-12 | Technical | Base6HP/contact3, moving warned ranged fire; wave7+; reward46/density | Core vehicle/reward regression; collision/visual scale pending |
-| EN-13 | Transport | Base14HP/contact6, spills4 grunts on destruction; wave9+; reward80/density | Core vehicle/reward regression; count/placement/budget pending |
+| EN-13 | Transport | Base14HP/contact6, spills4 grunts on destruction; wave9+; reward80/density | Core reward regression + E-MECHANICS four children/placement/no duplicate reward; saturated budget pending |
 | EN-14 | Warden Prime | Elite, stronger/wider aura, own ranged cadence and reward | Elite roster unit; normal→elite→normal pool regression pending |
 | EN-15 | Bulwark Prime | Elite, larger hp, hit cap3, ranged pressure | Elite roster unit; per-hit cap/visual warning pending |
 | EN-16 | Demolisher | Elite sapper, demolition volleys and blast | Elite roster unit; chain and death reward pending |
@@ -195,6 +196,7 @@ Pure-function before/after evidence: `docs/recovery/2026-12-07/progression-repro
 | PROG-15 P1 | Repeated +0.4 additions left 39.99999999999992 and sold an expensive 88th tier | Snap machine roundoff to the supported rail, reject dead paid/free tiers | E-RATE-CAP; final disabled-card check pending |
 | PROG-16 P1 | Three random free rewards could all close an unintended fourth line | Preserve at least one useful owned-line choice, useful utility fallback when appropriate | E-REWARD; final browser pending |
 | PROG-17 P1 | Restored damage exposes overlong runs and the original opening boss dies before any attack | Exact boss telemetry; isolated health/late-pressure prototypes | E-BOSS/E-BALANCE prove original defects and partial improvement; full 500-run and live-play gates remain open |
+| PROG-18 P1 | Live awards, Logistics and startup cache can exceed exact integers or propagate invalid credits despite safe purchase/profile bounds | Shared bounded counter addition; interest/cache feedback reflects credited capacity; memory/storage profiles agree | Actual-function before/after in `currency-counter/`, three regression tests; natural-play and browser claims excluded |
 
 ## Remaining work and evidence honesty
 

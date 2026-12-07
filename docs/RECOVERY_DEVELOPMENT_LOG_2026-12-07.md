@@ -188,3 +188,67 @@ boss health are isolated until the projectile corrections and combined pilot
 are accepted. Earlier incomplete/censored/crashed diagnostic reports remain
 available with their limitations. A source/art checkpoint is published on the
 explicitly unfinished recovery branch; remote main is unchanged.
+
+
+## Ordered packets, live roster changes, UI boundaries and callback timing
+
+The corrected packet resolver preserves each logical round's target lifecycle,
+critical outcome, shield/cap interaction, Shock retarget, Taming conversion,
+reflection, Pierce/ricochet route and boss income. The unchanged independent
+five-case probe passes. Real pressure fixtures on `df211be` distinguish Rate
+33.2 from33.6:332 versus336 due/delivered volleys and +1.2048% fully drained
+damage, with physical capacity bounded at1000. This proves that scoped upgrade
+effect, not original-time equivalence under overload. The same legal boss duel
+still fails4× pacing at83.2ms p95 and70.3% over50ms.
+
+Review then found representation changes and legal Veteranize erased queued
+body strength. The first roster fix was rejected by six unchanged training
+cases. Explicit cohort shares now preserve old firing capacity through a
+converted pair, reduce actual casualties, and never let later boats restore
+retired work. The unchanged15-case independent comparison and real event-hook
+regressions pass. Sideward ricochets now aim at the visible body rather than
+the feet; genuine before/after browser frames show100HP unchanged before and
+94HP after at both reference layouts, with unchanged straight-flight speed.
+
+The exact `01ad58f` Chromium functional/responsive replay passes219 checks with
+zero console/request errors. The exact `911f618` timed-mechanics browser pass
+checks16 systems/layout combinations, with22 genuine captures. Neither is
+natural-play or performance certification. Root `d666e55` subsequently passes
+163 unit tests and both independent packet/roster probes without failures.
+
+A fresh numeric-boundary browser audit on `0a6236d` reproduces nine failures:
+HUD overflow, offscreen narrow pause controls, clipped final scores and
+nonfinite malformed records. `4bd234d` repairs presentation and sanitation,
+retains exact transaction values, and distinguishes nominal earned salvage
+from actual bank credit. Seventeen focused regressions pass. The exact3bd2055 real Chromium replay
+passes20/20 checks with no browser errors across320/390/1365 widths. Root
+inspected genuine compact pause,HUD and full-bank Game Over pixels; controls
+and values fit. Exact transaction balances and accessible full values remain.
+
+Actual production-loop extraction reproduces a further defect: a three-second
+10Hz callback sequence advances only one game second. The two-step cap also
+loses time at30Hz through numerical residuals. `3bd2055` integrates a reviewed
+six-step/100ms catch-up limit with retained fractions. Seven actual-runtime
+cases confirm equal movement, steering, cadence and time across six callback
+rates, bounded long-stall catch-up and real visibility/pause/resume behavior.
+Native proof and callback-dependent hit-stop integration remain open.
+
+The complete30-run isolated tuning pilot at `36f7cc8` reaches real Game Over in
+every run, with no invalid state/errors/censoring and deterministic replay.
+It still fails: Veteran Power lasts622.500s, and the original greedy elemental
+opening boss lasts66.367s. Nonweak median durations are Recruit644.433s,
+Veteran546.083s, Elite534.383s. Original policies/thresholds remain unchanged.
+Long formation tails may explain prolonged cleanup; actual residual tracing is
+required before changing staging. The full500-run matrix has not started.
+
+A strict independent visual review of genuine earlier `bfeb188` captures scores
+roughly3.2/5 across static categories, below acceptance. Early enemy visibility,
+flat battlefield material/lighting, long empty composition and readable real
+gates require more work. The previous abbreviated gate capture was artificial;
+production library labels include units. No animation rating is fabricated.
+
+The execution host temporarily disconnected and went offline. All completed root
+changes remained committed; the complete pilot raw data was saved before the
+outage, but its analysis commit and a visibility observer were interrupted.
+After restoration, root verified the clean checkout and completed163-test log,
+then resumed from the saved state. Interrupted observations remain incomplete.

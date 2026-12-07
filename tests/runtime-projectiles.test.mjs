@@ -9,19 +9,20 @@ import * as geometry from '../src/combat-geometry.mjs';
 import * as shots from '../src/projectiles.mjs';
 import * as projection from '../src/projection.mjs';
 import * as hitGeometry from '../src/enemy-hit-geometry.mjs';
+import * as packets from '../src/fire-packets.mjs';
 import { cappedHitDamage, wardenAuraFactor } from '../src/encounters.mjs';
 
 const source=fs.readFileSync(new URL('../src/game.js',import.meta.url),'utf8');
 function runtime(names, overrides={}) {
   const noop=()=>{};
-  const context={...core,...geometry,...shots,console,Math,Set,
+  const context={...core,...geometry,...shots,...packets,console,Math,Set,
     config:{pressure:1},rng:()=>.99,simulationTime:0,engageWorldY:.04,Y_BUCKETS:32,collisionPadding:.1,
-    collisionHits:[],collisionSweep:{},activeWardens:[],enemyBuckets:geometry.createEnemyBuckets(32),
+    collisionHits:[],collisionSweep:{},collisionDamage:{},activeWardens:[],enemyBuckets:geometry.createEnemyBuckets(32),
     W:1365,H:768,SIM_STEP:1/60,state:core.GAME_STATE.PLAYING,TYPE_STATS:{},
     MAX_PLAYER_BULLETS:1000,MAX_ENEMY_BULLETS:150,
     pools:{bullets:{take:v=>({...v})},enemyBullets:{take:v=>({...v})},telegraphs:{take:v=>({...v})}},
     run:{player:core.createCleanRun().player,bullets:[],enemies:[],enemyBullets:[],telegraphs:[],muzzleFlashes:[],frenzyTimer:0,upgradeTiers:{},waveTime:0,bossTime:0},
-    audio:{shot:noop,hit:noop,bossHit:noop},burst:noop,updateBossPhase:noop,awardPoints:noop,
+    audio:{shot:noop,hit:noop,bossHit:noop},burst:noop,updateBossPhase:noop,awardPoints:noop,addCombatFloater:noop,
     cappedHitDamage,wardenAuraFactor,defeatEnemy:e=>{e.dead=true;},bossHitShape:()=>null,
     projectedBossHitTime:()=>Infinity,rebuildBuckets:noop,
     bossMuzzle:b=>({x:b.x,y:b.y}),enemyMuzzle:e=>({x:e.x,y:e.y}),enemyHeightAt:()=>40,spriteMuzzle:(p,x,y)=>({x,y}),
@@ -29,7 +30,10 @@ function runtime(names, overrides={}) {
     prepareProjectileSweep:()=>null,prepareEnemyHitGeometry:hitGeometry.prepareEnemyHitGeometry,
     ...overrides};
   vm.createContext(context);
-  for(const name of names) {
+  const functions=new Set(names);
+  if(functions.has('collidePlayerBullets'))functions.add('resolveProjectileContacts');
+  if([...functions].some(name=>['advancePlayerFire','fireBurst','drainPlayerVolley','damageSquad','chooseBossReward','chooseFreeReward','buyFromShop','deliverBoatReinforcements'].includes(name)))functions.add('syncQueuedRoster');
+  for(const name of functions) {
     const match=source.match(new RegExp(`function ${name}\\([^]*?\\n}`));
     assert.ok(match,`runtime function ${name} exists`);
     vm.runInContext(match[0],context);
@@ -245,5 +249,274 @@ test('large formations keep separate columns inside the rails with one coherent 
       assert.equal(c.run.player.x,c.run.player.targetX,'visible body centre and collision centre agree');
       assert.equal(c.veteranSlotSet(slots,35).size,15);
     }
+  }
+});
+
+test('blocked physical pool preserves every due volley with bounded packet work and eventual drain',()=>{
+  const slots=core.squadRepresentation(120,120,4).map(slot=>({...slot,y:.85}));
+  const c=runtime(['veteranSlotSet','advancePlayerFire','fireBurst','drainPlayerVolley','clearPlayerVolley'],{squadLogicalSlots:()=>slots});
+  Object.assign(c.run.player,{troops:120,veterans:120,formationDensity:4,projectiles:6,fireRate:40,_shot:0});
+  c.run.frenzyTimer=100;
+  c.run.bullets=Array.from({length:1000},()=>({x:0,y:.5,vx:0,vy:0,age:0,dead:false}));
+  let peak=1000;
+  for(let step=0;step<1500;step++){
+    c.simulationTime+=1/60;c.run.logicalWorkRemaining=packets.MAX_LOGICAL_ROUND_WORK;
+    if(step===900)c.run.player._shot=1e6;
+    c.advancePlayerFire(1/60);
+    for(const bullet of c.run.bullets)shots.moveProjectile(bullet,1/60);
+    c.run.bullets=c.run.bullets.filter(shots.playerProjectileAlive);
+    c.drainPlayerVolley();peak=Math.max(peak,c.run.bullets.length);
+    assert.equal(c.run.logicalVolleysDue,(c.run.logicalVolleysCompleted||0)+(c.run.pendingVolley?.multiplicity||0)+(c.run.fireDebt||0));
+  }
+  assert.ok(peak<=1000);assert.ok(c.run.peakFireDebt<512,'the five-second blocked fixture retains the prior debt bound');
+  assert.ok(c.run.maxPacketMultiplicity<=packets.MAX_PACKET_VOLLEYS);
+  assert.ok(c.run.logicalWorkPeak<=packets.MAX_LOGICAL_ROUND_WORK);
+  assert.ok(c.run.maxVolleyDeliveryLag<shots.PLAYER_SHOT_LIFETIME*2+2);
+  assert.equal(c.run.fireDebt,0);assert.equal(c.run.pendingVolley,null);
+  assert.equal(c.run.logicalVolleysCompleted,c.run.logicalVolleysDue);
+  assert.equal(c.run.logicalRoundsEmitted,c.run.logicalVolleysDue*960);
+  assert.ok(c.run.completedVolleys<c.run.logicalVolleysCompleted);
+  assert.equal(c.run.bullets.length,0);
+});
+
+test('logical packets retain first-hit taming and every fifth Marshal return',()=>{
+  const c=runtime(['collidePlayerBullets'],{rng:()=>0});
+  const enemy={id:1,type:'grunt',lane:1,x:0,y:.5,scale:1,hp:6,shield:0};
+  c.run.enemies=[enemy];geometry.indexEnemy(c.enemyBuckets,32,enemy);
+  const bullet=packets.initializePacket({previousX:0,previousY:.7,x:0,y:.3,hitsLeft:1,bouncesLeft:0,lastHitId:-1,taming:1,frost:0,shock:0},2,1,4,0,()=>.9);
+  c.run.bullets=[bullet];c.collidePlayerBullets();
+  assert.equal(enemy.charmed,true);assert.equal(enemy.hp,2);assert.equal(enemy.charmedUntil,core.TAME_DURATION_SECONDS);
+  const d=runtime(['collidePlayerBullets','spawnEnemyProjectile'],{projectedBossHitTime:()=>.5});
+  d.run.boss={type:'boss',archetype:'marshal',hp:1000,maxHp:1000,dmgGate:1,reflectCount:3,x:0,y:.75};
+  d.run.bullets=[{previousX:0,previousY:.8,x:0,y:.4,power:12,logicalMultiplicity:12,hitsLeft:1,bouncesLeft:0,lastHitId:-1}];
+  d.collidePlayerBullets();
+  assert.equal(d.run.boss.reflectCount,15);assert.equal(d.run.enemyBullets.length,3);
+  assert.equal(d.run.logicalReturnsDue,3);assert.equal(d.run.logicalReturnsEmitted,3);
+  assert.ok(d.run.enemyBullets.every(shot=>Math.abs(shot.originY-.6)<1e-12));
+});
+
+test('logical contacts match separate rounds across deaths, conversion, Shock retarget and reflection',()=>{
+  function play(grouped,kind){
+    const c=runtime(['collidePlayerBullets','spawnEnemyProjectile'],{rng:()=>0});
+    const front={id:1,type:kind==='reflector'?'reflector':'grunt',lane:1,x:0,y:.55,scale:1,
+      hp:kind==='shock'?100:kind==='taming'?6:kind==='reflector'?30:10,shield:0};
+    const back={id:2,type:'grunt',lane:1,x:kind==='shock'?.1:0,y:kind==='shock'?.55:.4,scale:1,hp:['kill','reflector'].includes(kind)?10:6,shield:0};
+    c.run.enemies=[front,back];if(kind==='shock')c.run.enemies.push({...back,id:3,x:.2});
+    for(const enemy of c.run.enemies)geometry.indexEnemy(c.enemyBuckets,32,enemy);
+    const make=count=>packets.initializePacket({previousX:0,previousY:.7,x:0,y:.3,hitsLeft:kind==='reflector'?2:1,bouncesLeft:0,lastHitId:-1,
+      shock:kind==='shock'?1:0,taming:kind==='taming'?1:0,frost:0},count,1,kind==='taming'?4:10,0,()=>.9);
+    c.run.bullets=grouped?[make(2)]:[make(1),make(1)];c.collidePlayerBullets();
+    return {enemies:c.run.enemies.map(e=>({id:e.id,hp:e.hp,shield:e.shield,dead:!!e.dead,charmed:!!e.charmed})),
+      active:packets.activeLogicalRoundCount(c.run.bullets,c.run.pendingTrajectories||[]),returns:c.run.enemyBullets.length};
+  }
+  for(const kind of ['kill','taming','shock','reflector'])assert.deepEqual(play(true,kind),play(false,kind),kind);
+});
+
+test('boss killing logical hit stops income, audit and Marshal return counting immediately',()=>{
+  for(const initialCount of [0,3,4]){
+    function play(grouped){
+      let points=0,finished=0;
+      const c=runtime(['collidePlayerBullets','spawnEnemyProjectile'],{projectedBossHitTime:()=>.5,awardPoints:p=>points+=p,finishBoss:()=>finished++});
+      c.run.boss={type:'boss',archetype:'marshal',hp:10,maxHp:10,dmgGate:1,x:0,y:.75,reflectCount:initialCount,audit:{hits:0,damageApplied:0}};
+      const make=count=>packets.initializePacket({previousX:0,previousY:.7,x:0,y:.3,hitsLeft:1,bouncesLeft:0,lastHitId:-1},count,1,10,0,()=>.9);
+      c.run.bullets=grouped?[make(2)]:[make(1),make(1)];c.collidePlayerBullets();
+      return {points,finished,hp:c.run.boss.hp,reflectCount:c.run.boss.reflectCount,returns:c.run.enemyBullets.length,
+        hits:c.run.logicalBossHits,audit:c.run.boss.audit};
+    }
+    assert.deepEqual(play(true),play(false));
+  }
+});
+
+test('mixed critical shields and per-body caps retain ordered runtime semantics',()=>{
+  function play(grouped){
+    const c=runtime(['collidePlayerBullets']);
+    c.run.enemies=[{id:1,type:'bulwark',lane:1,x:0,y:.55,scale:1,hp:30,shield:3,hitCap:6},
+      {id:2,type:'grunt',lane:1,x:0,y:.4,scale:1,hp:50,shield:2}];
+    for(const e of c.run.enemies)geometry.indexEnemy(c.enemyBuckets,32,e);
+    const flags=[0,1,0,1];let roll=0;
+    const make=count=>packets.initializePacket({previousX:0,previousY:.7,x:0,y:.3,hitsLeft:2,bouncesLeft:0,lastHitId:-1},count,2,4,.5,()=>flags[roll++]?0:.9);
+    c.run.bullets=grouped?[make(4)]:flags.map(()=>make(1));c.collidePlayerBullets();
+    return c.run.enemies.map(e=>({hp:e.hp,shield:e.shield,dead:!!e.dead}));
+  }
+  assert.deepEqual(play(true),play(false));
+});
+
+test('ricochet survivors keep divergent routes, hit histories and critical storage',()=>{
+  function play(grouped){
+    const c=runtime(['collidePlayerBullets','drainProjectileTrajectories'],{rng:()=>.9});
+    c.run.enemies=[{id:1,type:'grunt',lane:1,x:0,y:.55,scale:1,hp:15,shield:0},
+      {id:2,type:'grunt',lane:1,x:0,y:.4,scale:1,hp:10,shield:0},
+      {id:3,type:'grunt',lane:1,x:.12,y:.45,scale:1,hp:100,shield:0}];
+    for(const e of c.run.enemies)geometry.indexEnemy(c.enemyBuckets,32,e);
+    const make=count=>packets.initializePacket({previousX:0,previousY:.7,x:0,y:.3,vx:0,vy:-1,age:.4,hitsLeft:1,bouncesLeft:2,lastHitId:-1},count,1,10,0,()=>.9);
+    c.run.bullets=grouped?[make(3)]:[make(1),make(1),make(1)];c.collidePlayerBullets();
+    const queued=c.run.pendingTrajectories?.length||0;
+    c.run.bullets=c.run.bullets.filter(b=>!b.dead);c.drainProjectileTrajectories();
+    const routes=c.run.bullets.flatMap(b=>Array.from({length:b.logicalMultiplicity||1},()=>({x:b.x,y:b.y,vx:b.vx,vy:b.vy,
+      power:b.basePower,hitsLeft:b.hitsLeft,bouncesLeft:b.bouncesLeft,history:Array.from(b.hitIds||[])})));
+    return {queued,routes,enemies:c.run.enemies.map(e=>({hp:e.hp,dead:!!e.dead}))};
+  }
+  const a=play(false),b=play(true);
+  assert.equal(b.queued,1,'a later logical round has a separate surviving redirect');
+  assert.deepEqual(b.routes,a.routes);assert.deepEqual(b.enemies,a.enemies);
+  const source=packets.initializePacket({x:0,y:.4,hitsLeft:1,bouncesLeft:1},2,1,3,.5,()=>.9);
+  const first=packets.packLogicalSurvivors({},source,[0,1]),second=packets.packLogicalSurvivors({},source,[1,0]);
+  assert.notEqual(first._criticalRolls,second._criticalRolls);second._criticalRolls[0]=0;
+  assert.deepEqual(Array.from(first._criticalRolls),[0,1]);
+});
+
+test('bounded collision work holds a real position and subsequently delivers every logical hit',()=>{
+  const c=runtime(['collidePlayerBullets'],{projectedBossHitTime:()=>.5});
+  c.run.boss={type:'boss',archetype:'juggernaut',hp:1e9,maxHp:1e9,dmgGate:1,x:0,y:.75};
+  c.run.bullets=Array.from({length:1000},()=>packets.initializePacket({previousX:0,previousY:.7,x:0,y:.3,vx:0,vy:-1,age:.4,previousAge:0,hitsLeft:1,bouncesLeft:0,lastHitId:-1},packets.MAX_PACKET_VOLLEYS,1,1,0,()=>.9));
+  for(let i=0;i<Math.ceil(128000/packets.MAX_LOGICAL_COLLISION_WORK);i++){
+    c.collidePlayerBullets();
+    assert.ok(c.run.logicalCollisionWorkPeak<=packets.MAX_LOGICAL_COLLISION_WORK);
+    for(const b of c.run.bullets)if(!b.dead)assert.equal(b.y,.7,'an unprocessed sweep cannot advance behind its target');
+  }
+  assert.equal(c.run.logicalBossHits,128000);assert.ok(c.run.bullets.every(b=>b.dead));
+  assert.equal(c.run.boss.hp,1e9-128000);
+});
+
+test('queued firing snapshots Ordnance form and clears divergent work at transitions',()=>{
+  const slots=[{index:0,bodies:1,veteran:false,y:.85}];
+  const c=runtime(['veteranSlotSet','advancePlayerFire','fireBurst','drainPlayerVolley','clearPlayerVolley'],{squadLogicalSlots:()=>slots});
+  Object.assign(c.run.player,{troops:1,projectiles:1,fireRate:5.2,_shot:0});
+  c.run.bullets=Array.from({length:1000},()=>({x:0,y:.5,dead:false}));
+  c.advancePlayerFire(.25);c.advancePlayerFire(.25);assert.ok(c.run.pendingVolley);assert.ok(c.run.fireDebt);
+  c.run.upgradeTiers.heavyOrdnance=1;c.run.player.power+=2;
+  c.run.bullets=[];c.drainPlayerVolley();
+  assert.equal(c.run.bullets[0].kind,'rifle');assert.equal(c.run.bullets[0].radius,shots.RIFLE_RADIUS);assert.equal(c.run.bullets[0].basePower,1);
+  c.advancePlayerFire(.01);assert.ok(c.run.bullets.every(b=>b.kind==='rifle'));
+  c.advancePlayerFire(.2);assert.ok(c.run.bullets.some(b=>b.kind==='ordnance'&&b.radius===shots.ORDNANCE_RADIUS&&b.basePower===3));
+  c.run.pendingTrajectories=[{logicalMultiplicity:4}];c.clearPlayerVolley();
+  assert.equal(c.run.pendingTrajectories.length,0);assert.equal(c.run.cancelledTrajectoryRounds,4);
+});
+
+test('divergent trajectories defer intact at a full physical pool and take priority over new fire',()=>{
+  const slots=[{index:0,bodies:1,veteran:false,y:.85}];
+  const c=runtime(['veteranSlotSet','advancePlayerFire','fireBurst','drainPlayerVolley','drainProjectileTrajectories'],{squadLogicalSlots:()=>slots});
+  Object.assign(c.run.player,{troops:1,_shot:0});
+  c.run.bullets=Array.from({length:1000},()=>({dead:false}));
+  const route=packets.initializePacket({x:.2,y:.5,vx:.3,vy:.4,age:.2,hitsLeft:1,bouncesLeft:1,hitIds:[1],lastHitId:1},3,1,4,.5,()=>.1);
+  route.queuedAt=0;c.run.pendingTrajectories=[route];
+  c.simulationTime=.2;c.advancePlayerFire(.2);
+  assert.equal(c.run.pendingVolley,undefined);assert.equal(c.run.fireDebt,2);assert.equal(c.drainProjectileTrajectories(),0);
+  c.run.bullets.pop();assert.equal(c.drainProjectileTrajectories(),1);
+  const emitted=c.run.bullets.at(-1);
+  assert.equal(c.run.bullets.length,1000);assert.equal(c.run.pendingTrajectories.length,0);
+  assert.equal(emitted.logicalMultiplicity,3);assert.deepEqual(Array.from(emitted.hitIds),[1]);
+  assert.equal(emitted.x,.2);assert.equal(emitted.y,.5);assert.equal(emitted.previousX,.2);assert.equal(emitted.previousY,.5);
+  assert.equal(emitted.vx,.3);assert.equal(emitted.vy,.4);assert.equal(emitted.age,.2);assert.equal(emitted.deliveryDelay,.2);
+  assert.equal(c.run.maxTrajectoryDeliveryLag,.2);assert.notEqual(emitted._criticalRolls,route._criticalRolls);
+});
+
+test('queued represented bodies survive reinforcements, training and formation changes without changing old damage',()=>{
+  for(const deferredStart of [false,true])for(const change of [
+    {before:{troops:71,veterans:69,formationDensity:4},after:{troops:79},bodyRounds:140,power:146.9},
+    {before:{troops:20,veterans:0,formationDensity:0},after:{troops:19,veterans:1},bodyRounds:20,power:20},
+    {before:{troops:6,veterans:4,formationDensity:0},after:{troops:5,veterans:5},bodyRounds:10,power:10.4},
+    {before:{troops:120,veterans:40,formationDensity:4},after:{formationDensity:0},bodyRounds:160,power:164},
+    {before:{troops:20,veterans:10,formationDensity:0},after:{troops:12},bodyRounds:22,power:23},
+  ]){
+    let c;const muzzles=[];
+    c=runtime(['veteranSlotSet','fireBurst','drainPlayerVolley'],{
+      squadLogicalSlots:()=>core.squadRepresentation(c.run.player.troops,c.run.player.veterans,c.run.player.formationDensity).map(s=>({...s,y:.85})),
+      squadMuzzle:(slot,veteran,barrel)=>{muzzles.push({slot:slot.index,veteran,barrel});return{x:0,y:.8};},
+    });
+    Object.assign(c.run.player,change.before,{power:1,projectiles:1});
+    const snapshot={...c.run.player};
+    c.run.bullets=Array.from({length:1000},()=>({dead:false}));
+    if(!deferredStart)c.fireBurst();
+    Object.assign(c.run.player,change.after);c.run.bullets=[];
+    if(deferredStart)c.fireBurst(1,{player:snapshot});else c.drainPlayerVolley();
+    assert.equal(c.run.pendingVolley,null);
+    assert.ok(Math.abs(c.run.logicalBodyRoundsEmitted-change.bodyRounds)<1e-9);
+    assert.ok(Math.abs(c.run.bullets.reduce((sum,b)=>sum+b.power,0)-change.power)<1e-9);
+    const current=core.squadRepresentation(c.run.player.troops,c.run.player.veterans,c.run.player.formationDensity);
+    for(const muzzle of muzzles){assert.equal(muzzle.veteran,current[muzzle.slot].veteran);if(muzzle.veteran)assert.ok(Math.abs(muzzle.barrel)===1);}
+  }
+});
+
+test('actual training, damage and boat hooks preserve owed work without resurrecting lost bodies',()=>{
+  for(const prefixSlots of [0,3]){
+    let c;const noop=()=>{};
+    c=runtime(['veteranSlotSet','fireBurst','drainPlayerVolley','chooseBossReward','damageSquad','deliverBoatReinforcements'],{
+      squadLogicalSlots:()=>core.squadRepresentation(c.run.player.troops,c.run.player.veterans,c.run.player.formationDensity).map(s=>({...s,y:.85})),
+      updateHud:noop,showBossRewards:noop,addFloater:noop,addTrauma:noop,triggerHitStop:noop,
+      audio:{shot:noop,purchase:noop,damage:noop,gateGood:noop},
+    });
+    Object.assign(c.run,core.createCleanRun(),{points:1e6,bullets:[],enemies:[],muzzleFlashes:[]});
+    Object.assign(c.run.player,{troops:20,veterans:0,power:1,projectiles:1,plates:0,protectedFor:0});
+    c.run.bullets=Array.from({length:1000-prefixSlots},()=>({placeholder:true,dead:false}));c.fireBurst();
+    const prefix=c.run.bullets.filter(b=>!b.placeholder).map(b=>({...b}));
+    c.state=core.GAME_STATE.PAUSED_SHOP;assert.equal(c.chooseBossReward('veteranTraining'),true);
+    assert.equal(c.run.player.troops,19);assert.equal(c.run.player.veterans,1);
+    assert.equal(c.run.pendingVolley.bodyState.ordinary,18);assert.equal(c.run.pendingVolley.bodyState.convertedOrdinary,2);
+    c.state=core.GAME_STATE.PLAYING;c.damageSquad(10,0);
+    assert.equal(c.run.player.troops,9);assert.equal(c.run.pendingVolley.bodyState.ordinary,8);
+    c.deliverBoatReinforcements({troops:10,side:1});assert.equal(c.run.player.troops,19);
+    assert.equal(c.run.pendingVolley.bodyState.ordinary+c.run.pendingVolley.bodyState.convertedOrdinary,10,'reinforcements cannot restore old retired shots');
+    c.run.bullets=c.run.bullets.filter(b=>!b.placeholder);c.drainPlayerVolley();
+    assert.ok(Math.abs(c.run.logicalBodyRoundsEmitted-(prefixSlots+(20-prefixSlots)*.5))<1e-9);
+    prefix.forEach((b,i)=>assert.equal(c.run.bullets[i].power,b.power));
+  }
+});
+
+test('a rebuilt roster creates fresh debt rather than merging with a damaged older cohort',()=>{
+  let c;const noop=()=>{};
+  c=runtime(['veteranSlotSet','advancePlayerFire','fireBurst','drainPlayerVolley','damageSquad','deliverBoatReinforcements'],{
+    squadLogicalSlots:()=>core.squadRepresentation(c.run.player.troops,c.run.player.veterans,c.run.player.formationDensity).map(s=>({...s,y:.85})),
+    updateHud:noop,addFloater:noop,addTrauma:noop,triggerHitStop:noop,audio:{shot:noop,damage:noop,gateGood:noop},
+  });
+  Object.assign(c.run.player,{troops:20,veterans:0,_shot:0,plates:0,protectedFor:0});
+  c.run.bullets=Array.from({length:1000},()=>({dead:false}));c.advancePlayerFire(.2);c.advancePlayerFire(.2);
+  assert.equal(c.run.fireDebtGroups.length,1);
+  c.damageSquad(10,0);c.deliverBoatReinforcements({troops:10,side:1});c.advancePlayerFire(.2);
+  assert.equal(c.run.player.troops,20);assert.equal(c.run.fireDebtGroups.length,2);
+  assert.equal(c.run.fireDebtGroups[0].bodyState.ordinary,10);
+  assert.equal(c.run.fireDebtGroups[1].bodyState.ordinary,20);
+  assert.notEqual(c.run.fireDebtGroups[0].signature,c.run.fireDebtGroups[1].signature);
+});
+
+test('later veteran casualties retire both old veteran shares and ordinary work carried by converted pairs',()=>{
+  for(const prefixSlots of [0,2]){
+    let c;const noop=()=>{};
+    c=runtime(['veteranSlotSet','fireBurst','drainPlayerVolley','chooseBossReward','damageSquad'],{
+      squadLogicalSlots:()=>core.squadRepresentation(c.run.player.troops,c.run.player.veterans,c.run.player.formationDensity).map(s=>({...s,y:.85})),
+      updateHud:noop,showBossRewards:noop,addFloater:noop,addTrauma:noop,triggerHitStop:noop,audio:{shot:noop,purchase:noop,damage:noop},
+    });
+    Object.assign(c.run,core.createCleanRun(),{points:1e6,bullets:[],enemies:[],muzzleFlashes:[]});
+    Object.assign(c.run.player,{troops:6,veterans:4,power:1,projectiles:1,plates:0,protectedFor:0});
+    c.run.bullets=Array.from({length:1000-prefixSlots},()=>({placeholder:true,dead:false}));c.fireBurst();
+    c.state=core.GAME_STATE.PAUSED_SHOP;assert.equal(c.chooseBossReward('veteranTraining'),true);
+    c.state=core.GAME_STATE.PLAYING;c.damageSquad(1,0);
+    assert.equal(c.run.pendingVolley.bodyState.veterans,3.2);assert.equal(c.run.pendingVolley.bodyState.convertedOrdinary,1.6);
+    c.run.bullets=c.run.bullets.filter(b=>!b.placeholder);c.drainPlayerVolley();
+    const expectedRounds=prefixSlots+(10-prefixSlots)*.8;
+    const expectedPower=prefixSlots*1.05+(10.4-prefixSlots*1.05)*.8;
+    assert.ok(Math.abs(c.run.logicalBodyRoundsEmitted-expectedRounds)<1e-9);
+    assert.ok(Math.abs(c.run.bullets.reduce((sum,b)=>sum+b.power,0)-expectedPower)<1e-9);
+  }
+});
+
+test('sideward ricochets aim at the cached visible body instead of missing beneath animated feet',()=>{
+  for(const [W,H] of [[390,844],[1365,768]])for(const offset of [-.005,0,.005])for(const bob of [0,1,2,3,4,5,6])for(const x of [-.3,-.25,-.2,.2,.25,.3]){
+    const sceneProjection=projection.createProjection(W,H);
+    const primaryAim=hitGeometry.prepareEnemyHitGeometry(sceneProjection,{type:'grunt',x:0,y:.6},Math.min(122,H*.17,W*.28),0).aim;
+    const originY=primaryAim.y+.01,targetY=originY+offset;
+    const c=runtime(['rebuildBuckets','collidePlayerBullets'],{W,H,sceneProjection,prepareProjectileSweep:hitGeometry.prepareProjectileSweep});
+    const primary={id:1,type:'grunt',x:0,previousX:0,y:.6,previousY:.6,scale:1,hp:100,shield:0},target={...primary,id:2,x,previousX:x,y:targetY,previousY:targetY,bob};
+    c.run.enemies=[primary,target];c.rebuildBuckets();
+    const bullet={previousX:0,previousY:originY,x:0,y:originY-.02,vx:0,vy:-1,power:10,sourceCount:1,radius:.004,hitsLeft:1,bouncesLeft:1,lastHitId:-1,critical:false,age:.02};
+    c.run.bullets=[bullet];c.collidePlayerBullets();
+    assert.equal(primary.hp,90);assert.equal(bullet.bouncesLeft,0);
+    const velocity={vx:bullet.vx,vy:bullet.vy};assert.ok(Math.abs(Math.hypot(velocity.vx,velocity.vy)-1)<1e-12);
+    for(let step=0;step<60&&!bullet.dead;step++){
+      shots.moveProjectile(bullet,1/60);c.simulationTime+=1/60;c.run.waveTime+=1/60;c.rebuildBuckets();c.collidePlayerBullets();
+      assert.equal(bullet.vx,velocity.vx);assert.equal(bullet.vy,velocity.vy,'no in-flight steering');
+    }
+    assert.equal(target.hp,94,`${W}px x${x}, offset${offset}, bob${bob}`);
+    assert.equal(bullet.dead,true);
   }
 });

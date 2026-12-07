@@ -1,5 +1,6 @@
 import {
   ACTIVE_STATES,
+  addSafeCounter,
   DIFFICULTIES,
   GAME_STATE,
   LANE_CENTERS,
@@ -40,6 +41,7 @@ import {
   claimKillReward,
   createCleanRun,
   format,
+  formatCompact,
   gateText,
   getWaveConfig,
   laneBounds,
@@ -78,10 +80,12 @@ import {
 import { drawBlueSoldier, drawBossCombatant } from './production-render.mjs';
 import { drawEnemyCombatant } from './enemy-render.mjs';
 import { loadProfile, saveProfile, offlineAccrual, recordRunEnd, startingBonuses, purchaseMeta, metaCost, metaTier, META_TRACKS } from './meta.mjs';
+import { EMPTY_RECORDS, normalizeRecords } from './records.mjs';
 import * as audio from './audio.mjs';
 import { createEnemyBuckets, clearEnemyBuckets, indexEnemy, findAimTarget, collectProjectileHits } from './combat-geometry.mjs';
 import { prepareEnemyHitGeometry, prepareProjectileSweep } from './enemy-hit-geometry.mjs';
-import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize, groupedHitDamage } from './projectiles.mjs';
+import { MAX_PACKET_VOLLEYS, MAX_LOGICAL_ROUND_WORK, MAX_LOGICAL_COLLISION_WORK, MAX_ACTIVE_LOGICAL_ROUNDS, advanceFireClock, initializePacket, packetHitDamage, rollPacketShocks, packetArcDamage, rerollRicochetPacket, unpackLogicalRound, survivorRouteKey, packLogicalSurvivors, activeLogicalRoundCount, createVolleyBodyState, updateVolleyBodyState } from './fire-packets.mjs';
+import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize } from './projectiles.mjs';
 import { createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet } from './boats.mjs';
 import { projectileRenderGeometry } from './projectile-render.mjs';
 import { prepareActorMasks, actorMask, tintActor, orderActors, prepareEnemyIdentities, enemyIdentity, freezeActorSurfaces } from './actor-render.mjs';
@@ -162,6 +166,7 @@ const keys = Object.create(null);
 // squads grow - a power spike, not a routine state.
 const FRENZY_CHARGE_TARGET = 44;
 const SIM_STEP = 1 / 60;
+const MAX_CATCHUP_STEPS = 6;
 const MAX_PLAYER_BULLETS = 1000;
 const MAX_ENEMY_BULLETS = 150;
 const Y_BUCKETS = 16;
@@ -213,6 +218,7 @@ let activeWardens = [];
 let collisionPadding = 0;
 const collisionHits = [];
 const collisionSweep = {};
+const collisionDamage = {};
 let W = innerWidth;
 let H = innerHeight;
 let sceneProjection = createProjection(W, H);
@@ -237,9 +243,9 @@ let run = createCleanRun(0, selectedDifficulty);
 let config = getWaveConfig(1, selectedDifficulty);
 let profile = loadProfile();
 const returningCache = offlineAccrual(profile);
-if (returningCache.salvage > 0) profile = { ...profile, salvage: profile.salvage + returningCache.salvage };
-profile = { ...profile, lastSeen: Date.now() };
-saveProfile(profile);
+const salvageAfterCache = addSafeCounter(profile.salvage, returningCache.salvage);
+returningCache.salvage = salvageAfterCache - profile.salvage;
+profile = saveProfile({ ...profile, salvage: salvageAfterCache, lastSeen: Date.now() });
 let rng = mulberry32(1);
 let renderAlpha = 1;
 let accumulator = 0;
@@ -255,27 +261,19 @@ let hitStopEase = 0;
 const HIT_STOP_SCALE = .15;
 const HIT_STOP_EASE_SECONDS = .12;
 const RECORDS_KEY = 'blastline-records-v1';
-const EMPTY_RECORDS = Object.freeze({ bestScore: 0, bestWave: 1, bestCombo: 0, runs: 0 });
 let records = loadRecords();
 let runCommitted = false;
 
 function loadRecords() {
   try {
-    const value = JSON.parse(localStorage.getItem(RECORDS_KEY) || 'null');
-    if (!value || typeof value !== 'object') return { ...EMPTY_RECORDS };
-    return {
-      bestScore: Math.max(0, Math.round(Number(value.bestScore) || 0)),
-      bestWave: Math.max(1, Math.round(Number(value.bestWave) || 1)),
-      bestCombo: Math.max(0, Math.round(Number(value.bestCombo) || 0)),
-      runs: Math.max(0, Math.round(Number(value.runs) || 0)),
-    };
+    return normalizeRecords(JSON.parse(localStorage.getItem(RECORDS_KEY) || 'null'));
   } catch { return { ...EMPTY_RECORDS }; }
 }
 
 function renderRecords() {
-  setText(dom.homeBestScore, formatCompact(records.bestScore));
-  setText(dom.homeBestWave, format(records.bestWave));
-  setText(dom.homeBestCombo, `×${format(records.bestCombo)}`);
+  setCounterText(dom.homeBestScore, records.bestScore);
+  setCounterText(dom.homeBestWave, records.bestWave);
+  setCounterText(dom.homeBestCombo, records.bestCombo, '×');
 }
 
 function commitRunRecords() {
@@ -286,10 +284,10 @@ function commitRunRecords() {
     wave: run.wave > records.bestWave,
     combo: run.bestCombo > records.bestCombo,
   };
-  records.bestScore = Math.max(records.bestScore, Math.round(run.score));
-  records.bestWave = Math.max(records.bestWave, Math.round(run.wave));
-  records.bestCombo = Math.max(records.bestCombo, Math.round(run.bestCombo));
-  records.runs += 1;
+  records.bestScore = Math.max(records.bestScore, addSafeCounter(run.score));
+  records.bestWave = Math.max(records.bestWave, addSafeCounter(run.wave));
+  records.bestCombo = Math.max(records.bestCombo, addSafeCounter(run.bestCombo));
+  records.runs = addSafeCounter(records.runs, 1);
   try { localStorage.setItem(RECORDS_KEY, JSON.stringify(records)); } catch {}
   renderRecords();
   return result;
@@ -301,6 +299,28 @@ function triggerHitStop(holdSeconds = .08) {
   if (REDUCED_MOTION) return;
   hitStopHold = Math.max(hitStopHold, holdSeconds);
   hitStopEase = Math.max(hitStopEase, HIT_STOP_EASE_SECONDS);
+}
+
+function consumeHitStopTime(elapsedSeconds) {
+  let remaining = elapsedSeconds;
+  let gameSeconds = 0;
+  if (hitStopHold > 0) {
+    const held = Math.min(remaining, hitStopHold);
+    gameSeconds += held * HIT_STOP_SCALE;
+    hitStopHold = Math.max(0, hitStopHold - held);
+    remaining -= held;
+  }
+  if (remaining > 0 && hitStopEase > 0) {
+    const eased = Math.min(remaining, hitStopEase);
+    const startScale = lerp(HIT_STOP_SCALE, 1, 1 - hitStopEase / HIT_STOP_EASE_SECONDS);
+    const endScale = lerp(HIT_STOP_SCALE, 1, 1 - (hitStopEase - eased) / HIT_STOP_EASE_SECONDS);
+    // Integrate the linear recovery exactly, including a hold/ease boundary
+    // inside this callback. Sampling one scale prolonged slow frames' stops.
+    gameSeconds += eased * (startScale + endScale) / 2;
+    hitStopEase = Math.max(0, hitStopEase - eased);
+    remaining -= eased;
+  }
+  return gameSeconds + remaining;
 }
 let pointerActive = false;
 let pointerDownAt = 0;
@@ -372,6 +392,14 @@ function setText(element, value) {
   if (textCache.get(element) === text) return;
   textCache.set(element, text);
   element.textContent = text;
+}
+
+function setCounterText(element, value, prefix = '', suffix = '') {
+  setText(element, `${prefix}${formatCompact(value)}${suffix}`);
+  if (!element) return;
+  const exact = `${prefix}${format(value)}${suffix}`;
+  if (element.title !== exact) element.title = exact;
+  if (element.getAttribute('aria-label') !== exact) element.setAttribute('aria-label', exact);
 }
 
 function setWidth(element, value) {
@@ -596,8 +624,17 @@ function releaseAll(array, pool) {
   array.length = 0;
 }
 
-function clearTransient({ keepBoss = false } = {}) {
+function clearPlayerVolley() {
+  run.cancelledLogicalVolleys = (run.cancelledLogicalVolleys || 0) + (run.fireDebt || 0) + (run.pendingVolley?.multiplicity || 0);
   run.pendingVolley = null;
+  run.fireDebt = 0;
+  if (run.fireDebtGroups) run.fireDebtGroups.length = 0;
+  run.cancelledTrajectoryRounds=(run.cancelledTrajectoryRounds||0)+activeLogicalRoundCount([],run.pendingTrajectories||[]);
+  if(run.pendingTrajectories)run.pendingTrajectories.length=0;
+}
+
+function clearTransient({ keepBoss = false } = {}) {
+  clearPlayerVolley();
   releaseAll(run.bullets, pools.bullets);
   releaseAll(run.enemyBullets, pools.enemyBullets);
   releaseAll(run.enemies, pools.enemies);
@@ -618,7 +655,8 @@ function renderMetaPanel() {
   dom.metaPanel.replaceChildren();
   const head = document.createElement('div');
   head.className = 'meta-head';
-  head.innerHTML = `<span>FIELD UPGRADES</span><span>SALVAGE <b>${format(profile.salvage)}</b></span>`;
+  head.innerHTML = '<span>FIELD UPGRADES</span><span>SALVAGE <b></b></span>';
+  setCounterText(head.querySelector('b'), profile.salvage);
   dom.metaPanel.append(head);
   for (const track of META_TRACKS) {
     const tier = metaTier(profile, track.id);
@@ -756,17 +794,10 @@ function focusPanelForState(next) {
 }
 
 function awardPoints(amount) {
-  const value = Math.max(0, Math.round(amount));
-  run.points += value;
-  run.score += value;
-}
-
-function formatCompact(value) {
-  const n = Math.max(0, Math.round(value));
-  if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(1)}B`;
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 10_000) return `${(n / 1_000).toFixed(1)}K`;
-  return format(n);
+  const before = addSafeCounter(run.points);
+  run.points = addSafeCounter(before, amount);
+  run.score = addSafeCounter(run.score, amount);
+  return run.points - before;
 }
 
 function updateHud(force = false) {
@@ -776,7 +807,7 @@ function updateHud(force = false) {
   const visibleSquad = visibleSquadCount(Math.max(1, run.player.troops), run.player.formationDensity);
   if (!sceneQualityActive && activeEnemies >= 155 && visibleSquad >= 55) { sceneQualityActive = true; applyRenderQuality(); }
   else if (sceneQualityActive && (activeEnemies < 115 || visibleSquad < 44)) { sceneQualityActive = false; applyRenderQuality(); }
-  setText(dom.waveLabel, `WAVE ${format(run.wave)}`);
+  setCounterText(dom.waveLabel, run.wave, 'WAVE ');
   setText(dom.difficultyLabel, DIFFICULTIES[run.difficulty].label.toUpperCase());
   setText(dom.phaseLabel, state === GAME_STATE.BOSS ? 'BOSS' : state === GAME_STATE.RECOVERY ? 'RECOVERY' : 'HORDE');
   const progress = state === GAME_STATE.BOSS ? 1 : clamp(run.waveTime / config.duration, 0, 1);
@@ -785,10 +816,8 @@ function updateHud(force = false) {
   setText(dom.powerLabel, formatCompact(run.player.power));
   setText(dom.rateLabel, run.player.fireRate.toFixed(1));
   setText(dom.armorLabel, `${run.player.plates ?? 0}/${run.player.platesMax ?? 0}`);
-  setText(dom.scoreLabel, formatCompact(run.score));
-  setText(dom.pointsLabel, formatCompact(run.points));
-  dom.scoreLabel.title = format(run.score);
-  dom.pointsLabel.title = format(run.points);
+  setCounterText(dom.scoreLabel, run.score);
+  setCounterText(dom.pointsLabel, run.points);
   setText(dom.livesLabel, format(run.lives));
   setText(dom.frenzyTimeLabel, run.frenzyTimer.toFixed(1));
   setText(dom.comboLabel, `×${Math.min(5, 1 + Math.floor(run.combo / 5))}`);
@@ -1028,7 +1057,7 @@ function enemyMuzzle(enemy, y = enemy.y, x = enemy.x) {
 }
 
 function fireCharmedShot(enemy) {
-  if (run.bullets.length >= MAX_PLAYER_BULLETS) return false;
+  if (run.bullets.length >= MAX_PLAYER_BULLETS || run.pendingTrajectories?.length) return false;
   const origin = enemyMuzzle(enemy);
   let target = null, best = Infinity;
   for (const other of run.enemies) {
@@ -1042,7 +1071,7 @@ function fireCharmedShot(enemy) {
   run.bullets.push(pools.bullets.take({
     x:origin.x,y:origin.y,previousX:origin.x,previousY:origin.y,originX:origin.x,originY:origin.y,
     vx:velocity.vx,vy:velocity.vy,power:1+(run.player.taming||0),sourceCount:1,
-    critical:false,criticalChance:0,kind:'ally',radius:RIFLE_RADIUS,age:0,
+    critical:false,criticalChance:0,criticalCount:0,logicalMultiplicity:1,bodySources:1,basePower:1+(run.player.taming||0),kind:'ally',radius:RIFLE_RADIUS,age:0,previousAge:0,deliveryDelay:0,
     hitsLeft:1,bouncesLeft:0,lastHitId:-1,hitIds:null,shooter:-2,barrel:0,dead:false,shock:0,frost:0,taming:0,
   }));
   enemy.charmedShot=.8; enemy.shotFlash=.12;
@@ -1050,16 +1079,66 @@ function fireCharmedShot(enemy) {
   return true;
 }
 
-function fireBurst() {
+function syncQueuedRoster() {
+  const before=run.fireRosterObserved;
+  if(before&&before.troops===run.player.troops&&before.veterans===(run.player.veterans||0))return;
+  const current={troops:run.player.troops,veterans:run.player.veterans||0};
+  if(before){
+    run.fireRosterRevision=(run.fireRosterRevision||0)+1;
+    const states=new Set();
+    if(run.pendingVolley?.bodyState)states.add(run.pendingVolley.bodyState);
+    for(const group of run.fireDebtGroups||[])if(group.bodyState)states.add(group.bodyState);
+    for(const body of states)updateVolleyBodyState(body,before,current);
+  }
+  run.fireRosterObserved=current;
+}
+
+function advancePlayerFire(dt) {
+  syncQueuedRoster();
+  const frenzy = run.frenzyTimer > 0;
+  const cadence = 1 / (run.player.fireRate * (frenzy ? 1.42 : 1));
+  const clock = advanceFireClock(run.player._shot,dt,cadence);
+  run.player._shot = clock.remaining;
+  const groups = run.fireDebtGroups || (run.fireDebtGroups = []);
+  if (clock.due) {
+    const signature = [run.player.power,run.player.bulletSpeed,run.player.fireRate,run.player.projectiles,
+      run.player.pierce,run.player.criticalChance,run.player.shock||0,run.player.frost||0,run.player.taming||0,
+      run.player.ricochet||0,run.player.troops,run.player.veterans||0,run.player.formationDensity,frenzy,run.upgradeTiers?.heavyOrdnance||0,run.fireRosterRevision||0].join(',');
+    let group=groups.at(-1);
+    if (!group || group.signature !== signature) {
+      group={signature,multiplicity:0,firstDueAt:simulationTime+clock.firstOffset,lastDueAt:simulationTime+clock.lastOffset,
+        cadence,player:{...run.player},bodyState:createVolleyBodyState(run.player),frenzy,kind:(run.upgradeTiers?.heavyOrdnance||0)>0?'ordnance':'rifle'};
+      groups.push(group);
+    }
+    group.multiplicity+=clock.due; group.lastDueAt=simulationTime+clock.lastOffset;
+    run.fireDebt=(run.fireDebt||0)+clock.due;
+    run.logicalVolleysDue=(run.logicalVolleysDue||0)+clock.due;
+    run.peakFireDebt=Math.max(run.peakFireDebt||0,run.fireDebt);
+  }
+  if (run.pendingVolley || run.pendingTrajectories?.length || !groups.length) return;
+  const group=groups[0],count=Math.min(group.multiplicity,MAX_PACKET_VOLLEYS);
+  const before=run.logicalVolleysStarted||0;
+  fireBurst(count,{scheduled:true,player:group.player,bodyState:group.bodyState,frenzy:group.frenzy,kind:group.kind,firstDueAt:group.firstDueAt,lastDueAt:group.firstDueAt+(count-1)*group.cadence});
+  if ((run.logicalVolleysStarted||0)>before) {
+    group.multiplicity-=count;run.fireDebt-=count;
+    group.firstDueAt+=count*group.cadence;
+    if (!group.multiplicity)groups.shift();
+  }
+}
+
+function fireBurst(multiplicity = 1, options = {}) {
+  syncQueuedRoster();
   rebuildBuckets();
   // A saturated volley is deferred, never silently discarded or restarted.
   // Each soldier emits its complete fan and both veteran barrels together;
   // the cursor resumes at the next soldier as soon as space is available.
-  if (run.pendingVolley) return 0;
+  if (run.pendingVolley || run.pendingTrajectories?.length) return 0;
   const slots = squadLogicalSlots();
   if (!slots.length) return 0;
-  const frenzy = run.frenzyTimer > 0;
-  const spreadCount = run.player.projectiles;
+  multiplicity=Math.max(1,Math.min(MAX_PACKET_VOLLEYS,Math.floor(multiplicity)||1));
+  const player=options.player||run.player;
+  const frenzy = options.frenzy ?? run.frenzyTimer > 0;
+  const spreadCount = player.projectiles;
   const spread = spreadCount === 1 ? [0] : Array.from({ length: spreadCount }, (_, index) => lerp(-.062, .062, index / (spreadCount - 1)));
   const middle = Math.floor(spread.length / 2);
   const offsets = [spread[middle] ?? 0, ...spread.filter((_, index) => index !== middle)].map(offset => ({ offset, bonus: false }));
@@ -1067,36 +1146,65 @@ function fireBurst() {
     const edge = spreadCount === 1 ? 0 : .062;
     offsets.push({ offset: -(edge + .075), bonus: true }, { offset: edge + .075, bonus: true });
   }
-  const start = (run.volleyStart || 0) % slots.length;
-  const order = slots.slice(start).concat(slots.slice(0, start)).map(slot => slot.index);
-  run.volleyStart = (start + 1) % slots.length;
-  run.pendingVolley = { order, cursor: 0, offsets, frenzy, spreadCount, player: { ...run.player },
-    veterans: veteranSlotSet(slots, run.player.veterans), startedAt: simulationTime, emitted: 0 };
+  const sameRoster=player.troops===run.player.troops&&(player.veterans||0)===(run.player.veterans||0)&&player.formationDensity===run.player.formationDensity;
+  const roster=sameRoster&&slots.every(slot=>typeof slot.bodies==='number')?slots:
+    squadRepresentation(player.troops,player.veterans||0,player.formationDensity);
+  const start=(run.volleyStart||0)%roster.length;
+  const order=Array.from({length:roster.length},(_,index)=>(start+index)%roster.length);
+  run.volleyStart=(start+1)%roster.length;
+  const kind=options.kind||((run.upgradeTiers?.heavyOrdnance||0)>0?'ordnance':'rifle');
+  const bodyState=options.bodyState?{...options.bodyState}:updateVolleyBodyState(createVolleyBodyState(player),player,run.player);
+  run.pendingVolley = { order, roster, bodyState, kind, multiplicity,cursor: 0, offsets, frenzy, spreadCount, player: player===run.player?{...player}:player,
+    veterans: veteranSlotSet(slots,player.veterans),startedAt:simulationTime,firstDueAt:options.firstDueAt??simulationTime,
+    lastDueAt:options.lastDueAt??simulationTime,emitted:0 };
+  if(!options.scheduled)run.logicalVolleysDue=(run.logicalVolleysDue||0)+multiplicity;
+  run.logicalVolleysStarted=(run.logicalVolleysStarted||0)+multiplicity;
+  run.maxPacketMultiplicity=Math.max(run.maxPacketMultiplicity||0,multiplicity);
   return drainPlayerVolley();
 }
 
 function drainPlayerVolley() {
+  syncQueuedRoster();
   const volley = run.pendingVolley;
-  if (!volley) return 0;
+  if (!volley || run.pendingTrajectories?.length) return 0;
   const slots = squadLogicalSlots();
   const player = volley.player;
   const power = player.power * projectileDamageFactor(volley.spreadCount) * (volley.frenzy ? 1.25 : 1);
   const speed = 1.02 * player.bulletSpeed * (volley.frenzy ? 1.18 : 1);
+  const multiplicity=volley.multiplicity||1;
+  if(run.logicalWorkRemaining==null)run.logicalWorkRemaining=MAX_LOGICAL_ROUND_WORK;
   let emitted = 0;
+  let activeLogical=activeLogicalRoundCount(run.bullets,run.pendingTrajectories||[]);
+  const currentVeterans=veteranSlotSet(slots,run.player.veterans);
+  const currentVeteranSlots=slots.filter(slot=>currentVeterans.has(slot.index));
+  const currentOrdinarySlots=slots.filter(slot=>!currentVeterans.has(slot.index));
+  const body=volley.bodyState;
+  const veteranRatio=body.originalVeterans?body.veterans/body.originalVeterans:0;
+  const ordinaryRatio=body.originalOrdinary?(body.ordinary+body.convertedOrdinary)/body.originalOrdinary:0;
   while (volley.cursor < volley.order.length) {
-    const slot = slots[volley.order[volley.cursor]];
-    // Casualties cannot continue firing from a queued, invisible body.
-    if (!slot || run.player.troops <= 0) { volley.cursor += 1; continue; }
-    const veteran = slot.veteran ?? volley.veterans.has(slot.index);
-    const sourceCount = Math.max(0, slot.bodies ?? 1);
+    const sourceIndex=volley.order[volley.cursor];
+    const source=volley.roster?.[sourceIndex]||slots[sourceIndex];
+    if(!source||!slots.length||run.player.troops<=0){volley.cursor+=1;continue;}
+    const veteran=source.veteran??volley.veterans.has(sourceIndex);
+    const sourceCount=(source.bodies??1)*(veteran?veteranRatio:ordinaryRatio);
+    if(sourceCount<=0){volley.cursor+=1;continue;}
+    // Representation can change after boats, training, casualties or compact
+    // formation. Preserve old surviving body strength and use a current gun;
+    // a changed visible slot's fractional weight is not a casualty.
+    const matching=veteran?currentVeteranSlots:currentOrdinarySlots;
+    const available=matching.length?matching:slots;
+    const preferred=slots[sourceIndex];
+    const slot=preferred&&currentVeterans.has(preferred.index)===veteran?preferred:available[sourceIndex%available.length];
+    const visibleVeteran=currentVeterans.has(slot.index);
     const count = completeBurstSize(volley.spreadCount, volley.frenzy, veteran);
-    if (MAX_PLAYER_BULLETS - run.bullets.length < count) {
+    if (MAX_PLAYER_BULLETS - run.bullets.length < count || run.logicalWorkRemaining < count*multiplicity || activeLogical+count*multiplicity>MAX_ACTIVE_LOGICAL_ROUNDS) {
       run.debugVolleyDeferred = (run.debugVolleyDeferred || 0) + 1;
       break;
     }
     for (const { offset, bonus } of volley.offsets) {
       for (const barrel of (veteran ? [-1, 1] : [0])) {
-        const origin = squadMuzzle(slot, veteran, barrel);
+        const visibleBarrel=visibleVeteran?(barrel||-1):0;
+        const origin = squadMuzzle(slot, visibleVeteran, visibleBarrel);
         let target = findAimTarget(enemyBuckets, Y_BUCKETS, origin, engageWorldY);
         target = target?.hitGeometry?.aim || target;
         let maxAngle = Math.PI / 5;
@@ -1108,31 +1216,39 @@ function drainPlayerVolley() {
           maxAngle = Math.PI * 85 / 180;
         }
         const velocity = launchVelocity(origin, target, speed, offset * .72 + barrel * .0048, maxAngle);
-        const critical = rng() < player.criticalChance;
-        run.bullets.push(pools.bullets.take({
+        const bullet=pools.bullets.take({
           x: origin.x, y: origin.y, previousX: origin.x, previousY: origin.y, originX: origin.x, originY: origin.y,
-          vx: velocity.vx, vy: velocity.vy, age: 0,
-          kind: (run.upgradeTiers?.heavyOrdnance || 0) > 0 ? 'ordnance' : 'rifle',
-          radius: (run.upgradeTiers?.heavyOrdnance || 0) > 0 ? ORDNANCE_RADIUS : RIFLE_RADIUS,
-          sourceCount,
-          power: power * sourceCount * (veteran ? 1.05 : 1) * (bonus ? .55 : 1) * (critical ? 2 : 1)
-            * (1 - .07 * (player.shock || 0)) * (1 - .05 * (player.frost || 0)) * (1 - .06 * (player.taming || 0)), critical, criticalChance: player.criticalChance,
+          vx: velocity.vx, vy: velocity.vy, age: 0, previousAge: 0, deliveryDelay: 0,
+          kind: volley.kind,
+          radius: volley.kind === 'ordnance' ? ORDNANCE_RADIUS : RIFLE_RADIUS,
           hitsLeft: 1 + player.pierce, bouncesLeft: player.ricochet || 0, lastHitId: -1, hitIds: null,
-          shooter: slot.index, barrel, dead: false, shock: player.shock || 0, frost: player.frost || 0, taming: player.taming || 0,
-        }));
+          shooter: slot.index, barrel:visibleBarrel, dead: false, shock: player.shock || 0, frost: player.frost || 0, taming: player.taming || 0,
+        });
+        const basePower=power*(veteran?1.05:1)*(bonus ? .55 : 1)
+          *(1-.07*(player.shock||0))*(1-.05*(player.frost||0))*(1-.06*(player.taming||0));
+        initializePacket(bullet,multiplicity,sourceCount,basePower,player.criticalChance,rng);
+        run.logicalBodyRoundsEmitted=(run.logicalBodyRoundsEmitted||0)+sourceCount*multiplicity;
+        run.bullets.push(bullet);
         emitted += 1;
       }
     }
+    run.logicalWorkRemaining-=count*multiplicity;
+    activeLogical+=count*multiplicity;
+    run.logicalWorkPeak=Math.max(run.logicalWorkPeak||0,MAX_LOGICAL_ROUND_WORK-run.logicalWorkRemaining);
     const flash = run.muzzleFlashes.find(flash => flash.slot === slot.index);
     if (flash) flash.life = .075;
     else run.muzzleFlashes.push({ slot: slot.index, life: .075 });
     volley.cursor += 1;
   }
   volley.emitted += emitted;
-  if (emitted) { audio.shot(); run.shotsEmitted = (run.shotsEmitted || 0) + emitted; }
+  if (emitted) { audio.shot(); run.shotsEmitted = (run.shotsEmitted || 0) + emitted;
+    run.logicalRoundsEmitted=(run.logicalRoundsEmitted||0)+emitted*multiplicity;
+    run.maxVolleyDeliveryLag=Math.max(run.maxVolleyDeliveryLag||0,simulationTime-volley.firstDueAt); }
   if (volley.cursor >= volley.order.length) {
     run.completedVolleys = (run.completedVolleys || 0) + 1;
-    run.lastVolley = { rounds: volley.emitted, seconds: simulationTime - volley.startedAt };
+    run.logicalVolleysCompleted=(run.logicalVolleysCompleted||0)+multiplicity;
+    run.lastVolley = { rounds:volley.emitted,logicalRounds:volley.emitted*multiplicity,multiplicity,
+      seconds:simulationTime-volley.startedAt,firstDueAt:volley.firstDueAt,lastDueAt:volley.lastDueAt,deliveredAt:simulationTime };
     run.pendingVolley = null;
   }
   return emitted;
@@ -1370,7 +1486,7 @@ function addTelegraph(lane, time, kind, source = null, options = {}) {
 }
 
 function spawnBoss() {
-  run.pendingVolley = null;
+  clearPlayerVolley();
   const archetype = bossArchetypeForWave(run.wave);
   releaseAll(run.enemies, pools.enemies);
   releaseAll(run.bullets, pools.bullets);
@@ -1474,7 +1590,7 @@ function finishBoss() {
   if (!boss || boss.rewarded) return;
   boss.rewarded = true;
   if (boss.audit) { boss.audit.duration = run.bossTime; boss.audit.outcome = 'defeated'; }
-  run.pendingVolley = null;
+  clearPlayerVolley();
   awardEcoInterest();
   awardPoints(config.bossReward);
   run.bossesDefeated += 1;
@@ -1517,19 +1633,21 @@ function openBossRewards() {
 function awardEcoInterest() {
   const tier = upgradeTier(run, 'logistics');
   if (tier <= 0) return;
-  const interest = Math.floor(run.points * ECO_INTEREST_PER_TIER * tier);
+  run.points = addSafeCounter(run.points);
+  run.ecoUnspent = Math.min(run.points, addSafeCounter(run.ecoUnspent));
+  const interest = Math.min(Number.MAX_SAFE_INTEGER - run.points, Math.floor(run.points * ECO_INTEREST_PER_TIER * tier));
   if (interest <= 0) return;
   awardPoints(interest);
-  run.ecoUnspent = (run.ecoUnspent || 0) + interest;
-  run.debugEco = (run.debugEco || 0) + interest;
-  addFloater(0, .52, `+${interest} SUPPLY`, '#8be28b', 17, 1.1);
+  run.ecoUnspent = Math.min(run.points, addSafeCounter(run.ecoUnspent, interest));
+  run.debugEco = addSafeCounter(run.debugEco, interest);
+  addFloater(0, .52, `+${formatCompact(interest)} SUPPLY`, '#8be28b', 17, 1.1);
 }
 
 let armoryMode = 'shop';
 let armoryRewardPicked = false;
 
 function openArmory() {
-  run.pendingVolley = null;
+  clearPlayerVolley();
   armoryMode = 'shop';
   armoryRewardPicked = false;
   run.armoryPicks = 0;
@@ -1687,6 +1805,7 @@ function chooseBossReward(id) {
   const result = purchaseUpgrade(run, id);
   if (!result.ok) return false;
   run = result.session;
+  syncQueuedRoster();
   audio.purchase(); updateHud(true); showBossRewards();
   return true;
 }
@@ -1697,6 +1816,7 @@ function chooseFreeReward(id) {
   if (!choice) return false;
   armoryRewardPicked = true;
   run = applyBossReward(run, id);
+  syncQueuedRoster();
   run.rewardChoices = null;
   armoryMode = 'shop';
   audio.purchase(); updateHud(true); showBossRewards();
@@ -1764,7 +1884,7 @@ function defeatEnemy(enemy) {
   if (enemy.elite) {
     const bonus = enemy.eliteReward || 250;
     awardPoints(bonus);
-    run.score += Math.round(bonus * .5);
+    run.score = addSafeCounter(run.score, bonus * .5);
     run.frenzy += 4;
     addFloater(enemy.x, enemy.y - .05, `ELITE DOWN +${format(bonus)}`, '#ffd56a', 23, 1.7);
     addTrauma(.5);
@@ -1797,7 +1917,7 @@ function defeatEnemy(enemy) {
   // kills paid base*(combo+1) to BOTH pools, inflating income ~2-6x past the
   // calibrated model and making every armory card affordable from wave ~4).
   awardPoints(claim.reward.points);
-  if (comboMultiplier > 1) run.score += Math.round(claim.reward.points * (comboMultiplier - 1));
+  if (comboMultiplier > 1) run.score = addSafeCounter(run.score, claim.reward.points * (comboMultiplier - 1));
   if (run.combo === 5 || run.combo === 10 || run.combo === 20 || run.combo === 30) {
     addFloater(enemy.x, enemy.y - .035, `${run.combo} KILL STREAK · ×${comboMultiplier}`, '#fff07a', 19);
     addTrauma(.07);
@@ -1815,6 +1935,7 @@ function defeatEnemy(enemy) {
 function damageSquad(amount, x, y = .885) {
   const result = applyTroopDamage(run.player, amount);
   run.player = result.player;
+  syncQueuedRoster();
   if (result.protected) {
     addCombatFloater('protected', x, y - .06);
     return false;
@@ -1840,7 +1961,7 @@ function damageSquad(amount, x, y = .885) {
 }
 
 function triggerRevival() {
-  run.pendingVolley = null;
+  clearPlayerVolley();
   recoveryReturnState = run.boss ? GAME_STATE.BOSS : GAME_STATE.PLAYING;
   const result = reviveSession(run);
   if (!result.revived) {
@@ -1863,21 +1984,29 @@ function triggerRevival() {
 function gameOver() {
   if (state === GAME_STATE.GAME_OVER) return;
   if (run.boss?.audit) { run.boss.audit.duration = run.bossTime; run.boss.audit.outcome = 'squad-defeated'; }
-  run.pendingVolley = null;
+  clearPlayerVolley();
   run.player.troops = 0;
   releaseAll(run.enemyBullets, pools.enemyBullets);
   releaseAll(run.telegraphs, pools.telegraphs);
-  setText(dom.finalScore, format(run.score));
-  setText(dom.finalWave, format(run.wave));
-  setText(dom.finalKills, format(run.kills));
+  setCounterText(dom.finalScore, run.score);
+  setCounterText(dom.finalWave, run.wave);
+  setCounterText(dom.finalKills, run.kills);
   setText(dom.finalDifficulty, DIFFICULTIES[run.difficulty].label);
-  setText(dom.finalBestCombo, `BEST COMBO ×${Math.max(1, run.bestCombo)}`);
+  setCounterText(dom.finalBestCombo, Math.max(1, run.bestCombo), 'BEST COMBO ×');
   const runEnd = recordRunEnd(profile, { score: run.score, wave: run.wave, bossesDefeated: run.bossesDefeated }, Date.now());
   profile = runEnd.profile;
   saveProfile(profile);
-  setText(dom.finalScore, format(run.score));
+  setCounterText(dom.finalScore, run.score);
   const salvageLine = document.querySelector('#finalSalvage');
-  if (salvageLine) { salvageLine.textContent = `+${format(runEnd.earned)} SALVAGE`; salvageLine.hidden = false; }
+  if (salvageLine) {
+    if (runEnd.credited > 0) setCounterText(salvageLine, runEnd.credited, '+', ' SALVAGE');
+    else {
+      setText(salvageLine, 'SALVAGE BANK FULL');
+      salvageLine.title = `${format(profile.salvage)} SALVAGE`;
+      salvageLine.setAttribute('aria-label', `Salvage bank full: ${format(profile.salvage)}`);
+    }
+    salvageLine.hidden = false;
+  }
   renderMetaPanel();
   const recordsHit = commitRunRecords();
   const callout = recordsHit.score ? 'NEW HIGH SCORE' : recordsHit.wave ? 'NEW BEST WAVE' : recordsHit.combo ? 'NEW BEST COMBO' : '';
@@ -1902,135 +2031,217 @@ function rebuildBuckets() {
   }
 }
 
-function collidePlayerBullets() {
-  const bossShape = bossHitShape(run.boss);
-  const previousBossShape = bossHitShape(run.boss, true);
-  for (const bullet of run.bullets) {
-    if (bullet.dead) continue;
-    const sweep = prepareProjectileSweep(sceneProjection, bullet, collisionSweep);
-    const bossTime = projectedBossHitTime(bullet, sceneProjection, bossShape, previousBossShape, sweep);
-    let bounced = false;
-    const hits = collectProjectileHits(enemyBuckets, Y_BUCKETS, bullet, engageWorldY, collisionPadding, collisionHits, sweep);
-    for (const { enemy, t } of hits) {
-      if (t > bossTime || bullet.dead) break;
-      if (enemy.dead || enemy.charmed) continue;
-        const hitX = lerp(bullet.previousX, bullet.x, t);
-        const hitY = lerp(bullet.previousY, bullet.y, t);
-        const sources = Math.max(.0001, bullet.sourceCount || 1);
-        const hit = groupedHitDamage(enemy, bullet.power, sources);
-        let damage = hit.damage;
-        if (hit.absorbed > 0) {
-          enemy.shield -= hit.absorbed;
-          burst(hitX, hitY, '#6fe6ff', 3);
+function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet) {
+  let bounced = false;
+  for (const { enemy, t } of hits) {
+    if (t > bossTime || bullet.dead) break;
+    if (enemy.dead || enemy.charmed) continue;
+      const hitX = lerp(bullet.previousX, bullet.x, t);
+      const hitY = lerp(bullet.previousY, bullet.y, t);
+      const hpBefore=enemy.hp,shieldBefore=enemy.shield||0;
+      const hit = packetHitDamage(enemy,bullet,collisionDamage);
+      let damage = hit.damage;
+      if (hit.absorbed > 0) {
+        enemy.shield -= hit.absorbed;
+        burst(hitX, hitY, '#6fe6ff', 3);
+      }
+      const auraFactor=damage>0?wardenAuraFactor(enemy,activeWardens):1;
+      damage*=auraFactor;
+      enemy.hp -= damage;
+      enemy.hitFlash = .08;
+      // Frost rounds chill: march slows for a beat, fresh hits refresh it.
+      if (bullet.frost > 0) {
+        enemy.chillFactor = Math.min(enemy.chillFactor ?? 1, 1 - .11 * bullet.frost);
+        enemy.chillUntil = simulationTime + 1.6;
+      }
+      // Taming rounds: the first hit on an enemy can turn it. It holds its
+      // ground and fires for the squad - a visible on-field ally, never an
+      // off-screen removal. Bosses and elites resist; cap scales with tier.
+      const firstDamage=bullet._lastLogicalDamage*auraFactor;
+      if (bullet.taming > 0 && !enemy.tameRolled && !enemy.charmed && !enemy.elite && hpBefore-firstDamage>0) {
+        enemy.tameRolled = true;
+        const allies = run.enemies.reduce((n, e) => n + (!e.dead && e.charmed ? 1 : 0), 0);
+        if (allies < 1 + bullet.taming && rng() < .06 * bullet.taming) {
+          enemy.hp=hpBefore-firstDamage;
+          enemy.shield=Math.max(0,shieldBefore-bullet._firstLogicalAbsorbed);
+          bullet._impactMultiplicity=1;
+          damage=firstDamage;
+          enemy.charmed = true;
+          enemy.charmedUntil = simulationTime + TAME_DURATION_SECONDS;
+          enemy.charmedShot = .4;
+          enemy.hitFlash = .12;
+          burst(enemy.x, enemy.y, '#7dff8a', 8);
         }
-        if (damage > 0) damage *= wardenAuraFactor(enemy, activeWardens);
-        enemy.hp -= damage;
-        enemy.hitFlash = .08;
-        // Frost rounds chill: march slows for a beat, fresh hits refresh it.
-        if (bullet.frost > 0) {
-          enemy.chillFactor = Math.min(enemy.chillFactor ?? 1, 1 - .11 * bullet.frost);
-          enemy.chillUntil = simulationTime + 1.6;
+      }
+      // Shock rounds arc: lightning jumps to the nearest other visible enemy
+      // and halts its march. The arc is drawn as a flash so the chain READS.
+      if (bullet.shock > 0 && rollPacketShocks(bullet,rng)>0) {
+        let arc = null; let arcBest = .42;
+        for (const other of run.enemies) {
+          if (other.dead || other.charmed || other.id === enemy.id || other.y < engageWorldY) continue;
+          const d = Math.abs(other.x - enemy.x) + Math.abs(other.y - enemy.y) * .6;
+          if (d < arcBest) { arcBest = d; arc = other; }
         }
-        // Taming rounds: the first hit on an enemy can turn it. It holds its
-        // ground and fires for the squad - a visible on-field ally, never an
-        // off-screen removal. Bosses and elites resist; cap scales with tier.
-        if (bullet.taming > 0 && !enemy.tameRolled && !enemy.charmed && !enemy.elite && enemy.hp > 0) {
-          enemy.tameRolled = true;
-          const allies = run.enemies.reduce((n, e) => n + (!e.dead && e.charmed ? 1 : 0), 0);
-          if (allies < 1 + bullet.taming && rng() < .06 * bullet.taming) {
-            enemy.charmed = true;
-            enemy.charmedUntil = simulationTime + TAME_DURATION_SECONDS;
-            enemy.charmedShot = .4;
-            enemy.hitFlash = .12;
-            burst(enemy.x, enemy.y, '#7dff8a', 8);
-          }
+        if (arc) {
+          arc.hp -= packetArcDamage(bullet,arc,auraFactor);
+          arc.hitFlash = .08;
+          arc.haltUntil = simulationTime + .35;
+          const arcEnd = arc.hitGeometry?.aim || arc;
+          (run.arcFlashes ||= []).push({ x1: hitX, y1: hitY, x2: arcEnd.x, y2: arcEnd.y, until: simulationTime + .12 });
+          if (arc.hp <= 0) defeatEnemy(arc);
         }
-        // Shock rounds arc: lightning jumps to the nearest other visible enemy
-        // and halts its march. The arc is drawn as a flash so the chain READS.
-        if (bullet.shock > 0 && rng() < .12 * bullet.shock) {
-          let arc = null; let arcBest = .42;
-          for (const other of run.enemies) {
-            if (other.dead || other.charmed || other.id === enemy.id || other.y < engageWorldY) continue;
-            const d = Math.abs(other.x - enemy.x) + Math.abs(other.y - enemy.y) * .6;
-            if (d < arcBest) { arcBest = d; arc = other; }
-          }
-          if (arc) {
-            arc.hp -= cappedHitDamage(arc, damage * .6 / sources) * sources;
-            arc.hitFlash = .08;
-            arc.haltUntil = simulationTime + .35;
-            const arcEnd = arc.hitGeometry?.aim || arc;
-            (run.arcFlashes ||= []).push({ x1: hitX, y1: hitY, x2: arcEnd.x, y2: arcEnd.y, until: simulationTime + .12 });
-            if (arc.hp <= 0) defeatEnemy(arc);
-          }
-        }
-        bullet.lastHitId = enemy.id;
-        (bullet.hitIds ||= []).push(enemy.id);
-        if (enemy.type === 'reflector' && !enemy.reflectedOnce) {
-          enemy.reflectedOnce = true;
-          bullet.dead = true;
-          spawnEnemyProjectile(enemy, { kind: 'reflect', lane: nearestLane(run.player.x), x: hitX, y: hitY, damage: 1, color: '#ffd56a', vy: .5 * config.pressure });
-          burst(hitX, hitY, '#ffd56a', 5);
-          if (enemy.hp <= 0) defeatEnemy(enemy);
-          break;
-        }
-        bullet.hitsLeft -= 1;
-        if (bullet.hitsLeft <= 0 && bullet.bouncesLeft > 0) {
-          let target = null; let best = .35;
-          for (const other of run.enemies) {
-            if (other.dead || other.charmed || bullet.hitIds.includes(other.id) || other.y < engageWorldY) continue;
-            const d = Math.abs(other.x - hitX) + Math.abs(other.y - hitY) * .6;
-            if (d < best) { best = d; target = other; }
-          }
-          if (target) {
-            bullet.bouncesLeft -= 1;
-            const basePower = bullet.power / (bullet.critical ? 2 : 1) * .6;
-            bullet.critical = rng() < (bullet.criticalChance || 0);
-            bullet.power = basePower * (bullet.critical ? 2 : 1);
-            bullet.hitsLeft = 1;
-            bullet.x = hitX;
-            bullet.y = hitY;
-            bounced = true;
-            const dx = target.x - bullet.x; const dy = target.y - bullet.y;
-            const len = Math.max(.001, Math.hypot(dx, dy));
-            const speed = Math.hypot(bullet.vx, bullet.vy) || 1;
-            bullet.vx = dx / len * speed; bullet.vy = dy / len * speed;
-            burst(bullet.x, bullet.y, '#9fd8ff', 3);
-          } else bullet.dead = true;
-        } else if (bullet.hitsLeft <= 0) bullet.dead = true;
-        { burst(hitX, hitY, bullet.critical ? '#ffe75d' : '#ff685e', bullet.critical ? 5 : 2); audio.hit(); }
-        if (enemy.hp <= 0) defeatEnemy(enemy);
-        if (bullet.dead || bounced) break;
-    }
-    if (!bullet.dead && !bounced && run.boss) {
-      const boss = run.boss;
-      // Use the actual crossing point, including boss movement and oblique shots.
-      if (bossTime !== Infinity) {
-        const impactX = lerp(bullet.previousX,bullet.x,bossTime);
-        const impactY = lerp(bullet.previousY,bullet.y,bossTime);
+      }
+      bullet.lastHitId = enemy.id;
+      bullet.hitIds=(bullet.hitIds||[]).concat(enemy.id);
+      if (enemy.type === 'reflector' && !enemy.reflectedOnce) {
+        enemy.reflectedOnce = true;
         bullet.dead = true;
-        const gate = boss.dmgGate ?? 1;
-        if (boss.audit) { boss.audit.damageApplied += Math.min(Math.max(0, boss.hp), bullet.power * gate); boss.audit.hits += 1; }
-        boss.hp -= bullet.power * gate; // v2: no invuln window; archetype gate resists uncountered builds
-        if (boss.archetype === 'marshal') {
-          boss.reflectCount = (boss.reflectCount || 0) + 1;
-          if (boss.reflectCount % 5 === 0) {
-            spawnEnemyProjectile(boss, { kind: 'reflect', lane: nearestLane(run.player.x), x: impactX, y: impactY, damage: 1, color: '#ffd56a', vy: .52 * config.pressure });
-            burst(impactX, impactY, '#ffd56a', 4);
-          }
+        spawnEnemyProjectile(enemy, { kind: 'reflect', lane: nearestLane(run.player.x), x: hitX, y: hitY, damage: 1, color: '#ffd56a', vy: .5 * config.pressure });
+        burst(hitX, hitY, '#ffd56a', 5);
+        if (enemy.hp <= 0) defeatEnemy(enemy);
+        break;
+      }
+      bullet.hitsLeft -= 1;
+      if (bullet.hitsLeft <= 0 && bullet.bouncesLeft > 0) {
+        let target = null; let best = .35;
+        for (const other of run.enemies) {
+          if (other.dead || other.charmed || bullet.hitIds.includes(other.id) || other.y < engageWorldY) continue;
+          const d = Math.abs(other.x - hitX) + Math.abs(other.y - hitY) * .6;
+          if (d < best) { best = d; target = other; }
         }
+        if (target) {
+          bullet.bouncesLeft -= 1;
+          rerollRicochetPacket(bullet,rng);
+          bullet.hitsLeft = 1;
+          bullet.x = hitX;
+          bullet.y = hitY;
+          bounced = true;
+          const aim=target.hitGeometry?.aim||target;
+          const dx = aim.x - bullet.x; const dy = aim.y - bullet.y;
+          const len = Math.max(.001, Math.hypot(dx, dy));
+          const speed = Math.hypot(bullet.vx, bullet.vy) || 1;
+          bullet.vx = dx / len * speed; bullet.vy = dy / len * speed;
+          burst(bullet.x, bullet.y, '#9fd8ff', 3);
+        } else bullet.dead = true;
+      } else if (bullet.hitsLeft <= 0) bullet.dead = true;
+      { burst(hitX, hitY, bullet.critical ? '#ffe75d' : '#ff685e', bullet.critical ? 5 : 2); audio.hit(); }
+      if (enemy.hp <= 0) defeatEnemy(enemy);
+      if (bullet.dead || bounced) break;
+  }
+  if (!bullet.dead && !bounced && run.boss) {
+    const boss = run.boss;
+    // Use the actual crossing point, including boss movement and oblique shots.
+    if (bossTime !== Infinity) {
+      const impactX = lerp(bullet.previousX,bullet.x,bossTime);
+      const impactY = lerp(bullet.previousY,bullet.y,bossTime);
+      bullet.dead = true;
+      const gate = boss.dmgGate ?? 1;
+      if(boss.audit){
+        boss.audit.damageApplied+=Math.min(Math.max(0,boss.hp),bullet.power*gate);
+        boss.audit.hits+=1;
+        if(!physicalPacket._bossCountedThisSweep)boss.audit.physicalHits=(boss.audit.physicalHits||0)+1;
+      }
+      physicalPacket._bossCountedThisSweep=true;
+      boss.hp -= bullet.power * gate; // v2: no invuln window; archetype gate resists uncountered builds
+      if (boss.archetype === 'marshal') {
+        const before=boss.reflectCount||0;
+        boss.reflectCount=before+(bullet.logicalMultiplicity||1);
+        const returns=Math.floor(boss.reflectCount/5)-Math.floor(before/5);
+        run.logicalReturnsDue=(run.logicalReturnsDue||0)+returns;
+        for(let i=0;i<returns;i++) {
+          const returned=spawnEnemyProjectile(boss, { kind: 'reflect', lane: nearestLane(run.player.x), x: impactX, y: impactY, damage: 1, color: '#ffd56a', vy: .52 * config.pressure });
+          if(returned)run.logicalReturnsEmitted=(run.logicalReturnsEmitted||0)+1;
+          burst(impactX, impactY, '#ffd56a', 4);
+        }
+      }
 
-        boss.hitFlash = .085;
-        awardPoints(bullet.critical ? 4 : 2);
-        { burst(impactX, impactY, bullet.critical ? '#fff076' : '#ffad4a', bullet.critical ? 5 : 2); audio.bossHit(); }
-        updateBossPhase();
-        if (boss.hp <= 0) {
-          finishBoss();
-          return true;
-        }
+      boss.hitFlash = .085;
+      const logicalHits=bullet.logicalMultiplicity||1;
+      run.logicalBossHits=(run.logicalBossHits||0)+logicalHits;
+      awardPoints(2*(logicalHits+(bullet.criticalCount??(bullet.critical?1:0))));
+      { burst(impactX, impactY, bullet.critical ? '#fff076' : '#ffad4a', bullet.critical ? 5 : 2); audio.bossHit(); }
+      updateBossPhase();
+      if (boss.hp <= 0) {
+        finishBoss();
+        return true;
       }
     }
   }
   return false;
+}
+
+function collidePlayerBullets() {
+  const bossShape=bossHitShape(run.boss),previousBossShape=bossHitShape(run.boss,true);
+  const length=run.bullets.length,start=(run.collisionCursor||0)%Math.max(1,length);
+  let budget=MAX_LOGICAL_COLLISION_WORK,firstDeferred=-1;
+  for(let offset=0;offset<length;offset++){
+    const index=(start+offset)%length,bullet=run.bullets[index];
+    if(bullet.dead)continue;
+    const sweep=prepareProjectileSweep(sceneProjection,bullet,collisionSweep);
+    const bossTime=projectedBossHitTime(bullet,sceneProjection,bossShape,previousBossShape,sweep);
+    const hits=collectProjectileHits(enemyBuckets,Y_BUCKETS,bullet,engageWorldY,collisionPadding,collisionHits,sweep);
+    const count=bullet.logicalMultiplicity||1;
+    const cost=count*Math.min(hits.length+Number(bossTime!==Infinity),Math.max(1,bullet.hitsLeft||1));
+    if(cost>budget){
+      // Hold at the last rendered position; no teleport or collision against
+      // stale target geometry. Retry a real sweep against the next live frame.
+      const delay=Math.max(0,(bullet.age||0)-(bullet.previousAge??Math.max(0,(bullet.age||0)-SIM_STEP)));
+      bullet.x=bullet.previousX;bullet.y=bullet.previousY;bullet.age=Math.max(0,(bullet.age||0)-delay);
+      bullet.deliveryDelay=(bullet.deliveryDelay||0)+delay;
+      run.maxCollisionDeliveryLag=Math.max(run.maxCollisionDeliveryLag||0,bullet.deliveryDelay);
+      if(firstDeferred<0)firstDeferred=index;
+      continue;
+    }
+    budget-=cost;
+    bullet._bossCountedThisSweep=false;
+    if(count===1){if(resolveProjectileContacts(bullet,hits,bossTime,bullet))return true;continue;}
+    if(!cost)continue;
+    const logical={},survivors=new Map();
+    for(let i=0;i<count;i++){
+      unpackLogicalRound(bullet,i,logical);
+      if(resolveProjectileContacts(logical,hits,bossTime,bullet))return true;
+      if(logical.dead)continue;
+      const key=survivorRouteKey(logical);
+      let group=survivors.get(key);
+      if(!group){group={state:{...logical},criticals:[]};survivors.set(key,group);}
+      group.criticals.push(Number(logical.critical));
+    }
+    let first=true;
+    for(const group of survivors.values()){
+      if(first){packLogicalSurvivors(bullet,group.state,group.criticals);first=false;}
+      else{
+        const pending=packLogicalSurvivors({},group.state,group.criticals);
+        pending.queuedAt=simulationTime;
+        // A divergent route starts at its actual impact/end position. It is
+        // suspended until a physical slot is available, with its state intact.
+        pending.previousX=pending.x;pending.previousY=pending.y;
+        (run.pendingTrajectories||=[]).push(pending);
+      }
+    }
+    if(first)bullet.dead=true;
+  }
+  run.collisionCursor=firstDeferred<0?0:firstDeferred;
+  run.logicalCollisionWorkPeak=Math.max(run.logicalCollisionWorkPeak||0,MAX_LOGICAL_COLLISION_WORK-budget);
+  run.peakPendingTrajectories=Math.max(run.peakPendingTrajectories||0,run.pendingTrajectories?.length||0);
+  return false;
+}
+
+function drainProjectileTrajectories() {
+  const pending=run.pendingTrajectories;
+  if(!pending?.length)return 0;
+  const count=Math.min(pending.length,MAX_PLAYER_BULLETS-run.bullets.length);
+  for(let i=0;i<count;i++){
+    const source=pending[i],bullet=pools.bullets.take({});
+    const criticals=source.logicalMultiplicity>1?source._criticalRolls.subarray(0,source.logicalMultiplicity):[Number(source.critical)];
+    packLogicalSurvivors(bullet,source,criticals);
+    bullet.previousX=bullet.x;bullet.previousY=bullet.y;bullet.previousAge=bullet.age;
+    const delay=simulationTime-source.queuedAt;
+    bullet.deliveryDelay=(bullet.deliveryDelay||0)+delay;
+    run.maxTrajectoryDeliveryLag=Math.max(run.maxTrajectoryDeliveryLag||0,delay);
+    run.bullets.push(bullet);
+  }
+  pending.splice(0,count);
+  return count;
 }
 
 function updateTelegraphs(dt) {
@@ -2107,6 +2318,7 @@ function updateRecovery(dt) {
 function update(dt) {
   if (!ACTIVE_STATES.includes(state)) return;
   simulationTime += dt;
+  run.logicalWorkRemaining=MAX_LOGICAL_ROUND_WORK;
   shakeTrauma = Math.max(0, shakeTrauma - dt * 1.8);
   if (run.comboTimer > 0) {
     run.comboTimer = Math.max(0, run.comboTimer - dt);
@@ -2151,12 +2363,7 @@ function update(dt) {
   const velocity = dt ? (run.player.x - previousX) / dt : 0;
   run.player._visualLean = lerp(run.player._visualLean || 0, clamp(velocity * .04, -.075, .075), Math.min(1, dt * 12));
 
-  run.player._shot = (run.player._shot || 0) - dt;
-  const cadence = 1 / (run.player.fireRate * (run.frenzyTimer > 0 ? 1.42 : 1));
-  if (run.player._shot <= 0 && !run.pendingVolley) {
-    run.player._shot = Math.max(run.player._shot + cadence, -cadence);
-    fireBurst();
-  }
+  advancePlayerFire(dt);
 
   if (state === GAME_STATE.PLAYING) {
     run.gateTimer -= dt;
@@ -2305,6 +2512,7 @@ function update(dt) {
     Object.assign(encounter, result.encounter);
     if (result.gate) {
       run.player = applyGate(run.player, result.gate);
+      syncQueuedRoster();
       addFloater(result.gate.x, .83, gateText(result.gate), result.gate.tone === 'red' ? '#ff8780' : '#91ebff', 23);
       burst(result.gate.x, encounter.y, result.gate.tone === 'red' ? '#ff5158' : '#43d6ff', 15);
       addTrauma(.08);
@@ -2349,6 +2557,7 @@ function update(dt) {
 
   compactEntities(run.bullets, pools.bullets, playerProjectileAlive);
   compactEntities(run.enemyBullets, pools.enemyBullets, bullet => !bullet.dead && bullet.y < 1.07 && Math.abs(bullet.x) < 1.25 && bullet.age < 8);
+  drainProjectileTrajectories();
   drainPlayerVolley();
 
   compactEntities(run.enemies, pools.enemies, enemy => enemy.dead ? enemy.deathLife > 0 : enemy.y < 1.03);
@@ -2477,9 +2686,9 @@ function returnHome() {
 }
 
 function renderPauseDashboard() {
-  setText(dom.pausePoints, format(run.points));
+  setCounterText(dom.pausePoints, run.points);
   const brief = [
-    ['WAVE', format(run.wave)], ['SCORE', format(run.score)], ['KILLS', format(run.kills)],
+    ['WAVE', run.wave], ['SCORE', run.score], ['KILLS', run.kills],
   ];
   dom.runBrief.replaceChildren(...brief.map(([label, value]) => {
     const item = document.createElement('div');
@@ -2487,7 +2696,7 @@ function renderPauseDashboard() {
     const small = document.createElement('small');
     small.textContent = label;
     const bold = document.createElement('b');
-    bold.textContent = value;
+    setCounterText(bold, value);
     item.append(small, bold);
     return item;
   }));
@@ -2550,6 +2759,7 @@ function buyFromShop(id) {
     return false;
   }
   run = result.session;
+  syncQueuedRoster();
   setText(dom.shopMessage, `${SHOP_CATALOG.find(item => item.id === id).title} acquired`);
   audio.purchase();
   updateHud(true);
@@ -3136,6 +3346,7 @@ function drawDynamicEnvironment() {
 
 function deliverBoatReinforcements(boat) {
   run.player.troops = clamp(Math.round(run.player.troops + boat.troops), 1, MAX_TROOPS);
+  syncQueuedRoster();
   addFloater(boat.side * .7, .68, `+${boat.troops} SQUAD BY SEA`, '#91ebff', 21, 1.5);
   burst(boat.side * .8, .8, '#59d6e8', 8);
   audio.gateGood();
@@ -4483,7 +4694,8 @@ function sampleBullet(bullet) {
   return {
     x: bullet.x, y: bullet.y, originX: bullet.originX, originY: bullet.originY,
     vx: bullet.vx, vy: bullet.vy, shooter: bullet.shooter, homing: false,
-    hitsLeft: bullet.hitsLeft, critical: bullet.critical, power: bullet.power, sourceCount: bullet.sourceCount, kind: bullet.kind, radius: bullet.radius, age: bullet.age,
+    hitsLeft:bullet.hitsLeft,critical:bullet.critical,criticalCount:bullet.criticalCount,logicalMultiplicity:bullet.logicalMultiplicity||1,
+    power:bullet.power,sourceCount:bullet.sourceCount,kind:bullet.kind,radius:bullet.radius,age:bullet.age,
   };
 }
 
@@ -4571,8 +4783,19 @@ if (qaMode) {
     fireNow(times = 1) { const counts = []; for (let index = 0; index < clamp(Math.round(times), 1, 100); index += 1) counts.push(fireBurst()); return counts; },
     drawAtInterpolation(alpha = 1) { const previous = renderAlpha; renderAlpha = clamp(Number(alpha) || 0,0,1); draw(); renderAlpha = previous; },
     projectileAudit() { return {
-      pending: run.pendingVolley ? { cursor: run.pendingVolley.cursor, soldiers: run.pendingVolley.order.length, emitted: run.pendingVolley.emitted } : null,
+      pending: run.pendingVolley ? { cursor:run.pendingVolley.cursor,soldiers:run.pendingVolley.order.length,emitted:run.pendingVolley.emitted,
+        multiplicity:run.pendingVolley.multiplicity,firstDueAt:run.pendingVolley.firstDueAt,lastDueAt:run.pendingVolley.lastDueAt } : null,
       completedVolleys: run.completedVolleys || 0, shotsEmitted: run.shotsEmitted || 0, lastVolley: run.lastVolley || null,
+      logical:{due:run.logicalVolleysDue||0,started:run.logicalVolleysStarted||0,completed:run.logicalVolleysCompleted||0,
+        debt:run.fireDebt||0,debtGroups:run.fireDebtGroups?.length||0,cancelled:run.cancelledLogicalVolleys||0,
+        roundsEmitted:run.logicalRoundsEmitted||0,bodyRoundsEmitted:run.logicalBodyRoundsEmitted||0,peakDebt:run.peakFireDebt||0,maxPacketMultiplicity:run.maxPacketMultiplicity||0,
+        workPeak:run.logicalWorkPeak||0,collisionWorkPeak:run.logicalCollisionWorkPeak||0,maxDeliveryLag:run.maxVolleyDeliveryLag||0,
+        activeRounds:activeLogicalRoundCount(run.bullets,run.pendingTrajectories||[]),
+        pendingTrajectories:run.pendingTrajectories?.length||0,pendingTrajectoryRounds:activeLogicalRoundCount([],run.pendingTrajectories||[]),
+        peakPendingTrajectories:run.peakPendingTrajectories||0,cancelledTrajectoryRounds:run.cancelledTrajectoryRounds||0,
+        maxTrajectoryDeliveryLag:run.maxTrajectoryDeliveryLag||0,maxCollisionDeliveryLag:run.maxCollisionDeliveryLag||0,
+        oldestPendingSeconds:Math.max(0,simulationTime-Math.min(run.pendingVolley?.firstDueAt??simulationTime,run.fireDebtGroups?.[0]?.firstDueAt??simulationTime)),
+        returnsDue:run.logicalReturnsDue||0,returnsEmitted:run.logicalReturnsEmitted||0,bossHits:run.logicalBossHits||0},
       bullets: run.bullets.map(b => ({ ...sampleBullet(b), previousX: b.previousX, previousY: b.previousY, dead: b.dead, hitIds: b.hitIds, barrel: b.barrel })),
       hostile: run.enemyBullets.map(b => ({ ...b })),
       enemies: run.enemies.map(e => ({ id:e.id,type:e.type,x:e.x,y:e.y,hp:e.hp,shield:e.shield,dead:e.dead,charmed:e.charmed,
@@ -4583,7 +4806,7 @@ if (qaMode) {
     // Isolated, labelled fixtures exercise rare collision states through the
     // same update, damage, pooling and projectile code as natural gameplay.
     combatFixture(options = {}) {
-      startRun(703,'veteran'); qaFrozen = true; clearTransient();
+      startRun(options.seed??703,'veteran'); qaFrozen = true; clearTransient();
       if (options.boss) { spawnBoss(); Object.assign(run.boss,options.boss); }
       Object.assign(run.player,options.player || {});
       run.player._shot = options.autoFire ? 0 : 1_000_000; run.spawnTimer = 1_000_000; run.gateTimer = 1_000_000;
@@ -4593,7 +4816,8 @@ if (qaMode) {
       }
       for (const item of options.bullets || []) run.bullets.push(pools.bullets.take({
         x:0,y:.8,previousX:0,previousY:.8,originX:0,originY:.8,vx:0,vy:-1,age:0,kind:'rifle',radius:RIFLE_RADIUS,
-        power:1,critical:false,criticalChance:0,hitsLeft:1,bouncesLeft:0,lastHitId:-1,hitIds:null,shooter:0,dead:false,
+        power:1,sourceCount:1,bodySources:1,basePower:null,logicalMultiplicity:1,criticalCount:0,previousAge:0,deliveryDelay:0,
+        critical:false,criticalChance:0,hitsLeft:1,bouncesLeft:0,lastHitId:-1,hitIds:null,shooter:0,dead:false,
         shock:0,frost:0,taming:0,...item,
       }));
       for (const item of options.hostile || []) spawnEnemyProjectile({x:0,y:.5,lane:1},item);
@@ -4782,32 +5006,26 @@ function applyScreenShake() {
 
 function loop(timestamp) {
   const rawElapsedMs = lastTimestamp ? timestamp - lastTimestamp : 0;
-  const elapsedMs = Math.min(100, rawElapsedMs);
+  const elapsedMs = Math.max(0, Math.min(MAX_CATCHUP_STEPS * SIM_STEP * 1000, rawElapsedMs));
   lastTimestamp = timestamp;
   ambientTime += elapsedMs / 1000;
-  // Hit-stop scales the delta fed into the accumulator, not SIM_STEP itself -- the fixed
-  // step and its 2-step catch-up cap are untouched, so this is purely a perceived-time effect.
-  let timeScale = 1;
-  if (hitStopHold > 0) {
-    timeScale = HIT_STOP_SCALE;
-    hitStopHold -= elapsedMs / 1000;
-  } else if (hitStopEase > 0) {
-    timeScale = lerp(HIT_STOP_SCALE, 1, 1 - hitStopEase / HIT_STOP_EASE_SECONDS);
-    hitStopEase -= elapsedMs / 1000;
-  }
+  // Hit-stop scales elapsed game time without changing the fixed physics step.
+  const gameElapsed = consumeHitStopTime(elapsedMs / 1000);
   if (ACTIVE_STATES.includes(state) && !qaFrozen && elapsedMs > 0) {
     frameSamples.push(rawElapsedMs);
     if (frameSamples.length > 3600) frameSamples.shift();
     adaptRenderQuality(rawElapsedMs);
-    accumulator = Math.min(.1, accumulator + (elapsedMs * timeScale) / 1000);
+    // Cover the existing 100 ms elapsed-time allowance at every callback rate.
+    // Preserve the sub-step remainder: clipping the sum to 100 ms or discarding
+    // it after two steps made combat, input and fire cadence slower at 30 Hz.
+    accumulator += gameElapsed;
     let steps = 0;
-    while (accumulator >= SIM_STEP && steps < 2) {
-      accumulator -= SIM_STEP;
+    while (accumulator + 1e-9 >= SIM_STEP && steps < MAX_CATCHUP_STEPS) {
+      accumulator = Math.max(0, accumulator - SIM_STEP);
       update(SIM_STEP);
       steps += 1;
       if (!ACTIVE_STATES.includes(state)) { accumulator = 0; break; }
     }
-    if (steps === 2 && accumulator >= SIM_STEP) accumulator = 0;
     renderAlpha = clamp(accumulator / SIM_STEP, 0, 1);
   } else renderAlpha = 1;
   applyScreenShake();

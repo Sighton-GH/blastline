@@ -1,0 +1,96 @@
+{
+  "baseline": "20c4a57292f371f52a5459b414da83613150cb71",
+  "kind": "Actual production awardPoints and awardEcoInterest in an isolated counter/feedback context; no browser, natural reachability, balance or performance claim",
+  "sourceHashes": {
+    "beforeGame": "db20466e64b07a5da2eb61e1b32afeca9b9f59aec69a2c73eab65dfcea15cc79",
+    "afterGame": "81a3d467da8a9061f078c54f5411584c0093ab69d05f2e2ca0c9b243d8d6e469",
+    "afterCore": "05416dd3f8289528f19a440ffba46e45d50f58a00b3591790e348d9b9bf7503f"
+  },
+  "before": {
+    "ordinaryLogistics": {
+      "values": {
+        "points": 1200,
+        "score": 2200,
+        "ecoUnspent": 300,
+        "debugEco": 200
+      },
+      "safeIntegers": true,
+      "labels": [
+        "+200 SUPPLY"
+      ]
+    },
+    "saturatedAward": {
+      "values": {
+        "points": 9007199254741000,
+        "score": 9007199254741000
+      },
+      "safeIntegers": false,
+      "labels": []
+    },
+    "saturatedLogisticsTwice": {
+      "values": {
+        "points": 12970366926827016,
+        "score": 3963167672086033,
+        "ecoUnspent": 12970366926827014,
+        "debugEco": 12970366926827020
+      },
+      "safeIntegers": false,
+      "labels": [
+        "+1801439850948197 SUPPLY",
+        "+2161727821137836 SUPPLY"
+      ]
+    },
+    "invalidAward": {
+      "values": {
+        "points": "NaN",
+        "score": "NaN"
+      },
+      "safeIntegers": false,
+      "labels": []
+    }
+  },
+  "after": {
+    "ordinaryLogistics": {
+      "values": {
+        "points": 1200,
+        "score": 2200,
+        "ecoUnspent": 300,
+        "debugEco": 200
+      },
+      "safeIntegers": true,
+      "labels": [
+        "+200 SUPPLY"
+      ]
+    },
+    "saturatedAward": {
+      "values": {
+        "points": 9007199254740991,
+        "score": 9007199254740991
+      },
+      "safeIntegers": true,
+      "labels": []
+    },
+    "saturatedLogisticsTwice": {
+      "values": {
+        "points": 9007199254740991,
+        "score": 7,
+        "ecoUnspent": 9007199254740988,
+        "debugEco": 9007199254740991
+      },
+      "safeIntegers": true,
+      "labels": [
+        "+7 SUPPLY"
+      ]
+    },
+    "invalidAward": {
+      "values": {
+        "points": 100,
+        "score": 200
+      },
+      "safeIntegers": true,
+      "labels": []
+    }
+  },
+  "ordinaryPreserved": true,
+  "afterSafe": true
+}

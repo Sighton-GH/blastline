@@ -74,6 +74,17 @@ test('recordRunEnd banks salvage, records bests, and stamps lastSeen', () => {
   assert.deepEqual(second.profile.best, { wave: 9, score: 4200 });
 });
 
+test('end-of-run credit distinguishes earned salvage from space actually available in the bank', () => {
+  for (const room of [0, 7, 100]) {
+    const before = { ...defaultProfile(), salvage: Number.MAX_SAFE_INTEGER - room };
+    const result = recordRunEnd(before, { score: 10000, wave: 10, bossesDefeated: 2 }, 12345);
+    assert.equal(result.earned, 37);
+    assert.equal(result.credited, Math.min(room, 37));
+    assert.equal(result.profile.salvage - before.salvage, result.credited);
+    assert.equal(result.profile.earned, result.earned, 'nominal lifetime earnings retain their existing meaning');
+  }
+});
+
 test('blocked storage access and malformed profiles cannot break startup', () => {
   const storage = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } };
   assert.deepEqual(loadProfile(storage), defaultProfile());

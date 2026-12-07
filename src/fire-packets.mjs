@@ -1,0 +1,151 @@
+import { groupedHitDamage } from './projectiles.mjs';
+import { cappedHitDamage } from './encounters.mjs';
+
+// These are storage/work limits, never a damage multiplier cap. Additional due
+// volleys stay in the firing ledger until they can be delivered.
+export const MAX_PACKET_VOLLEYS = 128;
+export const MAX_LOGICAL_ROUND_WORK = 8192;
+export const MAX_LOGICAL_COLLISION_WORK = 4096;
+export const MAX_ACTIVE_LOGICAL_ROUNDS = 128000;
+
+// The cadence clock runs even while physical rounds occupy the pool. Due work
+// remains an integer debt; changes in Rate never retime already-due volleys.
+export function advanceFireClock(remaining, dt, cadence) {
+  const overdue = (remaining || 0) - dt;
+  const due = overdue <= 0 ? Math.floor(-overdue / cadence) + 1 : 0;
+  return { remaining: overdue + due * cadence, due, firstOffset: overdue,
+    lastOffset: overdue + Math.max(0,due-1)*cadence };
+}
+
+function storage(bullet,key,count,Type) {
+  if(!bullet[key] || bullet[key].length<count)bullet[key]=new Type(count);
+  return bullet[key];
+}
+
+// Each logical round retains its own critical result in firing order. A mixed
+// packet is not a stronger averaged hit: shields and per-body caps below still
+// resolve the individual logical hits, in that same order.
+export function initializePacket(bullet,multiplicity,bodySources,basePower,criticalChance,random) {
+  const count=Math.max(1,Math.min(MAX_PACKET_VOLLEYS,Math.floor(multiplicity)||1));
+  const criticals=count>1?storage(bullet,'_criticalRolls',count,Uint8Array):null;
+  let criticalCount=0;
+  for(let i=0;i<count;i++){
+    const critical=random()<criticalChance;
+    if(criticals)criticals[i]=Number(critical);
+    if(critical)criticalCount++;
+  }
+  bullet.logicalMultiplicity=count;
+  bullet.bodySources=bodySources;
+  bullet.basePower=basePower;
+  bullet.sourceCount=bodySources*count;
+  bullet.criticalCount=criticalCount;
+  bullet.critical=criticalCount>0;
+  bullet.criticalChance=criticalChance;
+  bullet.power=basePower*bodySources*(count+criticalCount);
+  return bullet;
+}
+
+function requireLogicalRound(bullet) {
+  if((bullet.logicalMultiplicity||1)!==1)throw new Error('Resolve packet contacts as individual logical rounds');
+}
+
+export function packetHitDamage(enemy,bullet,result={}) {
+  requireLogicalRound(bullet);
+  groupedHitDamage(enemy,bullet.power,bullet.sourceCount||1,enemy.shield||0,result);
+  bullet._lastLogicalDamage=result.damage;
+  bullet._firstLogicalAbsorbed=result.absorbed;
+  return result;
+}
+
+export function rollPacketShocks(bullet,random) {
+  requireLogicalRound(bullet);
+  return Number(random()<.12*bullet.shock);
+}
+
+export function packetArcDamage(bullet,enemy,auraFactor=1) {
+  requireLogicalRound(bullet);
+  const sources=Math.max(.0001,bullet.sourceCount||1);
+  return cappedHitDamage(enemy,bullet._lastLogicalDamage*auraFactor*.6/sources)*sources;
+}
+
+export function rerollRicochetPacket(bullet,random) {
+  requireLogicalRound(bullet);
+  const sources=bullet.bodySources||bullet.sourceCount||1;
+  const base=bullet.basePower??bullet.power/(bullet.critical?2:1)/sources;
+  return initializePacket(bullet,1,sources,base*.6,bullet.criticalChance||0,random);
+}
+
+// One physical carrier can contain repeated rounds from the same barrel. They
+// share geometry only until an actual interaction gives them different state.
+// Resolve each round separately; never spend later rounds as overkill damage.
+export function unpackLogicalRound(packet,index,result={}) {
+  Object.assign(result,packet);
+  const count=packet.logicalMultiplicity||1;
+  const sources=packet.bodySources||(packet.sourceCount||count)/count;
+  const critical=count===1?!!packet.critical:packet._criticalRolls?!!packet._criticalRolls[index]:!!packet.critical;
+  const criticalCount=packet.criticalCount??(packet.critical?count:0);
+  const base=packet.basePower??packet.power/(sources*(count+criticalCount));
+  result.logicalMultiplicity=1;result.sourceCount=sources;result.bodySources=sources;
+  result.basePower=base;result.critical=critical;result.criticalCount=Number(critical);
+  result.power=base*sources*(1+Number(critical));result.dead=false;
+  result.hitIds=packet.hitIds||null;result.lastHitId=packet.lastHitId??-1;
+  result._impactMultiplicity=1;result._lastLogicalDamage=0;result._firstLogicalAbsorbed=0;result._singleShock=false;
+  return result;
+}
+
+// Critical flags are retained in order within an otherwise identical route.
+// Hit history is an immutable value and must agree before routes can combine.
+export function survivorRouteKey(bullet) {
+  return [bullet.x,bullet.y,bullet.vx,bullet.vy,bullet.hitsLeft,bullet.bouncesLeft,
+    bullet.basePower,bullet.lastHitId,(bullet.hitIds||[]).join('.')].join('/');
+}
+
+const SHARED_FIELDS=Object.freeze(['x','y','previousX','previousY','originX','originY','vx','vy','age','previousAge',
+  'kind','radius','hitsLeft','bouncesLeft','lastHitId','hitIds','shooter','barrel','shock','frost','taming',
+  'basePower','bodySources','criticalChance','deliveryDelay']);
+
+export function packLogicalSurvivors(target,source,criticals) {
+  // Never copy another pooled packet's typed-array storage: two independently
+  // redirected packets must not overwrite each other's critical results.
+  for(const key of SHARED_FIELDS)target[key]=source[key];
+  const count=criticals.length,rolls=count>1?storage(target,'_criticalRolls',count,Uint8Array):null;
+  let criticalCount=0;
+  for(let i=0;i<count;i++){const flag=Number(!!criticals[i]);if(rolls)rolls[i]=flag;criticalCount+=flag;}
+  target.logicalMultiplicity=count;target.sourceCount=target.bodySources*count;
+  target.criticalCount=criticalCount;target.critical=criticalCount>0;
+  target.power=target.basePower*target.bodySources*(count+criticalCount);target.dead=false;
+  return target;
+}
+
+export function activeLogicalRoundCount(bullets,pending=[]) {
+  let count=0;
+  for(const bullet of bullets)if(!bullet.dead)count+=bullet.logicalMultiplicity||1;
+  for(const bullet of pending)if(!bullet.dead)count+=bullet.logicalMultiplicity||1;
+  return count;
+}
+
+// Outstanding fire belongs to the bodies that made it due. Training combines
+// two ordinary bodies into one veteran but does not erase their older rounds.
+// Record the old ordinary shares now carried by the veteran cohort separately.
+export function createVolleyBodyState(player) {
+  const veterans=player.veterans||0,ordinary=player.troops-veterans;
+  return {ordinary,convertedOrdinary:0,veterans,originalOrdinary:ordinary,originalVeterans:veterans};
+}
+
+export function updateVolleyBodyState(body,before,after) {
+  const beforeVeterans=before.veterans||0,afterVeterans=after.veterans||0;
+  const beforeOrdinary=Math.max(0,before.troops-beforeVeterans),afterOrdinary=Math.max(0,after.troops-afterVeterans);
+  const trained=afterVeterans-beforeVeterans;
+  if(trained>0&&before.troops-after.troops===trained){
+    const transferred=body.ordinary*Math.min(1,2*trained/Math.max(1,beforeOrdinary));
+    body.ordinary-=transferred;body.convertedOrdinary+=transferred;
+    return body;
+  }
+  // Gains never replenish an older snapshot. Ordinary losses happen before
+  // veteran losses; each indistinguishable cohort retains its surviving share.
+  const ordinaryRatio=beforeOrdinary?Math.min(1,afterOrdinary/beforeOrdinary):1;
+  const veteranRatio=beforeVeterans?Math.min(1,afterVeterans/beforeVeterans):1;
+  body.ordinary*=ordinaryRatio;
+  body.convertedOrdinary*=veteranRatio;body.veterans*=veteranRatio;
+  return body;
+}
