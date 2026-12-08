@@ -96,6 +96,8 @@ import { projectileRenderGeometry } from './projectile-render.mjs';
 import { MUZZLE_FLASH_LIFETIME, markMuzzleFlash, advanceMuzzleFlashes, muzzleFlashPower } from './muzzle-flashes.mjs';
 import { prepareActorMasks, actorMask, tintActor, orderActors, prepareEnemyIdentities, enemyIdentity, freezeActorSurfaces } from './actor-render.mjs';
 import { prepareActorShadow, shareActorShadow, drawActorShadow } from './actor-shadow.mjs';
+import { vehicleArtDefinition, vehicleArtLayout, vehicleWeaponGeometry } from './vehicle-art.mjs';
+import { vehicleCollisionModel } from './vehicle-hit-geometry.mjs';
 import { createCombatTextCache } from './combat-text.mjs';
 import { mergeCombatFeedback, feedbackText, combatBannerLayout } from './combat-feedback.mjs';
 import { createImmutableSurfaceStore, createReplaceableSurfaceSnapshot } from './immutable-surfaces.mjs';
@@ -136,6 +138,8 @@ const RUNTIME_ASSET_PATHS = Object.freeze({
   enemySpecial2: 'assets/blastline/characters/enemy-special-2.webp',
   enemySpecial3: 'assets/blastline/characters/enemy-special-3.webp',
   enemySpecial4: 'assets/blastline/characters/enemy-special-4.webp',
+  enemyTechnical: 'assets/blastline/characters/enemy-technical-v1.webp',
+  enemyTransport: 'assets/blastline/characters/enemy-transport-v1.webp',
   boss: 'assets/blastline/characters/boss.webp',
   ...Object.fromEntries(['heavy', 'gunner', 'scatter', 'bulwark', 'lancer', 'marksman', 'runner', 'trick']
     .flatMap(role => [1, 2, 3, 4].map(frame => [`playerRun${role[0].toUpperCase()}${role.slice(1)}${frame}`, `assets/blastline/characters/player-run-${role}-${frame}.webp`]))),
@@ -164,6 +168,9 @@ const litAssets = Object.create(null);
 const litLodAssets = Object.create(null);
 const litMicroLodAssets = Object.create(null);
 const bossPhaseSprites = new WeakMap();
+const vehicleWreckSprites = new WeakMap();
+const vehicleArtScratch = {};
+const vehicleWeaponScratch = {};
 const actorDrawOrder = [];
 const textCache = new WeakMap();
 const styleCache = new WeakMap();
@@ -519,6 +526,7 @@ async function loadRuntimeAssets() {
         prepareActorMasks(sprite);
         if (name.startsWith('enemyGrunt')) prepareEnemyIdentities(sprite);
         if (name === 'boss') bossPhaseSprites.set(sprite, [sprite, tintActor(sprite, '#ff9b45', .11), tintActor(sprite, '#ff4b33', .20)]);
+        if (name === 'enemyTechnical' || name === 'enemyTransport') vehicleWreckSprites.set(sprite, tintActor(sprite, '#182129', .58));
       }
     }
   }
@@ -527,8 +535,10 @@ async function loadRuntimeAssets() {
   for (const table of [lodAssets, microLodAssets, litAssets, litLodAssets, litMicroLodAssets]) {
     for (const [name, source] of Object.entries(table)) {
       const phases = bossPhaseSprites.get(source);
+      const wreck = vehicleWreckSprites.get(source);
       const frozen = await freezeActorSurfaces(source, actorSurfaces);
       table[name] = frozen;
+      if (wreck) vehicleWreckSprites.set(frozen, await actorSurfaces.convert(wreck));
       if (phases) {
         const frozenPhases = [];
         for (const phase of phases) frozenPhases.push(await actorSurfaces.convert(phase));
@@ -4032,10 +4042,72 @@ function enemySpriteName(enemy) {
   return `enemyGrunt${frame}`;
 }
 
-// Vehicles are drawn procedurally (like the reinforcement boats): no sprite
-// set, a wide armored silhouette that reads as a machine on the road, with
-// smoke and fire damage states so the melt stays visible.
+// Original vehicle sprites keep their existing ground, weapon and state
+// anchors. Missing artwork retains a procedural body with the same silhouette.
 function drawVehicle(enemy, screen, baseline, height, clock) {
+  const art = vehicleArtDefinition(enemy.type);
+  const fullImage = litAssets[art.name] || runtimeAssets[art.name];
+  const bodyHeight = height * (art.bottom - art.top);
+  const image = bodyHeight < 36 ? litMicroLodAssets[art.name] || microLodAssets[art.name] || fullImage
+    : bodyHeight < 90 ? litLodAssets[art.name] || lodAssets[art.name] || fullImage : fullImage;
+  if (!image) return drawVehicleFallback(enemy, screen, baseline, height, clock);
+  const layout = vehicleArtLayout(enemy.type, screen.x, baseline, height, image.width, image.height, vehicleArtScratch);
+  const health = clamp(enemy.hp / Math.max(1, enemy.maxHp), 0, 1);
+  const alpha = ctx.globalAlpha;
+  if (enemy.dead) ctx.globalAlpha *= clamp(enemy.deathLife / .28, 0, 1);
+  // Ground contact does not move with suspension bob.
+  ctx.fillStyle = 'rgba(14,18,22,.4)';
+  ctx.beginPath();
+  ctx.ellipse(screen.x, screen.y + 2, height * (enemy.type === 'transport' ? .372 : .3), height * .048, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const sprite = enemy.dead ? vehicleWreckSprites.get(image) || image : image;
+  ctx.drawImage(sprite, layout.x, layout.y, layout.width, layout.height);
+  if (!enemy.dead) {
+    const overlay = (name, amount) => {
+      const mask = actorMask(image, name);
+      if (!mask) return;
+      ctx.globalAlpha = alpha * amount;
+      ctx.drawImage(mask, layout.x, layout.y, layout.width, layout.height);
+    };
+    if (enemy.charmed) overlay('charm', .24 + .08 * Math.sin(clock * 4.1 + enemy.bob));
+    if ((enemy.haltUntil || 0) > simulationTime) overlay('halt', .38);
+    else if ((enemy.chillUntil || 0) > simulationTime) overlay('chill', .27);
+    if (enemy.hitFlash > 0) overlay('hit', clamp(enemy.hitFlash / .08, 0, 1) * .4);
+    ctx.globalAlpha = alpha;
+  }
+  const weapon = vehicleWeaponGeometry(enemy.type, screen.x, baseline, height, enemy.charmed, vehicleWeaponScratch);
+  if (weapon.active) {
+    // A raised collar and offset contact shadow make the forward barrel sit
+    // above the cab/hood, rather than looking like a line through the body.
+    const drop = Math.max(.5, height * .012);
+    ctx.strokeStyle = 'rgba(8,14,19,.56)'; ctx.lineWidth = weapon.width * 1.65;
+    ctx.beginPath(); ctx.moveTo(weapon.baseX + drop, weapon.baseY + drop); ctx.lineTo(weapon.tipX + drop, weapon.tipY + drop); ctx.stroke();
+    ctx.fillStyle = enemy.dead ? '#252c30' : '#303a41';
+    ctx.beginPath(); ctx.ellipse(weapon.baseX, weapon.baseY, height * .046, height * .024, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = enemy.dead ? '#252c30' : '#18242d'; ctx.lineWidth = weapon.width * 1.35;
+    ctx.beginPath(); ctx.moveTo(weapon.baseX, weapon.baseY); ctx.lineTo(weapon.tipX, weapon.tipY); ctx.stroke();
+    ctx.strokeStyle = enemy.dead ? '#485055' : enemy.charmed ? '#8ee3ae' : '#aeb9bd'; ctx.lineWidth = weapon.width * .46;
+    ctx.beginPath(); ctx.moveTo(weapon.baseX - weapon.width * .16, weapon.baseY); ctx.lineTo(weapon.tipX - weapon.width * .16, weapon.tipY); ctx.stroke();
+    ctx.fillStyle = enemy.dead ? '#171e24' : enemy.charmed ? '#5bc48b' : '#26333b';
+    ctx.beginPath(); ctx.ellipse(weapon.baseX, weapon.baseY, height * .027, height * .015, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  const h = height * (enemy.type === 'transport' ? .5 : .4), w = height * (enemy.type === 'transport' ? .62 : .5);
+  const hullTop = baseline - h;
+  if (health < .5 || enemy.dead) {
+    const pulse = .5 + .5 * Math.sin(clock * 6 + enemy.bob);
+    ctx.fillStyle = `rgba(60,64,68,${.3 + .2 * pulse})`;
+    ctx.beginPath(); ctx.arc(screen.x + w * .18, hullTop - h * (.12 + .1 * pulse), h * (.16 + .06 * pulse), 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(screen.x - w * .12, hullTop - h * (.22 + .12 * pulse), h * (.12 + .05 * pulse), 0, Math.PI * 2); ctx.fill();
+  }
+  if (health < .25 || enemy.dead) {
+    const flick = .6 + .4 * Math.sin(clock * 17 + enemy.bob * 2);
+    ctx.fillStyle = `rgba(255,${Math.round(120 + 60 * flick)},40,${.5 + .3 * flick})`;
+    ctx.beginPath(); ctx.arc(screen.x, hullTop + h * .1, h * .16 * flick, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.globalAlpha = alpha;
+}
+
+function drawVehicleFallback(enemy, screen, baseline, height, clock) {
   const isCarrier = enemy.type === 'transport';
   const w = height * (isCarrier ? .62 : .5);
   const h = height * (isCarrier ? .5 : .4);
@@ -4061,10 +4133,22 @@ function drawVehicle(enemy, screen, baseline, height, clock) {
   }
   // hull + front plate facing the line
   const hullTop = yb - h;
+  ctx.save();
+  ctx.beginPath();
+  const body = vehicleCollisionModel(enemy.type);
+  for (const polygon of body.polygons) {
+    for (let i = 0; i < polygon.vertices.length; i++) {
+      const point = polygon.vertices[i];
+      const px = x + point.x * height, py = yb + (point.y + body.centerY) * height;
+      if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+    }
+    ctx.closePath();
+  }
+  ctx.clip();
   ctx.fillStyle = dead ? '#2c2c28' : isCarrier ? '#49523f' : '#5c5040';
   ctx.fillRect(x - w / 2, hullTop, w, h * .86);
   ctx.fillStyle = dead ? '#33332e' : isCarrier ? '#566048' : '#6b5d48';
-  ctx.fillRect(x - w / 2, yb - h * .3, w, h * .28);
+  ctx.fillRect(x - w / 2, yb - h * .3, w, h * .3);
   // slab seams on the carrier's armor
   if (isCarrier && height > 16) {
     ctx.strokeStyle = 'rgba(18,22,18,.55)';
@@ -4083,6 +4167,7 @@ function drawVehicle(enemy, screen, baseline, height, clock) {
       ctx.beginPath(); ctx.arc(x + side * w * .33, yb - h * .13, Math.max(1.2, height * .02), 0, Math.PI * 2); ctx.fill();
     }
   }
+  ctx.restore();
   // Converted vehicles visibly reverse their weapon toward the opposing ranks.
   // The exact tip is shared with enemyMuzzle, including the vehicle's bob.
   if (!isCarrier) {
@@ -4250,7 +4335,8 @@ function drawEnemy(enemy) {
   }
   if (!enemy.dead && (enemy.showBar || enemy.hp < enemy.maxHp || enemy.shield > 0)) {
     const width = height * (enemy.elite ? .78 : .52);
-    const barY = screen.y - height * 1.02;
+    const vehicleArt = vehicleArtDefinition(enemy.type);
+    const barY = vehicleArt ? baseline + height * (vehicleArt.top - .06) : screen.y - height * 1.02;
     ctx.fillStyle = 'rgba(17,18,22,.7)';
     ctx.fillRect(screen.x - width / 2, barY, width, height * .045);
     ctx.fillStyle = enemy.elite ? '#ffc54a' : enemy.shield > 0 ? '#5de4ff' : '#ff6758';
