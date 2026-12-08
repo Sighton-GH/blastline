@@ -12,6 +12,8 @@ Four fixed reproductions use the real production projection and collision functi
 
 The index now inverse-projects the screen rectangle spanning both centres, expanded by the maximum current/previous horizontal and vertical radii. It encloses the same swept shape that collision already tests. No narrow-phase hull, projectile radius, trajectory, damage, ordering or visual size changes. This is a correctness repair, separate from omitting damage-ineligible grid records.
 
+The focused suite passed **34/34** after the repair, with no skips. It includes the five formerly failing cases, the existing exhaustive projected grid/contact comparison, and actual runtime projectile regressions. The exact committed-source after probe `swept-bounds-e1b77b080809.json` records all four indexed contacts matching the unchanged `t=0` narrow-phase result.
+
 ## Reproduction and limits
 
 ```sh

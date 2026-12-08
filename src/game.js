@@ -2582,6 +2582,13 @@ function update(dt) {
       if (remaining === 0) {
         if (run.waveAudit && run.waveAudit.clearedAt === undefined) Object.assign(run.waveAudit, {
           clearedAt: simulationTime, clearWaveTime: run.waveTime, normalEnemiesSpawned: run.enemiesSpawned,
+          // Boss escorts share this wave's observer. Pin the normal phase now
+          // while retaining the later combined peaks separately.
+          normalPeaks: {
+            active: run.waveAudit.peakActive, positiveDepth: run.waveAudit.peakPositiveDepth,
+            opaque: run.waveAudit.peakOpaque, exposedBody: run.waveAudit.peakExposedBody,
+            eligible: run.waveAudit.peakEligible,
+          },
         });
         awardEcoInterest();
         if (run.wave % 3 === 0) spawnBoss();
