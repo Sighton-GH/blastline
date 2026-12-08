@@ -105,6 +105,10 @@ export function planWaveEvents(rng, wave, duration = 30) {
   for (let i = 0; i < events.length; i += 1) {
     const slot = (i + .5 + rng() * .45) / events.length;
     events[i].at = clamp(+(5 + (late - 5) * slot).toFixed(2), 5, Math.max(6, duration - 6));
+    // Slow named elites need time to march clear of the HUD and become a real
+    // mid-wave opponent. Move only their existing event into the first third;
+    // retain every RNG draw, event choice/count and all actor stats/positions.
+    if (events[i].kind === 'elite') events[i].at = Math.min(events[i].at, Math.max(5, Math.floor(duration / 3 * 100) / 100));
   }
   events.sort((a, b) => a.at - b.at);
   return events;
