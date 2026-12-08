@@ -100,6 +100,7 @@ import { createCombatTextCache } from './combat-text.mjs';
 import { mergeCombatFeedback, feedbackText, combatBannerLayout } from './combat-feedback.mjs';
 import { createImmutableSurfaceStore, createReplaceableSurfaceSnapshot } from './immutable-surfaces.mjs';
 import { visibleBossEntry } from './boss-entry.mjs';
+import { BOSS_IMPACT_MASK, bossImpactAlpha } from './boss-impact.mjs';
 import {
   bridgeHalfWidth as projectedBridgeHalfWidth,
   buildBridgeGeometry,
@@ -4320,12 +4321,9 @@ function drawBoss() {
     const phaseImage = bossPhaseSprites.get(bossImage)?.[boss.phase - 1] || bossImage;
     drawBossRig(phaseImage, height, liftL, liftR, strideAmp);
     if (boss.hitFlash > 0) {
-      const mask = actorMask(bossImage, 'hit');
+      const mask = actorMask(bossImage, BOSS_IMPACT_MASK);
       if (mask) {
-        // Local impact sparks already identify every strike. Keep the body
-        // reaction brief and below the contrast of the red phase paint.
-        const flash = clamp(boss.hitFlash / .085, 0, 1);
-        ctx.globalAlpha = baseAlpha * .13 * flash ** 3;
+        ctx.globalAlpha = baseAlpha * bossImpactAlpha(boss.hitFlash);
         drawBossRig(mask, height, liftL, liftR, strideAmp);
       }
     }
@@ -5221,7 +5219,7 @@ if (qaMode) {
       const phaseImage = bossPhaseSprites.get(image)?.[boss.phase - 1] || image;
       drawBossRig(phaseImage, pose.height, pose.liftL, pose.liftR, pose.strideAmp, target);
       if (boss.hitFlash > 0) {
-        const mask = actorMask(image, 'hit');
+        const mask = actorMask(image, BOSS_IMPACT_MASK);
         if (mask) { layer = 'hit-mask'; drawBossRig(mask, pose.height, pose.liftL, pose.liftR, pose.strideAmp, target); }
       }
       const points = quads.flatMap(quad => quad.points);
