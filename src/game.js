@@ -3393,9 +3393,27 @@ function drawBridgeStructure(target, geometry) {
   }
 }
 
-// Shared scratch geometry is bounded by the fixed post spacing; no per-frame
-// arrays, gradients or sprite surfaces are created for the scrolling fence.
-const bridgePostGeometry = new Float64Array(400);
+// The two fence edges share their projection along the road. Retain both
+// screen positions with one depth calculation for each scrolling fence piece.
+const bridgePostGeometry = new Float64Array(500);
+const bridgePicketGeometry = new Float64Array(1000);
+
+function projectBridgeFence(geometry, offset, spacing, end, nearWidth, minWidth) {
+  const { centerX, width, horizon, deckBottom, profile } = sceneProjection;
+  const nearRoadWidth = width * profile.nearRoadHalf;
+  const depthSpan = deckBottom - horizon;
+  let used = 0;
+  for (let y = -1.1 + offset; y < end; y += spacing) {
+    const scale = depthCurve(y);
+    const fenceOffset = nearRoadWidth * scale * profile.shoulderRatio * 1.02;
+    geometry[used++] = centerX - fenceOffset;
+    geometry[used++] = centerX + fenceOffset;
+    geometry[used++] = horizon + depthSpan * scale;
+    geometry[used++] = 60 * scale;
+    geometry[used++] = Math.max(minWidth, nearWidth * scale);
+  }
+  return used;
+}
 
 function drawBridgeFurniture(target) {
   // Discrete furniture scrolls with the world (same phase as the road dashes) so
@@ -3403,7 +3421,6 @@ function drawBridgeFurniture(target) {
   // into the static environment while the road scrolled, playtesters read the
   // deck as a treadmill. Solid fills instead of per-frame gradients keep the
   // per-frame cost flat.
-  const railHeight = y => projectedPixels(sceneProjection, y, 60);
   const edgePoint = (side, y, factor = 1.02) => ({ x: W / 2 + side * bridgeHalfWidth(y) * factor, y: perspectiveY(y) });
   const disp = roadScroll / 720;
   const postSpacing = .024;
@@ -3412,21 +3429,15 @@ function drawBridgeFurniture(target) {
   const picketOffset = disp % picketSpacing;
   const lampSpan = 1.24;
   const lampOffset = disp % lampSpan;
+  const postEnd = projectBridgeFence(bridgePostGeometry, postOffset, postSpacing, 1, 5.4, .9);
+  const picketEnd = projectBridgeFence(bridgePicketGeometry, picketOffset, picketSpacing, .99, 1.1, .4);
   for (const side of [-1, 1]) {
-    // Batch the identical materials across the posts. Geometry and scroll phase
-    // are unchanged; six compound paths replace more than a thousand tiny fills.
-    let postCount = 0;
-    for (let y = -1.1 + postOffset; y < 1; y += postSpacing) {
-      const offset = postCount++ * 4;
-      bridgePostGeometry[offset] = W / 2 + side * bridgeHalfWidth(y) * 1.02;
-      bridgePostGeometry[offset + 1] = perspectiveY(y);
-      bridgePostGeometry[offset + 2] = railHeight(y);
-      bridgePostGeometry[offset + 3] = Math.max(.9, projectedPixels(sceneProjection, y, 5.4));
-    }
+    const edge = side < 0 ? 0 : 1;
+    // Keep all posts batched by material and preserve their paint order.
     target.fillStyle = 'rgba(16,26,33,.3)';
     target.beginPath();
-    for (let i = 0; i < postCount * 4; i += 4) {
-      const x = bridgePostGeometry[i], y = bridgePostGeometry[i + 1], w = bridgePostGeometry[i + 3];
+    for (let i = 0; i < postEnd; i += 5) {
+      const x = bridgePostGeometry[i + edge], y = bridgePostGeometry[i + 2], w = bridgePostGeometry[i + 4];
       target.moveTo(x + w * 1.9, y + w * .28);
       target.ellipse(x + w * .3, y + w * .28, w * 1.6, Math.max(.5, w * .42), 0, 0, Math.PI * 2);
       target.closePath();
@@ -3434,22 +3445,22 @@ function drawBridgeFurniture(target) {
     target.fill();
     target.fillStyle = '#767f85';
     target.beginPath();
-    for (let i = 0; i < postCount * 4; i += 4) {
-      const x = bridgePostGeometry[i], y = bridgePostGeometry[i + 1], h = bridgePostGeometry[i + 2], w = bridgePostGeometry[i + 3];
+    for (let i = 0; i < postEnd; i += 5) {
+      const x = bridgePostGeometry[i + edge], y = bridgePostGeometry[i + 2], h = bridgePostGeometry[i + 3], w = bridgePostGeometry[i + 4];
       target.rect(x - w * .9, y - Math.max(1, h * .07), w * 1.8, Math.max(1.4, h * .13));
     }
     target.fill();
     target.fillStyle = 'rgba(255,255,255,.25)';
     target.beginPath();
-    for (let i = 0; i < postCount * 4; i += 4) {
-      const x = bridgePostGeometry[i], y = bridgePostGeometry[i + 1], h = bridgePostGeometry[i + 2], w = bridgePostGeometry[i + 3];
+    for (let i = 0; i < postEnd; i += 5) {
+      const x = bridgePostGeometry[i + edge], y = bridgePostGeometry[i + 2], h = bridgePostGeometry[i + 3], w = bridgePostGeometry[i + 4];
       target.rect(x - w * .9, y - Math.max(1, h * .07), w * 1.8, Math.max(.6, h * .03));
     }
     target.fill();
     target.fillStyle = '#a8463c';
     target.beginPath();
-    for (let i = 0; i < postCount * 4; i += 4) {
-      const x = bridgePostGeometry[i], y = bridgePostGeometry[i + 1], h = bridgePostGeometry[i + 2], w = bridgePostGeometry[i + 3];
+    for (let i = 0; i < postEnd; i += 5) {
+      const x = bridgePostGeometry[i + edge], y = bridgePostGeometry[i + 2], h = bridgePostGeometry[i + 3], w = bridgePostGeometry[i + 4];
       target.moveTo(x - w / 2, y);
       target.lineTo(x - w * .29, y - h);
       target.lineTo(x + w * .29, y - h);
@@ -3459,8 +3470,8 @@ function drawBridgeFurniture(target) {
     target.fill();
     target.fillStyle = 'rgba(255,151,114,.5)';
     target.beginPath();
-    for (let i = 0; i < postCount * 4; i += 4) {
-      const x = bridgePostGeometry[i], y = bridgePostGeometry[i + 1], h = bridgePostGeometry[i + 2], w = bridgePostGeometry[i + 3];
+    for (let i = 0; i < postEnd; i += 5) {
+      const x = bridgePostGeometry[i + edge], y = bridgePostGeometry[i + 2], h = bridgePostGeometry[i + 3], w = bridgePostGeometry[i + 4];
       target.moveTo(x - w / 2, y);
       target.lineTo(x - w * .29, y - h);
       target.lineTo(x - w * .058, y - h);
@@ -3470,8 +3481,8 @@ function drawBridgeFurniture(target) {
     target.fill();
     target.fillStyle = 'rgba(40,14,12,.45)';
     target.beginPath();
-    for (let i = 0; i < postCount * 4; i += 4) {
-      const x = bridgePostGeometry[i], y = bridgePostGeometry[i + 1], h = bridgePostGeometry[i + 2], w = bridgePostGeometry[i + 3];
+    for (let i = 0; i < postEnd; i += 5) {
+      const x = bridgePostGeometry[i + edge], y = bridgePostGeometry[i + 2], h = bridgePostGeometry[i + 3], w = bridgePostGeometry[i + 4];
       target.moveTo(x + w / 2, y);
       target.lineTo(x + w * .29, y - h);
       target.lineTo(x + w * .174, y - h);
@@ -3483,11 +3494,10 @@ function drawBridgeFurniture(target) {
     // round end caps, while all pickets share one material submission.
     target.fillStyle = 'rgba(52,60,66,.85)';
     target.beginPath();
-    for (let y = -1.1 + picketOffset; y < .99; y += picketSpacing) {
-      const p = edgePoint(side, y);
-      const rh = railHeight(y);
-      const w = Math.max(.4, projectedPixels(sceneProjection, y, 1.1));
-      target.roundRect(p.x - w / 2, p.y - rh * .92 - w / 2, w, rh * .82 + w, w / 2);
+    for (let i = 0; i < picketEnd; i += 5) {
+      const x = bridgePicketGeometry[i + edge], y = bridgePicketGeometry[i + 2];
+      const height = bridgePicketGeometry[i + 3], width = bridgePicketGeometry[i + 4];
+      target.roundRect(x - width / 2, y - height * .92 - width / 2, width, height * .82 + width, width / 2);
     }
     target.fill();
     // Lamp posts: flanged base, tapered pole, arm reaching over the walkway,
