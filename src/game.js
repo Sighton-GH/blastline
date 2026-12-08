@@ -1891,8 +1891,7 @@ function update(dt) {
     const gatePending = run.gateTimer <= 0;
     const active = run.enemies.reduce((total, enemy) => total + (!enemy.dead ? 1 : 0), 0);
     if (!gatePending && run.gates.length === 0 && run.spawnTimer <= 0 && active < config.activeTarget && run.waveTime < config.duration - 5) {
-      spawnFormation();
-      run.spawnTimer = config.spawnInterval * (.88 + rng() * .2);
+      if (spawnFormation() > 0) run.spawnTimer = config.spawnInterval * (.88 + rng() * .2);
     }
     const decisionZoneClear = !run.enemies.some(enemy => !enemy.dead && enemy.y > -.02 && enemy.y < .38);
     if (gatePending && run.gates.length === 0 && decisionZoneClear && run.waveTime < config.duration - 5) {
