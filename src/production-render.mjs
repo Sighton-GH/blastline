@@ -36,27 +36,62 @@ export function drawBlueSoldier(ctx,scr,h,t,phase=0,shooting=false,lean=0,muzzle
   // shoulder armor
   panel(ctx,-12.3*u,-29.5*u,5.7*u,9.5*u,2.2*u,[[0,'#269ee0'],[1,'#074c7d']]);
   panel(ctx,6.3*u,-29.5*u,5.7*u,9.5*u,2.2*u,[[0,'#0d68a8'],[1,'#063956']]);
-  // backpack / rear plate
-  panel(ctx,-6.0*u,-27.4*u,12.0*u,10.6*u,2.5*u,[[0,'#0c4e7a'],[.45,'#083d62'],[1,'#062c48']]);
-  ctx.fillStyle='rgba(95,205,255,.34)';ctx.beginPath();ctx.roundRect(-4.7*u,-26.2*u,1.8*u,7.8*u,.8*u);ctx.fill();
-  ctx.fillStyle='#071e2d';ctx.fillRect(-1*u,-29*u,2*u,13*u);
 
-  // Neck and rear helmet. Face is intentionally not visible.
-  ellipse(ctx,0,-36.7*u,5.1*u,5.0*u,'#bd7c57');
-  const helmet=ctx.createLinearGradient(-7*u,-45*u,7*u,-36*u);
-  helmet.addColorStop(0,'#39b5ef');helmet.addColorStop(.43,'#1688ce');helmet.addColorStop(1,'#075681');
-  ctx.fillStyle=helmet;ctx.beginPath();ctx.arc(0,-40.0*u,8.1*u,Math.PI,Math.PI*2);ctx.lineTo(8.2*u,-37.4*u);ctx.lineTo(-8.2*u,-37.4*u);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#06446c';ctx.beginPath();ctx.roundRect(-8.8*u,-38.5*u,17.6*u,2.3*u,1*u);ctx.fill();
-  ctx.fillStyle='rgba(153,231,255,.45)';ctx.beginPath();ctx.arc(-2.2*u,-40.8*u,5*u,3.65,5.15);ctx.lineWidth=1.2*u;ctx.strokeStyle='rgba(174,238,255,.48)';ctx.stroke();
-
-  // Arms lead upward toward the horizon; rifle stays compact and dimensional.
+  // The hands reach forward around the torso. Paint crossed forearms before
+  // the rear pack, which correctly occludes them from this back viewpoint.
   if(equipmentPose){
-    const gripX=(equipmentPose.anchor.x+.094)*h,gripY=(equipmentPose.anchor.y-.029)*h;
+    const gripX=(equipmentPose.anchor.x+(equipmentPose.equipment ? .094 : .045))*h;
+    const gripY=(equipmentPose.anchor.y+(equipmentPose.equipment ? -.029 : .10))*h;
     capsule(ctx,-8.2*u,-27.5*u,gripX-.008*h,gripY,3.8*u,'#bb7651');
     capsule(ctx,8.0*u,-27.5*u,gripX+.032*h,gripY+.015*h,3.8*u,'#a96648');
   }else{
     capsule(ctx,-8.2*u,-27.5*u,-2.6*u,-35.2*u,3.8*u,'#bb7651');
     capsule(ctx,8.0*u,-27.5*u,3.0*u,-35.1*u,3.8*u,'#a96648');
+  }
+
+  // Grey segmented backpack and shoulder straps match the approved blue
+  // characters' rear silhouette instead of reading as front chest pouches.
+  capsule(ctx,-7.7*u,-32*u,-7.2*u,-15*u,1.7*u,'#1a2b36');
+  capsule(ctx,7.7*u,-32*u,7.2*u,-15*u,1.7*u,'#14232e');
+  panel(ctx,-6.8*u,-31.6*u,13.6*u,15.2*u,2.0*u,[[0,'#49535b'],[.4,'#35424d'],[1,'#1c2a35']]);
+  panel(ctx,-5.7*u,-31.1*u,11.4*u,3.8*u,1.3*u,[[0,'#58636b'],[1,'#303d47']]);
+  ctx.strokeStyle='#64707a';ctx.lineWidth=.65*u;
+  for(const y of [-26.4,-23.2,-20.0]){
+    ctx.beginPath();ctx.moveTo(-5.1*u,y*u);ctx.lineTo(5.1*u,y*u);ctx.stroke();
+  }
+  ctx.fillStyle='#172732';ctx.fillRect(-5.7*u,-27*u,1.1*u,9*u);ctx.fillRect(4.6*u,-27*u,1.1*u,9*u);
+
+  // Neck and rear helmet. Face is intentionally not visible.
+  ellipse(ctx,0,-32.8*u,4.7*u,2.6*u,'#0b2231');
+  const helmet=ctx.createLinearGradient(-7*u,-45*u,7*u,-36*u);
+  helmet.addColorStop(0,'#39b5ef');helmet.addColorStop(.43,'#1688ce');helmet.addColorStop(1,'#075681');
+  ctx.fillStyle=helmet;ctx.beginPath();ctx.moveTo(-8.2*u,-39*u);
+  ctx.quadraticCurveTo(-8.5*u,-47.5*u,0,-48.2*u);ctx.quadraticCurveTo(8.5*u,-47.5*u,8.2*u,-39*u);
+  ctx.lineTo(7.3*u,-33.4*u);ctx.quadraticCurveTo(0,-30.9*u,-7.3*u,-33.4*u);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#06446c';ctx.lineWidth=1.8*u;
+  ctx.beginPath();ctx.moveTo(-7.3*u,-34.3*u);ctx.quadraticCurveTo(0,-31.9*u,7.3*u,-34.3*u);ctx.stroke();
+  ellipse(ctx,-8.0*u,-38*u,1.35*u,2.5*u,'#173440');ellipse(ctx,8.0*u,-38*u,1.35*u,2.5*u,'#102a38');
+  ctx.fillStyle='#12394f';ctx.beginPath();ctx.roundRect(-2.9*u,-34.4*u,5.8*u,1.8*u,.6*u);ctx.fill();
+  ctx.fillStyle='rgba(153,231,255,.45)';ctx.beginPath();ctx.arc(-2.2*u,-40.8*u,5*u,3.65,5.15);ctx.lineWidth=1.2*u;ctx.strokeStyle='rgba(174,238,255,.48)';ctx.stroke();
+
+  // An ordinary fallback still has a real bore at its shared firing anchor.
+  // Its body already carries the canonical bob/recoil; no second gun offset
+  // or local rotation may displace the round from the visible opening.
+  if(equipmentPose&&!equipmentPose.equipment){
+    const ax=equipmentPose.anchor.x*h,ay=equipmentPose.anchor.y*h;
+    panel(ctx,ax-2.8*u,ay+6.8*u,6.0*u,8.4*u,1.2*u,[[0,'#687780'],[.38,'#35444f'],[1,'#172934']]);
+    ctx.fillStyle='#14232d';ctx.beginPath();ctx.roundRect(ax+.9*u,ay+11.6*u,2.1*u,4.5*u,.6*u);ctx.fill();
+    const barrels=equipmentPose.barrels===2?2:1;
+    for(let index=0;index<barrels;index++){
+      const x=ax+(index-(barrels-1)/2)*.11*h;
+      ctx.fillStyle='#0d171c';ctx.beginPath();ctx.roundRect(x-1.4*u,ay-.3*u,2.8*u,11.2*u,.6*u);ctx.fill();
+      ctx.fillStyle='#697a82';ctx.fillRect(x-.65*u,ay+.4*u,.8*u,8*u);
+      ellipse(ctx,x,ay,1.45*u,.72*u,'#b8c4ca');
+      ellipse(ctx,x,ay,.75*u,.40*u,'#07141d');
+    }
+  }else if(!equipmentPose){
+    // Standalone callers keep the legacy rifle. The live cached-equipment
+    // path draws its twin receiver separately and must not add a third gun.
     ctx.save();ctx.translate(3.6*u,-34.5*u+recoil);ctx.rotate(-.10);
     panel(ctx,-2.7*u,-1.4*u,5.8*u,13*u,1.3*u,[[0,'#35434b'],[.4,'#1f2d34'],[1,'#101a20']]);
     ctx.fillStyle='#0d171c';ctx.beginPath();ctx.roundRect(-1.1*u,-12.2*u,2.6*u,15.2*u,.8*u);ctx.fill();

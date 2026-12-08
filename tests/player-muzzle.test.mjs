@@ -48,7 +48,7 @@ function runtime({ reference = false, width = 390, height = 844, player = {}, se
     runtimeAssets: Object.fromEntries([1, 2, 3, 4].map(frame => [`playerRun${frame}`, image])),
     litMicroLodAssets: {}, microLodAssets: {}, litLodAssets: {}, lodAssets: {}, litAssets: {},
     veteranAssets: {}, veteranLodAssets: {}, veteranMicroLodAssets: {}, fallbackVeteranEquipment: [],
-    fallbackVeteranPose: { bob: 0, anchor: null },
+    fallbackPlayerPose: { bob: 0, anchor: null, equipment: false, barrels: 1 },
     getMuzzleGlow: () => ({ width: 64, height: 64 }), drawActorShadow: () => true,
     drawSprite: (...args) => commands.bodies.push(args), drawBlueSoldier: (...args) => commands.fallback.push(args.slice(1)),
     MAX_PLAYER_BULLETS: 1000, Y_BUCKETS: 32, enemyBuckets: [], engageWorldY: .04,

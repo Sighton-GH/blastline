@@ -4524,7 +4524,7 @@ let muzzleGlowSprite = null;
 // visible body are retained; only the barrels that fired are drawn.
 const playerMuzzleSlots = [];
 const playerMuzzlePoints = [];
-const fallbackVeteranPose = { bob: 0, anchor: null };
+const fallbackPlayerPose = { bob: 0, anchor: null, equipment: false, barrels: 1 };
 
 function playerImageFor(imageName, height, veteran) {
   if (height < 42) return (veteran && veteranMicroLodAssets[imageName]) || litMicroLodAssets[imageName] || microLodAssets[imageName] || runtimeAssets[imageName];
@@ -4638,11 +4638,11 @@ function drawPlayer() {
       }
     } else {
       const equipment = veteran && fallbackVeteranEquipment[frame];
-      if (equipment) {
-        fallbackVeteranPose.bob = baseline - screen.y;
-        fallbackVeteranPose.anchor = SQUAD_MUZZLE_ANCHORS[frame];
-      }
-      drawBlueSoldier(ctx, screen, height, run.waveTime + run.bossTime, slot.phase, shooting, lean, false, equipment ? fallbackVeteranPose : null);
+      fallbackPlayerPose.bob = baseline - screen.y;
+      fallbackPlayerPose.anchor = SQUAD_MUZZLE_ANCHORS[frame];
+      fallbackPlayerPose.equipment = Boolean(equipment);
+      fallbackPlayerPose.barrels = veteran ? 2 : 1;
+      drawBlueSoldier(ctx, screen, height, run.waveTime + run.bossTime, slot.phase, shooting, lean, false, fallbackPlayerPose);
       if (equipment) {
         ctx.save(); ctx.translate(screen.x, baseline); ctx.rotate(lean);
         drawSprite(equipment, 0, 0, height); ctx.restore();
