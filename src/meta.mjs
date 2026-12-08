@@ -17,9 +17,9 @@ export function defaultProfile() {
   return { salvage: 0, tiers: {}, earned: 0, best: { wave: 0, score: 0 }, lastSeen: 0, runs: 0 };
 }
 
-export function loadProfile(storage = globalThis.localStorage) {
+export function loadProfile(storage) {
   try {
-    const raw = storage?.getItem(META_KEY);
+    const raw = (storage === undefined ? globalThis.localStorage : storage)?.getItem(META_KEY);
     if (!raw) return defaultProfile();
     const parsed = JSON.parse(raw);
     return { ...defaultProfile(), ...parsed, best: { ...defaultProfile().best, ...(parsed.best || {}) }, tiers: { ...(parsed.tiers || {}) } };
@@ -28,8 +28,8 @@ export function loadProfile(storage = globalThis.localStorage) {
   }
 }
 
-export function saveProfile(profile, storage = globalThis.localStorage) {
-  try { storage?.setItem(META_KEY, JSON.stringify(profile)); } catch { /* private mode: session-only profile */ }
+export function saveProfile(profile, storage) {
+  try { (storage === undefined ? globalThis.localStorage : storage)?.setItem(META_KEY, JSON.stringify(profile)); } catch { /* private mode: session-only profile */ }
   return profile;
 }
 
