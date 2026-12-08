@@ -554,18 +554,25 @@ async function loadRuntimeAssets() {
 function configureRenderSurface() {
   const requested = devicePixelRatio || 1;
   const adaptiveCap = W * H > 1_500_000 ? 1.15 : 1.5;
-  backgroundDpr = Math.min(requested, adaptiveCap);
+  const nextBackgroundDpr = Math.min(requested, adaptiveCap);
+  const backgroundWidth = Math.max(1, Math.round(W * nextBackgroundDpr));
+  const backgroundHeight = Math.max(1, Math.round(H * nextBackgroundDpr));
+  // Combat quality can change without changing the static scene or its backing.
+  if (backgroundDpr !== nextBackgroundDpr || environmentCanvas.width !== backgroundWidth
+    || environmentCanvas.height !== backgroundHeight) {
+    if (environmentCanvas.width !== backgroundWidth) environmentCanvas.width = backgroundWidth;
+    if (environmentCanvas.height !== backgroundHeight) environmentCanvas.height = backgroundHeight;
+    environmentDirty = true;
+  }
+  backgroundDpr = nextBackgroundDpr;
   DPR = backgroundDpr * renderQualityScale;
   canvas.width = Math.max(1, Math.round(W * DPR));
   canvas.height = Math.max(1, Math.round(H * DPR));
   canvas.style.width = `${W}px`;
   canvas.style.height = `${H}px`;
-  environmentCanvas.width = Math.max(1, Math.round(W * backgroundDpr));
-  environmentCanvas.height = Math.max(1, Math.round(H * backgroundDpr));
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.imageSmoothingEnabled = true;
   canvas.dataset.renderScale = DPR.toFixed(2);
-  environmentDirty = true;
 }
 
 function setRenderQuality(scale) {
@@ -576,6 +583,7 @@ function setRenderQuality(scale) {
 }
 
 function resize() {
+  if (W !== innerWidth || H !== innerHeight) environmentDirty = true;
   W = innerWidth;
   H = innerHeight;
   sceneProjection = createProjection(W, H);
