@@ -702,6 +702,7 @@ function clearTransient({ keepBoss = false } = {}) {
   run.hazards.length = 0;
   run.muzzleFlashes.length = 0;
   if (run.decals) run.decals.length = 0;
+  run.arcFlashes?.clear();
   run.events = [];
   run.delayedStrikes = [];
   if (!keepBoss) run.boss = null;
@@ -2336,7 +2337,17 @@ function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet,hi
           arc.hitFlash = .08;
           arc.haltUntil = simulationTime + .35;
           const arcEnd = arc.hitGeometry?.aim || arc;
-          (run.arcFlashes ||= []).push({ x1: hitX, y1: hitY, x2: arcEnd.x, y2: arcEnd.y, until: simulationTime + .12 });
+          // Repeated hits on the same pair refresh one visible connection.
+          // Each logical arc has already applied its damage and stun above.
+          const flashes = run.arcFlashes ||= new Map();
+          const pair = `${enemy.id}:${arc.id}`;
+          const flash = flashes.get(pair) || { x1: 0, y1: 0, x2: 0, y2: 0, until: 0 };
+          flash.x1 = hitX;
+          flash.y1 = hitY;
+          flash.x2 = arcEnd.x;
+          flash.y2 = arcEnd.y;
+          flash.until = simulationTime + .12;
+          flashes.set(pair, flash);
           if (arc.hp <= 0) defeatEnemy(arc, arcEnd.x, arcEnd.y);
         }
       }
@@ -2899,6 +2910,11 @@ function maintainStressPressure() {
 }
 
 function updateEffects(dt) {
+  if (run.arcFlashes?.size) {
+    for (const [pair, flash] of run.arcFlashes) {
+      if (flash.until <= simulationTime) run.arcFlashes.delete(pair);
+    }
+  }
   if (run.combatBanner) {
     run.combatBanner.life -= dt;
     if (run.combatBanner.life <= 0) run.combatBanner = null;
@@ -4537,13 +4553,12 @@ function drawPlayerBullets() {
   }
   // Shock arcs: jagged lightning between the hit enemy and the arc target,
   // kept to a short life so the chain reads without lingering clutter.
-  if (run.arcFlashes && run.arcFlashes.length) {
-    run.arcFlashes = run.arcFlashes.filter(flash => flash.until > simulationTime);
+  if (run.arcFlashes?.size) {
     ctx.save();
     ctx.globalCompositeOperation = 'screen';
     ctx.strokeStyle = '#ffe98f';
     ctx.lineWidth = 2;
-    for (const flash of run.arcFlashes) {
+    for (const flash of run.arcFlashes.values()) {
       const a = projectToScreen(flash.x1, flash.y1, projectionScratchA);
       const b = projectToScreen(flash.x2, flash.y2, projectionScratchB);
       const jitter = Math.sin(flash.x1 * 91.7 + flash.y2 * 57.3 + flash.until * 431);
@@ -5195,7 +5210,7 @@ if (qaMode) {
     setVeterans(value = 0) { run.player.veterans = clamp(Math.round(Number(value) || 0), 0, run.player.troops); return run.player.veterans; },
     setUpgradeTiers(tiers = {}) { run.upgradeTiers = { ...(run.upgradeTiers || {}), ...tiers }; updateHud(true); return this.getState(); },
     debugEnemies() { return run.enemies.filter(enemy => !enemy.dead).map(enemy => ({ type: enemy.type, hp: Math.round(enemy.hp * 10) / 10, y: +(enemy.y).toFixed(2), chillUntil: +(enemy.chillUntil || 0).toFixed(2), haltUntil: +(enemy.haltUntil || 0).toFixed(2), chillFactor: enemy.chillFactor ?? 1, charmed: !!enemy.charmed, charmedUntil: +((enemy.charmedUntil || 0).toFixed(2)) })); },
-    arcFlashCount() { return (run.arcFlashes || []).length; },
+    arcFlashCount() { return run.arcFlashes?.size ?? 0; },
     spillCount() { return run.debugSpills || 0; },
     ecoTotal() { return run.debugEco || 0; },
     ecoUnspent() { return run.ecoUnspent || 0; },
