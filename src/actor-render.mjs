@@ -1,6 +1,7 @@
 // Reusable sprite masks keep hit/status lighting inside the actor's real alpha
 // silhouette. They are baked during asset loading, not composited against the
 // entire live game canvas for every actor in every frame.
+import { shareActorShadow, freezeActorShadow } from './actor-shadow.mjs';
 const masks = new WeakMap();
 const enemyIdentities = new WeakMap();
 const palettes = Object.freeze({ hit: '#ffffff', chill: '#9fe4ff', halt: '#ffe98f', charm: '#7dff8a' });
@@ -51,6 +52,7 @@ export function prepareEnemyIdentities(image, createCanvas = () => document.crea
       }
     }
     result[type] = canvas;
+    shareActorShadow(image, canvas);
     prepareActorMasks(canvas, createCanvas);
   }
   enemyIdentities.set(image, result);
@@ -88,6 +90,7 @@ export function actorMask(image, name) {
 // tables, while unsupported browsers continue using the original canvases.
 export async function freezeActorSurfaces(image, surfaces) {
   const frozen = await surfaces.convert(image);
+  await freezeActorShadow(image, frozen, surfaces);
   const existingMasks = masks.get(image);
   if (existingMasks) {
     const frozenMasks = Object.create(null);
@@ -112,6 +115,7 @@ export function tintActor(image, color, alpha, createCanvas = () => document.cre
   context.globalAlpha = alpha;
   context.fillStyle = color;
   context.fillRect(0, 0, canvas.width, canvas.height);
+  shareActorShadow(image, canvas);
   return canvas;
 }
 

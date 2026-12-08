@@ -86,12 +86,14 @@ import * as audio from './audio.mjs';
 import { createEnemyBuckets, clearEnemyBuckets, indexEnemy, findAimTarget, collectProjectileHits } from './combat-geometry.mjs';
 import { enemyHull, prepareEnemyHitGeometry, prepareProjectileSweep } from './enemy-hit-geometry.mjs';
 import { enemyOpacity, measureEnemyVisibility, recordEnemyExposure, recordEnemyDraw, recordEnemyDeath } from './enemy-visibility.mjs';
+import { splitDeathPose } from './split-death-presentation.mjs';
 import { gateChoiceView, gateSignLines } from './gate-labels.mjs';
 import { MAX_PACKET_VOLLEYS, MAX_LOGICAL_ROUND_WORK, MAX_LOGICAL_COLLISION_WORK, MAX_ACTIVE_LOGICAL_ROUNDS, advanceFireClock, initializePacket, packetHitDamage, rollPacketShocks, packetArcDamage, rerollRicochetPacket, unpackLogicalRound, survivorRouteKey, packLogicalSurvivors, activeLogicalRoundCount, createVolleyBodyState, updateVolleyBodyState } from './fire-packets.mjs';
 import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize } from './projectiles.mjs';
 import { createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet } from './boats.mjs';
 import { projectileRenderGeometry } from './projectile-render.mjs';
 import { prepareActorMasks, actorMask, tintActor, orderActors, prepareEnemyIdentities, enemyIdentity, freezeActorSurfaces } from './actor-render.mjs';
+import { prepareActorShadow, shareActorShadow, drawActorShadow } from './actor-shadow.mjs';
 import { createCombatTextCache } from './combat-text.mjs';
 import { mergeCombatFeedback, feedbackText, combatBannerLayout } from './combat-feedback.mjs';
 import { createImmutableSurfaceStore, createReplaceableSurfaceSnapshot } from './immutable-surfaces.mjs';
@@ -495,6 +497,12 @@ async function loadRuntimeAssets() {
     litAssets[name] = createLitVariant(image, rimTint, '#ffe6bd');
     litLodAssets[name] = createLitVariant(lod, rimTint, '#ffe6bd');
     litMicroLodAssets[name] = createLitVariant(micro, rimTint, '#ffe6bd');
+    // Lighting variants share the physical sprite's alpha shadow. Rim glow and
+    // status tint do not create new shadow geometry or live compositing work.
+    for (const [source, lit] of [[image, litAssets[name]], [lod, litLodAssets[name]], [micro, litMicroLodAssets[name]]]) {
+      prepareActorShadow(source);
+      shareActorShadow(source, lit);
+    }
     if (name.startsWith('enemy') || name === 'boss') {
       for (const sprite of [litAssets[name], litLodAssets[name], litMicroLodAssets[name]]) {
         prepareActorMasks(sprite);
@@ -1336,6 +1344,7 @@ function spawnEnemy(type = 'grunt', options = {}) {
     lastVisibilityAt: null, lastBodyVisible: false, firstVisibleDrawAt: null,
     visibleDrawFrames: 0, visibleDrawSeconds: 0, lastVisibleDrawAt: null, lastVisibleRenderFrame: -1,
     deathAudit: null, drawVisibility: null, drawVisibilityShape: null,
+    spawnedAt: simulationTime, splitParentId: null, splitSide: 0, instantSplitDeath: false, deathFrame: null, splitDeathPose: null,
     elite: null, eliteName: null, eliteReward: 0, showBar: false, volleyCadence: null,
     shells: false, hitCap: null, auraRadiusX: null, auraRadiusY: null, auraFactor: null,
     noSplit: false, reflectedOnce: false, tameRolled: false, charmed: false,
@@ -1944,10 +1953,16 @@ function continueFromArmory() {
 function defeatEnemy(enemy) {
   if (enemy.dead) return;
   enemy.dead = true;
+  enemy.instantSplitDeath = Math.abs(enemy.splitSide) === 1 && simulationTime - enemy.spawnedAt <= .12;
+  if (enemy.instantSplitDeath) enemy.deathFrame = enemyMarchFrame(enemy);
   if (enemy.type === 'swarmer' && !enemy.noSplit) {
     for (let i = 0; i < 2; i += 1) {
       const child = spawnEnemy('grunt', { lane: enemy.lane, x: clamp(enemy.x + (i ? .05 : -.05), -LANE_LIMIT, LANE_LIMIT), y: enemy.y, marchPhase: rng() * 1000 });
-      if (child) child.noSplit = true;
+      if (child) {
+        child.noSplit = true;
+        child.splitParentId = enemy.id;
+        child.splitSide = i ? 1 : -1;
+      }
     }
   }
   // Armored transport: melting it spills the squad riding inside. They step
@@ -3860,7 +3875,7 @@ function enemyMarchFrame(enemy) {
 }
 
 function enemySpriteName(enemy) {
-  const frame = enemyMarchFrame(enemy) + 1;
+  const frame = (enemy.dead && enemy.instantSplitDeath ? enemy.deathFrame : enemyMarchFrame(enemy)) + 1;
   if (enemy.type === 'heavy' || enemy.type === 'bulwark') return `enemyElite${frame}`;
   if (enemy.type === 'shield' || enemy.type === 'demolition' || enemy.type === 'warden') return `enemySpecial${frame}`;
   return `enemyGrunt${frame}`;
@@ -3979,7 +3994,8 @@ function drawEnemy(enemy) {
   if (enemy.type === 'transport' || enemy.type === 'technical') {
     drawVehicle(enemy, screen, baseline, height, clock);
   } else if (!enemy.dead && image) {
-    if (height > 23) {
+    if (height > 23 && !drawActorShadow(ctx, image, screen.x, screen.y, height,
+      sceneProjection.centerX - roadHalfWidth(y), sceneProjection.centerX + roadHalfWidth(y))) {
       ctx.fillStyle = 'rgba(14,18,22,.34)';
       ctx.beginPath();
       ctx.ellipse(screen.x, screen.y + 2, height * .19, height * .042, 0, 0, Math.PI * 2);
@@ -4050,8 +4066,21 @@ function drawEnemy(enemy) {
   } else {
     ctx.save();
     ctx.globalAlpha *= fade;
-    ctx.translate(screen.x, baseline + (enemy.dead ? (1 - fade) * height * .08 : 0));
-    if (enemy.dead) ctx.rotate((1 - fade) * (enemy.x >= 0 ? .14 : -.14));
+    if (enemy.dead && enemy.instantSplitDeath) {
+      const pose = splitDeathPose(enemy, sceneProjection, {x:screen.x,y:baseline}, height, image ? image.width / image.height : .55,
+        enemy.splitDeathPose || (enemy.splitDeathPose = {}));
+      const opacity = ctx.globalAlpha;
+      ctx.globalAlpha *= pose.traceAlpha;
+      ctx.strokeStyle = '#e9b0ff';
+      ctx.lineWidth = Math.max(.75, height * .018);
+      ctx.beginPath(); ctx.moveTo(pose.traceFromX, pose.traceFromY); ctx.lineTo(pose.traceToX, pose.traceToY); ctx.stroke();
+      ctx.globalAlpha = opacity;
+      ctx.translate(pose.x, pose.y);
+      ctx.rotate(pose.rotation);
+    } else {
+      ctx.translate(screen.x, baseline + (enemy.dead ? (1 - fade) * height * .08 : 0));
+      if (enemy.dead) ctx.rotate((1 - fade) * (enemy.x >= 0 ? .14 : -.14));
+    }
     if (image) drawSprite(image, 0, 0, height);
     else drawEnemyCombatant(ctx, enemy, { x: 0, y: 0 }, height, clock);
     ctx.restore();
@@ -4111,10 +4140,13 @@ function drawBoss() {
     ctx.save();
     ctx.globalAlpha *= horizonFade(sceneProjection, y);
     const baseAlpha = ctx.globalAlpha;
-    ctx.fillStyle = 'rgba(20,22,25,.3)';
-    ctx.beginPath();
-    ctx.ellipse(screen.x, screen.y + 4, height * .31, height * .065, 0, 0, Math.PI * 2);
-    ctx.fill();
+    if (!drawActorShadow(ctx, bossImage, screen.x, screen.y, height,
+      sceneProjection.centerX - roadHalfWidth(y), sceneProjection.centerX + roadHalfWidth(y))) {
+      ctx.fillStyle = 'rgba(20,22,25,.3)';
+      ctx.beginPath();
+      ctx.ellipse(screen.x, screen.y + 4, height * .31, height * .065, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.translate(screen.x + sway, screen.y + bob);
     if (Math.abs(lean) > .001) ctx.rotate(lean);
     // Phase heat is baked into the actual armor. It cannot wash over nearby
@@ -4433,7 +4465,8 @@ function drawPlayer() {
     if (image) {
       const baseline = screen.y + bob + (shooting ? height * .012 : 0);
       const lean = run.player._visualLean || 0;
-      if (height > 24) {
+      if (height > 24 && !drawActorShadow(ctx, image, screen.x, screen.y, height,
+        sceneProjection.centerX - roadHalfWidth(slot.y), sceneProjection.centerX + roadHalfWidth(slot.y))) {
         ctx.fillStyle = 'rgba(9,22,28,.34)';
         ctx.beginPath();
         ctx.ellipse(screen.x, screen.y + 2, height * .16, height * .038, 0, 0, Math.PI * 2);
@@ -4982,6 +5015,8 @@ if (qaMode) {
       hostile: run.enemyBullets.map(b => ({ ...b })),
       enemies: run.enemies.map(e => ({ id:e.id,type:e.type,x:e.x,y:e.y,hp:e.hp,shield:e.shield,dead:e.dead,charmed:e.charmed,
         alpha:enemyOpacity(e.y),damageEligible:e.damageEligible,visibleAt:e.visibleAt,firstVisibleDrawAt:e.firstVisibleDrawAt,visibleDrawFrames:e.visibleDrawFrames,deathAudit:e.deathAudit,
+        spawnedAt:e.spawnedAt,splitParentId:e.splitParentId,splitSide:e.splitSide,instantSplitDeath:e.instantSplitDeath,deathLife:e.deathLife,
+        deathPresentation:e.splitDeathPose ? {...e.splitDeathPose} : null,
         shape:e.hitGeometry ? {...e.hitGeometry.current,kind:e.hitGeometry.kind} : null,bounds:e.hitGeometry?.bounds,aim:e.hitGeometry?.aim,muzzle:enemyMuzzle(e) })),
       boss: run.boss ? { x:run.boss.x,y:run.boss.y,hp:run.boss.hp,shape:bossHitShape(run.boss) } : null,
       muzzle: squadLogicalSlots().map(slot => ({ slot:slot.index,...squadMuzzle(slot,veteranSlotSet(squadLogicalSlots(),run.player.veterans).has(slot.index)) })),
