@@ -134,7 +134,7 @@ async function pageFor(job) {
   page.on('pageerror', error => errors.push({ identity: key, kind: 'pageerror', message: error.message }));
   page.on('console', message => { if (message.type() === 'error') errors.push({ identity: key, kind: 'console', message: message.text() }); });
   page.on('requestfailed', request => errors.push({ identity: key, kind: 'requestfailed', url: request.url(), message: request.failure()?.errorText }));
-  page.on('response', response => { if (response.status() >= 400 && !response.url().endsWith('/favicon.ico')) errors.push({ identity: key, kind: 'http', status: response.status(), url: response.url() }); });
+  page.on('response', response => { if (response.status() >= 400) errors.push({ identity: key, kind: 'http', status: response.status(), url: response.url() }); });
   await page.goto(`http://127.0.0.1:${server.address().port}/?qa=1`);
   await page.waitForFunction(() => globalThis.__blastlineTest?.getState().assetsReady === 'true');
   await page.locator('#playBtn').click(); // trusted gesture enables the actual audio context
@@ -293,13 +293,18 @@ try {
 } catch (error) { errors.push({ kind: 'runner', message: error.stack || error.message }); }
 finally {
   try { await browser?.close(); } catch (error) { errors.push({ kind: 'browser-close', message: error.message }); }
-  await new Promise(resolve => server.close(resolve));
+  await new Promise(resolve => server.close(error => {
+    if (error) errors.push({ kind: 'server-close', message: error.message });
+    resolve();
+  }));
   const unchangedHarness = harnessNames.every(name => digest(fs.readFileSync(path.join(ROOT, 'tools', name))) === summary.harnessFiles[name])
     && digest(fs.readFileSync(observerFile)) === metadata.observerHash;
   const unchangedSource = snapshot.changedFiles().length === 0;
   const pass = proofs.length === jobs.length && proofs.every(proof => proof.exact) && presentations.length === jobs.length && errors.length === 0 && unchangedSource && unchangedHarness;
+  const complete = presentations.length === jobs.length, endedAt = new Date().toISOString();
+  writeJson('manifest.json', { ...metadata, complete, pass, endedAt, unchangedSource, unchangedHarness });
   writeJson('preservation-proof.json', { complete: proofs.length === jobs.length, pass: proofs.length === jobs.length && proofs.every(proof => proof.exact) && errors.length === 0, proofs });
-  writeJson('report.json', { ...metadata, complete: presentations.length === jobs.length, stage: 'closed', pass, unchangedSource, unchangedHarness, proofs: proofs.map(({ outcome, ...rest }) => rest), presentations, errors, requiresVisualReview: true });
+  writeJson('report.json', { ...metadata, complete, endedAt, stage: 'closed', pass, unchangedSource, unchangedHarness, proofs: proofs.map(({ outcome, ...rest }) => rest), presentations, errors, requiresVisualReview: true });
   process.exitCode = pass ? 0 : 1;
   console.log(JSON.stringify({ output, completed: presentations.length, pass, errors }, null, 2));
 }
