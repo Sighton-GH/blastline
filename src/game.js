@@ -5163,6 +5163,14 @@ if (qaMode) {
       return { pose, drawn, bounds, opacity: horizonFade(sceneProjection, y),
         asset: { width: phaseImage.width, height: phaseImage.height }, quads };
     },
+    // QA-only handoff from synchronous setup to real animation callbacks.
+    // Preserve combat and hit-stop state; discard only setup's wall-time debt.
+    resumeRealtime() {
+      const before = { ambientTime, simulationTime, lastTimestamp, accumulator, qaFrozen, hitStopHold, hitStopEase };
+      lastTimestamp = performance.now();
+      qaFrozen = false;
+      return { before, after: { ambientTime, simulationTime, lastTimestamp, accumulator, qaFrozen, hitStopHold, hitStopEase } };
+    },
     audioAudit() { return audio.diagnostics(); },
     surfaceAudit() { return { actors: actorSurfaces.audit(), environment: environmentSnapshot.audit() }; },
     enemyBulletList() { return run.enemyBullets.filter(b => !b.dead).map(b => ({ x: +b.x.toFixed(3), y: +b.y.toFixed(3), lane: b.lane, kind: b.kind, damage: b.damage })); },
@@ -5411,7 +5419,9 @@ function applyScreenShake() {
 function loop(timestamp) {
   const rawElapsedMs = lastTimestamp ? timestamp - lastTimestamp : 0;
   const elapsedMs = Math.max(0, Math.min(MAX_CATCHUP_STEPS * SIM_STEP * 1000, rawElapsedMs));
-  lastTimestamp = timestamp;
+  // A queued callback can predate a newly resumed clock. Do not let that
+  // zero-time callback reintroduce the setup/pause interval on the next frame.
+  lastTimestamp = Math.max(lastTimestamp, timestamp);
   ambientTime += elapsedMs / 1000;
   // Hit-stop scales elapsed game time without changing the fixed physics step.
   const gameElapsed = consumeHitStopTime(elapsedMs / 1000);
