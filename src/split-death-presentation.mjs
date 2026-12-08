@@ -23,7 +23,8 @@ export function splitDeathPose(enemy, projection, screen, height, aspect, result
   const y = screen.y + height * .10 * collapse;
   const roadHalf = Math.max(0, roadHalfWidthAtRow(projection, y + minY) - 1.5);
   const left = projection.centerX - roadHalf, right = projection.centerX + roadHalf;
-  const desiredX = screen.x + enemy.splitSide * height * (.31 + .16 * ease);
+  const separation = enemy.splitSource === 'transport' ? (enemy.splitOuter ? .60 : .17) : .31;
+  const desiredX = screen.x + enemy.splitSide * height * (separation + .16 * ease);
   const x = clamp(desiredX, left - minX, right - maxX);
   result.x = x; result.y = y; result.rotation = angle;
   result.progress = progress;

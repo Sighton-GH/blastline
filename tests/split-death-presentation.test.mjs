@@ -141,3 +141,22 @@ test('pool reset removes stale descendant attribution and death presentation', (
   assert.equal(fresh.splitSource,null);assert.equal(fresh.deathContactX,null);assert.equal(fresh.deathContactY,null);
   assert.equal(fresh.deathFrame,null);assert.equal(fresh.splitDeathPose,null);
 });
+
+test('outer transport children separate from inner children on both sides', () => {
+  for (const [width, height] of [[390,844],[1365,768]]) {
+    const projection = createProjection(width, height);
+    const depth = .55;
+    const size = projectedPixels(projection, depth, Math.min(122,height*.17,width*.28));
+    const enemies = [-.055,-.018,.018,.055].map(x => ({
+      x, dead:true, instantSplitDeath:true, splitSide:Math.sign(x), splitSource:'transport',
+      splitOuter:Math.abs(x)>.04, deathLife:.24,
+    }));
+    const poses = enemies.map(enemy => {
+      const screen = worldToScreen(projection,enemy.x,depth);
+      return { screen, pose: splitDeathPose(enemy,projection,screen,size,.62) };
+    });
+    assert.ok(poses[0].screen.x - poses[0].pose.x > poses[1].screen.x - poses[1].pose.x);
+    assert.ok(poses[3].pose.x - poses[3].screen.x > poses[2].pose.x - poses[2].screen.x);
+    assert.ok(poses.every(({ pose }) => pose.left >= pose.roadLeft && pose.right <= pose.roadRight));
+  }
+});

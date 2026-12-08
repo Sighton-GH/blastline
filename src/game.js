@@ -1369,7 +1369,7 @@ function spawnEnemy(type = 'grunt', options = {}) {
     visibleDrawFrames: 0, visibleDrawSeconds: 0, lastVisibleDrawAt: null, lastVisibleRenderFrame: -1,
     deathAudit: null, drawVisibility: null, drawVisibilityShape: null,
     spawnedAt: simulationTime, splitParentId: options.splitParentId ?? null, splitSide: options.splitSide ?? 0,
-    splitSource: options.splitSource ?? null, deathContactX: null, deathContactY: null, instantSplitDeath: false, deathFrame: null, splitDeathPose: null,
+    splitSource: options.splitSource ?? null, splitOuter: options.splitOuter ?? false, deathContactX: null, deathContactY: null, instantSplitDeath: false, deathFrame: null, splitDeathPose: null,
     elite: null, eliteName: null, eliteReward: 0, showBar: false, volleyCadence: null,
     shells: false, hitCap: null, auraRadiusX: null, auraRadiusY: null, auraFactor: null,
     noSplit: false, reflectedOnce: false, tameRolled: false, charmed: false,
@@ -2026,6 +2026,7 @@ function spawnDescendants(enemy, offsets) {
       splitParentId: enemy.id,
       splitSide: Math.sign(offset),
       splitSource: enemy.type,
+      splitOuter: enemy.type === 'transport' && Math.abs(offset) > .04,
     };
     // Preserve birth order. A nonempty queue implies the physical pool is
     // full. Only existing parents can then add work, at most four per parent.
