@@ -21,18 +21,22 @@ const snapshot = captureRuntimeSnapshot(root);
 if (!snapshotMatchesGitTree(snapshot, execFileSync('git', ['ls-tree', '-r', revision], { cwd: root, encoding: 'utf8' }))) throw Error('Veteran art proof requires a committed runtime');
 const label = process.argv.find(arg => arg.startsWith('--label='))?.slice(8) || 'review';
 if (!/^[a-z0-9-]+$/.test(label)) throw Error('Use a simple output label');
+const matcherSource = fs.readFileSync(new URL('./veteran-canvas-match.mjs', import.meta.url));
 const output = path.join(root, 'docs/visual-audit/recovery-2026-12-07', `veteran-equipment-${label}-${new Date().toISOString().replace(/[:.]/g, '-')}-${revision.slice(0, 12)}`);
 fs.mkdirSync(output, { recursive: true });
+fs.writeFileSync(path.join(output, 'veteran-canvas-match.mjs'), matcherSource);
 fs.writeFileSync(path.join(output, 'runtime-manifest.json'), JSON.stringify({ revision, sha256: snapshot.sha256, files: snapshot.manifest }) + '\n');
 const report = { startedAt: new Date().toISOString(), revision, runtimeSha256: snapshot.sha256,
   toolSha256: crypto.createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))).digest('hex'),
+  matcherSha256: crypto.createHash('sha256').update(matcherSource).digest('hex'),
   complete: false, acceptanceEligible: false, lock, checks: [], poses: [], captures: [], errors: [], httpErrors: [], console: [], blockedAssets: [],
   scope: 'Dry weapon screenshots precede actual fireBurst calls. Recorded production drawImage sources/transforms are sampled directly; projected bores must match both actual emitted origins after removing only the documented firing recoil. Native ArrowRight poses use real rAF/keyboard motion with firing disabled between labelled QA volley triggers. Missing-image context intentionally aborts all36 player-frame requests and distinguishes them from unexpected errors. No production source rewrite or draw omission.' };
 const save = () => fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');
 const check = (name, pass, details = null) => { report.checks.push({ name, pass: Boolean(pass), details }); save(); };
 const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png' };
 const server = http.createServer((request, response) => {
-  const file = decodeURIComponent(new URL(request.url, 'http://local').pathname.slice(1) || 'index.html'), bytes = snapshot.read(file);
+  const file = decodeURIComponent(new URL(request.url, 'http://local').pathname.slice(1) || 'index.html');
+  const bytes = file === '_validation/veteran-canvas-match.mjs' ? matcherSource : snapshot.read(file);
   response.writeHead(bytes ? 200 : 404, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' }).end(bytes || 'Not in immutable snapshot');
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -56,6 +60,7 @@ async function capturePose(page, name, options = null, shootingCapture = false) 
   const proof = await page.evaluate(async () => {
     const q = __blastlineTest, { createProjection, projectGround } = await import('/src/projection.mjs');
     const { SQUAD_MUZZLE_ANCHORS } = await import('/src/projectiles.mjs');
+    const { compareCanvasMuzzlePair } = await import('/_validation/veteran-canvas-match.mjs');
     const prior = q.projectileAudit().bullets.length, emitted = q.fireNow()[0];
     const bullets = q.projectileAudit().bullets.slice(prior), projection = createProjection(innerWidth, innerHeight);
     const canvas = document.querySelector('#game'), screenContext = canvas.getContext('2d'), finalMatrix = screenContext.getTransform(), dpr = finalMatrix.a;
@@ -109,17 +114,12 @@ async function capturePose(page, name, options = null, shootingCapture = false) 
       let nearest = null;
       for (const command of __veteranDraws) {
         if (command.args.length !== 4 || Math.abs(command.args[3] - height) > 1e-6) continue;
-        const [dx, dy, dw, dh] = command.args, [a, b, c, d, e, f] = command.transform;
         for (let frame = 0; frame < 4; frame++) {
-          const anchor = SQUAD_MUZZLE_ANCHORS[frame];
-          const projected = [-1, 1].map(barrel => {
-            const x = dx + dw / 2 + (anchor.x + barrel * .055) * dh, y = dy + dh + anchor.y * dh;
-            return { x: (a * x + c * y + e) / dpr, y: (b * x + d * y + f) / dpr };
-          });
-          const error = Math.max(...projected.map((p, i) => Math.hypot(p.x - expected[i].x, p.y - expected[i].y)));
-          if (!nearest || error < nearest.error) nearest = { frame, projected, error,
+          const alignment = compareCanvasMuzzlePair(command.args, command.transform, dpr, expected, SQUAD_MUZZLE_ANCHORS[frame]);
+          const error = alignment.rawError, projected = alignment.projected;
+          if (Number.isFinite(error) && (!nearest || error < nearest.error)) nearest = { frame, projected, error, alignment,
             transform: command.transform, args: command.args, source: { width: command.image.width, height: command.image.height } };
-          if (error < 1e-6) matches.push({ command, frame, projected, error });
+          if (alignment.match) matches.push({ command, frame, projected, error, alignment });
         }
       }
       const matched = matches.length === 1 ? matches[0] : null;
@@ -127,7 +127,7 @@ async function capturePose(page, name, options = null, shootingCapture = false) 
         rgba: Array.from(screenContext.getImageData(Math.round(p.x * dpr) - 1, Math.round(p.y * dpr) - 1, 3, 3).data) }));
       actors.push({ shooter, pair: true, height, expected, matches: matches.length, nearest, screenPixels,
         ...(matched ? { source: { width: matched.command.image.width, height: matched.command.image.height },
-          frame: matched.frame, projected: matched.projected, error: matched.error,
+          frame: matched.frame, projected: matched.projected, error: matched.error, alignment: matched.alignment,
           ports: [-1, 1].map(barrel => ({ barrel, ...portPixels(matched.command.image, matched.frame, barrel) })) } : {}) });
     }
     return { emitted, bullets: bullets.length, actors, cache: q.veteranEquipmentAudit?.() || null, dpr,
@@ -136,7 +136,8 @@ async function capturePose(page, name, options = null, shootingCapture = false) 
   const entry = { name, dry, ...proof }; report.poses.push(entry);
   check(`${name}:dry-weapon-without-flash-cover`, dry.flashes.length === 0, dry.flashes);
   check(`${name}:complete-twin-volley`, proof.emitted > 0 && proof.emitted === proof.bullets && proof.actors.length > 0 && proof.actors.every(a => a.pair), { emitted: proof.emitted, bullets: proof.bullets, actors: proof.actors.length });
-  check(`${name}:actual-image-transforms-match-both-origins`, proof.actors.every(a => a.matches === 1 && a.error < 1e-6), proof.actors.map(a => ({ shooter: a.shooter, matches: a.matches, error: a.error })));
+  check(`${name}:actual-image-transforms-match-native-representation`, proof.actors.every(a => a.matches === 1 && a.alignment?.match && a.alignment.precisionError <= 1e-6),
+    proof.actors.map(a => ({ shooter: a.shooter, matches: a.matches, rawError: a.error, model: a.alignment?.model, precisionError: a.alignment?.precisionError })));
   const boreSummary = proof.actors.map(actor => ({ shooter: actor.shooter,
     ports: actor.ports?.map(({ barrel, inside, dark, bright, contrast, legible }) => ({ barrel, inside, dark, bright, contrast, legible })) }));
   check(`${name}:both-uncropped-metal-bores-visible`, proof.actors.every(a => a.ports?.every(p => p.inside && p.legible)), boreSummary);
