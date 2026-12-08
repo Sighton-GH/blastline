@@ -58,7 +58,7 @@ async function capturePose(page, name, options = null, shootingCapture = false) 
     const { SQUAD_MUZZLE_ANCHORS } = await import('/src/projectiles.mjs');
     const prior = q.projectileAudit().bullets.length, emitted = q.fireNow()[0];
     const bullets = q.projectileAudit().bullets.slice(prior), projection = createProjection(innerWidth, innerHeight);
-    const canvas = document.querySelector('#game'), screenContext = canvas.getContext('2d'), dpr = screenContext.getTransform().a;
+    const canvas = document.querySelector('#game'), screenContext = canvas.getContext('2d'), finalMatrix = screenContext.getTransform(), dpr = finalMatrix.a;
     const groups = new Map();
     for (const bullet of bullets) {
       const group = groups.get(bullet.shooter) || [];
@@ -106,6 +106,7 @@ async function capturePose(page, name, options = null, shootingCapture = false) 
       const height = Math.hypot(ports[1].x - ports[0].x, ports[1].y - ports[0].y) / .11;
       const expected = ports.map(p => ({ ...p, y: p.y - height * .012 }));
       const matches = [];
+      let nearest = null;
       for (const command of __veteranDraws) {
         if (command.args.length !== 4 || Math.abs(command.args[3] - height) > 1e-6) continue;
         const [dx, dy, dw, dh] = command.args, [a, b, c, d, e, f] = command.transform;
@@ -116,18 +117,21 @@ async function capturePose(page, name, options = null, shootingCapture = false) 
             return { x: (a * x + c * y + e) / dpr, y: (b * x + d * y + f) / dpr };
           });
           const error = Math.max(...projected.map((p, i) => Math.hypot(p.x - expected[i].x, p.y - expected[i].y)));
+          if (!nearest || error < nearest.error) nearest = { frame, projected, error,
+            transform: command.transform, args: command.args, source: { width: command.image.width, height: command.image.height } };
           if (error < 1e-6) matches.push({ command, frame, projected, error });
         }
       }
       const matched = matches.length === 1 ? matches[0] : null;
       const screenPixels = expected.map(p => ({ barrel: p.barrel, x: p.x, y: p.y,
         rgba: Array.from(screenContext.getImageData(Math.round(p.x * dpr) - 1, Math.round(p.y * dpr) - 1, 3, 3).data) }));
-      actors.push({ shooter, pair: true, height, expected, matches: matches.length, screenPixels,
+      actors.push({ shooter, pair: true, height, expected, matches: matches.length, nearest, screenPixels,
         ...(matched ? { source: { width: matched.command.image.width, height: matched.command.image.height },
           frame: matched.frame, projected: matched.projected, error: matched.error,
           ports: [-1, 1].map(barrel => ({ barrel, ...portPixels(matched.command.image, matched.frame, barrel) })) } : {}) });
     }
-    return { emitted, bullets: bullets.length, actors, cache: q.veteranEquipmentAudit?.() || null, dpr };
+    return { emitted, bullets: bullets.length, actors, cache: q.veteranEquipmentAudit?.() || null, dpr,
+      finalMatrix: [finalMatrix.a, finalMatrix.b, finalMatrix.c, finalMatrix.d, finalMatrix.e, finalMatrix.f] };
   });
   const entry = { name, dry, ...proof }; report.poses.push(entry);
   check(`${name}:dry-weapon-without-flash-cover`, dry.flashes.length === 0, dry.flashes);
