@@ -3164,26 +3164,35 @@ function drawRoadFinish(target) {
   target.restore();
 }
 
-function traceWaterRegions(target) {
-  const segments = 96;
+let waterClipProjection;
+let waterClip;
+let boatClip;
+
+function buildWaterClip(segments) {
+  const path = new Path2D();
   const horizon = sceneHorizon();
-  target.beginPath();
-  target.moveTo(0, horizon);
-  target.lineTo(W / 2, horizon);
-  for (let index = 1; index <= segments; index += 1) {
-    const y = BRIDGE_FAR + (1.04 - BRIDGE_FAR) * index / segments;
-    target.lineTo(W / 2 - bridgeHalfWidth(y) * 1.025, perspectiveY(y));
+  for (const side of [-1, 1]) {
+    const edge = side < 0 ? 0 : W;
+    path.moveTo(edge, horizon);
+    path.lineTo(W / 2, horizon);
+    for (let index = 1; index <= segments; index += 1) {
+      const y = BRIDGE_FAR + (1.04 - BRIDGE_FAR) * index / segments;
+      path.lineTo(W / 2 + side * bridgeHalfWidth(y) * 1.025, perspectiveY(y));
+    }
+    path.lineTo(edge, H * 1.08);
+    path.closePath();
   }
-  target.lineTo(0, H * 1.08);
-  target.closePath();
-  target.moveTo(W, horizon);
-  target.lineTo(W / 2, horizon);
-  for (let index = 1; index <= segments; index += 1) {
-    const y = BRIDGE_FAR + (1.04 - BRIDGE_FAR) * index / segments;
-    target.lineTo(W / 2 + bridgeHalfWidth(y) * 1.025, perspectiveY(y));
+  return path;
+}
+
+function getWaterClip(forBoats = false) {
+  if (waterClipProjection !== sceneProjection) {
+    waterClipProjection = sceneProjection;
+    waterClip = buildWaterClip(96);
+    // The small boat hulls use the existing coarser shoreline.
+    boatClip = buildWaterClip(14);
   }
-  target.lineTo(W, H * 1.08);
-  target.closePath();
+  return forBoats ? boatClip : waterClip;
 }
 
 function drawPerspectiveOceanTexture(target, ocean, horizon) {
@@ -3629,8 +3638,7 @@ function drawDynamicEnvironment() {
   const horizon = sceneHorizon();
   const waterClock = ambientTime * 18;
   ctx.save();
-  traceWaterRegions(ctx);
-  ctx.clip();
+  ctx.clip(getWaterClip());
   ctx.lineCap = 'round';
   const glintCount = 34;
   for (let index = 0; index < glintCount; index += 1) {
@@ -3701,38 +3709,10 @@ function deliverBoatReinforcements(boat) {
   updateHud(true);
 }
 
-// Boats live in the water channels: clip to the water so hulls never overdraw
-// the deck, rails, or furniture. The glint trace (96 segments per side) is
-// overkill for clipping two small hulls and cost ~1ms/frame (4ms+ under the
-// validator's 4x CPU throttle); 14 segments per side is visually identical
-// for containing boats.
-function traceBoatClip(target) {
-  const segments = 14;
-  const horizon = sceneHorizon();
-  target.beginPath();
-  target.moveTo(0, horizon);
-  target.lineTo(W / 2, horizon);
-  for (let index = 1; index <= segments; index += 1) {
-    const y = BRIDGE_FAR + (1.04 - BRIDGE_FAR) * index / segments;
-    target.lineTo(W / 2 - bridgeHalfWidth(y) * 1.025, perspectiveY(y));
-  }
-  target.lineTo(0, H * 1.08);
-  target.closePath();
-  target.moveTo(W, horizon);
-  target.lineTo(W / 2, horizon);
-  for (let index = 1; index <= segments; index += 1) {
-    const y = BRIDGE_FAR + (1.04 - BRIDGE_FAR) * index / segments;
-    target.lineTo(W / 2 + bridgeHalfWidth(y) * 1.025, perspectiveY(y));
-  }
-  target.lineTo(W, H * 1.08);
-  target.closePath();
-}
-
 function drawBoats() {
   if (!boatFleet.boats.length) return;
   ctx.save();
-  traceBoatClip(ctx);
-  ctx.clip();
+  ctx.clip(getWaterClip(true));
   drawBoatFleet(ctx, boatFleet, {
     perspectiveY,
     bridgeHalfWidth,
@@ -4768,8 +4748,7 @@ function waterMaskPixelAudit() {
   surface.height = H;
   const target = surface.getContext('2d');
   target.save();
-  traceWaterRegions(target);
-  target.clip();
+  target.clip(getWaterClip());
   target.fillStyle = '#fff';
   target.fillRect(0, 0, W, H);
   target.restore();
