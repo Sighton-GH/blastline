@@ -8,8 +8,8 @@ export const CAMERA_PROFILES = Object.freeze({
     nearRoadHalf: .300,
     shoulderRatio: 1.18,
     depthRatio: 5.0,
-    towerDepths: Object.freeze([.26, 1.00]),
-    towerWorldHeight: 1.00,
+    towerDepths: Object.freeze([.42, 1.015]),
+    towerWorldHeight: .99,
     railWorldHeight: .075,
   }),
   landscapeCompact: Object.freeze({
@@ -18,8 +18,8 @@ export const CAMERA_PROFILES = Object.freeze({
     nearRoadHalf: .300,
     shoulderRatio: 1.18,
     depthRatio: 3.6,
-    towerDepths: Object.freeze([.26, 1.00]),
-    towerWorldHeight: 1.00,
+    towerDepths: Object.freeze([.42, 1.015]),
+    towerWorldHeight: .99,
     railWorldHeight: .075,
   }),
   portrait: Object.freeze({
@@ -28,8 +28,8 @@ export const CAMERA_PROFILES = Object.freeze({
     nearRoadHalf: .45,
     shoulderRatio: 1.06,
     depthRatio: 2.8,
-    towerDepths: Object.freeze([.26, 1.00]),
-    towerWorldHeight: .95,
+    towerDepths: Object.freeze([.42, 1.015]),
+    towerWorldHeight: .99,
     railWorldHeight: .068,
   }),
 });
@@ -117,7 +117,7 @@ function bridgeEdgePoint(projection, side, worldY, widthScale = 1) {
 }
 
 function railPoint(projection, side, worldY) {
-  const point = bridgeEdgePoint(projection, side, worldY, 1.035);
+  const point = bridgeEdgePoint(projection, side, worldY, 1.045);
   return {
     ...point,
     y: point.y - projection.height * projection.profile.railWorldHeight * point.scale,
@@ -125,7 +125,7 @@ function railPoint(projection, side, worldY) {
 }
 
 function cableEdgePoint(projection, side, worldY) {
-  const point = bridgeEdgePoint(projection, side, worldY, 1.055);
+  const point = bridgeEdgePoint(projection, side, worldY, 1.045);
   return {
     ...point,
     y: point.y - projection.height * projection.profile.railWorldHeight * point.scale,
@@ -134,10 +134,11 @@ function cableEdgePoint(projection, side, worldY) {
 
 function pointOnSpan(projection, side, span, worldY) {
   const amount = clamp((worldY - span.from.worldY) / (span.to.worldY - span.from.worldY || 1), 0, 1);
-  const edge = cableEdgePoint(projection, side, worldY);
+  const edge = bridgeEdgePoint(projection, side, worldY, 1.045);
+  const height = lerp(span.from.height, span.to.height, amount) - span.sag * 4 * amount * (1 - amount);
   return {
     x: edge.x,
-    y: lerp(span.from.y, span.to.y, amount) + span.sag * 4 * amount * (1 - amount),
+    y: edge.y - height * edge.scale,
     worldY,
   };
 }
@@ -155,7 +156,7 @@ export function buildBridgeGeometry(projection, { cableSamples = 28, hangerStep 
   const towers = profile.towerDepths.map(worldY => {
     const scale = depthScale(profile, worldY);
     const baseY = groundY(projection, worldY);
-    const xs = [-1, 1].map(side => bridgeEdgePoint(projection, side, worldY, 1.055).x);
+    const xs = [-1, 1].map(side => bridgeEdgePoint(projection, side, worldY, 1.045).x);
     return {
       worldY,
       scale,
@@ -170,18 +171,17 @@ export function buildBridgeGeometry(projection, { cableSamples = 28, hangerStep 
 
   const cables = [];
   const hangers = [];
+  const railHeight = projection.height * profile.railWorldHeight;
   for (const side of [-1, 1]) {
     const anchors = [
-      { ...cableEdgePoint(projection, side, 0), worldY: 0 },
-      { x: towers[0].xs[side > 0 ? 1 : 0], y: towers[0].topY, worldY: towers[0].worldY },
-      { x: towers[1].xs[side > 0 ? 1 : 0], y: towers[1].topY, worldY: towers[1].worldY },
-      { ...cableEdgePoint(projection, side, 1.02), worldY: 1.02 },
+      { ...cableEdgePoint(projection, side, 0), height: railHeight },
+      ...towers.map(tower => ({ x: tower.xs[side > 0 ? 1 : 0], y: tower.topY, worldY: tower.worldY, height: towerWorldHeight })),
+      { ...cableEdgePoint(projection, side, 1.055), height: railHeight },
     ];
     const spans = anchors.slice(0, -1).map((from, index) => {
       const to = anchors[index + 1];
-      const meanScale = (depthScale(profile, from.worldY) + depthScale(profile, to.worldY)) / 2;
-      const sagFactors = [.065, .17, .105];
-      return { side, index, from, to, sag: projection.height * sagFactors[index] * meanScale };
+      const sagFactors = [.18, .68, .16];
+      return { side, index, from, to, sag: towerWorldHeight * sagFactors[index] };
     });
     for (const span of spans) {
       const points = Array.from({ length: cableSamples + 1 }, (_, index) => (

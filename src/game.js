@@ -3346,9 +3346,8 @@ function drawTower(target, tower, { red, mid, dark, deep, light }) {
   target.fillStyle = 'rgba(255,186,140,.55)';
   target.fillRect(tower.xs[0] + tower.pillarWidth * .16, tower.topY + beamH * .08, tower.xs[1] - tower.xs[0] - tower.pillarWidth * .32, Math.max(.6, beamH * .12));
 
-  // A second, thinner crossbeam partway down the tower -- real suspension towers
-  // carry multiple horizontal struts, not just the one at deck level.
-  const midBeamY = lerp(tower.topY, tower.baseY, .42);
+  // Keep the upper brace above gate signs and the active combat corridor.
+  const midBeamY = lerp(tower.topY, tower.baseY, .12);
   target.fillStyle = dark;
   target.fillRect(tower.xs[0], midBeamY - beamH * .18, tower.xs[1] - tower.xs[0], beamH * .36);
   target.fillStyle = 'rgba(255,158,119,.3)';
@@ -3358,9 +3357,42 @@ function drawTower(target, tower, { red, mid, dark, deep, light }) {
 const towerColors = { red: '#e54a38', mid: '#c74329', dark: '#7e2823', deep: '#4a1a16', light: '#ff9772' };
 
 function drawBridgeStructure(target, geometry) {
-  // Rails only. Discrete furniture (posts, pickets, lamps) lives in
-  // drawBridgeFurniture so it can scroll with the world; a continuous rail is
-  // featureless along its length, so baking it once carries no treadmill cue.
+  // The anchors, stays and piers form the fixed span. Discrete rail furniture
+  // scrolls on its own pass to show motion against the structure.
+  target.save();
+  target.lineCap = 'round';
+  for (const { cable, rail } of geometry.hangers) {
+    const width = projectedPixels(sceneProjection, rail.worldY, 2.1);
+    target.strokeStyle = 'rgba(53,43,42,.72)';
+    target.lineWidth = Math.max(.65, width);
+    target.beginPath();
+    target.moveTo(cable.x, cable.y);
+    target.lineTo(rail.x, rail.y);
+    target.stroke();
+    target.fillStyle = '#6d473f';
+    target.fillRect(rail.x - width, rail.y - width, width * 2, width * 2.4);
+  }
+  for (const span of geometry.cables) {
+    for (let index = 1; index < span.points.length; index++) {
+      const a = span.points[index - 1], b = span.points[index];
+      const width = Math.max(1, projectedPixels(sceneProjection, b.worldY, 8));
+      target.strokeStyle = '#4e2b27';
+      target.lineWidth = width;
+      target.beginPath();
+      target.moveTo(a.x, a.y);
+      target.lineTo(b.x, b.y);
+      target.stroke();
+      target.strokeStyle = '#b16f54';
+      target.lineWidth = width * .44;
+      target.beginPath();
+      target.moveTo(a.x - width * .16, a.y - width * .14);
+      target.lineTo(b.x - width * .16, b.y - width * .14);
+      target.stroke();
+    }
+  }
+  for (const tower of geometry.towers) drawTower(target, tower, towerColors);
+  target.restore();
+
   const railHeight = y => projectedPixels(sceneProjection, y, 60);
   const edgePoint = (side, y, factor = 1.02) => ({ x: W / 2 + side * bridgeHalfWidth(y) * factor, y: perspectiveY(y) });
   const railSegments = 120;
