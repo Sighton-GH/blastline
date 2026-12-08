@@ -7,12 +7,13 @@ import { SQUAD_MUZZLE_ANCHORS, spriteMuzzle } from '../src/projectiles.mjs';
 import { createProjection, projectGround } from '../src/projection.mjs';
 
 function recordedCanvas() {
-  const canvas = { width: 0, height: 0, images: [], bores: [] }, stack = [];
+  const canvas = { width: 0, height: 0, images: [], bores: [], paintLayers: [] }, stack = [];
   let transform = { sx: 1, sy: 1, x: 0, y: 0 };
   const noop = () => {};
   const g = {
-    save() { stack.push({ ...transform, fillStyle: this.fillStyle }); },
-    restore() { const previous = stack.pop(); this.fillStyle = previous.fillStyle; transform = previous; },
+    globalCompositeOperation: 'source-over',
+    save() { stack.push({ ...transform, fillStyle: this.fillStyle, composite: this.globalCompositeOperation }); },
+    restore() { const previous = stack.pop(); this.fillStyle = previous.fillStyle; this.globalCompositeOperation = previous.composite; transform = previous; },
     translate(x, y) { transform.x += transform.sx * x; transform.y += transform.sy * y; },
     scale(x, y) { transform.sx *= x; transform.sy *= y; },
     drawImage(...args) { canvas.images.push(args); },
@@ -21,7 +22,8 @@ function recordedCanvas() {
         y: transform.y + transform.sy * y, rx: transform.sx * rx, ry: transform.sy * ry });
     },
     createLinearGradient: () => ({ addColorStop() {} }),
-    beginPath: noop, moveTo: noop, lineTo: noop, closePath: noop, fill: noop, stroke: noop, roundRect: noop, fillRect: noop,
+    fill() { canvas.paintLayers.push({ color: this.fillStyle, composite: this.globalCompositeOperation }); },
+    beginPath: noop, moveTo: noop, lineTo: noop, closePath: noop, stroke: noop, roundRect: noop, fillRect: noop,
   };
   canvas.getContext = () => g;
   return canvas;
@@ -88,4 +90,14 @@ test('missing-image equipment keeps both real bore centres inside all four bound
       assert.ok(bore.x - bore.rx > 0 && bore.x + bore.rx < surface.width);
     }
   }
+});
+
+test('the carry grip stays behind the hand and its contact shadow cannot paint transparent space', () => {
+  const equipped = createVeteranSprite({ width: 153, height: 272 }, 0, recordedCanvas);
+  assert.equal(equipped.paintLayers.filter(layer => layer.composite === 'destination-over').length, 2);
+  const contacts = equipped.paintLayers.filter(layer => layer.color === 'rgba(3,10,15,.24)');
+  assert.equal(contacts.length, 1);
+  assert.equal(contacts[0].composite, 'source-atop');
+  assert.equal(equipped.paintLayers.at(-1).composite, 'source-over');
+  assert.equal(equipped.getContext('2d').globalCompositeOperation, 'source-over');
 });
