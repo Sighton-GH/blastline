@@ -685,6 +685,7 @@ function clearTransient({ keepBoss = false } = {}) {
   releaseAll(run.bullets, pools.bullets);
   releaseAll(run.enemyBullets, pools.enemyBullets);
   releaseAll(run.enemies, pools.enemies);
+  run.pendingDescendants.length = 0;
   releaseAll(run.particles, pools.particles);
   releaseAll(run.floaters, pools.floaters);
   releaseAll(run.telegraphs, pools.telegraphs);
@@ -1367,7 +1368,8 @@ function spawnEnemy(type = 'grunt', options = {}) {
     lastVisibilityAt: null, lastBodyVisible: false, firstVisibleDrawAt: null,
     visibleDrawFrames: 0, visibleDrawSeconds: 0, lastVisibleDrawAt: null, lastVisibleRenderFrame: -1,
     deathAudit: null, drawVisibility: null, drawVisibilityShape: null,
-    spawnedAt: simulationTime, splitParentId: null, splitSide: 0, instantSplitDeath: false, deathFrame: null, splitDeathPose: null,
+    spawnedAt: simulationTime, splitParentId: options.splitParentId ?? null, splitSide: options.splitSide ?? 0,
+    splitSource: options.splitSource ?? null, deathContactX: null, deathContactY: null, instantSplitDeath: false, deathFrame: null, splitDeathPose: null,
     elite: null, eliteName: null, eliteReward: 0, showBar: false, volleyCadence: null,
     shells: false, hitCap: null, auraRadiusX: null, auraRadiusY: null, auraFactor: null,
     noSplit: false, reflectedOnce: false, tameRolled: false, charmed: false,
@@ -1639,6 +1641,7 @@ function spawnBoss() {
   clearPlayerVolley();
   const archetype = bossArchetypeForWave(run.wave);
   releaseAll(run.enemies, pools.enemies);
+  run.pendingDescendants.length = 0;
   releaseAll(run.bullets, pools.bullets);
   releaseAll(run.enemyBullets, pools.enemyBullets);
   releaseAll(run.telegraphs, pools.telegraphs);
@@ -1784,6 +1787,7 @@ function finishBoss() {
   releaseAll(run.enemyBullets, pools.enemyBullets);
   releaseAll(run.telegraphs, pools.telegraphs);
   releaseAll(run.enemies, pools.enemies);
+  run.pendingDescendants.length = 0;
   releaseAll(run.bullets, pools.bullets);
   run.gates.length = 0;
   run.hazards.length = 0;
@@ -2005,29 +2009,49 @@ function continueFromArmory() {
   run.wave += 1; startWave(); return true;
 }
 
-function defeatEnemy(enemy) {
+function admitDescendant(options) {
+  const child = spawnEnemy('grunt', options);
+  if (child && options.splitSource === 'transport') run.debugSpills = (run.debugSpills || 0) + 1;
+  return child;
+}
+
+function spawnDescendants(enemy, offsets) {
+  for (let index = 0; index < offsets.length; index += 1) {
+    const offset = offsets[index];
+    const options = {
+      lane: enemy.lane,
+      x: clamp(enemy.x + offset, -LANE_LIMIT, LANE_LIMIT),
+      y: enemy.y + (enemy.type === 'transport' && index % 2 ? .012 : 0),
+      marchPhase: rng() * 1000,
+      splitParentId: enemy.id,
+      splitSide: Math.sign(offset),
+      splitSource: enemy.type,
+    };
+    // Preserve birth order. A nonempty queue implies the physical pool is
+    // full. Only existing parents can then add work, at most four per parent.
+    if (run.pendingDescendants.length || !admitDescendant(options)) run.pendingDescendants.push(options);
+  }
+}
+
+function deliverPendingDescendants() {
+  const pending = run.pendingDescendants;
+  const count = Math.min(pending.length, MAX_ACTIVE_ENEMIES - run.enemies.length);
+  for (let index = 0; index < count; index += 1) admitDescendant(pending[index]);
+  if (count > 0) pending.splice(0, count);
+}
+
+function defeatEnemy(enemy, impactX, impactY) {
   if (enemy.dead) return;
   enemy.dead = true;
-  enemy.instantSplitDeath = Math.abs(enemy.splitSide) === 1 && simulationTime - enemy.spawnedAt <= .12;
-  if (enemy.instantSplitDeath) enemy.deathFrame = enemyMarchFrame(enemy);
-  if (enemy.type === 'swarmer' && !enemy.noSplit) {
-    for (let i = 0; i < 2; i += 1) {
-      const child = spawnEnemy('grunt', { lane: enemy.lane, x: clamp(enemy.x + (i ? .05 : -.05), -LANE_LIMIT, LANE_LIMIT), y: enemy.y, marchPhase: rng() * 1000 });
-      if (child) {
-        child.noSplit = true;
-        child.splitParentId = enemy.id;
-        child.splitSide = i ? 1 : -1;
-      }
-    }
+  enemy.instantSplitDeath = enemy.splitParentId != null && enemy.visibleDrawFrames === 0;
+  if (enemy.instantSplitDeath) {
+    enemy.deathFrame = enemyMarchFrame(enemy);
+    enemy.deathContactX = impactX;
+    enemy.deathContactY = impactY;
   }
-  // Armored transport: melting it spills the squad riding inside. They step
-  // out where the hull died and keep marching - the kill stays visible.
+  if (enemy.type === 'swarmer' && !enemy.noSplit) spawnDescendants(enemy, [-.05, .05]);
   if (enemy.type === 'transport') {
-    run.debugSpills = (run.debugSpills || 0) + 4;
-    for (let i = 0; i < 4; i += 1) {
-      const offset = [-.055, -.018, .018, .055][i];
-      spawnEnemy('grunt', { lane: enemy.lane, x: clamp(enemy.x + offset, -LANE_LIMIT, LANE_LIMIT), y: enemy.y + (i % 2) * .012, marchPhase: rng() * 1000 });
-    }
+    spawnDescendants(enemy, [-.055, -.018, .018, .055]);
     burst(enemy.x, enemy.y, '#ffa23c', 14);
   }
   // Sapper detonation: shot down, it explodes into the surrounding ranks
@@ -2148,6 +2172,8 @@ function triggerRevival() {
   run.hazards.length = 0;
   for (const enemy of run.enemies) if (!enemy.dead && enemy.y > .52) enemy.dead = true;
   compactEntities(run.enemies, pools.enemies, enemy => !enemy.dead || enemy.deathLife > 0);
+  compactPlain(run.pendingDescendants, options => options.y <= .52);
+  deliverPendingDescendants();
   setState(GAME_STATE.RECOVERY);
   setText(dom.recoveryCount, '3');
   setText(dom.recoveryReserves, run.lives > 0 ? `${run.lives} RESERVE${run.lives === 1 ? '' : 'S'} LEFT` : 'LAST RESERVE');
@@ -2160,6 +2186,7 @@ function gameOver() {
   if (run.boss?.audit) { run.boss.audit.duration = run.bossTime; run.boss.audit.outcome = 'squad-defeated'; }
   clearPlayerVolley();
   run.player.troops = 0;
+  run.pendingDescendants.length = 0;
   releaseAll(run.enemyBullets, pools.enemyBullets);
   releaseAll(run.telegraphs, pools.telegraphs);
   setCounterText(dom.finalScore, run.score);
@@ -2288,7 +2315,7 @@ function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet,hi
           arc.haltUntil = simulationTime + .35;
           const arcEnd = arc.hitGeometry?.aim || arc;
           (run.arcFlashes ||= []).push({ x1: hitX, y1: hitY, x2: arcEnd.x, y2: arcEnd.y, until: simulationTime + .12 });
-          if (arc.hp <= 0) defeatEnemy(arc);
+          if (arc.hp <= 0) defeatEnemy(arc, arcEnd.x, arcEnd.y);
         }
       }
       bullet.lastHitId = enemy.id;
@@ -2298,7 +2325,7 @@ function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet,hi
         bullet.dead = true;
         const returned=spawnEnemyProjectile(enemy, { kind: 'reflect', lane: nearestLane(run.player.x), x: hitX, y: hitY, damage: 1, color: '#ffd56a', vy: .5 * config.pressure });
         if(returned)burst(hitX, hitY, '#ffd56a', 5);
-        if (enemy.hp <= 0) defeatEnemy(enemy);
+        if (enemy.hp <= 0) defeatEnemy(enemy, hitX, hitY);
         break;
       }
       bullet.hitsLeft -= 1;
@@ -2325,7 +2352,7 @@ function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet,hi
         } else bullet.dead = true;
       } else if (bullet.hitsLeft <= 0) bullet.dead = true;
       { burst(hitX, hitY, bullet.critical ? '#ffe75d' : '#ff685e', bullet.critical ? 5 : 2); audio.hit(); }
-      if (enemy.hp <= 0) defeatEnemy(enemy);
+      if (enemy.hp <= 0) defeatEnemy(enemy, hitX, hitY);
       if (bullet.dead || bounced) break;
   }
   if (!bullet.dead && !bounced && run.boss) {
@@ -2648,7 +2675,7 @@ function update(dt) {
       // whenever a tame landed near the end of a wave.
       const remaining = run.enemies.reduce((total, enemy) => total + (!enemy.dead && !enemy.charmed ? 1 : 0), 0);
       const pendingElite = run.events?.some(event => event.kind === 'elite' && event.at <= run.waveTime);
-      if (remaining === 0 && !pendingElite) {
+      if (remaining === 0 && !pendingElite && !run.pendingDescendants.length) {
         if (run.waveAudit && run.waveAudit.clearedAt === undefined) Object.assign(run.waveAudit, {
           clearedAt: simulationTime, clearWaveTime: run.waveTime, normalEnemiesSpawned: run.enemiesSpawned,
           // Boss escorts share this wave's observer. Pin the normal phase now
@@ -2819,6 +2846,7 @@ function update(dt) {
   drainPlayerVolley();
 
   compactEntities(run.enemies, pools.enemies, enemy => enemy.dead ? enemy.deathLife > 0 : enemy.y < 1.03);
+  if (run.pendingDescendants.length) deliverPendingDescendants();
   compactPlain(run.gates, encounter => encounter.y < 1.04);
   compactEntities(run.telegraphs, pools.telegraphs, warning => !warning.fired);
   if (stressMode) maintainStressPressure();
@@ -4175,19 +4203,31 @@ function drawEnemy(enemy) {
     ctx.globalAlpha = baseAlpha;
   } else {
     ctx.save();
-    ctx.globalAlpha *= fade;
     if (enemy.dead && enemy.instantSplitDeath) {
+      const deathLife = Math.min(.24, enemy.deathLife + (1 - renderAlpha) * SIM_STEP);
       const pose = splitDeathPose(enemy, sceneProjection, {x:screen.x,y:baseline}, height, image ? image.width / image.height : .55,
-        enemy.splitDeathPose || (enemy.splitDeathPose = {}));
+        enemy.splitDeathPose || (enemy.splitDeathPose = {}), deathLife);
       const opacity = ctx.globalAlpha;
-      ctx.globalAlpha *= pose.traceAlpha;
-      ctx.strokeStyle = '#e9b0ff';
-      ctx.lineWidth = Math.max(.75, height * .018);
-      ctx.beginPath(); ctx.moveTo(pose.traceFromX, pose.traceFromY); ctx.lineTo(pose.traceToX, pose.traceToY); ctx.stroke();
-      ctx.globalAlpha = opacity;
+      if (pose.traceAlpha > 0) {
+        ctx.globalAlpha = opacity * pose.traceAlpha;
+        ctx.strokeStyle = enemy.splitSource === 'transport' ? '#ffd09a' : '#e9b0ff';
+        ctx.lineWidth = Math.max(.75, height * .018);
+        ctx.beginPath();
+        ctx.moveTo(pose.traceFromX, pose.traceFromY);
+        ctx.lineTo(pose.traceToX, pose.traceToY);
+        ctx.stroke();
+      }
+      if (pose.impactAlpha > 0 && Number.isFinite(enemy.deathContactX) && Number.isFinite(enemy.deathContactY)) {
+        const contact = projectToScreen(enemy.deathContactX, enemy.deathContactY, projectionScratchB);
+        const diameter = Math.max(3, height * .24);
+        ctx.globalAlpha = opacity * pose.impactAlpha;
+        ctx.drawImage(getMuzzleGlow(), contact.x - diameter / 2, contact.y - diameter / 2, diameter, diameter);
+      }
+      ctx.globalAlpha = opacity * pose.opacity;
       ctx.translate(pose.x, pose.y);
       ctx.rotate(pose.rotation);
     } else {
+      ctx.globalAlpha *= fade;
       ctx.translate(screen.x, baseline + (enemy.dead ? (1 - fade) * height * .08 : 0));
       if (enemy.dead) ctx.rotate((1 - fade) * (enemy.x >= 0 ? .14 : -.14));
     }
@@ -5079,6 +5119,7 @@ function setupStressScene() {
   run.player.pierce = 2;
   run.player.protectedFor = 1_000_000;
   releaseAll(run.enemies, pools.enemies);
+  run.pendingDescendants.length = 0;
   for (let index = 0; index < 180; index += 1) {
     const lane = index % 3;
     const local = Math.floor(index / 3);
@@ -5118,6 +5159,12 @@ if (qaMode) {
     setDifficulty(value) { run.difficulty = normalizeDifficulty(value); selectedDifficulty = run.difficulty; config = getWaveConfig(run.wave, run.difficulty); updateDifficultyPicker(); updateHud(true); return run.difficulty; },
     setWave(value) { run.wave = clamp(Math.round(Number(value) || 1), 1, 1_000_000); config = getWaveConfig(run.wave, run.difficulty); updateHud(true); return run.wave; },
     setWaveTime(value) { run.waveTime = Math.max(0, Number(value) || 0); return run.waveTime; },
+    prepareWaveClear() {
+      if (state !== GAME_STATE.PLAYING) throw new Error('Wave-clear fixture requires active ordinary combat');
+      qaFrozen = true;
+      clearTransient();
+      run.waveTime = config.duration;
+    },
     advance(seconds) { const steps = clamp(Math.ceil((Number(seconds) || 0) / SIM_STEP), 0, 120_000); for (let index = 0; index < steps && ACTIVE_STATES.includes(state); index += 1) update(SIM_STEP); return this.getState(); },
     setTroops(value) { run.player.troops = clamp(Math.round(value), 0, MAX_TROOPS); updateHud(true); return visibleSquadCount(Math.max(1, run.player.troops), run.player.formationDensity); },
     setPower(value) { run.player.power = clamp(Number(value) || 1, 1, 16); updateHud(true); return run.player.power; },
@@ -5210,9 +5257,10 @@ if (qaMode) {
         maxWarnedShotDelay: run.maxWarnedShotCapacityDelay || 0 },
       bullets: run.bullets.map(b => ({ ...sampleBullet(b), previousX: b.previousX, previousY: b.previousY, dead: b.dead, hitIds: b.hitIds, barrel: b.barrel })),
       hostile: run.enemyBullets.map(b => ({ ...b })),
+      pendingDescendants: run.pendingDescendants.length,
       enemies: run.enemies.map(e => ({ id:e.id,type:e.type,x:e.x,y:e.y,hp:e.hp,shield:e.shield,dead:e.dead,charmed:e.charmed,
         alpha:enemyOpacity(e.y),damageEligible:e.damageEligible,visibleAt:e.visibleAt,firstVisibleDrawAt:e.firstVisibleDrawAt,visibleDrawFrames:e.visibleDrawFrames,deathAudit:e.deathAudit,
-        spawnedAt:e.spawnedAt,splitParentId:e.splitParentId,splitSide:e.splitSide,instantSplitDeath:e.instantSplitDeath,deathLife:e.deathLife,
+        spawnedAt:e.spawnedAt,splitParentId:e.splitParentId,splitSide:e.splitSide,splitSource:e.splitSource,instantSplitDeath:e.instantSplitDeath,deathLife:e.deathLife,
         deathPresentation:e.splitDeathPose ? {...e.splitDeathPose} : null,
         shape:e.hitGeometry ? {...e.hitGeometry.current,kind:e.hitGeometry.kind} : null,bounds:e.hitGeometry?.bounds,aim:e.hitGeometry?.aim,muzzle:enemyMuzzle(e) })),
       boss: run.boss ? { x:run.boss.x,y:run.boss.y,hp:run.boss.hp,shape:bossHitShape(run.boss) } : null,
@@ -5337,10 +5385,18 @@ function prepareCapture(mode) {
     run.wave = 12;
     config = getWaveConfig(run.wave, run.difficulty);
     run.player.troops = 60;
-    spawnFormation('wall', 96);
-    // The dense visual fixture must show its existing crowd on the playable
-    // bridge, not count rows still hidden beyond the horizon/behind the HUD.
-    for (const enemy of run.enemies) enemy.y = enemy.previousY = .77 - enemy.hordeRow * .055 - enemy.lane * .005;
+    // Each normal formation pulse limits its out-of-view approach rows.
+    // Stage three full pulses in this frozen fixture so all 96 actors occupy
+    // distinct rows on the visible deck without bypassing production spawning.
+    for (let pulse = 0; pulse < 3; pulse += 1) {
+      const first = run.enemies.length;
+      spawnFormation('wall', 32);
+      for (let index = first; index < run.enemies.length; index += 1) {
+        const enemy = run.enemies[index];
+        const row = pulse * 3 + enemy.hordeRow;
+        enemy.y = enemy.previousY = .77 - row * .055 - enemy.lane * .005;
+      }
+    }
     fireBurst();
   } else if (mode === 'boss' || mode === 'boss-phase-1' || mode === 'boss-entrance') {
     run.wave = 9;

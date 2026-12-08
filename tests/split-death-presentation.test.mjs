@@ -42,13 +42,13 @@ function runtime(recycled=null) {
   const context={...core,recordEnemyDeath,Math,simulationTime:0,enemySerial:0,
     state:core.GAME_STATE.PLAYING,config:{enemySpeed:.1,density:1},rng:()=>{randomCalls++;return .25;},
     run:{...core.createCleanRun(),enemies:[],enemiesSpawned:0,waveTime:0,bossTime:0},
-    TYPE_STATS:{grunt:{scale:1,speed:1},swarmer:{scale:1.02,speed:.82}},
+    TYPE_STATS:{grunt:{scale:1,speed:1},swarmer:{scale:1.02,speed:.82},transport:{scale:1.6,speed:.5}},
     pools:{enemies:{take:values=>recycled?Object.assign(recycled,values):({...values})}},
     burst:noop,debrisBurst:noop,addScorch:noop,addTrauma:noop,awardPoints:noop,addCombatFloater:noop,
     addFloater:noop,triggerHitStop:noop,FRENZY_CHARGE_TARGET:1000,
     audio:{kill:noop,explosion:noop,streak:noop,bossPhase:noop}};
   vm.createContext(context);
-  for(const name of ['spawnEnemy','enemyMarchFrame','enemySpriteName','defeatEnemy']) {
+  for(const name of ['spawnEnemy','admitDescendant','spawnDescendants','deliverPendingDescendants','enemyMarchFrame','enemySpriteName','defeatEnemy']) {
     const match=source.match(new RegExp(`function ${name}\\([^]*?\\n}`));assert.ok(match);
     vm.runInContext(match[0],context);
   }
@@ -65,25 +65,79 @@ test('actual split/death functions preserve two children, spawn data, timing and
   assert.deepEqual(children.map(e=>[e.x,e.y,e.splitSide,e.splitParentId,e.spawnedAt]),[[-.05,.05,-1,parent.id,1/60],[.05,.05,1,parent.id,1/60]]);
   for(const child of children) {
     assert.equal(child.hp,core.enemyHitPoints('grunt',c.run.wave));
-    child.hp=-9;c.simulationTime=2/60;c.defeatEnemy(child);
+    child.hp=-9;c.simulationTime=2/60;c.defeatEnemy(child,.02,.053);
     assert.equal(child.deathLife,.24);assert.equal(child.instantSplitDeath,true);
     assert.equal(child.deathAudit.time,2/60);assert.equal(child.deathAudit.visibleDrawFrames,0);
+    assert.deepEqual([child.deathContactX,child.deathContactY],[.02,.053]);
     const image=c.enemySpriteName(child);c.run.waveTime+=.125;
     assert.equal(c.enemySpriteName(child),image,'a dead newborn does not keep marching while tumbling');
   }
   assert.equal(c.run.kills,3);assert.equal(c.run.enemiesSpawned,3);
 });
 
-test('actual pool reset and capacity limit cannot manufacture a second child or stale tumble', () => {
-  const c=runtime(),parent=c.spawnEnemy('swarmer',{lane:1,x:0,y:.05,speed:0,marchPhase:0,shotTimer:0});
-  while(c.run.enemies.length<core.MAX_ACTIVE_ENEMIES-1)c.run.enemies.push({dead:true});
+test('full enemy pool delivers each real child in birth order as slots become available', () => {
+  const c = runtime(), options = {lane:1,x:0,y:.5,speed:0,marchPhase:0,shotTimer:0};
+  const swarmer = c.spawnEnemy('swarmer', options);
+  const transport = c.spawnEnemy('transport', options);
+  const enemies = c.run.enemies;
+  while (enemies.length < core.MAX_ACTIVE_ENEMIES - 1) enemies.push({dead:true});
+  c.defeatEnemy(swarmer);
+  c.defeatEnemy(transport);
+  c.defeatEnemy(transport);
+  assert.equal(enemies.length, core.MAX_ACTIVE_ENEMIES);
+  assert.equal(c.run.pendingDescendants.length, 5);
+  assert.equal(c.run.debugSpills ?? 0, 0);
+  c.deliverPendingDescendants();
+  assert.equal(c.run.pendingDescendants.length, 5);
+
+  c.simulationTime = .36;
+  enemies.splice(2, 3);
+  c.deliverPendingDescendants();
+  assert.equal(enemies.length, core.MAX_ACTIVE_ENEMIES);
+  assert.equal(c.run.pendingDescendants.length, 2);
+  assert.equal(c.run.debugSpills, 2);
+  assert.deepEqual(enemies.slice(-4).map(child => [child.splitParentId,child.splitSide,child.spawnedAt]),
+    [[swarmer.id,-1,0],[swarmer.id,1,.36],[transport.id,-1,.36],[transport.id,-1,.36]]);
+  enemies.splice(2, 2);
+  c.deliverPendingDescendants();
+  assert.equal(c.run.pendingDescendants.length, 0);
+  assert.equal(enemies.length, core.MAX_ACTIVE_ENEMIES);
+  assert.equal(c.run.debugSpills, 4);
+  assert.equal(c.run.enemiesSpawned, 8);
+  assert.equal(new Set(enemies.slice(-6).map(child => child.id)).size, 6);
+  assert.ok(enemies.slice(-6).every(child => !child.dead && child.hp === core.enemyHitPoints('grunt',c.run.wave)));
+});
+
+test('an already painted descendant uses the regular death animation', () => {
+  const c = runtime();
+  const parent = c.spawnEnemy('transport', {lane:1,y:.5});
   c.defeatEnemy(parent);
-  const children=c.run.enemies.filter(e=>e.splitParentId===parent.id);
-  assert.equal(children.length,1);assert.equal(children[0].splitSide,-1);
-  const old={splitParentId:77,splitSide:1,instantSplitDeath:true,deathFrame:3,splitDeathPose:{active:true},spawnedAt:-1};
+  const child = c.run.enemies[1];
+  child.visibleDrawFrames = 1;
+  c.defeatEnemy(child);
+  assert.equal(child.instantSplitDeath, false);
+  assert.equal(child.deathFrame, null);
+  assert.equal(child.deathLife, .24);
+});
+
+test('unpainted descendant pose displays emergence, impact and collapse within the original lifetime', () => {
+  const p = createProjection(390,844), screen = worldToScreen(p,0,.5);
+  const child = {dead:true,instantSplitDeath:true,splitSide:1,deathLife:.24,visibleDrawFrames:0};
+  const sampled = [0,.055,.12,.24].map(age => splitDeathPose(child,p,screen,40,.65,{},.24-age));
+  assert.deepEqual(sampled.map(pose => pose.stage), ['emergence','impact','collapse','collapse']);
+  assert.equal(sampled[0].impactAlpha, 0);
+  assert.ok(sampled[1].impactAlpha > .7);
+  assert.ok(sampled[2].rotation > sampled[1].rotation);
+  assert.equal(sampled.at(-1).opacity, 0);
+  assert.equal(child.visibleDrawFrames, 0);
+});
+
+test('pool reset removes stale descendant attribution and death presentation', () => {
+  const old={splitParentId:77,splitSide:1,splitSource:'transport',deathContactX:.5,instantSplitDeath:true,deathFrame:3,splitDeathPose:{active:true},spawnedAt:-1};
   const pooled=runtime(old);pooled.simulationTime=42;
   const fresh=pooled.spawnEnemy('grunt',{lane:1,x:0,y:.5,speed:0,marchPhase:0,shotTimer:0});
   assert.equal(fresh,old);assert.equal(fresh.spawnedAt,42);
   assert.equal(fresh.splitParentId,null);assert.equal(fresh.splitSide,0);assert.equal(fresh.instantSplitDeath,false);
+  assert.equal(fresh.splitSource,null);assert.equal(fresh.deathContactX,null);assert.equal(fresh.deathContactY,null);
   assert.equal(fresh.deathFrame,null);assert.equal(fresh.splitDeathPose,null);
 });

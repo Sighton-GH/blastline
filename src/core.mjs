@@ -797,6 +797,7 @@ export function createCleanRun(seed = 0, difficulty = 'veteran') {
     bullets: [],
     enemyBullets: [],
     enemies: [],
+    pendingDescendants: [],
     gates: [],
     hazards: [],
     particles: [],

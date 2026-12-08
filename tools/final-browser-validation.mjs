@@ -556,14 +556,19 @@ async function runEndlessProgression() {
   const progression = [];
   for (let expected = 1; expected <= 60; expected += 1) {
     await page.evaluate(() => {
-      __blastlineTest.setBuild({ protectedFor: 1000 });
-      __blastlineTest.setWaveTime(__blastlineTest.getState().waveDuration);
-      __blastlineTest.advance(1 / 30);
+      // Isolate the end-of-wave transaction after ordinary combat and its
+      // scheduled events have resolved. The live update still dispatches the
+      // correct shop or boss, and the player advances through the normal UI.
+      __blastlineTest.prepareWaveClear();
+      __blastlineTest.advance(1 / 60);
     });
     const completed = await page.evaluate(() => __blastlineTest.getState());
     const expectedBoss = expected % 3 === 0;
     record(`wave${expected}:bossCadence`, expectedBoss ? completed.state === 'boss' && Boolean(completed.boss) : completed.state === 'armory' && !completed.boss, { wave: completed.wave, phase: completed.state, boss: completed.boss });
-    if (expectedBoss) await page.evaluate(() => __blastlineTest.defeatBoss());
+    if (expectedBoss && completed.state === 'boss') await page.evaluate(() => {
+      __blastlineTest.defeatBoss();
+      __blastlineTest.advance(1.6);
+    });
     await page.waitForFunction(() => __blastlineTest.getState().state === 'armory');
     if (expectedBoss) {
       const cards = await page.locator('#rewardCards .reward-card').evaluateAll(elements => elements.map(element => ({ id: element.dataset.upgrade, disabled: element.disabled })));
