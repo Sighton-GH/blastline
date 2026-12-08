@@ -5,14 +5,14 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 
-const lock='/workspace/scratch/d24462a695cd/browser-validation.lock';
+const ROOT = process.env.BLASTLINE_TEST_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const lock=process.env.BLASTLINE_BROWSER_LOCK || path.resolve(ROOT, '..', 'browser-validation.lock');
 if(process.env.BLASTLINE_BROWSER_LOCK_HELD!=='1'){
   const result=spawnSync('flock',[lock,process.execPath,...process.argv.slice(1)],{stdio:'inherit',env:{...process.env,BLASTLINE_BROWSER_LOCK_HELD:'1'}});
   if(result.error)throw result.error;
   process.exit(result.status??1);
 }
 
-const ROOT = process.env.BLASTLINE_TEST_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { captureRuntimeSnapshot, snapshotMatchesGitTree } = await import(pathToFileURL(path.join(ROOT,'tools/validation-snapshot.mjs')).href);
 const { chromium } = await import(process.env.BLASTLINE_PLAYWRIGHT_MODULE
   ? pathToFileURL(process.env.BLASTLINE_PLAYWRIGHT_MODULE).href : 'playwright');
@@ -45,7 +45,7 @@ async function capture(page,name){const file=`${name}.webp`;await page.screensho
 
 try {
   for(const [label,viewport] of [['portrait',{width:390,height:844}],['landscape',{width:1365,height:768}]]) {
-    const context=await browser.newContext({viewport,deviceScaleFactor:1});
+    const context=await browser.newContext({viewport,deviceScaleFactor:1,hasTouch:true});
     const page=await context.newPage();
     page.on('pageerror',error=>report.consoleErrors.push(`${label}: ${error.message}`));
     page.on('console',message=>{if(message.type()==='error')report.consoleErrors.push(`${label}: ${message.text()}`);});
@@ -69,6 +69,44 @@ try {
       assert.equal(await page.evaluate(()=>__blastlineTest.getState().state),'playing');
       await capture(page,`${label}-natural-controls`);
       return {left,right,pausedSimulationTime:paused.time};
+    });
+    await check(`${label}:releasing a steering key after a modifier change stops steering`,async()=>{
+      // Start from the centre without an active pointer or a retained hover target.
+      await page.evaluate(()=>__blastlineTest.reset(391,'veteran'));
+      await page.keyboard.down('a');
+      await page.waitForFunction(()=>__blastlineTest.getState().targetX < -.09);
+      await page.keyboard.down('Shift');
+      await page.keyboard.up('A');
+      await page.keyboard.up('Shift');
+      const released=await page.evaluate(()=>__blastlineTest.getState().targetX);
+      await page.waitForTimeout(200);
+      const settled=await page.evaluate(()=>__blastlineTest.getState().targetX);
+      assert.equal(settled,released);
+      return {released,settled};
+    });
+    await check(`${label}:a second touch neither steals nor ends active steering`,async()=>{
+      const cdp=await context.newCDPSession(page);
+      const y=Math.round(viewport.height*.68);
+      const touch=(id,fraction)=>({id,x:Math.round(viewport.width*fraction),y});
+      const send=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
+      const target=()=>page.evaluate(()=>__blastlineTest.getState().targetX);
+      try {
+        await send('touchStart',[touch(1,.28)]);
+        const initial=await target();
+        await send('touchStart',[touch(1,.28),touch(2,.91)]);
+        const afterExtra=await target();
+        await send('touchEnd',[touch(1,.28)]);
+        await send('touchMove',[touch(1,.68)]);
+        const continued=await target();
+        await send('touchEnd',[]);
+        assert.ok(initial < -.1);
+        assert.equal(afterExtra,initial);
+        assert.ok(continued > .1);
+        return {initial,afterExtra,continued};
+      } finally {
+        await send('touchCancel',[]).catch(()=>{});
+        await cdp.detach();
+      }
     });
     await check(`${label}:fixture visible tracers at zero, half and full interpolation`,async()=>{
       const results=await page.evaluate(async()=>{

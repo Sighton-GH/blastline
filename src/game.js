@@ -355,7 +355,7 @@ function consumeHitStopTime(elapsedSeconds) {
   }
   return gameSeconds + remaining;
 }
-let pointerActive = false;
+let steeringPointerId = null;
 let pointerDownAt = 0;
 let pointerDownClientX = 0;
 let pointerTypeName = 'mouse';
@@ -744,7 +744,7 @@ function renderMetaPanel() {
 }
 
 function resetInput() {
-  pointerActive = false;
+  steeringPointerId = null;
   pointerMovedFar = false;
   for (const key in keys) keys[key] = false;
 }
@@ -2659,7 +2659,7 @@ function update(dt) {
     }
   }
 
-  const direction = (keys.ArrowLeft || keys.a || keys.A ? -1 : 0) + (keys.ArrowRight || keys.d || keys.D ? 1 : 0);
+  const direction = (keys.arrowleft || keys.a ? -1 : 0) + (keys.arrowright || keys.d ? 1 : 0);
   if (direction) run.player.targetX = clamp(run.player.targetX + direction * dt * run.player.speed, -LANE_LIMIT, LANE_LIMIT);
   constrainSquadPosition();
   const previousX = run.player.x;
@@ -2667,7 +2667,7 @@ function update(dt) {
   // Hold-to-compact: mouse compacts while the button is held (drag still steers);
   // touch compacts on a press-and-hold that stays roughly still, so ordinary
   // drag-steering on phones never triggers it. Release eases the formation back.
-  const compactHold = pointerActive && (pointerTypeName === 'mouse' || (!pointerMovedFar && performance.now() - pointerDownAt > 160));
+  const compactHold = steeringPointerId !== null && (pointerTypeName === 'mouse' || (!pointerMovedFar && performance.now() - pointerDownAt > 160));
   run.compact = (run.compact || 0) + ((compactHold ? 1 : 0) - (run.compact || 0)) * Math.min(1, dt * 7);
   constrainSquadPosition();
   const velocity = dt ? (run.player.x - previousX) / dt : 0;
@@ -3016,7 +3016,6 @@ function returnHome() {
   run = createCleanRun(0, selectedDifficulty);
   config = getWaveConfig(1, selectedDifficulty);
   resumeState = null;
-  pointerActive = false;
   roadScroll = 0;
   setState(GAME_STATE.HOME);
   updateDifficultyPicker();
@@ -5072,7 +5071,7 @@ function pointerMove(clientX) {
   run.player.targetX = clamp((clientX - W / 2) / Math.max(1, laneHalfWidth(.9)), -LANE_LIMIT, LANE_LIMIT);
 }
 
-const STEER_KEYS = ['ArrowLeft', 'ArrowRight', 'a', 'A', 'd', 'D'];
+const STEER_KEYS = ['arrowleft', 'arrowright', 'a', 'd'];
 const steerKeyHeld = () => STEER_KEYS.some(key => keys[key]);
 addEventListener('keydown', event => {
   const typingTarget = event.target;
@@ -5107,23 +5106,28 @@ addEventListener('keydown', event => {
   const isSpace = event.code === 'Space' || event.key === ' ';
   // Native button activation must win over global shortcuts on focused controls.
   if ((isSpace || event.key === 'Enter') && typingTarget?.closest?.('button, a[href], select, [role="button"]')) return;
-  if (ACTIVE_STATES.includes(state)) keys[event.key] = true;
-  if ((ACTIVE_STATES.includes(state) && STEER_KEYS.includes(event.key)) || ['p', 'P'].includes(event.key) || isSpace) event.preventDefault();
+  const key = event.key.toLowerCase();
+  const steering = ACTIVE_STATES.includes(state) && STEER_KEYS.includes(key);
+  if (steering) keys[key] = true;
+  if (steering || key === 'p' || isSpace) event.preventDefault();
   if (isSpace && !event.repeat) {
     if (state === GAME_STATE.HOME) dom.playBtn.click();
     else if (state === GAME_STATE.PAUSED) resumeGame();
     else if (ACTIVE_STATES.includes(state)) pauseGame();
   } else if (event.key === 'Enter' && state === GAME_STATE.HOME) dom.playBtn.click();
-  else if (event.key.toLowerCase() === 'p' && !event.repeat) {
+  else if (key === 'p' && !event.repeat) {
     if (state === GAME_STATE.PAUSED_SHOP) closePauseShop();
     else state === GAME_STATE.PAUSED ? resumeGame() : pauseGame();
   }
 });
-addEventListener('keyup', event => { keys[event.key] = false; });
+addEventListener('keyup', event => {
+  const key = event.key.toLowerCase();
+  if (STEER_KEYS.includes(key)) keys[key] = false;
+});
 dom.rewardCards.addEventListener('scroll', updateRewardScrollHint, { passive: true });
 canvas.addEventListener('pointerdown', event => {
-  if (!ACTIVE_STATES.includes(state)) return;
-  pointerActive = true;
+  if (!ACTIVE_STATES.includes(state) || steeringPointerId !== null || event.button !== 0) return;
+  steeringPointerId = event.pointerId;
   pointerDownAt = performance.now();
   pointerDownClientX = event.clientX;
   pointerTypeName = event.pointerType || 'mouse';
@@ -5132,16 +5136,23 @@ canvas.addEventListener('pointerdown', event => {
   pointerMove(event.clientX);
 });
 canvas.addEventListener('pointermove', event => {
-  if (pointerActive && Math.abs(event.clientX - pointerDownClientX) > 14) pointerMovedFar = true;
-  if (pointerActive) { pointerMove(event.clientX); return; }
+  if (steeringPointerId !== null) {
+    if (event.pointerId !== steeringPointerId) return;
+    if (Math.abs(event.clientX - pointerDownClientX) > 14) pointerMovedFar = true;
+    pointerMove(event.clientX);
+    return;
+  }
   // Passive mouse-hover steering yields while A/D or an arrow key is held,
   // so a resting cursor cannot fight keyboard steering. It resumes on key release.
   if (event.pointerType === 'mouse' && ACTIVE_STATES.includes(state) && !steerKeyHeld()) pointerMove(event.clientX);
 });
-addEventListener('pointerup', () => { pointerActive = false; });
-addEventListener('pointercancel', () => { pointerActive = false; });
+function releaseSteeringPointer(event) {
+  if (event.pointerId === steeringPointerId) steeringPointerId = null;
+}
+addEventListener('pointerup', releaseSteeringPointer);
+addEventListener('pointercancel', releaseSteeringPointer);
 addEventListener('blur', resetInput);
-canvas.addEventListener('lostpointercapture', () => { pointerActive = false; });
+canvas.addEventListener('lostpointercapture', releaseSteeringPointer);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { resetInput(); if (ACTIVE_STATES.includes(state)) pauseGame(); }
 });
