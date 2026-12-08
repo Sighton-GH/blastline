@@ -10,14 +10,14 @@ import { chromium } from 'playwright';
 import { captureRuntimeSnapshot, snapshotMatchesGitTree } from './validation-snapshot.mjs';
 import { installFrameProbe, measureFrames } from './browser-metrics.mjs';
 
-const lock = '/workspace/scratch/d24462a695cd/browser-validation.lock';
+const toolRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const root = path.resolve(process.env.BLASTLINE_PROFILE_ROOT || toolRoot);
+const lock = process.env.BLASTLINE_BROWSER_LOCK || path.resolve(root, '..', 'browser-validation.lock');
 if (process.env.BLASTLINE_BROWSER_LOCK_HELD !== '1') {
   const result = spawnSync('flock', [lock, process.execPath, ...process.argv.slice(1)], { stdio: 'inherit', env: { ...process.env, BLASTLINE_BROWSER_LOCK_HELD: '1' } });
   if (result.error) throw result.error;
   process.exit(result.status ?? 1);
 }
-const toolRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const root = path.resolve(process.env.BLASTLINE_PROFILE_ROOT || toolRoot);
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }).trim();
 const refs = { baseline: process.env.BLASTLINE_BASELINE_REF || 'e67fc33e148e359f235374d1417b0d4bf92b9e5a', candidate: process.env.BLASTLINE_CANDIDATE_REF };
 if (!refs.candidate) throw Error('Set BLASTLINE_CANDIDATE_REF to a committed candidate; the counterpart is explicit');
