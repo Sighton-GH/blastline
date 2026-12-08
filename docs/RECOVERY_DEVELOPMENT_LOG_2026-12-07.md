@@ -349,3 +349,29 @@ reviewed contour solver, retained projectile fan and projection work reuse,
 and verified bridge cache recovery after a real rotation. An exact Chromium
 short replay completed with no technical browser errors. Full-duration
 throttled performance, final balance and natural gameplay remain open.
+
+### Bridge cache and heavy shock rendering
+
+Main commit `7168944` preserves the static bridge when adaptive resolution
+only changes the combat layer. The ground projection still rebuilds on
+viewport changes. Separate browser checks verified both outcomes at 390×844
+and 1365×768. On the recovery runtime, tests also verified DPR 1 and 2 with
+the expected live water mask after rotation. Main passed 73 Node checks.
+
+The recovery branch now refreshes one visible lightning connection for each
+enemy pair while every actual shock hit still applies its own damage and
+stun. The actual Chromium impact fixture produced 10 simultaneous drawing
+records for one pair before the change and one after. Both viewports
+reported the same health, stun timing and remaining projectiles. The scoped
+fixed-state screenshot still shows the connection. In a short four-trial
+synthetic comparison, the two control samples measured 366.6 and 383.4 ms
+rendered p95, and the two candidate samples measured 300.0 and 316.7 ms.
+Both controls stalled during post-sample observation. The recorded
+timelines preceded those stalls. The candidate still misses the release
+threshold.
+
+The 22 mechanic fixtures passed, including saturated descendant admission
+and newborn death presentation. The 26 focused browser projectile checks
+also passed, including ordinary and large rounds, near misses, actual
+damage, warning alignment, reverse ricochet and queued fire. These browser
+results were collected on `5a1da01` before the isolated shock change.
