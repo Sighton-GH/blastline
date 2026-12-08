@@ -6,12 +6,18 @@ import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import { createRuntimePolicy } from './runtime-policy.mjs';
 import { captureRuntimeSnapshot, snapshotMatchesGitTree } from './validation-snapshot.mjs';
 
 const ROOT = path.resolve(process.env.BLASTLINE_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
+const lock = process.env.BLASTLINE_BROWSER_LOCK || path.resolve(ROOT, '..', 'browser-validation.lock');
+if (process.env.BLASTLINE_BROWSER_LOCK_HELD !== '1') {
+  const child = spawnSync('flock', [lock, process.execPath, ...process.argv.slice(1)], { stdio: 'inherit', env: { ...process.env, BLASTLINE_BROWSER_LOCK_HELD: '1' } });
+  if (child.error) throw child.error;
+  process.exit(child.status ?? 1);
+}
 const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i < 0 ? fallback : process.argv[i + 1]; };
 const difficulties = arg('--difficulties', 'recruit,veteran,elite').split(',');
 const policies = arg('--policies', 'balanced,ordnance,elemental').split(',');
@@ -25,6 +31,7 @@ const runtimeSnapshot = captureRuntimeSnapshot(ROOT);
 const hashes = Object.fromEntries(Object.entries(runtimeSnapshot.manifest).map(([file, data]) => [file, data.sha256]));
 const gitTree = execFileSync('git', ['ls-tree', '-r', revision], { cwd: ROOT, encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 });
 const sourceMatchesRevision = snapshotMatchesGitTree(runtimeSnapshot, gitTree);
+if (!sourceMatchesRevision) throw new Error('Human-rate gameplay validation requires a committed runtime');
 const snapshotMetadata = { capturedAt: runtimeSnapshot.capturedAt, sha256: runtimeSnapshot.sha256, bytes: runtimeSnapshot.bytes, sourceMatchesRevision };
 const harnessHash = crypto.createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))).digest('hex');
 const policyHash = crypto.createHash('sha256').update(fs.readFileSync(new URL('./runtime-policy.mjs', import.meta.url))).digest('hex');
@@ -34,6 +41,7 @@ fs.mkdirSync(output, { recursive: true });
 if (fs.existsSync(path.join(output, 'manifest.json'))) throw new Error(`Evidence directory already exists: ${output}`);
 const manifest = {
   kind: 'Scripted decisions at human rate with live rAF and genuine DOM/browser input; not a human subjective review or isolated performance benchmark',
+  startedAtUtc: new Date().toISOString(), complete: false, lock,
   revision, dirty, sourceHashes: hashes, runtimeSnapshot: snapshotMetadata, harnessHash, policyHash,
   hardware: { cpus: os.cpus().length, memory: os.totalmem(), platform: process.platform },
   parameters: { difficulties, policies, inputs, maxWallSeconds, decisionMs, smoke },
@@ -48,8 +56,7 @@ const server = http.createServer((request, response) => {
   const relative = path.relative(ROOT, target);
   const snapshot = runtimeSnapshot.read(relative);
   if (snapshot) return response.writeHead(200, { 'Content-Type': mime[path.extname(target)] || 'application/octet-stream', 'Cache-Control': 'no-store' }).end(snapshot);
-  if (runtimeSnapshot.owns(relative)) return response.writeHead(404).end();
-  fs.readFile(target, (error, data) => { if (error) response.writeHead(404).end(); else response.writeHead(200, { 'Content-Type': mime[path.extname(target)] || 'application/octet-stream', 'Cache-Control': 'no-store' }).end(data); });
+  response.writeHead(404).end('Not present in the immutable runtime snapshot');
 });
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -101,8 +108,8 @@ async function executeRun(difficulty, policy, input, runIndex) {
   const runErrors = [];
   page.on('pageerror', error => runErrors.push({ kind: 'pageerror', message: error.message }));
   page.on('console', message => { if (message.type() === 'error') runErrors.push({ kind: 'console', message: message.text() }); });
-  page.on('requestfailed', request => runErrors.push({ kind: 'network', url: request.url(), message: request.failure()?.errorText }));
-  page.on('response', response => { if (response.status() >= 400 && !response.url().endsWith('/favicon.ico')) runErrors.push({ kind: 'http', url: response.url(), status: response.status() }); });
+  page.on('requestfailed', request => { if (request.failure()?.errorText !== 'net::ERR_ABORTED') runErrors.push({ kind: 'network', url: request.url(), message: request.failure()?.errorText }); });
+  page.on('response', response => { if (response.status() >= 400) runErrors.push({ kind: 'http', url: response.url(), status: response.status() }); });
   let stopMotion;
   const screenshots = [], purchases = [], invalid = [], transitions = [], sampleKeys = new Set();
   let motion, finalState, elapsed = 0, recoveries = 0, lastState, lastWave = 0;
@@ -225,14 +232,17 @@ try {
       fs.appendFileSync(path.join(output, 'runs.ndjson'), JSON.stringify(result) + '\n');
     }
   }
+  manifest.complete = true;
 } catch (error) { errors.push({ setup: error.stack || error.message }); }
 finally {
+  try { await browser?.close(); } catch (error) { errors.push({ closure: error.stack || error.message }); }
+  await new Promise(resolve => server.close(resolve));
+  manifest.endedAtUtc = new Date().toISOString();
+  fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   const coverage = ['recruit', 'veteran', 'elite'].every(d => results.filter(r => r.difficulty === d && !r.censored).length >= 3) && ['keyboard', 'mouse', 'touch'].every(i => results.some(r => r.input === i && !r.censored));
-  const technical = sourceMatchesRevision && results.length === difficulties.length * policies.length && results.every(r => !r.invalid.length && !r.errors.length && r.motion?.video && (!r.retry || r.retry.pass)) && !errors.length;
+  const technical = manifest.complete && sourceMatchesRevision && results.length === difficulties.length * policies.length && results.every(r => !r.invalid.length && !r.errors.length && r.motion?.video && (!r.retry || r.retry.pass)) && !errors.length;
   const report = { ...manifest, results, errors, acceptance: { technicalPass: technical, coverageComplete: coverage, pass: technical && coverage, requiresHumanReview: true, note: 'Live browser observations and scripted input do not establish subjective enjoyment or replace visual review. A censored or smoke run is incomplete, never a passing full run.' } };
   fs.writeFileSync(path.join(output, 'summary.json'), JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify({ output, completed: results.length, acceptance: report.acceptance, errors }, null, 2));
-  await browser?.close();
-  await new Promise(resolve => server.close(resolve));
   if (!technical || (!smoke && !coverage)) process.exitCode = 1;
 }
