@@ -11,12 +11,13 @@ import * as projection from '../src/projection.mjs';
 import * as hitGeometry from '../src/enemy-hit-geometry.mjs';
 import * as packets from '../src/fire-packets.mjs';
 import * as visibility from '../src/enemy-visibility.mjs';
+import * as muzzleFlashes from '../src/muzzle-flashes.mjs';
 import { cappedHitDamage, wardenAuraFactor } from '../src/encounters.mjs';
 
 const source=fs.readFileSync(new URL('../src/game.js',import.meta.url),'utf8');
 function runtime(names, overrides={}) {
   const noop=()=>{};
-  const context={...core,...geometry,...shots,...packets,...visibility,console,Math,Set,
+  const context={...core,...geometry,...shots,...packets,...visibility,...muzzleFlashes,console,Math,Set,
     config:{pressure:1},rng:()=>.99,simulationTime:0,engageWorldY:.04,Y_BUCKETS:32,collisionPadding:.1,
     collisionHits:[],collisionSweep:{},collisionDamage:{},activeWardens:[],visibilityOccluders:[],enemyBuckets:geometry.createEnemyBuckets(32),
     W:1365,H:768,SIM_STEP:1/60,state:core.GAME_STATE.PLAYING,TYPE_STATS:{},

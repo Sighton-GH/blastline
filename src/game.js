@@ -92,6 +92,7 @@ import { MAX_PACKET_VOLLEYS, MAX_LOGICAL_ROUND_WORK, MAX_LOGICAL_COLLISION_WORK,
 import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize } from './projectiles.mjs';
 import { createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet } from './boats.mjs';
 import { projectileRenderGeometry } from './projectile-render.mjs';
+import { MUZZLE_FLASH_LIFETIME, markMuzzleFlash, advanceMuzzleFlashes, muzzleFlashPower } from './muzzle-flashes.mjs';
 import { prepareActorMasks, actorMask, tintActor, orderActors, prepareEnemyIdentities, enemyIdentity, freezeActorSurfaces } from './actor-render.mjs';
 import { prepareActorShadow, shareActorShadow, drawActorShadow } from './actor-shadow.mjs';
 import { createCombatTextCache } from './combat-text.mjs';
@@ -1289,6 +1290,7 @@ function drainPlayerVolley() {
       run.debugVolleyDeferred = (run.debugVolleyDeferred || 0) + 1;
       break;
     }
+    let emittedBarrels = 0;
     for (const { offset, bonus } of volley.offsets) {
       for (const barrel of (veteran ? [-1, 1] : [0])) {
         const visibleBarrel=visibleVeteran?(barrel||-1):0;
@@ -1318,14 +1320,13 @@ function drainPlayerVolley() {
         run.logicalBodyRoundsEmitted=(run.logicalBodyRoundsEmitted||0)+sourceCount*multiplicity;
         run.bullets.push(bullet);
         emitted += 1;
+        emittedBarrels |= 1 << (visibleBarrel + 1);
       }
     }
     run.logicalWorkRemaining-=count*multiplicity;
     activeLogical+=count*multiplicity;
     run.logicalWorkPeak=Math.max(run.logicalWorkPeak||0,MAX_LOGICAL_ROUND_WORK-run.logicalWorkRemaining);
-    const flash = run.muzzleFlashes.find(flash => flash.slot === slot.index);
-    if (flash) flash.life = .075;
-    else run.muzzleFlashes.push({ slot: slot.index, life: .075 });
+    markMuzzleFlash(run.muzzleFlashes, slot.index, visibleVeteran, emittedBarrels);
     volley.cursor += 1;
   }
   volley.emitted += emitted;
@@ -2873,8 +2874,7 @@ function updateEffects(dt) {
   }
   for (const floater of run.floaters) { floater.y -= dt * .055; floater.life -= dt; }
   compactEntities(run.floaters, pools.floaters, floater => floater.life > 0);
-  for (const flash of run.muzzleFlashes) flash.life -= dt;
-  compactPlain(run.muzzleFlashes, flash => flash.life > 0);
+  advanceMuzzleFlashes(run.muzzleFlashes, dt);
 }
 
 function compactEntities(array, pool, keep) {
@@ -4496,6 +4496,11 @@ function drawPlayerBullets() {
 }
 
 let muzzleGlowSprite = null;
+// Reuse bounded lookups and projected flash points instead of allocating Sets,
+// Maps and duplicate muzzle projections on every draw. At most three slots per
+// visible body are retained; only the barrels that fired are drawn.
+const playerMuzzleSlots = [];
+const playerMuzzlePoints = [];
 function getMuzzleGlow() {
   if (muzzleGlowSprite) return muzzleGlowSprite;
   const c = document.createElement('canvas');
@@ -4515,8 +4520,13 @@ function drawPlayer() {
   if (run.player.troops <= 0) return;
   const slots = squadLogicalSlots();
   const veteranSlotsForDraw = veteranSlotSet(slots, run.player.veterans);
-  const activeFlashes = new Set(run.muzzleFlashes.map(flash => flash.slot));
-  const flashPower = new Map(run.muzzleFlashes.map(flash => [flash.slot, clamp(flash.life / .075, 0, 1)]));
+  playerMuzzleSlots.length = slots.length;
+  playerMuzzleSlots.fill(null);
+  playerMuzzlePoints.length = slots.length * 3;
+  for (const point of playerMuzzlePoints) if (point) point.power = 0;
+  for (const flash of run.muzzleFlashes) {
+    if (flash.life > 0 && flash.slot < slots.length && veteranSlotsForDraw.has(flash.slot) === flash.veteran) playerMuzzleSlots[flash.slot] = flash;
+  }
   // Additive pass first: deck light pools + muzzle glow halos sit UNDER the
   // soldier sprites so the flash lights the squad instead of covering it.
   if (run.muzzleFlashes.length) {
@@ -4528,7 +4538,8 @@ function drawPlayer() {
     let squadPower = 0;
     let cx = 0, cy = 0, n = 0;
     for (const slot of slots) {
-      const power = flashPower.get(slot.index);
+      const flash = playerMuzzleSlots[slot.index];
+      const power = flash ? clamp(flash.life / MUZZLE_FLASH_LIFETIME, 0, 1) : 0;
       if (!power) continue;
       squadPower = Math.max(squadPower, power);
       const screen = projectToScreen(squadSlotWorldX(slot), slot.y, projectionScratchA);
@@ -4543,14 +4554,21 @@ function drawPlayer() {
       ctx.drawImage(glow, cx - washR, cy - washR * .42, washR * 2, washR * .84);
     }
     for (const slot of slots) {
-      const power = flashPower.get(slot.index);
-      if (!power) continue;
+      const flash = playerMuzzleSlots[slot.index];
+      if (!flash) continue;
       const height = soldierHeightAt(slot.y) * (veteranSlotsForDraw.has(slot.index) ? 1.38 : 1);
-      const muzzle = squadMuzzle(slot, veteranSlotsForDraw.has(slot.index));
-      // Halo at the weapon tip, scaled down as the flash decays.
-      const r = height * (run.frenzyTimer > 0 ? .34 : .24) * (0.7 + 0.3 * power);
-      ctx.globalAlpha = .7 * power;
-      ctx.drawImage(glow, muzzle.screenX - r, muzzle.screenY - r, r * 2, r * 2);
+      for (let barrel = -1; barrel <= 1; barrel++) {
+        const power = muzzleFlashPower(flash, barrel);
+        if (!power) continue;
+        const muzzle = squadMuzzle(slot, veteranSlotsForDraw.has(slot.index), barrel);
+        const index = slot.index * 3 + barrel + 1;
+        const point = playerMuzzlePoints[index] || (playerMuzzlePoints[index] = { x: 0, y: 0, power: 0 });
+        point.x = muzzle.screenX; point.y = muzzle.screenY; point.power = power;
+        // The same projected barrel point supplies the halo and bright core.
+        const r = height * (run.frenzyTimer > 0 ? .34 : .24) * (0.7 + 0.3 * power);
+        ctx.globalAlpha = .7 * power;
+        ctx.drawImage(glow, point.x - r, point.y - r, r * 2, r * 2);
+      }
     }
     ctx.restore();
   }
@@ -4569,7 +4587,7 @@ function drawPlayer() {
       ? litMicroLodAssets[imageName] || microLodAssets[imageName] || runtimeAssets[imageName]
       : height < 95 ? litLodAssets[imageName] || lodAssets[imageName] || runtimeAssets[imageName]
       : litAssets[imageName] || runtimeAssets[imageName];
-    const shooting = activeFlashes.has(slot.index);
+    const shooting = Boolean(playerMuzzleSlots[slot.index]);
     const bob = Math.sin((run.waveTime + run.bossTime) * 10.5 + slot.phase) * height * .016;
     if (image) {
       const baseline = screen.y + bob + (shooting ? height * .012 : 0);
@@ -4583,13 +4601,6 @@ function drawPlayer() {
       }
       if (Math.abs(lean) < .001) {
         drawSprite(image, screen.x, baseline, height);
-        if (shooting) {
-          const muzzle = squadMuzzle(slot, veteranSlotsForDraw.has(slot.index));
-          ctx.fillStyle = '#fff3a8';
-          ctx.beginPath();
-          ctx.arc(muzzle.screenX, muzzle.screenY, height * .045, 0, Math.PI * 2);
-          ctx.fill();
-        }
       } else {
         ctx.save();
         ctx.translate(screen.x, baseline);
@@ -4597,7 +4608,21 @@ function drawPlayer() {
         drawSprite(image, 0, 0, height);
         ctx.restore();
       }
-    } else drawBlueSoldier(ctx, screen, height, run.waveTime + run.bossTime, slot.phase, shooting, run.player._visualLean || 0);
+    } else drawBlueSoldier(ctx, screen, height, run.waveTime + run.bossTime, slot.phase, shooting, run.player._visualLean || 0, false);
+    if (shooting) {
+      // Draw in screen coordinates after restoring body lean. squadMuzzle has
+      // already applied that lean, so moving and stationary cores agree.
+      ctx.save(); ctx.fillStyle = '#fff3a8';
+      for (let barrel = -1; barrel <= 1; barrel++) {
+        const point = playerMuzzlePoints[slot.index * 3 + barrel + 1];
+        if (!point?.power) continue;
+        ctx.globalAlpha = point.power;
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, height * .045, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
   }
   const label = worldToScreen(run.player.x, .965);
   ctx.font = `1000 ${clamp(W * .035, 19, 31)}px system-ui`;
@@ -5146,6 +5171,9 @@ if (qaMode) {
     // changes the input target only and grants no position/stat advantage.
     setSteeringTarget(value) { run.player.targetX = clamp(Number(value) || 0, -LANE_LIMIT, LANE_LIMIT); return run.player.targetX; },
     fireNow(times = 1) { const counts = []; for (let index = 0; index < clamp(Math.round(times), 1, 100); index += 1) counts.push(fireBurst()); return counts; },
+    muzzleFlashAudit() { return { lean:run.player._visualLean || 0,
+      flashes:run.muzzleFlashes.map(flash=>({...flash})),
+      cache:{slots:playerMuzzleSlots.length,points:playerMuzzlePoints.length} }; },
     drawAtInterpolation(alpha = 1) { const previous = renderAlpha; renderAlpha = clamp(Number(alpha) || 0,0,1); draw(); renderAlpha = previous; },
     projectileAudit() { return {
       pending: run.pendingVolley ? { cursor:run.pendingVolley.cursor,soldiers:run.pendingVolley.order.length,emitted:run.pendingVolley.emitted,
