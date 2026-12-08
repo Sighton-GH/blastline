@@ -176,6 +176,36 @@ test('lazy route grouping matches the original canonical map including A/B/A and
   }
 });
 
+test('actual pool allocation preserves firing, critical storage and reuse against the original Pool',()=>{
+  const beforePool=fs.readFileSync(new URL('./fixtures/pool-before-layout.js.txt',import.meta.url),'utf8');
+  const currentPool=source.match(/class Pool \{[^]*?\n\}/)[0];
+  const slots=Array.from({length:6},(_,index)=>({index,y:.85,bodies:1,veteran:index<3}));
+  function play(poolSource){
+    const c=runtime(['veteranSlotSet','fireBurst','drainPlayerVolley','collidePlayerBullets'],{
+      squadLogicalSlots:()=>slots,rng:core.mulberry32(0x7943),
+    });
+    vm.runInContext(poolSource+'\nthis.actualProjectilePool=new Pool(MAX_PLAYER_BULLETS);',c);
+    c.pools.bullets=c.actualProjectilePool;
+    Object.assign(c.run.player,{troops:6,veterans:3,projectiles:3,criticalChance:.37,formationDensity:4});
+    const frames=[];let lastReleased=null;
+    for(const [index,count] of [1,8,128,1,4].entries()){
+      c.fireBurst(count);
+      if(lastReleased)assert.equal(c.run.bullets[0],lastReleased,'reuses the original pooled object');
+      c.collidePlayerBullets();
+      const activeStorage=c.run.bullets.filter(bullet=>bullet.logicalMultiplicity>1).map(bullet=>bullet._criticalRolls);
+      assert.equal(new Set(activeStorage).size,activeStorage.length,'live carriers never alias critical storage');
+      frames.push({state:exactRecord(c.run),propertyOrder:c.run.bullets.map(b=>Object.keys(b)),
+        created:c.pools.bullets.created,free:c.pools.bullets.free.length});
+      if(index===0)c.run.bullets[0].retainedUnusedMetadata='same reuse semantics';
+      lastReleased=c.run.bullets.at(-1);
+      for(const bullet of c.run.bullets)c.pools.bullets.release(bullet);
+      c.run.bullets=[];
+    }
+    return frames;
+  }
+  assert.deepEqual(play(currentPool),play(beforePool));
+});
+
 test('actual runtime drains every barrel of a saturated 960-round volley exactly once',()=>{
   const slots=Array.from({length:60},(_,index)=>({index,y:.85}));
   const c=runtime(['veteranSlotSet','fireBurst','drainPlayerVolley'],{squadLogicalSlots:()=>slots});

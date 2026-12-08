@@ -206,8 +206,13 @@ const TYPE_STATS = Object.freeze({
 class Pool {
   constructor(limit) { this.limit = limit; this.free = []; this.created = 0; }
   take(values) {
-    const object = this.free.pop() || (this.created += 1, {});
-    return Object.assign(object, values);
+    const object = this.free.pop();
+    if (object) return Object.assign(object, values);
+    this.created += 1;
+    // Initialize a fresh record as one complete shape. Incrementally assigning
+    // dozens of fields to an empty object puts hot pooled records in a slower
+    // property layout. Reused records retain their original identity and data.
+    return { ...values };
   }
   release(object) {
     if (!object || this.free.length >= this.limit) return;

@@ -48,7 +48,7 @@ const report = { startedAt: new Date().toISOString(), complete: false, acceptanc
 };
 for (const [name, entry] of Object.entries(snapshots)) fs.writeFileSync(path.join(output, `runtime-manifest-${name}.json`), JSON.stringify({ revision: entry.revision, sha256: entry.snapshot.sha256, files: entry.snapshot.manifest }) + '\n');
 const save = () => fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');
-const progress = phase => { report.phase = phase; save(); console.log(JSON.stringify({ output, phase })); };
+const progress = phase => { report.phase = phase; report.updatedAt = new Date().toISOString(); save(); console.log(JSON.stringify({ output, phase })); };
 const check = (name, pass, details = null) => report.checks.push({ name, pass: Boolean(pass), details });
 report.runtimeDiffPaths = git('diff', '--name-only', snapshots.baseline.revision, snapshots.candidate.revision, '--', 'index.html', 'styles.css', 'src', 'assets').split('\n').filter(Boolean);
 fs.writeFileSync(path.join(output, 'runtime-diff.patch'), git('diff', snapshots.baseline.revision, snapshots.candidate.revision, '--', 'index.html', 'styles.css', 'src', 'assets') + '\n');
@@ -68,7 +68,7 @@ async function observe(page) {
     const q = __blastlineTest, state = q.getState(), audit = q.projectileAudit();
     const packetCounts = {};
     for (const bullet of audit.bullets) { const count = bullet.logicalMultiplicity || 1; packetCounts[count] = (packetCounts[count] || 0) + 1; }
-    return { wallNow: performance.now(), clocks: q.clockAudit(),
+    return { observedAtUtc: new Date().toISOString(), timeOrigin: performance.timeOrigin, wallNow: performance.now(), clocks: q.clockAudit(),
       state: { state: state.state, seed: state.seed, wave: state.wave, waveTime: state.waveTime, bossTime: state.bossTime, boss: state.boss,
         fireRate: state.fireRate, projectiles: state.projectiles, pierce: state.pierce, troops: state.troops,
         visibleSquad: state.visibleSquad, power: state.power, upgrades: state.upgradeTiers,
@@ -87,7 +87,7 @@ try {
   report.systemInfo = await (await browser.newBrowserCDPSession()).send('SystemInfo.getInfo');
   for (const [index, trial] of schedule.entries()) {
     const source = snapshots[trial.variant], counterpart = trial.variant === 'baseline' ? 'candidate' : 'baseline';
-    const entry = { index, ...trial, revision: source.revision, counterpartRevision: snapshots[counterpart].revision, complete: false };
+    const entry = { index, ...trial, startedAtUtc: new Date().toISOString(), revision: source.revision, counterpartRevision: snapshots[counterpart].revision, complete: false };
     report.trials.push(entry); progress(`trial:${index}:${trial.variant}:${trial.rate}x:setup`);
     const context = await browser.newContext({ viewport: report.viewport, deviceScaleFactor: 1 }), page = await context.newPage();
     page.on('pageerror', error => { report.errors.push({ index, message: error.stack || error.message }); save(); });
@@ -119,7 +119,9 @@ try {
     entry.warmup.after = await observe(page); entry.warmup.wallDurationMs = Date.now() - started;
     check(`trial:${index}:loadedNativeWarmup`, entry.warmup.after.clocks.simulationTime - entry.warmup.before.clocks.simulationTime >= report.durations.warmupCombatSeconds);
     entry.before = await observe(page); progress(`trial:${index}:native-sample`);
+    entry.sampleRequestedAtUtc = new Date().toISOString();
     entry.frames = await measureFrames(page, report.durations.nativeSampleMs);
+    entry.sampleReturnedAtUtc = new Date().toISOString();
     entry.after = await observe(page);
     check(`trial:${index}:nativeProgressWithoutFreeze`, !entry.before.clocks.qaFrozen && !entry.after.clocks.qaFrozen && entry.after.clocks.simulationTime > entry.before.clocks.simulationTime);
     check(`trial:${index}:completeDrawEveryCallback`, entry.frames.raf.samples > 0 && entry.frames.drawTimestamps.length === entry.frames.rafTimestamps.length, { ratio: entry.frames.renderedPerRaf });
@@ -127,7 +129,7 @@ try {
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     await page.screenshot({ path: path.join(output, `trial-${index}-${trial.variant}-${trial.rate}x-after.png`) });
     entry.afterScreenshot = await observe(page); entry.complete = true;
-    await context.close(); progress(`trial:${index}:closed`);
+    await context.close(); entry.closedAtUtc = new Date().toISOString(); progress(`trial:${index}:closed`);
   }
   report.complete = true;
 } catch (error) { report.errors.push({ kind: 'runner', message: error.stack || error.message }); }
