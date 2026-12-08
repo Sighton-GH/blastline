@@ -8,6 +8,33 @@ export const MAX_LOGICAL_ROUND_WORK = 8192;
 export const MAX_LOGICAL_COLLISION_WORK = 4096;
 export const MAX_ACTIVE_LOGICAL_ROUNDS = 128000;
 
+// Repeated rounds on one carrier often append the same target IDs. Histories
+// are immutable, so identical appends can share their result until a contact
+// really diverges. Cache only a bounded prefix of a single collision sweep;
+// every round still resolves its own damage, effects and RNG in firing order.
+const CONTACT_HISTORY_SLOTS = 32;
+export function createContactHistoryCache() {
+  return { generation: 0, baseLength: 0, slots: [] };
+}
+
+export function beginContactHistory(cache, history) {
+  cache.generation += 1;
+  cache.baseLength = history ? history.length : 0;
+}
+
+export function appendContactHistory(history, id, cache) {
+  const prefix = history || null;
+  const index = (prefix ? prefix.length : 0) - cache.baseLength;
+  if (index < 0 || index >= CONTACT_HISTORY_SLOTS || !Number.isInteger(index) ||
+      (prefix !== null && !Array.isArray(prefix))) return (history || []).concat(id);
+  let slot = cache.slots[index];
+  if (slot && slot.generation === cache.generation && slot.prefix === prefix && slot.id === id) return slot.result;
+  const result = (history || []).concat(id);
+  if (!slot) cache.slots[index] = { generation: cache.generation, prefix, id, result };
+  else { slot.generation = cache.generation; slot.prefix = prefix; slot.id = id; slot.result = result; }
+  return result;
+}
+
 // The cadence clock runs even while physical rounds occupy the pool. Due work
 // remains an integer debt; changes in Rate never retime already-due volleys.
 export function advanceFireClock(remaining, dt, cadence) {
