@@ -375,3 +375,13 @@ and newborn death presentation. The 26 focused browser projectile checks
 also passed, including ordinary and large rounds, near misses, actual
 damage, warning alignment, reverse ricochet and queued fire. These browser
 results were collected on `5a1da01` before the isolated shock change.
+
+The combined vehicle and shock revision `b023b32` passed all 219 Chromium
+functional checks and 328 Node cases. Two source-master identification
+checks are skipped because the original vehicle PNG masters are still
+missing. The optimized runtime WebPs passed the asset checks. The public
+game module matched main `7168944`. The latest short cadence checks on the
+pre-vehicle shock integration `5df6085` still missed the dense frame-time
+gates. The normal mobile and desktop samples measured 16.7 ms rendered p95.
+Absolute stress timing from overlapping continuation work on this host
+should be treated as diagnostic evidence.
