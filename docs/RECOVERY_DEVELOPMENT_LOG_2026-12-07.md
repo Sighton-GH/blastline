@@ -279,3 +279,40 @@ adds real newborn death presentation, and repairs two stale validation setups.
 Three independent workstreams are checking history sharing, vehicle geometry
 and veteran barrel art. The current release is unmerged and has no new
 production deployment.
+
+## Resumed after the December 7 session ran out of credits
+
+The saved detached worktree contained the surge and refill scheduling
+patches through `d707bb5`. The fuller continuation adds truthful retries when
+dead actors still occupy every slot, an amber boss-hit mask with the same
+cubic fade, and the main timing repairs. The recovery runtime at `d047e2e`
+passed all 219 Chromium functional checks, including 60 accelerated waves
+and 20 boss encounters. Its successor `0a72995` had identical runtime bytes
+and passed all 305 Node tests. Draft PR #9 now includes these changes.
+
+Main received two independently verified batches. `5b14714` retries a
+normal formation immediately after capacity opens. `913ee77` preserves due
+boss attacks across a phase change and keeps the frame clock monotonic after
+resume. Both passed portrait and landscape Chromium gameplay checks. The
+served production game module matched `913ee77` byte for byte on December 8.
+
+The boss-impact replay passed all 78 checks on `ef41edc`. The same single
+projectile reduced boss health in both variants, and base armor pixels, hit
+timing and fade matched across 320, 390 and 1365 pixel viewports. The actual
+mask changed from white to warm amber. Raw captures and recordings are
+stored locally in the isolated boss worktree.
+
+The short recovery baseline still failed dense performance. Chromium's
+rendered p95 was 116.7 ms at 4× CPU throttling, with 100% of intervals above
+50 ms. On the same run, both normal viewports reported 16.7 ms raw p95.
+The alternate water clip cache produced identical frozen pixels at DPR 1
+and 2 but no repeatable cadence improvement, so it was left out. An isolated
+retry of synthetic combined maxima measured 333.2 ms rendered p95. The
+advanced stress observer now saves completed measurements before teardown
+and isolates each advanced workload in its own browser process so one
+stalled renderer cannot consume the next result.
+
+The closed-phase visual experiments, the legitimate-build performance
+result, natural play, the balance matrix and final release gate still need
+combined evidence. The older webgame checkout and its existing local
+deletion were preserved.
