@@ -44,7 +44,7 @@ try {
     const before=await page.evaluate(()=>{
       const q=__blastlineTest,canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');q.drawAtInterpolation(1);
       const matrix=ctx.getTransform();window.__contextPixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
-      return{state:q.getState(),surfaces:q.surfaceAudit(),drawingState:__contextDrawingState(ctx),canvasPng:canvas.toDataURL('image/png'),matrix:{a:matrix.a,b:matrix.b,c:matrix.c,d:matrix.d,e:matrix.e,f:matrix.f},width:canvas.width,height:canvas.height};
+      return{state:q.getState(),clock:q.clockAudit?.()??null,surfaces:q.surfaceAudit(),drawingState:__contextDrawingState(ctx),canvasPng:canvas.toDataURL('image/png'),matrix:{a:matrix.a,b:matrix.b,c:matrix.c,d:matrix.d,e:matrix.e,f:matrix.f},width:canvas.width,height:canvas.height};
     });
     const label=`${viewport.width}x${viewport.height}-dpr${viewport.dpr}`;
     fs.writeFileSync(path.join(output,`${label}-canvas-before.png`),Buffer.from(before.canvasPng.split(',')[1],'base64'));delete before.canvasPng;
@@ -61,12 +61,15 @@ try {
       const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;let changedPixels=0,maxDifference=0;
       let left=canvas.width,top=canvas.height,right=-1,bottom=-1;const bands={};
       for(let i=0;i<pixels.length;i+=4){let changed=false;for(let channel=0;channel<4;channel++){const d=Math.abs(pixels[i+channel]-__contextPixels[i+channel]);if(d)changed=true;maxDifference=Math.max(maxDifference,d);}if(changed){changedPixels++;const x=(i/4)%canvas.width,y=Math.floor(i/4/canvas.width);left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);const band=Math.floor(y/50)*50;bands[band]=(bands[band]||0)+1;}}
-      delete window.__contextPixels;return{state:q.getState(),surfaces:q.surfaceAudit(),drawingState:__contextDrawingState(ctx),canvasPng:canvas.toDataURL('image/png'),changedPixels,maxDifference,changedBounds:changedPixels?{left,top,right,bottom}:null,changedRowsIn50PixelBands:bands};
+      delete window.__contextPixels;return{state:q.getState(),clock:q.clockAudit?.()??null,width:canvas.width,height:canvas.height,surfaces:q.surfaceAudit(),drawingState:__contextDrawingState(ctx),canvasPng:canvas.toDataURL('image/png'),changedPixels,maxDifference,changedBounds:changedPixels?{left,top,right,bottom}:null,changedRowsIn50PixelBands:bands};
     });
     fs.writeFileSync(path.join(output,`${label}-canvas-after.png`),Buffer.from(after.canvasPng.split(',')[1],'base64'));delete after.canvasPng;
     await page.screenshot({path:path.join(output,`${label}-after.webp`),type:'webp',quality:88});
     const checks={restorationRequested:lost.prevented,combatPausedDuringLoss:lost.state==='paused',drawingScaleRestored:JSON.stringify(before.matrix)===JSON.stringify(restored),
-      identicalCanvasPixels:after.changedPixels===0,encounterPreserved:before.state.state===after.state.state&&before.state.wave===after.state.wave&&before.state.waveTime===after.state.waveTime&&before.state.troops===after.state.troops};
+      identicalCanvasPixels:after.changedPixels===0,
+      frozenClocksPreserved:Boolean(before.clock&&after.clock&&before.clock.qaFrozen&&after.clock.qaFrozen&&before.clock.ambientTime===after.clock.ambientTime&&before.clock.simulationTime===after.clock.simulationTime),
+      canvasDimensionsPreserved:before.width===after.width&&before.height===after.height,
+      encounterPreserved:before.state.state===after.state.state&&before.state.wave===after.state.wave&&before.state.waveTime===after.state.waveTime&&before.state.troops===after.state.troops&&before.state.playerX===after.state.playerX&&before.state.targetX===after.state.targetX&&before.state.compact===after.state.compact};
     // Compact evidence retains exact relevant state rather than repeated arrays.
     const stateView=s=>({state:s.state,wave:s.wave,waveTime:s.waveTime,troops:s.troops,playerX:s.playerX,targetX:s.targetX,compact:s.compact,renderScale:s.renderScale});
     report.cases.push({viewport,before:{...before,state:stateView(before.state)},lost,restored,after:{...after,state:stateView(after.state)},checks,pass:Object.values(checks).every(Boolean)});save();await context.close();

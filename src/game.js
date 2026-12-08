@@ -4938,7 +4938,7 @@ function getStateSnapshot() {
     recovery: run.player.recovery, protectedFor: run.player.protectedFor,
     frenzyTimer: run.frenzyTimer,
     visibleSquad: visibleSquadCount(Math.max(1, run.player.troops), run.player.formationDensity),
-    playerX: run.player.x, assetsReady: canvas.dataset.assetsReady,
+    playerX: run.player.x, targetX: run.player.targetX, assetsReady: canvas.dataset.assetsReady,
     renderScale: DPR, bullets: run.bullets.length, enemyBullets: run.enemyBullets.length,
     enemies: run.enemies.length, activeEnemies: activeEnemies.length,
     hordes: new Set(activeEnemies.filter(enemy => enemy.hordeId != null).map(enemy => enemy.hordeId)).size,
@@ -5053,6 +5053,8 @@ if (qaMode) {
     ecoUnspent() { return run.ecoUnspent || 0; },
     charmedCount() { return run.enemies.filter(e => !e.dead && e.charmed).length; },
     ambient() { return simulationTime; },
+    // Observation only: visual ambience and physics clocks are deliberately separate.
+    clockAudit() { return { ambientTime, simulationTime, lastTimestamp, accumulator, qaFrozen }; },
     audioAudit() { return audio.diagnostics(); },
     surfaceAudit() { return { actors: actorSurfaces.audit(), environment: environmentSnapshot.audit() }; },
     enemyBulletList() { return run.enemyBullets.filter(b => !b.dead).map(b => ({ x: +b.x.toFixed(3), y: +b.y.toFixed(3), lane: b.lane, kind: b.kind, damage: b.damage })); },
