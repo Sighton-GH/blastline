@@ -317,6 +317,29 @@ builds, natural play, the balance matrix and final release gate still need
 combined evidence. The older webgame checkout and its existing local
 deletion were preserved.
 
+### Full Chromium validation and storage fallback
+
+On exact revision `b89c2a4`, the full Chromium run completed all 738
+checks, with no console, request or HTTP errors. The 12 failing assertions
+were frame-time gates in the three 60-second throttled workloads. Rendered
+p95 was 116.7 ms in standard dense combat, 216.7 ms in the legally purchased
+advanced build, and 683.3 ms in the synthetic combined maxima. Each had
+100% of measured rendered intervals over 50 ms. Every measured rAF produced
+one scene draw. The five-minute soak passed, with 3.46% post-GC heap growth,
+16.8 ms raw rendered p95 and no intervals above 50 ms. All observed entity
+budgets passed. The full matrix therefore remains below the release gate.
+
+Main advanced to `1fffa89` after a storage getter that throws a security
+error was reproduced as a startup crash. The repair evaluates the getter
+inside the existing session-only fallback. All 71 main Node checks passed.
+Actual Chromium deployment, live enemy movement, steering, and pause and
+resume passed at 390×844 and 1365×768 with storage blocked. The live
+production meta module now matches that main commit byte for byte.
+
+Removed the three obsolete perspective branch refs after verifying their
+exact archive refs. Removed four old `oc/*` refs already contained in main
+and the temporary remote resumption ref already contained in draft PR #9.
+
 ## Continued integrated runtime
 
 The full-duration Chromium predecessor finished after the credit interruption.

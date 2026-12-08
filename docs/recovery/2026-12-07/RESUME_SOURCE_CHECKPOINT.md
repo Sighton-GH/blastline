@@ -59,9 +59,9 @@ Detailed local audit updates and raw evidence were not published after automatic
 
 The active verified checkout is `/tmp/blastline-resumed`. Its local
 `recovery/verified-runtime-2026-12-08` work leads the existing draft branch.
-The older `webgame` checkout still contains the user's local work. Main is
-`913ee77eb84f4e7f85a9886bf7a19cd72fe2567a`; the cache-busted production
-`src/game.js` matched the corresponding Git blob. The current recovery preview
+The older `webgame` checkout still contains the user's local work. Main advanced to
+`1fffa89e132d91bf64321f4f375a58ee619b7841` with the denied-storage fallback.
+The production game module still matches the timing commit carried by main. The current recovery preview
 serves on port 4175 when its local process is live.
 
 The recovery's exact `b89c2a4` full-duration Chromium run completed. Normal

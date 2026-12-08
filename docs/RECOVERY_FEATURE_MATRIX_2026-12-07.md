@@ -215,5 +215,5 @@ candidate checks.
 EN-12 and EN-13 now use restored original vehicle artwork and corresponding
 physical silhouettes. The isolated replay checked actual hostile and allied
 muzzles and held death frames at four viewport sizes. The optimized contact
-solver retained the sampled silhouette geometry and scoped timing. See R050
+solver retained the sampled silhouette geometry and scoped timing. See R054
 and the continuation checkpoint for combined evidence limits.
