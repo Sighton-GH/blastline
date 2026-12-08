@@ -115,10 +115,24 @@ try {
       await page.locator('#resumeBtn').click();
       const end = await page.evaluate(() => {
         const q = __blastlineTest; q.advance(6.4);
-        const before = { time: q.ambient(), count: q.charmedCount() }, frames = [];
+        const before = { time: q.ambient(), count: q.charmedCount(), ids: q.projectileAudit().enemies.filter(enemy => enemy.charmed && !enemy.dead).map(enemy => enemy.id) };
+        const frames = [];
         for (let i = 0; i < 15 && q.charmedCount() > 0; i++) { q.advance(1 / 60); frames.push({ time: q.ambient(), count: q.charmedCount() }); }
-        return { before, frames, time: q.ambient(), count: q.charmedCount(), points: q.getState().skillPoints, kills: q.getState().kills };
+        const collapsed = q.projectileAudit().enemies.filter(enemy => before.ids.includes(enemy.id));
+        return { before, frames, collapsed, time: q.ambient(), count: q.charmedCount(), points: q.getState().skillPoints, kills: q.getState().kills };
       });
+      await capture(page, `${label}-tamed-collapse-start`);
+      end.mid = await page.evaluate(ids => {
+        const q = __blastlineTest;
+        q.advance(.12);
+        return q.projectileAudit().enemies.filter(enemy => ids.includes(enemy.id));
+      }, end.before.ids);
+      await capture(page, `${label}-tamed-collapse-mid`);
+      end.remaining = await page.evaluate(ids => {
+        const q = __blastlineTest;
+        q.advance(.2);
+        return q.projectileAudit().enemies.filter(enemy => ids.includes(enemy.id)).length;
+      }, end.before.ids);
       await capture(page, `${label}-tamed-expiry`);
       return { setup, fought, paused, end };
     }, ({ setup, fought, paused, end }) => {
@@ -129,6 +143,14 @@ try {
       assert.equal(end.before.count, setup.charmed.length); assert.equal(end.count, 0);
       near(end.time - setup.time, 8, 1 / 60 + 1e-8);
       assert.equal(end.points, setup.points); assert.equal(end.kills, 0, 'expiry is not a second kill reward');
+      assert.equal(end.collapsed.length, end.before.ids.length, 'each real ally remains available to render a collapse');
+      assert.equal(end.mid.length, end.collapsed.length);
+      for (const corpse of end.collapsed) {
+        const mid = end.mid.find(enemy => enemy.id === corpse.id);
+        assert.ok(corpse.dead && corpse.charmed && corpse.deathLife > .22);
+        assert.ok(mid.dead && mid.deathLife > 0 && mid.deathLife < corpse.deathLife);
+      }
+      assert.equal(end.remaining, 0, 'the collapse returns the spent actors to the pool');
     });
 
     await check(`${label}:a living converted ally does not block a completed wave`, async () => {

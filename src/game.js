@@ -2759,7 +2759,7 @@ function update(dt) {
     if (enemy.charmed) {
       if (simulationTime >= (enemy.charmedUntil || 0)) {
         enemy.dead = true;
-        enemy.deathLife = 0;
+        enemy.deathLife = .28;
         burst(enemy.x, enemy.y, '#7dff8a', 10);
         continue;
       }
