@@ -86,6 +86,7 @@ import * as audio from './audio.mjs';
 import { createEnemyBuckets, clearEnemyBuckets, indexEnemy, findAimTarget, collectProjectileHits } from './combat-geometry.mjs';
 import { enemyHull, prepareEnemyHitGeometry, prepareProjectileSweep } from './enemy-hit-geometry.mjs';
 import { enemyOpacity, measureEnemyVisibility, recordEnemyExposure, recordEnemyDraw, recordEnemyDeath } from './enemy-visibility.mjs';
+import { splitDeathPose } from './split-death-presentation.mjs';
 import { gateChoiceView, gateSignLines } from './gate-labels.mjs';
 import { MAX_PACKET_VOLLEYS, MAX_LOGICAL_ROUND_WORK, MAX_LOGICAL_COLLISION_WORK, MAX_ACTIVE_LOGICAL_ROUNDS, advanceFireClock, initializePacket, packetHitDamage, rollPacketShocks, packetArcDamage, rerollRicochetPacket, unpackLogicalRound, survivorRouteKey, packLogicalSurvivors, activeLogicalRoundCount, createVolleyBodyState, updateVolleyBodyState } from './fire-packets.mjs';
 import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize } from './projectiles.mjs';
@@ -173,6 +174,9 @@ const SIM_STEP = 1 / 60;
 const MAX_CATCHUP_STEPS = 6;
 const MAX_PLAYER_BULLETS = 1000;
 const MAX_ENEMY_BULLETS = 150;
+// This matches the existing escape-lane rule. Unwarned returns cannot consume
+// the two physical slots required to fulfil a visible pair of warnings.
+const MAX_WARNED_LANES = 2;
 const Y_BUCKETS = 16;
 const FORMATIONS = Object.freeze(['wall', 'wedge', 'column', 'staggered', 'protected-core', 'split-lane']);
 // Bound the initial fully faded approach, keeping the existing row spacing.
@@ -1337,6 +1341,7 @@ function spawnEnemy(type = 'grunt', options = {}) {
     lastVisibilityAt: null, lastBodyVisible: false, firstVisibleDrawAt: null,
     visibleDrawFrames: 0, visibleDrawSeconds: 0, lastVisibleDrawAt: null, lastVisibleRenderFrame: -1,
     deathAudit: null, drawVisibility: null, drawVisibilityShape: null,
+    spawnedAt: simulationTime, splitParentId: null, splitSide: 0, instantSplitDeath: false, deathFrame: null, splitDeathPose: null,
     elite: null, eliteName: null, eliteReward: 0, showBar: false, volleyCadence: null,
     shells: false, hitCap: null, auraRadiusX: null, auraRadiusY: null, auraFactor: null,
     noSplit: false, reflectedOnce: false, tameRolled: false, charmed: false,
@@ -1530,12 +1535,24 @@ function spawnGateEncounter(options = makeGatePair(rng, run.wave, run.player), f
 }
 
 function spawnEnemyProjectile(enemy, options = {}) {
-  if (run.enemyBullets.length >= MAX_ENEMY_BULLETS) return null;
+  const kind = options.kind ?? 'enemy';
+  let reserved = 0;
+  for (const warning of run.telegraphs) {
+    if (!warning.fired && !warning.dead && warning !== options.reservation) reserved += 1;
+  }
+  const warned = kind === 'lane' || kind === 'hazard';
+  const limit = Math.min(MAX_ENEMY_BULLETS - reserved,
+    warned ? MAX_ENEMY_BULLETS : MAX_ENEMY_BULLETS - MAX_WARNED_LANES);
+  if (run.enemyBullets.length >= limit) {
+    const rejected = run.hostileCapacityRejections ||= Object.create(null);
+    rejected[kind] = (rejected[kind] || 0) + 1;
+    return null;
+  }
   const lane = clamp(options.lane ?? enemy.lane ?? nearestLane(enemy.x), 0, 2);
   const startY = options.y ?? enemy.y + .025;
   const x = options.x ?? enemy.x;
   const bullet = pools.enemyBullets.take({
-    kind: options.kind ?? 'enemy', lane, x, y: startY, previousX: x, previousY: startY,
+    kind, lane, x, y: startY, previousX: x, previousY: startY,
     originX: x, originY: startY,
     vx: options.vx ?? 0, vy: options.vy ?? (.35 + Math.log2(run.wave + 1) * .012) * config.pressure,
     radius: options.radius ?? .06, damage: options.damage ?? 1,
@@ -1552,19 +1569,26 @@ function addTelegraph(lane, time, kind, source = null, options = {}) {
   // once, counting overlaps between concurrent patterns. A third-lane warning
   // is refused so there is always a genuinely open escape lane.
   const covered = new Set();
-  for (const active of run.telegraphs) if (!active.fired && !active.dead) covered.add(active.lane);
+  let reserved = 0;
+  for (const active of run.telegraphs) if (!active.fired && !active.dead) {
+    covered.add(active.lane);
+    reserved += 1;
+  }
+  // Reserve a real slot before displaying the warning. Count allocated entries
+  // until compaction, so admission can never exceed the physical pool bound.
+  if (run.enemyBullets.length + reserved >= MAX_ENEMY_BULLETS) return null;
   for (const shot of run.enemyBullets) {
     if (!shot.dead && !shot.collisionResolved && shot.damage > 0 && (shot.kind === 'lane' || shot.kind === 'hazard')) covered.add(shot.lane);
   }
   // Never two alerts in one lane, even while both are still in the warning
   // stage -- a second warning in a threatened lane reads as stacking noise.
   if (covered.has(lane)) return null;
-  if (covered.size >= 2) return null;
+  if (covered.size >= MAX_WARNED_LANES) return null;
   const warning = pools.telegraphs.take({
     lane, x: laneCenter(lane), targetX: options.targetX ?? laneCenter(lane), time, maxTime: time, kind, source, sourceId: source?.id ?? null,
     damage: options.damage ?? 1, speed: options.speed ?? .48,
     muzzleX: source && Number.isFinite(source.x) ? source.x : null,
-    fired: false, dead: false,
+    fired: false, dead: false, capacityDeferred: false,
   });
   run.telegraphs.push(warning);
   if (source?.audit) {
@@ -1945,10 +1969,16 @@ function continueFromArmory() {
 function defeatEnemy(enemy) {
   if (enemy.dead) return;
   enemy.dead = true;
+  enemy.instantSplitDeath = Math.abs(enemy.splitSide) === 1 && simulationTime - enemy.spawnedAt <= .12;
+  if (enemy.instantSplitDeath) enemy.deathFrame = enemyMarchFrame(enemy);
   if (enemy.type === 'swarmer' && !enemy.noSplit) {
     for (let i = 0; i < 2; i += 1) {
       const child = spawnEnemy('grunt', { lane: enemy.lane, x: clamp(enemy.x + (i ? .05 : -.05), -LANE_LIMIT, LANE_LIMIT), y: enemy.y, marchPhase: rng() * 1000 });
-      if (child) child.noSplit = true;
+      if (child) {
+        child.noSplit = true;
+        child.splitParentId = enemy.id;
+        child.splitSide = i ? 1 : -1;
+      }
     }
   }
   // Armored transport: melting it spills the squad riding inside. They step
@@ -2137,7 +2167,10 @@ function rebuildBuckets() {
     enemy.visibility = measureEnemyVisibility(sceneProjection, enemy.hitGeometry.current, enemyOpacity(enemy.y), visibilityOccluders, enemy.visibility || {});
     recordEnemyExposure(enemy, enemy.visibility, simulationTime);
     if (enemy.type === 'warden' && enemy.damageEligible) activeWardens.push(enemy);
-    indexEnemy(enemyBuckets, Y_BUCKETS, enemy);
+    // Both indexed queries reject an ineligible body. Keep geometry/exposure
+    // current above so its first eligible step is indexed immediately, while
+    // avoiding grid records that cannot produce an aim target or a hit.
+    if (enemy.damageEligible !== false) indexEnemy(enemyBuckets, Y_BUCKETS, enemy);
     if (audit) {
       active += 1;
       if (enemy.y > 0) positiveDepth += 1;
@@ -2278,8 +2311,10 @@ function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet) {
         run.logicalReturnsDue=(run.logicalReturnsDue||0)+returns;
         for(let i=0;i<returns;i++) {
           const returned=spawnEnemyProjectile(boss, { kind: 'reflect', lane: nearestLane(run.player.x), x: impactX, y: impactY, damage: 1, color: '#ffd56a', vy: .52 * config.pressure });
-          if(returned)run.logicalReturnsEmitted=(run.logicalReturnsEmitted||0)+1;
-          burst(impactX, impactY, '#ffd56a', 4);
+          if (returned) {
+            run.logicalReturnsEmitted = (run.logicalReturnsEmitted || 0) + 1;
+            burst(impactX, impactY, '#ffd56a', 4);
+          } else run.logicalReturnsRejectedCapacity = (run.logicalReturnsRejectedCapacity || 0) + 1;
         }
       }
 
@@ -2375,12 +2410,17 @@ function drainProjectileTrajectories() {
 function updateTelegraphs(dt) {
   for (const warning of run.telegraphs) {
     warning.time -= dt;
-    if (warning.time > 0 || warning.fired) continue;
-    warning.fired = true;
-    if (warning.source && (warning.source.id !== warning.sourceId || warning.source.dead || warning.source.charmed || warning.source.rewarded)) continue;
+    if (warning.time > 0 || warning.fired || warning.dead) continue;
+    if (warning.source && (warning.source.id !== warning.sourceId || warning.source.dead || warning.source.charmed || warning.source.rewarded)) {
+      warning.fired = true;
+      continue;
+    }
     const source = warning.source || run.boss || { x: warning.x, y: .18, lane: warning.lane, shotFlash: 0, type: null };
     const fromBoss = source === run.boss || source.type === 'boss';
-    if (!fromBoss && warning.source && source.damageEligible === false) continue;
+    if (!fromBoss && warning.source && source.damageEligible === false) {
+      warning.fired = true;
+      continue;
+    }
     const muzzleSide = warning.lane === 0 ? -1 : warning.lane === 2 ? 1 : ((source.attackSerial || 0) % 2 ? -1 : 1);
     let origin;
     if (fromBoss) origin = bossMuzzle(source, muzzleSide);
@@ -2394,9 +2434,11 @@ function updateTelegraphs(dt) {
       kind: warning.kind === 'demolition' ? 'hazard' : 'lane', lane: warning.lane,
       x: origin.x, y: origin.y, vx: velocity.vx, vy: velocity.vy,
       radius: warning.kind === 'demolition' ? .17 : .13,
-      damage: warning.damage, color: '#ff543f',
+      damage: warning.damage, color: '#ff543f', reservation: warning,
     });
     if (shot) {
+      warning.fired = true;
+      if (warning.capacityDeferred) run.maxWarnedShotCapacityDelay = Math.max(run.maxWarnedShotCapacityDelay || 0, -warning.time);
       if (source.audit) { source.audit.shots += 1; source.audit.firstShotAt ??= run.bossTime; }
       shot.targetX = targetX;
       shot.targetY = SQUAD_INTERCEPT_Y;
@@ -2404,6 +2446,13 @@ function updateTelegraphs(dt) {
       // Compact fading sparks are clearly decorative; the former zero-damage
       // escort missiles looked like additional damaging rounds.
       burst(origin.x, origin.y, '#ffb45e', 3);
+    } else {
+      // Reservation prevents this in normal play. Retain and retry an accepted
+      // promise if an external fixture or future producer violates admission.
+      if (!warning.capacityDeferred) run.warnedShotsCapacityDeferred = (run.warnedShotsCapacityDeferred || 0) + 1;
+      warning.capacityDeferred = true;
+      run.warnedShotCapacityDeferrals = (run.warnedShotCapacityDeferrals || 0) + 1;
+      run.maxWarnedShotCapacityDelay = Math.max(run.maxWarnedShotCapacityDelay || 0, -warning.time);
     }
   }
 }
@@ -3861,7 +3910,7 @@ function enemyMarchFrame(enemy) {
 }
 
 function enemySpriteName(enemy) {
-  const frame = enemyMarchFrame(enemy) + 1;
+  const frame = (enemy.dead && enemy.instantSplitDeath ? enemy.deathFrame : enemyMarchFrame(enemy)) + 1;
   if (enemy.type === 'heavy' || enemy.type === 'bulwark') return `enemyElite${frame}`;
   if (enemy.type === 'shield' || enemy.type === 'demolition' || enemy.type === 'warden') return `enemySpecial${frame}`;
   return `enemyGrunt${frame}`;
@@ -4051,8 +4100,21 @@ function drawEnemy(enemy) {
   } else {
     ctx.save();
     ctx.globalAlpha *= fade;
-    ctx.translate(screen.x, baseline + (enemy.dead ? (1 - fade) * height * .08 : 0));
-    if (enemy.dead) ctx.rotate((1 - fade) * (enemy.x >= 0 ? .14 : -.14));
+    if (enemy.dead && enemy.instantSplitDeath) {
+      const pose = splitDeathPose(enemy, sceneProjection, {x:screen.x,y:baseline}, height, image ? image.width / image.height : .55,
+        enemy.splitDeathPose || (enemy.splitDeathPose = {}));
+      const opacity = ctx.globalAlpha;
+      ctx.globalAlpha *= pose.traceAlpha;
+      ctx.strokeStyle = '#e9b0ff';
+      ctx.lineWidth = Math.max(.75, height * .018);
+      ctx.beginPath(); ctx.moveTo(pose.traceFromX, pose.traceFromY); ctx.lineTo(pose.traceToX, pose.traceToY); ctx.stroke();
+      ctx.globalAlpha = opacity;
+      ctx.translate(pose.x, pose.y);
+      ctx.rotate(pose.rotation);
+    } else {
+      ctx.translate(screen.x, baseline + (enemy.dead ? (1 - fade) * height * .08 : 0));
+      if (enemy.dead) ctx.rotate((1 - fade) * (enemy.x >= 0 ? .14 : -.14));
+    }
     if (image) drawSprite(image, 0, 0, height);
     else drawEnemyCombatant(ctx, enemy, { x: 0, y: 0 }, height, clock);
     ctx.restore();
@@ -4183,7 +4245,7 @@ function drawTelegraphs() {
     const farRight = worldToScreen(bounds.max, Math.max(.1, warning.source?.y || .17));
     const nearLeft = worldToScreen(bounds.min, .99);
     const nearRight = worldToScreen(bounds.max, .99);
-    const urgency = 1 - warning.time / warning.maxTime;
+    const urgency = clamp(1 - warning.time / warning.maxTime, 0, 1);
     ctx.save();
     // 'lighten' caps cumulative coverage at the brightest single telegraph instead of
     // summing alpha across overlaps -- at density this stops the road becoming an
@@ -4982,11 +5044,19 @@ if (qaMode) {
         peakPendingTrajectories:run.peakPendingTrajectories||0,cancelledTrajectoryRounds:run.cancelledTrajectoryRounds||0,
         maxTrajectoryDeliveryLag:run.maxTrajectoryDeliveryLag||0,maxCollisionDeliveryLag:run.maxCollisionDeliveryLag||0,
         oldestPendingSeconds:Math.max(0,simulationTime-Math.min(run.pendingVolley?.firstDueAt??simulationTime,run.fireDebtGroups?.[0]?.firstDueAt??simulationTime)),
-        returnsDue:run.logicalReturnsDue||0,returnsEmitted:run.logicalReturnsEmitted||0,bossHits:run.logicalBossHits||0},
+        returnsDue:run.logicalReturnsDue||0,returnsEmitted:run.logicalReturnsEmitted||0,
+        returnsRejectedCapacity:run.logicalReturnsRejectedCapacity||0,bossHits:run.logicalBossHits||0},
+      hostileCapacity: { maximum: MAX_ENEMY_BULLETS, unwarnedLimit: MAX_ENEMY_BULLETS - MAX_WARNED_LANES,
+        allocated: run.enemyBullets.length, reserved: run.telegraphs.filter(warning => !warning.fired && !warning.dead).length,
+        rejectedByKind: { ...run.hostileCapacityRejections },
+        warnedShotsDeferred: run.warnedShotsCapacityDeferred || 0, warnedShotDeferrals: run.warnedShotCapacityDeferrals || 0,
+        maxWarnedShotDelay: run.maxWarnedShotCapacityDelay || 0 },
       bullets: run.bullets.map(b => ({ ...sampleBullet(b), previousX: b.previousX, previousY: b.previousY, dead: b.dead, hitIds: b.hitIds, barrel: b.barrel })),
       hostile: run.enemyBullets.map(b => ({ ...b })),
       enemies: run.enemies.map(e => ({ id:e.id,type:e.type,x:e.x,y:e.y,hp:e.hp,shield:e.shield,dead:e.dead,charmed:e.charmed,
         alpha:enemyOpacity(e.y),damageEligible:e.damageEligible,visibleAt:e.visibleAt,firstVisibleDrawAt:e.firstVisibleDrawAt,visibleDrawFrames:e.visibleDrawFrames,deathAudit:e.deathAudit,
+        spawnedAt:e.spawnedAt,splitParentId:e.splitParentId,splitSide:e.splitSide,instantSplitDeath:e.instantSplitDeath,deathLife:e.deathLife,
+        deathPresentation:e.splitDeathPose ? {...e.splitDeathPose} : null,
         shape:e.hitGeometry ? {...e.hitGeometry.current,kind:e.hitGeometry.kind} : null,bounds:e.hitGeometry?.bounds,aim:e.hitGeometry?.aim,muzzle:enemyMuzzle(e) })),
       boss: run.boss ? { x:run.boss.x,y:run.boss.y,hp:run.boss.hp,shape:bossHitShape(run.boss) } : null,
       muzzle: squadLogicalSlots().map(slot => ({ slot:slot.index,...squadMuzzle(slot,veteranSlotSet(squadLogicalSlots(),run.player.veterans).has(slot.index)) })),

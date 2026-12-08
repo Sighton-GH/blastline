@@ -20,7 +20,7 @@ function runtime(names, overrides={}) {
     config:{pressure:1},rng:()=>.99,simulationTime:0,engageWorldY:.04,Y_BUCKETS:32,collisionPadding:.1,
     collisionHits:[],collisionSweep:{},collisionDamage:{},activeWardens:[],visibilityOccluders:[],enemyBuckets:geometry.createEnemyBuckets(32),
     W:1365,H:768,SIM_STEP:1/60,state:core.GAME_STATE.PLAYING,TYPE_STATS:{},
-    MAX_PLAYER_BULLETS:1000,MAX_ENEMY_BULLETS:150,
+    MAX_PLAYER_BULLETS:1000,MAX_ENEMY_BULLETS:150,MAX_WARNED_LANES:2,
     pools:{bullets:{take:v=>({...v})},enemyBullets:{take:v=>({...v})},telegraphs:{take:v=>({...v})}},
     run:{player:core.createCleanRun().player,bullets:[],enemies:[],enemyBullets:[],telegraphs:[],muzzleFlashes:[],frenzyTimer:0,upgradeTiers:{},waveTime:0,bossTime:0},
     audio:{shot:noop,hit:noop,bossHit:noop},burst:noop,updateBossPhase:noop,awardPoints:noop,addCombatFloater:noop,
@@ -551,4 +551,40 @@ test('actual spawn resets every visibility and death field on pooled enemies',()
   assert.equal(reused.damageEligible,false);assert.equal(reused.visibleDrawFrames,0);assert.equal(reused.visibleSeconds,0);
   for(const key of ['visibility','visibleAt','lastVisibilityAt','firstVisibleDrawAt','lastVisibleDrawAt','deathAudit','drawVisibility','drawVisibilityShape'])assert.equal(reused[key],null,key);
   assert.equal(reused.lastVisibleRenderFrame,-1);assert.equal(reused.lastBodyVisible,false);
+});
+
+test('actual grid rebuild omits ineligible bodies without delaying exposure or the first eligible hit',()=>{
+  const c=runtime(['rebuildBuckets','collidePlayerBullets'],{
+    W:1365,H:768,sceneProjection:projection.createProjection(1365,768),
+    prepareProjectileSweep:hitGeometry.prepareProjectileSweep,findAimTarget:geometry.findAimTarget,
+    visibilityOccluders:[{left:0,right:1365,top:0,bottom:66}],
+  });
+  const enemy={id:1,type:'warden',x:0,previousX:0,lineX:0,y:.15,previousY:.15,scale:1,hp:10,shield:0,bob:0};
+  c.run.enemies=[enemy];c.rebuildBuckets();
+  const cachedGeometry=enemy.hitGeometry,firstBodyY=cachedGeometry.current.y;
+  assert.equal(enemy.damageEligible,false);
+  assert.equal(c.enemyBuckets.usedRecords,0);
+  assert.equal(c.enemyBuckets.reduce((sum,bucket)=>sum+bucket.length,0),0);
+  assert.equal(c.activeWardens.length,0);
+  assert.equal(enemy.lastVisibilityAt,0,'unindexed bodies still update exposure');
+
+  enemy.previousY=enemy.y;enemy.y=.4;c.simulationTime=2;c.run.waveTime=2;c.rebuildBuckets();
+  assert.equal(enemy.hitGeometry,cachedGeometry,'the geometry cache still updates in place');
+  assert.ok(enemy.hitGeometry.current.y>firstBodyY);
+  assert.equal(enemy.damageEligible,true);assert.equal(enemy.engagedAt,2);
+  assert.equal(c.enemyBuckets.usedRecords,1);assert.equal(c.activeWardens[0],enemy);
+  assert.equal(c.findAimTarget(c.enemyBuckets,c.Y_BUCKETS,{x:0,y:.8},.04),enemy);
+  const aim=enemy.hitGeometry.aim;
+  c.run.bullets=[{previousX:aim.x,x:aim.x,previousY:aim.y,y:aim.y-.01,power:3,radius:.004,hitsLeft:1,lastHitId:-1}];
+  c.collidePlayerBullets();assert.equal(enemy.hp,7,'first eligible rebuild is immediately hittable');
+
+  // An overlay or resize can make an unchanged body ineligible again. There
+  // must be no stale entry, aura or target until the next eligible rebuild.
+  c.visibilityOccluders=[{left:0,right:1365,top:0,bottom:768}];c.simulationTime=3;c.rebuildBuckets();
+  assert.equal(enemy.damageEligible,false);assert.equal(enemy.lastVisibilityAt,3);
+  assert.equal(c.enemyBuckets.usedRecords,0);assert.equal(c.activeWardens.length,0);
+  assert.equal(c.findAimTarget(c.enemyBuckets,c.Y_BUCKETS,{x:0,y:.8},.04),null);
+  c.visibilityOccluders=[];c.simulationTime+=1/60;c.rebuildBuckets();
+  assert.equal(enemy.damageEligible,true);assert.equal(enemy.engagedAt,2);
+  assert.equal(c.enemyBuckets.usedRecords,1);assert.equal(c.activeWardens[0],enemy);
 });
