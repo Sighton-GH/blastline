@@ -30,22 +30,24 @@ if (!snapshotMatchesGitTree(snapshot, git('ls-tree', '-r', revision))) throw Err
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const fixtureBytes = fs.readFileSync(path.join(root, 'tools/legal-build-fixture.mjs'));
 const cpuOnly = process.argv.includes('--cpu-only');
+const skipCadence = cpuOnly || process.argv.includes('--skip-cadence');
+const traceCategories = '-*,devtools.timeline,disabled-by-default-devtools.timeline,blink,cc,gpu,toplevel,v8,disabled-by-default-v8.gc';
 const ratesArgument = process.argv.find(argument => argument.startsWith('--rates='));
 const rates = ratesArgument ? ratesArgument.slice('--rates='.length).split(',').map(Number) : [1, 4];
 if (!rates.length || rates.some(rate => ![1, 4].includes(rate)) || new Set(rates).size !== rates.length) throw Error('Use --rates=1, --rates=4 or --rates=1,4');
 const output = path.join(root, 'docs/visual-audit/recovery-2026-12-07',
-  `legal-native-${cpuOnly ? 'cpu' : 'profile'}-${new Date().toISOString().replace(/[:.]/g, '-')}-${revision.slice(0, 12)}`);
+  `legal-native-${cpuOnly ? 'cpu' : skipCadence ? 'cpu-trace' : 'profile'}-${new Date().toISOString().replace(/[:.]/g, '-')}-${revision.slice(0, 12)}`);
 fs.mkdirSync(output, { recursive: true });
 fs.writeFileSync(path.join(output, 'runtime-manifest.json'), JSON.stringify({ revision, sha256: snapshot.sha256, files: snapshot.manifest }) + '\n');
 const report = {
   startedAt: new Date().toISOString(), complete: false, collectionSucceeded: false, acceptanceEligible: false,
-  scope: cpuOnly ? 'Five-second CPU attribution of the actual loaded native legal-build loop after six combat seconds. No frame probe, cadence measurement or trace is collected in this mode. Not production frame-time, release or soak acceptance.' : 'Actual native update/render loop on the unmodified immutable production runtime, using a funded four-line build purchased by makeLegalAdvancedBuild. Native cadence, CPU sampling and Chrome tracing are separate segments. Not natural progression, release performance acceptance or a soak test.',
+  scope: cpuOnly ? 'Five-second CPU attribution of the actual loaded native legal-build loop after six combat seconds. No frame probe, cadence measurement or trace is collected in this mode. Not production frame-time, release or soak acceptance.' : skipCadence ? 'Separate five-second CPU and four-second Chrome trace attribution of the actual native legal-build loop after six combat seconds. No frame probe or cadence measurement is installed. CPU and trace segments observe different evolving gameplay states. Not production frame-time, release or soak acceptance.' : 'Actual native update/render loop on the unmodified immutable production runtime, using a funded four-line build purchased by makeLegalAdvancedBuild. Native cadence, CPU sampling and Chrome tracing are separate segments. Not natural progression, release performance acceptance or a soak test.',
   revision, sourceSha256: snapshot.sha256, fixtureSha256: sha(fixtureBytes),
   tools: Object.fromEntries(['tools/profile-legal-combat.mjs', 'tools/browser-metrics.mjs', 'tools/cpu-profile-analysis.mjs', 'tools/validation-snapshot.mjs']
     .map(file => [file, sha(fs.readFileSync(path.join(toolRoot, file)))])),
   lock, viewport: { width: 1365, height: 768 }, deviceScaleFactor: 1,
-  cpuOnly, caseSchedule: rates,
-  phaseDurations: { warmupTargetCombatSeconds: 6, warmupMaximumWallMs: 90_000, nativeCadenceMs: cpuOnly ? 0 : 8_000, cpuSamplingMs: 5_000, chromeTraceMs: cpuOnly ? 0 : 4_000 },
+  cpuOnly, skipCadence, caseSchedule: rates, traceCategories: cpuOnly ? null : traceCategories,
+  phaseDurations: { warmupTargetCombatSeconds: 6, warmupMaximumWallMs: 90_000, nativeCadenceMs: skipCadence ? 0 : 8_000, cpuSamplingMs: 5_000, chromeTraceMs: cpuOnly ? 0 : 4_000 },
   fixtureOverrides: { formationDensity: 4, protectedFor: 1_000_000, frenzySeconds: 62,
     combatWave: 24, population: 'Same production 180-enemy phase-three stress fixture as the full legal-build gate. Held protection and Frenzy are explicit QA workload conditions.' },
   environment: { platform: os.platform(), arch: os.arch(), cpus: [...new Set(os.cpus().map(cpu => cpu.model))], logicalCpus: os.cpus().length, totalMemory: os.totalmem() },
@@ -77,6 +79,7 @@ async function observe(page) {
     }
     const ineligible = audit.enemies.filter(enemy => !enemy.dead && enemy.damageEligible === false).length;
     return {
+      observedAtUtc: new Date().toISOString(), timeOrigin: performance.timeOrigin,
       wallNow: performance.now(), clocks: q.clockAudit(),
       state: { state: state.state, seed: state.seed, difficulty: state.difficulty, wave: state.wave,
         waveTime: state.waveTime, bossTime: state.bossTime, boss: state.boss, playerX: state.playerX,
@@ -122,7 +125,7 @@ try {
     page.on('console', message => { if (['warning', 'error'].includes(message.type())) report.console.push({ rate, type: message.type(), text: message.text() }); });
     page.on('requestfailed', request => { if (request.failure()?.errorText !== 'net::ERR_ABORTED') report.errors.push({ rate, kind: 'request', url: request.url(), error: request.failure()?.errorText }); });
     page.on('response', response => { if (response.status() >= 400) report.httpErrors.push({ rate, url: response.url(), status: response.status() }); });
-    if (!cpuOnly) await installFrameProbe(page);
+    if (!skipCadence) await installFrameProbe(page);
     await page.goto(`http://127.0.0.1:${server.address().port}/?qa=1`);
     await page.waitForFunction(() => globalThis.__blastlineTest?.getState().assetsReady === 'true');
     await page.click('#playBtn');
@@ -150,7 +153,7 @@ try {
     const warmWall = Date.now(), simStart = entry.phases.warmup.before.clocks.simulationTime;
     while (Date.now() - warmWall < report.phaseDurations.warmupMaximumWallMs) {
       await page.waitForTimeout(500);
-      const clocks = await page.evaluate(() => ({ wallNow: performance.now(), ...__blastlineTest.clockAudit() }));
+      const clocks = await page.evaluate(() => ({ observedAtUtc: new Date().toISOString(), timeOrigin: performance.timeOrigin, wallNow: performance.now(), ...__blastlineTest.clockAudit() }));
       entry.phases.warmup.observations.push(clocks);
       if (clocks.simulationTime - simStart >= report.phaseDurations.warmupTargetCombatSeconds) break;
     }
@@ -159,8 +162,11 @@ try {
     entry.phases.warmup.combatSeconds = entry.phases.warmup.after.clocks.simulationTime - simStart;
     check(`case:${rate}:warmupReachedActualCombatTime`, entry.phases.warmup.combatSeconds >= report.phaseDurations.warmupTargetCombatSeconds,
       { combatSeconds: entry.phases.warmup.combatSeconds, wallDurationMs: entry.phases.warmup.wallDurationMs });
+    if (entry.phases.warmup.combatSeconds < report.phaseDurations.warmupTargetCombatSeconds) {
+      throw Error(`Native ${rate}x warmup did not reach six combat seconds within the bounded wall timeout; no loaded profile was collected`);
+    }
 
-    if (!cpuOnly) {
+    if (!skipCadence) {
     entry.phases.cadence = { before: await observe(page) }; progress(`case:${rate}:native-cadence`);
     entry.phases.cadence.frames = await measureFrames(page, report.phaseDurations.nativeCadenceMs);
     entry.phases.cadence.after = await observe(page);
@@ -168,9 +174,17 @@ try {
     }
 
     entry.phases.cpu = { before: await observe(page) }; progress(`case:${rate}:cpu-sampling`);
-    await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start');
+    entry.phases.cpu.heapBefore = await cdp.send('Runtime.getHeapUsage');
+    await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 });
+    entry.phases.cpu.startRequestedAtUtc = new Date().toISOString();
+    await cdp.send('Profiler.start');
+    entry.phases.cpu.startAcceptedAtUtc = new Date().toISOString();
     await page.waitForTimeout(report.phaseDurations.cpuSamplingMs);
-    const { profile } = await cdp.send('Profiler.stop'); await cdp.send('Profiler.disable');
+    entry.phases.cpu.stopRequestedAtUtc = new Date().toISOString();
+    const { profile } = await cdp.send('Profiler.stop');
+    entry.phases.cpu.stopAcceptedAtUtc = new Date().toISOString();
+    await cdp.send('Profiler.disable');
+    entry.phases.cpu.heapAfter = await cdp.send('Runtime.getHeapUsage');
     entry.phases.cpu.after = await observe(page);
     const cpuBytes = Buffer.from(JSON.stringify(profile));
     fs.writeFileSync(path.join(output, `cpu-${rate}x.json.gz`), zlib.gzipSync(cpuBytes));
@@ -188,9 +202,15 @@ try {
 
     if (!cpuOnly) {
     entry.phases.trace = { before: await observe(page) }; progress(`case:${rate}:chrome-trace`);
-    await cdp.send('Tracing.start', { categories: '-*,devtools.timeline,disabled-by-default-devtools.timeline,blink,cc,gpu,toplevel,v8', transferMode: 'ReturnAsStream', streamFormat: 'json', streamCompression: 'gzip' });
+    entry.phases.trace.heapBefore = await cdp.send('Runtime.getHeapUsage');
+    entry.phases.trace.startRequestedAtUtc = new Date().toISOString();
+    await cdp.send('Tracing.start', { categories: traceCategories, transferMode: 'ReturnAsStream', streamFormat: 'json', streamCompression: 'gzip' });
+    entry.phases.trace.startAcceptedAtUtc = new Date().toISOString();
     await page.waitForTimeout(report.phaseDurations.chromeTraceMs);
+    entry.phases.trace.stopRequestedAtUtc = new Date().toISOString();
     const traceBytes = await collectTrace(cdp);
+    entry.phases.trace.collectionCompletedAtUtc = new Date().toISOString();
+    entry.phases.trace.heapAfter = await cdp.send('Runtime.getHeapUsage');
     entry.phases.trace.after = await observe(page);
     fs.writeFileSync(path.join(output, `chrome-trace-${rate}x.json.gz`), traceBytes);
     const traceAnalysis = analyzeTrace(JSON.parse(zlib.gunzipSync(traceBytes)));
@@ -199,10 +219,10 @@ try {
     entry.phases.trace.warning = traceAnalysis.warning; entry.phases.trace.topEvents = traceAnalysis.timings.slice(0, 60);
     }
     entry.finalHeap = await cdp.send('Runtime.getHeapUsage');
-    const measuredPhases = cpuOnly ? ['cpu'] : ['cadence', 'cpu', 'trace'];
+    const measuredPhases = cpuOnly ? ['cpu'] : skipCadence ? ['cpu', 'trace'] : ['cadence', 'cpu', 'trace'];
     check(`case:${rate}:allSegmentsAdvanceNativeSimulation`, measuredPhases.every(name => entry.phases[name].after.clocks.simulationTime > entry.phases[name].before.clocks.simulationTime));
     check(`case:${rate}:allSegmentsRemainUnfrozen`, ['warmup', ...measuredPhases].every(name => !entry.phases[name].before.clocks.qaFrozen && !entry.phases[name].after.clocks.qaFrozen));
-    if (!cpuOnly) check(`case:${rate}:everyCallbackHasCompleteDraw`, entry.phases.cadence.frames.raf.samples > 0 && entry.phases.cadence.frames.drawTimestamps.length === entry.phases.cadence.frames.rafTimestamps.length,
+    if (!skipCadence) check(`case:${rate}:everyCallbackHasCompleteDraw`, entry.phases.cadence.frames.raf.samples > 0 && entry.phases.cadence.frames.drawTimestamps.length === entry.phases.cadence.frames.rafTimestamps.length,
       { drawRatio: entry.phases.cadence.frames.renderedPerRaf, note: 'This collection check is not a frame-time release threshold.' });
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     await page.screenshot({ path: path.join(output, `actual-native-legal-${rate}x-after.png`) });
