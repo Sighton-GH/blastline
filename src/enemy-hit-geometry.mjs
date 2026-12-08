@@ -1,4 +1,4 @@
-import { projectGround, roadHalfWidth } from './projection.mjs';
+import { projectGround } from './projection.mjs';
 
 // The approved source sprites are bottom-centred. Their collision hull follows
 // the solid head, torso and legs; shield troops include their broad shield.
@@ -76,7 +76,9 @@ export function prepareProjectileSweep(projection, bullet, result = {}) {
   const start = projectGround(projection, bullet.previousX, bullet.previousY, result.start || (result.start = {}));
   const end = projectGround(projection, bullet.x, bullet.y, result.end || (result.end = {}));
   const radius = Math.max(0, bullet.radius || 0);
-  result.radius = Math.max(.45, radius * Math.max(roadHalfWidth(projection, bullet.previousY), roadHalfWidth(projection, bullet.y)));
+  // Both projected endpoints already carry the exact road-width scale.
+  const nearHalfWidth = projection.width * projection.profile.nearRoadHalf;
+  result.radius = Math.max(.45, radius * Math.max(nearHalfWidth * start.scale, nearHalfWidth * end.scale));
   result.bounds ||= {};
   worldBounds(projection, Math.min(start.x, end.x) - result.radius, Math.min(start.y, end.y) - result.radius,
     Math.max(start.x, end.x) + result.radius, Math.max(start.y, end.y) + result.radius, result.bounds);
