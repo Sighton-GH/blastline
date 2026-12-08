@@ -91,12 +91,12 @@ try {
       const send=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
       const target=()=>page.evaluate(()=>__blastlineTest.getState().targetX);
       try {
-        await send('touchStart',[touch(1,.28)]);
+        await send('touchStart',[touch(1,.38)]);
         const initial=await target();
-        await send('touchStart',[touch(1,.28),touch(2,.91)]);
+        await send('touchStart',[touch(1,.38),touch(2,.91)]);
         const afterExtra=await target();
-        await send('touchEnd',[touch(1,.28)]);
-        await send('touchMove',[touch(1,.68)]);
+        await send('touchEnd',[touch(1,.38)]);
+        await send('touchMove',[touch(1,.62)]);
         const continued=await target();
         await send('touchEnd',[]);
         assert.ok(initial < -.1);

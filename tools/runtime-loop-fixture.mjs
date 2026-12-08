@@ -24,7 +24,8 @@ export function createLoopFixture(source) {
     hitStopHold: 0, hitStopEase: 0, REDUCED_MOTION: false, qaFrozen: false, frameSamples: [], frameCounter: 0,
     renderAlpha: 1, shakeTrauma: 0, roadScroll: 0, boatFleet: {},
     config: { duration: 1_000_000, activeTarget: 0, pressure: 1 },
-    keys: { ArrowRight: true }, pointerActive: false, pointerTypeName: 'mouse', pointerMovedFar: false,
+    // Historical source snapshots also exercise this fixture with the old pointer flag.
+    keys: { ArrowRight: true }, pointerActive: false, steeringPointerId: null, pointerTypeName: 'mouse', pointerMovedFar: false,
     pointerDownAt: 0, hudUpdateTimer: 1_000_000, engageWorldY: .04, stressMode: false,
     pools: { bullets: { release: noop }, enemyBullets: { release: noop }, enemies: { release: noop }, telegraphs: { release: noop } },
     updateBoatFleet: noop, deliverBoatReinforcements: noop, constrainSquadPosition: noop,

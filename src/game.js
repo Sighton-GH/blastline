@@ -2659,7 +2659,7 @@ function update(dt) {
     }
   }
 
-  const direction = (keys.arrowleft || keys.a ? -1 : 0) + (keys.arrowright || keys.d ? 1 : 0);
+  const direction = (keys.ArrowLeft || keys.a ? -1 : 0) + (keys.ArrowRight || keys.d ? 1 : 0);
   if (direction) run.player.targetX = clamp(run.player.targetX + direction * dt * run.player.speed, -LANE_LIMIT, LANE_LIMIT);
   constrainSquadPosition();
   const previousX = run.player.x;
@@ -5071,7 +5071,8 @@ function pointerMove(clientX) {
   run.player.targetX = clamp((clientX - W / 2) / Math.max(1, laneHalfWidth(.9)), -LANE_LIMIT, LANE_LIMIT);
 }
 
-const STEER_KEYS = ['arrowleft', 'arrowright', 'a', 'd'];
+const STEER_KEYS = ['ArrowLeft', 'ArrowRight', 'a', 'd'];
+const inputKey = key => key.length === 1 ? key.toLowerCase() : key;
 const steerKeyHeld = () => STEER_KEYS.some(key => keys[key]);
 addEventListener('keydown', event => {
   const typingTarget = event.target;
@@ -5106,7 +5107,7 @@ addEventListener('keydown', event => {
   const isSpace = event.code === 'Space' || event.key === ' ';
   // Native button activation must win over global shortcuts on focused controls.
   if ((isSpace || event.key === 'Enter') && typingTarget?.closest?.('button, a[href], select, [role="button"]')) return;
-  const key = event.key.toLowerCase();
+  const key = inputKey(event.key);
   const steering = ACTIVE_STATES.includes(state) && STEER_KEYS.includes(key);
   if (steering) keys[key] = true;
   if (steering || key === 'p' || isSpace) event.preventDefault();
@@ -5121,7 +5122,7 @@ addEventListener('keydown', event => {
   }
 });
 addEventListener('keyup', event => {
-  const key = event.key.toLowerCase();
+  const key = inputKey(event.key);
   if (STEER_KEYS.includes(key)) keys[key] = false;
 });
 dom.rewardCards.addEventListener('scroll', updateRewardScrollHint, { passive: true });
