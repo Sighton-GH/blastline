@@ -16,6 +16,7 @@ if (process.env.BLASTLINE_BROWSER_LOCK_HELD !== '1') {
 }
 const ROOT = path.resolve(process.env.BLASTLINE_TEST_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
 const arg = (name, fallback) => { const index = process.argv.indexOf(name); return index < 0 ? fallback : process.argv[index + 1]; };
+const followThrough = process.argv.includes('--follow-through');
 const output = path.resolve(arg('--output', path.join(ROOT, 'docs/recovery/2026-12-07', `reflection-native-${Date.now()}`)));
 if (fs.existsSync(path.join(output, 'report.json')) || fs.existsSync(path.join(output, 'progress.json'))) throw Error('Refusing to overwrite evidence');
 const { captureRuntimeSnapshot, snapshotMatchesGitTree } = await import(pathToFileURL(path.join(ROOT, 'tools/validation-snapshot.mjs')).href);
@@ -29,11 +30,12 @@ const sha = value => crypto.createHash('sha256').update(value).digest('hex');
 fs.mkdirSync(output, { recursive: true });
 fs.writeFileSync(path.join(output, 'runtime-manifest.json'), JSON.stringify(snapshot.manifest, null, 2) + '\n');
 const report = { startedAt: new Date().toISOString(), revision, harnessSha256: sha(fs.readFileSync(fileURLToPath(import.meta.url))),
+  followThrough,
   fixtureSha256: sha(fixtureBytes), snapshot: { sha256: snapshot.sha256, matchesGitTree },
   scope: 'Unmodified production runtime. Funded legal late-run build versus a stationary high-HP Marshal; isolated accepted warnings, real native rAF updates between explicit capture pauses. Not natural progression, human input, performance, or balance acceptance.',
   phaseSelection: 'Desktop warning begins after3fixed steps; portrait after2. These onset phases came from the earlier capacity investigation, whose raw files were lost in rollback. This fresh run independently records its own complete outcome; warning duration remains the production.95 seconds.',
   cases: [], errors: [], requests: [], complete: false, pass: false };
-const save = name => fs.writeFileSync(path.join(output, name), JSON.stringify(report, null, 2) + '\n');
+const save = name => fs.writeFileSync(path.join(output, name), JSON.stringify(report) + '\n');
 save('progress.json');
 const server = http.createServer((request, response) => {
   const relative = decodeURIComponent(new URL(request.url, 'http://local').pathname.slice(1) || 'index.html');
@@ -87,7 +89,17 @@ try {
     const entry = { viewport, build, snapshots: [], trace: [], complete: false, pass: false };
     report.cases.push(entry); save('progress.json');
     async function capture(label) {
-      const state = await page.evaluate(() => { const q = __blastlineTest; q.freeze(true); q.drawAtInterpolation(1); return { seconds: q.ambient(), state: q.getState(), audit: q.projectileAudit() }; });
+      const state = await page.evaluate(() => { const q = __blastlineTest; q.freeze(true); q.drawAtInterpolation(1);
+        const audit = q.projectileAudit();
+        // Keep the relevant warning paths and exact physical/admission counts.
+        // Player arrays and individual reflections are not this observer's claim.
+        delete audit.bullets; delete audit.muzzle;
+        audit.hostilePhysicalCount = audit.hostile.length;
+        audit.hostileCountsByKind = audit.hostile.reduce((counts, shot) => { counts[shot.kind] = (counts[shot.kind] || 0) + 1; return counts; }, {});
+        audit.hostile = audit.hostile.filter(shot => shot.kind === 'hazard' || shot.kind === 'lane');
+        const state = q.getState(); delete state.sampleBullet; delete state.sampleBullets;
+        return { seconds: q.ambient(), state, audit };
+      });
       const file = `${viewport.width}-${label}.png`;
       await page.screenshot({ path: path.join(output, file) });
       entry.snapshots.push({ file, ...state }); save('progress.json');
@@ -103,15 +115,20 @@ try {
     await capture('02-warned');
     // Capture genuine native motion at intermediate points. Freezing is solely
     // for stable screenshots; no time, position, health or input is changed.
-    for (const [offset, label] of [[.4, '03-warning-motion'], [.88, '04-imminent'], [1.05, '05-after-warning']]) {
+    const captures = [[.4, '03-warning-motion'], [.88, '04-imminent'], [1.05, '05-after-warning']];
+    if (followThrough) captures.push([1.3, '06-shell-motion'], [1.55, '07-approach'], [1.85, '08-intercept']);
+    for (const [offset, label] of captures) {
       const rows = await page.evaluate(target => new Promise(resolve => {
         const q = __blastlineTest, rows = [];
         q.freeze(false);
         const tick = () => {
           const state = q.getState(), audit = q.projectileAudit();
+          const boss = state.bossHistory.at(-1);
           rows.push({ seconds: q.ambient(), state: state.state, troops: state.troops,
             physical: audit.hostile.length, kinds: audit.hostile.reduce((counts, shot) => { counts[shot.kind] = (counts[shot.kind] || 0) + 1; return counts; }, {}),
-            warnings: state.telegraphs, boss: state.bossHistory.at(-1), logical: audit.logical,
+            warnings: state.telegraphs,
+            boss: { warnings: boss.warnings, shots: boss.shots, firstWarningAt: boss.firstWarningAt, firstShotAt: boss.firstShotAt, hits: boss.hits, damageApplied: boss.damageApplied },
+            logical: { returnsDue: audit.logical.returnsDue, returnsEmitted: audit.logical.returnsEmitted, returnsRejectedCapacity: audit.logical.returnsRejectedCapacity, bossHits: audit.logical.bossHits },
             capacity: audit.hostileCapacity || null });
           if (q.ambient() >= target || state.state === 'game-over') { q.freeze(true); resolve(rows); }
           else requestAnimationFrame(tick);

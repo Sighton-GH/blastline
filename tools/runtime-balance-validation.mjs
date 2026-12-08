@@ -5,11 +5,21 @@ import http from 'node:http';
 import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
-import { fileURLToPath } from 'node:url';
-import { execFileSync } from 'node:child_process';
-import { chromium } from 'playwright';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createRuntimePolicy } from './runtime-policy.mjs';
 import { captureRuntimeSnapshot, snapshotMatchesGitTree } from './validation-snapshot.mjs';
+import { EVIDENCE_SCHEMA, appendEvidence, openRuntimeEvidence } from './balance-evidence.mjs';
+
+if (process.env.BLASTLINE_BROWSER_LOCK_HELD !== '1') {
+  const result = spawnSync('flock', ['/workspace/scratch/d24462a695cd/browser-validation.lock', process.execPath,
+    fileURLToPath(import.meta.url), ...process.argv.slice(2)], {
+    stdio: 'inherit', env: { ...process.env, BLASTLINE_BROWSER_LOCK_HELD: '1' },
+  });
+  process.exit(result.status ?? 1);
+}
+const { chromium } = await import(process.env.BLASTLINE_PLAYWRIGHT_MODULE
+  ? pathToFileURL(process.env.BLASTLINE_PLAYWRIGHT_MODULE).href : 'playwright');
 
 const ROOT = path.resolve(process.env.BLASTLINE_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
 const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i < 0 ? fallback : process.argv[i + 1]; };
@@ -21,6 +31,10 @@ const workers = Math.max(1, Math.min(3, Math.floor(Number(arg('--workers', '2'))
 const decisionSeconds = Math.max(.1, Math.min(1, Number(arg('--decision-seconds', '.5'))));
 const pilot = process.argv.includes('--pilot');
 const startPaused = process.argv.includes('--start-paused');
+const resume = process.argv.includes('--resume');
+const auditWaves = process.argv.includes('--audit-waves');
+const stopAfter = process.argv.includes('--stop-after') ? Math.max(0, Math.floor(Number(arg('--stop-after')))) : Infinity;
+if (![seedCount, seedStart, searchCount, secondsLimit, workers, decisionSeconds].every(Number.isFinite) || Number.isNaN(stopAfter)) throw Error('Invalid numeric scenario parameter');
 const difficulties = arg('--difficulties', 'recruit,veteran,elite').split(',');
 const standardPolicies = ['balanced', 'power', 'ordnance', 'spread', 'critPierce', 'defense', 'elemental', 'economy', 'random', 'weak'];
 const policies = arg('--policies', standardPolicies.join(',')).split(',');
@@ -37,10 +51,29 @@ const sourceMatchesRevision = snapshotMatchesGitTree(runtimeSnapshot, gitTree);
 const snapshotMetadata = { capturedAt: runtimeSnapshot.capturedAt, sha256: runtimeSnapshot.sha256, bytes: runtimeSnapshot.bytes, sourceMatchesRevision };
 const harnessHash = crypto.createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))).digest('hex');
 const policyHash = crypto.createHash('sha256').update(fs.readFileSync(new URL('./runtime-policy.mjs', import.meta.url))).digest('hex');
+const harnessFiles = Object.fromEntries(['runtime-balance-validation.mjs', 'runtime-policy.mjs', 'validation-snapshot.mjs', 'balance-evidence.mjs'].map(file =>
+  [file, crypto.createHash('sha256').update(fs.readFileSync(new URL(file, import.meta.url))).digest('hex')]));
+const harnessBundleHash = crypto.createHash('sha256').update(JSON.stringify(harnessFiles)).digest('hex');
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 const output = path.resolve(arg('--output', path.join(ROOT, 'docs', 'recovery', '2026-12-07', `runtime-balance-${stamp}-${revision.slice(0, 12)}`)));
-fs.mkdirSync(output, { recursive: true });
-if (fs.existsSync(path.join(output, 'runs.ndjson'))) throw new Error(`Evidence directory already has a run: ${output}`);
+const jobs = Array.from({ length: seedCount }, (_, i) => difficulties.flatMap(difficulty =>
+  (crossPolicies ? policies : [policies[i % policies.length]]).map(policy => ({ seed: seedStart + i, difficulty, policy, section: 'difficulty-matrix' })))).flat();
+// Preserve the original twenty orders sharing each of ten environment seeds.
+const searchOrders = 20, searchSeeds = Math.ceil(searchCount / searchOrders);
+for (let i = 0; i < searchCount; i += 1) jobs.push({ seed: 10001 + Math.floor(i / searchOrders), policySeed: 20001 + i % searchOrders, difficulty: 'veteran', policy: 'random', section: 'random-policy-search' });
+const began = Date.now();
+const parameters = { seedCount, seedStart, searchCount, searchOrders, searchSeeds, secondsLimit, workers, decisionSeconds, pilot, startPaused, stopAfter: Number.isFinite(stopAfter) ? stopAfter : null, auditWaves, difficulties, policies, crossPolicies };
+const hardware = { cpus: os.cpus().length, memory: os.totalmem(), platform: process.platform };
+const controlFile = path.join(output, 'control.json'), statusFile = path.join(output, 'status.json');
+const manifest = { schemaVersion: EVIDENCE_SCHEMA, revision, dirty, sourceHashes: hashes, runtimeSnapshot: snapshotMetadata,
+  harnessHash, harnessBundleHash, harnessFiles, policyHash, hardware, parameters, expected: jobs.length, controlFile, statusFile };
+const evidence = openRuntimeEvidence({ output, manifest, jobs, resume });
+const { runs, errors, failures, pendingJobs } = evidence;
+const completedAtStart = runs.length, attemptId = crypto.randomUUID();
+const recordError = value => { errors.push(value); appendEvidence(output, 'errors', { attemptId, ...value }); };
+const recordFailure = value => { failures.push(value); appendEvidence(output, 'failures', { attemptId, ...value }); };
+appendEvidence(output, 'attempts', { event: 'begin', attemptId, startedAt: new Date().toISOString(), resume, completedAtStart,
+  pendingAtStart: pendingJobs.length, interruptedPriorAttempts: evidence.interruptedAttempts, startPaused, stopAfter: parameters.stopAfter });
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const server = http.createServer((request, response) => {
   const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
@@ -55,19 +88,7 @@ const server = http.createServer((request, response) => {
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
 const executablePath = process.env.BLASTLINE_CHROMIUM_PATH;
 let browser;
-const runs = [], failures = [], errors = [];
 let deterministic = null;
-const jobs = Array.from({ length: seedCount }, (_, i) => difficulties.flatMap(difficulty =>
-  (crossPolicies ? policies : [policies[i % policies.length]]).map(policy => ({ seed: seedStart + i, difficulty, policy, section: 'difficulty-matrix' })))).flat();
-// Twenty purchase orders play the same ten environment seeds: 200 actual runs.
-// Matched seeds let the search report dominance, rather than confusing lucky
-// waves with a strong order. Incomplete pilot groups never satisfy coverage.
-const searchOrders = 20, searchSeeds = Math.ceil(searchCount / searchOrders);
-for (let i = 0; i < searchCount; i += 1) jobs.push({ seed: 10001 + Math.floor(i / searchOrders), policySeed: 20001 + i % searchOrders, difficulty: 'veteran', policy: 'random', section: 'random-policy-search' });
-const began = Date.now();
-const parameters = { seedCount, seedStart, searchCount, searchOrders, searchSeeds, secondsLimit, workers, decisionSeconds, pilot, startPaused, difficulties, policies, crossPolicies };
-const hardware = { cpus: os.cpus().length, memory: os.totalmem(), platform: process.platform };
-const controlFile = path.join(output, 'control.json'), statusFile = path.join(output, 'status.json');
 fs.writeFileSync(controlFile, JSON.stringify({ paused: startPaused }) + '\n');
 const workerStates = {};
 const status = (worker, state, job = null) => {
@@ -87,19 +108,24 @@ const awaitWindow = async (worker, page) => {
   }
   if (cdp) { await cdp.send('Page.setWebLifecycleState', { state: 'active' }); await cdp.detach(); }
 };
-fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify({ revision, dirty, sourceHashes: hashes, runtimeSnapshot: snapshotMetadata, harnessHash, policyHash, hardware, parameters, expected: jobs.length, controlFile, statusFile }, null, 2) + '\n');
 
 // This function is serialized into the page. It uses only live movement targets,
 // legal displayed purchases/rewards and fixed-step updates; no stat/wave setters.
-function runPolicy({ seed, policySeed = seed, difficulty, policy, secondsLimit, decisionSeconds }) {
+function runPolicy({ seed, policySeed = seed, difficulty, policy, secondsLimit, decisionSeconds, auditWaves = null }) {
   const qa = globalThis.__blastlineTest;
   if (typeof qa.setSteeringTarget !== 'function') throw new Error('Missing target-only steering QA hook');
   qa.freeze(true);
+  if (auditWaves !== null) {
+    if (auditWaves && typeof qa.auditWaves !== 'function') throw Error('Missing wave observation API');
+    qa.auditWaves?.(auditWaves);
+  }
   let state = qa.reset(seed, difficulty);
   qa.freeze(true);
   const strategy = globalThis.__blastlinePolicyFactory({ policy, policySeed });
   const priorities = strategy.priorities;
   const samples = [], purchases = [], gateChoices = [], invalid = [];
+  const waveMetrics = new Map();
+  const observeWave = () => { if (auditWaves) { const value = qa.waveMetrics(); if (value) waveMetrics.set(value.wave, value); } };
   let tick = 0, recoveries = 0, lastState = state.state, lastWave = 0, emptyArmories = 0;
   const budget = Math.ceil(secondsLimit / decisionSeconds) + 500;
   const starting = { troops: state.troops, power: state.power, armor: state.armor, points: state.skillPoints, lives: state.lives };
@@ -114,6 +140,7 @@ function runPolicy({ seed, policySeed = seed, difficulty, policy, secondsLimit, 
     if (state.gates.some(g => !g.hit && g.y > .7) && gateChoices.at(-1)?.pair !== state.gates[0]?.pairId) gateChoices.push({ pair: state.gates[0].pairId, wave: state.wave, lane });
   };
   while (qa.ambient() < secondsLimit && tick < budget) {
+    observeWave();
     tick += 1;
     if (state.state === 'game-over') break;
     if (state.wave !== lastWave) { samples.push({ seconds: +qa.ambient().toFixed(2), wave: state.wave, troops: state.troops, points: state.skillPoints, power: state.power, armor: state.armor, upgrades: state.upgradeTiers }); lastWave = state.wave; }
@@ -146,13 +173,14 @@ function runPolicy({ seed, policySeed = seed, difficulty, policy, secondsLimit, 
     for (const key of ['troops', 'skillPoints', 'score', 'power', 'fireRate', 'armor', 'playerX']) if (!Number.isFinite(state[key])) invalid.push({ reason: 'nonfinite value', key, value: String(state[key]) });
     if (invalid.length) break;
   }
+  observeWave();
   return {
     seed, policySeed, difficulty, policy, priorities, starting, seconds: +qa.ambient().toFixed(3), state: state.state, censored: state.state !== 'game-over', wave: state.wave,
     kills: state.kills, score: state.score, points: state.skillPoints, troops: state.troops, lives: state.lives, recoveries,
     volleyDrops: state.volleyDrops, boatsDeliveredTroops: state.boatsDeliveredTroops, onScreenKills: state.killViz?.onScreen || 0,
     recordedKills: state.killViz?.kills || 0, meanVisibleLife: state.killViz?.kills ? state.killViz.visibleSum / state.killViz.kills : 0,
     bossHistory: state.bossHistory || [], firing: qa.projectileAudit?.().logical || null,
-    purchases, gateChoices, samples, invalid,
+    purchases, gateChoices, samples, invalid, waveMetrics: auditWaves ? [...waveMetrics.values()] : null,
   };
 }
 
@@ -176,50 +204,53 @@ try {
     const diagnostics = await context.newCDPSession(page);
     await diagnostics.send('Performance.enable');
     let crashed = false;
-    page.on('pageerror', error => errors.push({ worker, message: error.message }));
-    page.on('requestfailed', request => errors.push({ worker, kind: 'network', url: request.url(), message: request.failure()?.errorText }));
-    page.on('response', response => { if (response.status() >= 400 && !response.url().endsWith('/favicon.ico')) errors.push({ worker, kind: 'http', url: response.url(), status: response.status() }); });
-    page.on('crash', () => { crashed = true; errors.push({ worker, message: 'Chromium page crashed', completed: runs.length, availableHostMemory: os.freemem() }); });
+    page.on('pageerror', error => recordError({ worker, message: error.message }));
+    page.on('requestfailed', request => recordError({ worker, kind: 'network', url: request.url(), message: request.failure()?.errorText }));
+    page.on('response', response => { if (response.status() >= 400 && !response.url().endsWith('/favicon.ico')) recordError({ worker, kind: 'http', url: response.url(), status: response.status() }); });
+    page.on('crash', () => { crashed = true; recordError({ worker, message: 'Chromium page crashed', completed: runs.length, availableHostMemory: os.freemem() }); });
     await page.goto(`http://127.0.0.1:${server.address().port}/?qa=1`);
     await page.waitForFunction(() => globalThis.__blastlineTest?.getState().assetsReady === 'true');
     await page.evaluate(() => { __blastlineTest.freeze(true); });
     if (worker === 0) {
       status(worker, 'determinism');
-      const check = { seed: 314159, difficulty: 'veteran', policy: 'balanced', secondsLimit: 90, decisionSeconds };
+      const check = { seed: 314159, difficulty: 'veteran', policy: 'balanced', secondsLimit: 90, decisionSeconds, auditWaves };
       const first = await page.evaluate(runPolicy, check);
       await page.evaluate(runPolicy, { ...check, seed: 271828 });
       const repeated = await page.evaluate(runPolicy, check);
       deterministic = JSON.stringify(first) === JSON.stringify(repeated);
-      fs.writeFileSync(path.join(output, 'determinism.json'), JSON.stringify({ first, repeated, pass: deterministic }, null, 2) + '\n');
-      if (!deterministic) failures.push({ reason: 'same seed changed after a different pooled run' });
+      const replay = JSON.stringify({ attemptId, first, repeated, pass: deterministic }, null, 2) + '\n';
+      fs.writeFileSync(path.join(output, `determinism-${attemptId}.json`), replay);
+      fs.writeFileSync(path.join(output, 'determinism.json'), replay);
+      if (!deterministic) recordFailure({ reason: 'same seed changed after a different pooled run' });
     }
-    while (next < jobs.length) {
+    while (next < pendingJobs.length && next < stopAfter) {
       await awaitWindow(worker, page);
-      if (next >= jobs.length) break;
-      const job = jobs[next++];
+      if (next >= pendingJobs.length || next >= stopAfter) break;
+      const job = pendingJobs[next++];
       status(worker, 'running', job);
       try {
-        const run = await page.evaluate(runPolicy, { ...job, secondsLimit, decisionSeconds });
+        const run = await page.evaluate(runPolicy, { ...job, secondsLimit, decisionSeconds, auditWaves });
         run.section = job.section;
         const [metrics, dom] = await Promise.all([diagnostics.send('Performance.getMetrics'), diagnostics.send('Memory.getDOMCounters')]);
         const wanted = new Set(['JSHeapUsedSize', 'JSHeapTotalSize', 'Documents', 'Nodes', 'JSEventListeners', 'Frames']);
         run.memory = { ...Object.fromEntries(metrics.metrics.filter(metric => wanted.has(metric.name)).map(metric => [metric.name, metric.value])), ...dom, availableHostMemory: os.freemem() };
+        appendEvidence(output, 'runs', run);
         runs.push(run);
-        fs.appendFileSync(path.join(output, 'runs.ndjson'), `${JSON.stringify(run)}\n`);
-        if (run.invalid.length) failures.push({ ...job, invalid: run.invalid });
+        if (run.invalid.length) recordFailure({ ...job, invalid: run.invalid });
         if (runs.length % 5 === 0 || runs.length === jobs.length) console.log(`${runs.length}/${jobs.length} policies: latest ${run.difficulty}/${run.policy} seed ${run.seed}, wave ${run.wave}, ${run.seconds}s, ${run.state}`);
       } catch (error) {
-        failures.push({ ...job, error: error.message });
+        recordFailure({ ...job, error: error.message });
         // A dead page cannot execute any later job. Stop this worker instead of
         // labelling queued, unexecuted runs as if they each reproduced a crash.
         if (crashed || page.isClosed()) { status(worker, 'crashed', job); break; }
       }
     }
-    if (!crashed) status(worker, 'complete');
+    if (!crashed) status(worker, next < pendingJobs.length ? 'stopped-at-boundary' : 'complete');
     await context.close();
   }));
-} catch (error) { failures.push({ setup: error.stack || error.message }); }
+} catch (error) { recordFailure({ setup: error.stack || error.message }); }
 finally {
+  try { await browser?.close(); } catch (error) { recordFailure({ close: error.message }); }
   const matrix = Object.fromEntries(difficulties.map(d => [d, { overall: summaryFor(runs.filter(r => r.section === 'difficulty-matrix' && r.difficulty === d && r.policy !== 'weak')), policies: Object.fromEntries(policies.map(p => [p, summaryFor(runs.filter(r => r.section === 'difficulty-matrix' && r.difficulty === d && r.policy === p))])) }]));
   const focused = policies.filter(p => p !== 'weak' && p !== 'random').map(p => matrix.veteran?.policies[p]).filter(Boolean);
   const focusMedian = medianOf(focused.map(x => x.medianSeconds)) || 0;
@@ -259,10 +290,12 @@ finally {
   };
   const coverageComplete = seedCount >= 100 && searchCount >= 200 && ['recruit','veteran','elite'].every(d => difficulties.includes(d)) && standardPolicies.every(policy => policies.includes(policy));
   const technicalPass = runs.length === jobs.length && failures.length === 0 && errors.length === 0 && deterministic === true && sourceMatchesRevision;
-  const report = { kind: 'accelerated deterministic policies using actual game update(); not natural play, rendering, or human-rated fun', revision, dirty, sourceHashes: hashes, runtimeSnapshot: snapshotMetadata, harnessHash, policyHash, browser: browser?.version(), hardware, parameters, completed: runs.length, expected: jobs.length, matrix, openingBoss, randomSearch: summaryFor(searchRuns), dominantSearch, statistics: 'Conventional median: average the middle pair for an even sample count. Censored runs remain flagged and fail duration gates.', elapsedWallSeconds: (Date.now() - began) / 1000, errors, failures, acceptance: { technicalPass, coverageComplete, designChecks, balancePass: technicalPass && coverageComplete && Object.values(designChecks).every(Boolean), designTargetSeconds: [300, 600], note: 'Simulation target misses fail the balance gate; even a passing simulation still needs natural gameplay and visual/performance acceptance.' } };
+  const report = { kind: 'accelerated deterministic policies using actual game update(); not natural play, rendering, or human-rated fun', revision, dirty, sourceHashes: hashes, runtimeSnapshot: snapshotMetadata, harnessHash, harnessBundleHash, harnessFiles, policyHash, browser: browser?.version(), hardware, parameters, completed: runs.length, expected: jobs.length, matrix, openingBoss, randomSearch: summaryFor(searchRuns), dominantSearch, statistics: 'Conventional median: average the middle pair for an even sample count. Censored runs remain flagged and fail duration gates.', elapsedWallSeconds: (Date.now() - began) / 1000, elapsedScope: 'This process only; completed prior cohort records are retained without rerunning them.', attemptId, resume: { requested: resume, completedAtStart, completedThisAttempt: runs.length - completedAtStart, interruptedPriorAttempts: evidence.interruptedAttempts }, errors, failures, acceptance: { technicalPass, coverageComplete, designChecks, balancePass: technicalPass && coverageComplete && Object.values(designChecks).every(Boolean), designTargetSeconds: [300, 600], note: 'Simulation target misses fail the balance gate; even a passing simulation still needs natural gameplay and visual/performance acceptance.' } };
   fs.writeFileSync(path.join(output, 'summary.json'), JSON.stringify(report, null, 2) + '\n');
+  fs.writeFileSync(path.join(output, `summary-${attemptId}.json`), JSON.stringify(report, null, 2) + '\n');
+  appendEvidence(output, 'attempts', { event: 'end', attemptId, finishedAt: new Date().toISOString(), completed: runs.length,
+    completedThisAttempt: runs.length - completedAtStart, technicalPass, coverageComplete, balancePass: report.acceptance.balancePass });
   console.log(JSON.stringify({ output, completed: runs.length, failures: failures.length, matrix }, null, 2));
-  await browser?.close();
   await new Promise(resolve => server.close(resolve));
   if (!report.acceptance.technicalPass || (!pilot && !report.acceptance.balancePass)) process.exitCode = 1;
 }

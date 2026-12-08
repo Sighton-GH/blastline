@@ -93,6 +93,7 @@ import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS,
 import { createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet } from './boats.mjs';
 import { projectileRenderGeometry } from './projectile-render.mjs';
 import { prepareActorMasks, actorMask, tintActor, orderActors, prepareEnemyIdentities, enemyIdentity, freezeActorSurfaces } from './actor-render.mjs';
+import { prepareActorShadow, shareActorShadow, drawActorShadow } from './actor-shadow.mjs';
 import { createCombatTextCache } from './combat-text.mjs';
 import { mergeCombatFeedback, feedbackText, combatBannerLayout } from './combat-feedback.mjs';
 import { createImmutableSurfaceStore, createReplaceableSurfaceSnapshot } from './immutable-surfaces.mjs';
@@ -499,6 +500,12 @@ async function loadRuntimeAssets() {
     litAssets[name] = createLitVariant(image, rimTint, '#ffe6bd');
     litLodAssets[name] = createLitVariant(lod, rimTint, '#ffe6bd');
     litMicroLodAssets[name] = createLitVariant(micro, rimTint, '#ffe6bd');
+    // Lighting variants share the physical sprite's alpha shadow. Rim glow and
+    // status tint do not create new shadow geometry or live compositing work.
+    for (const [source, lit] of [[image, litAssets[name]], [lod, litLodAssets[name]], [micro, litMicroLodAssets[name]]]) {
+      prepareActorShadow(source);
+      shareActorShadow(source, lit);
+    }
     if (name.startsWith('enemy') || name === 'boss') {
       for (const sprite of [litAssets[name], litLodAssets[name], litMicroLodAssets[name]]) {
         prepareActorMasks(sprite);
@@ -568,8 +575,20 @@ addEventListener('resize', resize, { passive: true });
 // Repaint the cached environment whenever its pixels could have been lost:
 // GPU context loss/restore, returning to a backgrounded tab, or a bfcache restore.
 for (const surface of [canvas, environmentCanvas]) {
-  surface.addEventListener('contextlost', event => event.preventDefault());
-  surface.addEventListener('contextrestored', () => { environmentDirty = true; });
+  surface.addEventListener('contextlost', event => {
+    event.preventDefault();
+    resetInput();
+    if (ACTIVE_STATES.includes(state)) pauseGame();
+  });
+  surface.addEventListener('contextrestored', () => {
+    // A restored 2D context has default state. Its backing dimensions retain
+    // their DPR, so an identity transform would shrink the whole game view.
+    if (surface === canvas) {
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+    }
+    environmentDirty = true;
+  });
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) environmentDirty = true; });
 addEventListener('pageshow', () => { environmentDirty = true; });
@@ -4036,7 +4055,8 @@ function drawEnemy(enemy) {
   if (enemy.type === 'transport' || enemy.type === 'technical') {
     drawVehicle(enemy, screen, baseline, height, clock);
   } else if (!enemy.dead && image) {
-    if (height > 23) {
+    if (height > 23 && !drawActorShadow(ctx, image, screen.x, screen.y, height,
+      sceneProjection.centerX - roadHalfWidth(y), sceneProjection.centerX + roadHalfWidth(y))) {
       ctx.fillStyle = 'rgba(14,18,22,.34)';
       ctx.beginPath();
       ctx.ellipse(screen.x, screen.y + 2, height * .19, height * .042, 0, 0, Math.PI * 2);
@@ -4181,10 +4201,13 @@ function drawBoss() {
     ctx.save();
     ctx.globalAlpha *= horizonFade(sceneProjection, y);
     const baseAlpha = ctx.globalAlpha;
-    ctx.fillStyle = 'rgba(20,22,25,.3)';
-    ctx.beginPath();
-    ctx.ellipse(screen.x, screen.y + 4, height * .31, height * .065, 0, 0, Math.PI * 2);
-    ctx.fill();
+    if (!drawActorShadow(ctx, bossImage, screen.x, screen.y, height,
+      sceneProjection.centerX - roadHalfWidth(y), sceneProjection.centerX + roadHalfWidth(y))) {
+      ctx.fillStyle = 'rgba(20,22,25,.3)';
+      ctx.beginPath();
+      ctx.ellipse(screen.x, screen.y + 4, height * .31, height * .065, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.translate(screen.x + sway, screen.y + bob);
     if (Math.abs(lean) > .001) ctx.rotate(lean);
     // Phase heat is baked into the actual armor. It cannot wash over nearby
@@ -4503,7 +4526,8 @@ function drawPlayer() {
     if (image) {
       const baseline = screen.y + bob + (shooting ? height * .012 : 0);
       const lean = run.player._visualLean || 0;
-      if (height > 24) {
+      if (height > 24 && !drawActorShadow(ctx, image, screen.x, screen.y, height,
+        sceneProjection.centerX - roadHalfWidth(slot.y), sceneProjection.centerX + roadHalfWidth(slot.y))) {
         ctx.fillStyle = 'rgba(9,22,28,.34)';
         ctx.beginPath();
         ctx.ellipse(screen.x, screen.y + 2, height * .16, height * .038, 0, 0, Math.PI * 2);
