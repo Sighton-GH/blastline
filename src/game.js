@@ -2649,8 +2649,7 @@ function update(dt) {
     // A later event reserves no capacity.
     const spawningEventDue = run.events?.some(event => (event.kind === 'elite' || event.kind === 'surge') && event.at <= run.waveTime);
     if (!run.pendingDescendants.length && !spawningEventDue && !gatePending && run.gates.length === 0 && run.spawnTimer <= 0 && active < config.activeTarget && run.waveTime < config.duration - 5) {
-      spawnFormation();
-      run.spawnTimer = config.spawnInterval * (.88 + rng() * .2);
+      if (spawnFormation() > 0) run.spawnTimer = config.spawnInterval * (.88 + rng() * .2);
     }
     const decisionZoneClear = !run.enemies.some(enemy => !enemy.dead && enemy.y > -.02 && enemy.y < .38);
     if (gatePending && run.gates.length === 0 && decisionZoneClear && run.waveTime < config.duration - 5) {
