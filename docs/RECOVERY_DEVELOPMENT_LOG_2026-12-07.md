@@ -418,3 +418,19 @@ diagnostic the isolated role selection took 60–62 ms with reuse and
 times. The following `e285a68` change caches projected spacing for the
 current roster and viewport. Formation tests verify the exact original
 offsets and steering limits through changing compact strength.
+
+### Single-session restart and live steering repair
+
+The continuation took over from the stopped executor at `b55ceb9`. The 500-run
+balance cohort and the separate real-rate cohort were interrupted on their
+original pinned revisions. Their partial evidence remains available locally
+and carries no acceptance verdict. The exact full-duration `b55ceb9` validator
+was retained as the sole running performance measurement.
+
+Main `57b2d54` fixes steering that could remain stuck after a Shift-modified
+release, and prevents additional touches from stealing or ending an existing
+drag. It also clears input when leaving combat or losing focus. Both new
+regressions failed against the prior main revision. After the fix, all 75
+Node checks passed and genuine Chromium keyboard and two-finger input passed
+at 390×844 and 1365×768. The draft retains its previously verified steering
+implementation and adds the same coverage.
