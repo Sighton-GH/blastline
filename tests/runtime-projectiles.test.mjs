@@ -275,6 +275,56 @@ test('actual runtime drains every barrel of a saturated 960-round volley exactly
   assert.ok(c.run.bullets.length<=1000);
 });
 
+test('a fan reuses muzzle and target lookups without changing any emitted round or RNG roll', () => {
+  const beforeFanReuse = fs.readFileSync(new URL('./fixtures/projectile-fan-before-aim-reuse.js.txt', import.meta.url), 'utf8');
+  const slots = [false, true, false].map((veteran, index) => ({ veteran, index, y: .84 + index * .005, bodies: 1 }));
+  function play(reference, aim, projectiles, frenzy) {
+    const random = core.mulberry32(0xfade), rolls = [];
+    const lookups = { muzzle: 0, target: 0, boss: 0 };
+    let squadX = .2, shotSounds = 0;
+    const c = runtime(['veteranSlotSet', 'fireBurst', 'drainPlayerVolley'], {
+      squadLogicalSlots: () => slots,
+      squadMuzzle(slot, veteran, barrel) {
+        lookups.muzzle++;
+        return { x: squadX + slot.index * .05 + barrel * .01, y: slot.y - (veteran ? .023 : .02) };
+      },
+      findAimTarget(_buckets, _count, origin) {
+        lookups.target++;
+        return aim === 'enemy' ? { hitGeometry: { aim: { x: origin.x * .8, y: .48 } } } : null;
+      },
+      bossPose: () => ({ height: 85 }),
+      spriteMuzzle(_projection, x, y) { lookups.boss++; return { x, y: y - .04 }; },
+      rng() { const value = random(); rolls.push(value); return value; },
+      audio: { shot: () => { shotSounds++; } },
+    });
+    if (reference) vm.runInContext(beforeFanReuse, c);
+    Object.assign(c.run.player, { troops: 3, veterans: 1, projectiles, criticalChance: .37 });
+    c.run.frenzyTimer = frenzy ? 8 : 0;
+    if (aim === 'boss') c.run.boss = { x: -.07, y: .62 };
+    const occupied = 1000 - 3 * (projectiles + (frenzy ? 2 : 0));
+    c.run.bullets = Array.from({ length: occupied }, () => ({ shooter: -1 }));
+    const admitted = c.fireBurst(4, { kind: 'ordnance' });
+    const deferred = c.run.pendingVolley?.cursor;
+    c.run.bullets.splice(0, occupied);
+    // The deferred fan follows the current muzzle even after a previous fan
+    // from the same volley has already emitted.
+    squadX = -.2;
+    const resumed = c.drainPlayerVolley();
+    return { outcome: exactRecord({ admitted, deferred, resumed, run: c.run, rolls, shotSounds }), lookups };
+  }
+  for (const aim of ['enemy', 'boss', 'straight']) {
+    for (const [projectiles, frenzy] of [[1, false], [6, true]]) {
+      const before = play(true, aim, projectiles, frenzy), after = play(false, aim, projectiles, frenzy);
+      const pellets = projectiles + (frenzy ? 2 : 0);
+      assert.deepEqual(after.outcome, before.outcome, `${aim} with ${pellets} pellets per barrel`);
+      assert.equal(after.outcome.deferred, 2);
+      assert.equal(after.outcome.resumed, pellets);
+      assert.deepEqual(before.lookups, { muzzle: 4 * pellets, target: 4 * pellets, boss: aim === 'boss' ? 4 * pellets : 0 });
+      assert.deepEqual(after.lookups, { muzzle: 4, target: 4, boss: aim === 'boss' ? 4 : 0 });
+    }
+  }
+});
+
 test('actual runtime damage respects shields, kinetic power, pierce, and hit ordering',()=>{
   const c=runtime(['collidePlayerBullets']);
   const front={id:1,type:'grunt',lane:1,x:0,y:.55,scale:1,hp:8,shield:2};

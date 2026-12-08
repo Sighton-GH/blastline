@@ -1,0 +1,90 @@
+function drainPlayerVolley() {
+  syncQueuedRoster();
+  const volley = run.pendingVolley;
+  if (!volley || run.pendingTrajectories?.length) return 0;
+  const slots = squadLogicalSlots();
+  const player = volley.player;
+  const power = player.power * projectileDamageFactor(volley.spreadCount) * (volley.frenzy ? 1.25 : 1);
+  const speed = 1.02 * player.bulletSpeed * (volley.frenzy ? 1.18 : 1);
+  const multiplicity=volley.multiplicity||1;
+  if(run.logicalWorkRemaining==null)run.logicalWorkRemaining=MAX_LOGICAL_ROUND_WORK;
+  let emitted = 0;
+  let activeLogical=activeLogicalRoundCount(run.bullets,run.pendingTrajectories||[]);
+  const currentVeterans=veteranSlotSet(slots,run.player.veterans);
+  const currentVeteranSlots=slots.filter(slot=>currentVeterans.has(slot.index));
+  const currentOrdinarySlots=slots.filter(slot=>!currentVeterans.has(slot.index));
+  const body=volley.bodyState;
+  const veteranRatio=body.originalVeterans?body.veterans/body.originalVeterans:0;
+  const ordinaryRatio=body.originalOrdinary?(body.ordinary+body.convertedOrdinary)/body.originalOrdinary:0;
+  while (volley.cursor < volley.order.length) {
+    const sourceIndex=volley.order[volley.cursor];
+    const source=volley.roster?.[sourceIndex]||slots[sourceIndex];
+    if(!source||!slots.length||run.player.troops<=0){volley.cursor+=1;continue;}
+    const veteran=source.veteran??volley.veterans.has(sourceIndex);
+    const sourceCount=(source.bodies??1)*(veteran?veteranRatio:ordinaryRatio);
+    if(sourceCount<=0){volley.cursor+=1;continue;}
+    // Representation can change after boats, training, casualties or compact
+    // formation. Preserve old surviving body strength and use a current gun;
+    // a changed visible slot's fractional weight is not a casualty.
+    const matching=veteran?currentVeteranSlots:currentOrdinarySlots;
+    const available=matching.length?matching:slots;
+    const preferred=slots[sourceIndex];
+    const slot=preferred&&currentVeterans.has(preferred.index)===veteran?preferred:available[sourceIndex%available.length];
+    const visibleVeteran=currentVeterans.has(slot.index);
+    const count = completeBurstSize(volley.spreadCount, volley.frenzy, veteran);
+    if (MAX_PLAYER_BULLETS - run.bullets.length < count || run.logicalWorkRemaining < count*multiplicity || activeLogical+count*multiplicity>MAX_ACTIVE_LOGICAL_ROUNDS) {
+      run.debugVolleyDeferred = (run.debugVolleyDeferred || 0) + 1;
+      break;
+    }
+    let emittedBarrels = 0;
+    for (const { offset, bonus } of volley.offsets) {
+      for (const barrel of (veteran ? [-1, 1] : [0])) {
+        const visibleBarrel=visibleVeteran?(barrel||-1):0;
+        const origin = squadMuzzle(slot, visibleVeteran, visibleBarrel);
+        let target = findAimTarget(enemyBuckets, Y_BUCKETS, origin, engageWorldY);
+        target = target?.hitGeometry?.aim || target;
+        let maxAngle = Math.PI / 5;
+        if (!target && run.boss) {
+          const pose = bossPose(run.boss);
+          // Boss centre in the same plane as the moving rounds. Aim is fixed
+          // once, within an 85 degree forward cone; steering still evades fire.
+          target = spriteMuzzle(sceneProjection, run.boss.x, run.boss.y, pose.height, 0, -.48, pose);
+          maxAngle = Math.PI * 85 / 180;
+        }
+        const velocity = launchVelocity(origin, target, speed, offset * .72 + barrel * .0048, maxAngle);
+        const bullet=pools.bullets.take({
+          x: origin.x, y: origin.y, previousX: origin.x, previousY: origin.y, originX: origin.x, originY: origin.y,
+          vx: velocity.vx, vy: velocity.vy, age: 0, previousAge: 0, deliveryDelay: 0,
+          kind: volley.kind,
+          radius: volley.kind === 'ordnance' ? ORDNANCE_RADIUS : RIFLE_RADIUS,
+          hitsLeft: 1 + player.pierce, bouncesLeft: player.ricochet || 0, lastHitId: -1, hitIds: null,
+          shooter: slot.index, barrel:visibleBarrel, dead: false, shock: player.shock || 0, frost: player.frost || 0, taming: player.taming || 0,
+        });
+        const basePower=power*(veteran?1.05:1)*(bonus ? .55 : 1)
+          *(1-.07*(player.shock||0))*(1-.05*(player.frost||0))*(1-.06*(player.taming||0));
+        initializePacket(bullet,multiplicity,sourceCount,basePower,player.criticalChance,rng);
+        run.logicalBodyRoundsEmitted=(run.logicalBodyRoundsEmitted||0)+sourceCount*multiplicity;
+        run.bullets.push(bullet);
+        emitted += 1;
+        emittedBarrels |= 1 << (visibleBarrel + 1);
+      }
+    }
+    run.logicalWorkRemaining-=count*multiplicity;
+    activeLogical+=count*multiplicity;
+    run.logicalWorkPeak=Math.max(run.logicalWorkPeak||0,MAX_LOGICAL_ROUND_WORK-run.logicalWorkRemaining);
+    markMuzzleFlash(run.muzzleFlashes, slot.index, visibleVeteran, emittedBarrels);
+    volley.cursor += 1;
+  }
+  volley.emitted += emitted;
+  if (emitted) { audio.shot(); run.shotsEmitted = (run.shotsEmitted || 0) + emitted;
+    run.logicalRoundsEmitted=(run.logicalRoundsEmitted||0)+emitted*multiplicity;
+    run.maxVolleyDeliveryLag=Math.max(run.maxVolleyDeliveryLag||0,simulationTime-volley.firstDueAt); }
+  if (volley.cursor >= volley.order.length) {
+    run.completedVolleys = (run.completedVolleys || 0) + 1;
+    run.logicalVolleysCompleted=(run.logicalVolleysCompleted||0)+multiplicity;
+    run.lastVolley = { rounds:volley.emitted,logicalRounds:volley.emitted*multiplicity,multiplicity,
+      seconds:simulationTime-volley.startedAt,firstDueAt:volley.firstDueAt,lastDueAt:volley.lastDueAt,deliveredAt:simulationTime };
+    run.pendingVolley = null;
+  }
+  return emitted;
+}
