@@ -27,11 +27,15 @@ test('isolated control adds difficulty-specific late pressure without changing w
   assert.deepEqual(['recruit', 'veteran', 'elite'].map(d => enemyHitPoints('grunt', 14, undefined, getWaveConfig(14, d).enemyGrowthOffset)), [5906, 12177, 25108]);
 });
 
-test('isolated opening and later boss health retain the explicit control values', () => {
-  assert.equal(getWaveConfig(3, 'veteran').bossHp, 6000);
+test('isolated pacing candidate changes opening health independently of later chapters', () => {
+  assert.equal(getWaveConfig(3, 'veteran').bossHp, 3000);
   assert.equal(getWaveConfig(6, 'veteran').bossHp, 14400);
-  assert.equal(getWaveConfig(3, 'recruit').bossHp, 5894);
-  assert.equal(getWaveConfig(3, 'elite').bossHp, 6120);
+  assert.equal(getWaveConfig(9, 'veteran').bossHp, 34560);
+  assert.equal(getWaveConfig(12, 'veteran').bossHp, 82944);
+  assert.equal(getWaveConfig(3, 'recruit').bossHp, 2947);
+  assert.equal(getWaveConfig(3, 'elite').bossHp, 3060);
+  assert.equal(getWaveConfig(6, 'recruit').bossHp, 14147);
+  assert.equal(getWaveConfig(6, 'elite').bossHp, 14688);
 });
 
 test('isolated late-game enemy and boss statistics remain finite at extreme waves', () => {

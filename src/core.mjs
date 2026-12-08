@@ -186,9 +186,20 @@ export const PLATE_REGEN_SECONDS = 20;
 export const BOSS_ENRAGE_AT = 45;
 export const BOSS_ENRAGE_RAMP = 60;
 export const BOSS_ENRAGE_MIN = .25;
-export const BOSS_OPENING_HP = 6_000;
+export const BOSS_OPENING_HP = 3_000;
+// Later encounters retain their separate chapter basis. Changing the teaching
+// fight must not silently multiply every later boss's health by the same ratio.
+export const BOSS_CHAPTER_HP_BASE = 6_000;
 export const BOSS_CHAPTER_HP_GROWTH = 2.4;
 export const MAX_PLATES = 40;
+
+// Time enrage unlocks the existing suppression/escort vocabulary even if a
+// depleted squad has barely damaged the hull. It never changes the health
+// phase, resistance, warning windows, safe lanes or the boss's damage values.
+export function bossAttackPatternCount(healthPhase, bossTime = 0) {
+  if (healthPhase >= 3) return 5;
+  return healthPhase >= 2 || bossTime >= BOSS_ENRAGE_AT ? 4 : 2;
+}
 
 export function getWaveConfig(waveIndex = 1, difficulty = 'veteran') {
   const wave = clamp(Math.floor(Number.isFinite(waveIndex) ? waveIndex : 1), 1, 1_000_000);
@@ -206,7 +217,9 @@ export function getWaveConfig(waveIndex = 1, difficulty = 'veteran') {
   const spawnInterval = Math.max(0.5, (2.3 - logScale * 0.28) / mode.cadence);
   const enemySpeed = Math.min(0.085, 0.048 + logScale * 0.004) * (0.97 + (mode.pressure - 1) * 0.12);
   const bossIndex = Math.max(1, Math.round(wave / 3));
-  const bossHp = Math.round(Math.min(MAX_ENEMY_STAT, BOSS_OPENING_HP * Math.pow(BOSS_CHAPTER_HP_GROWTH, Math.min(60, bossIndex - 1)) * (0.92 + mode.pressure * 0.08)));
+  const chapterHp = bossIndex === 1 ? BOSS_OPENING_HP
+    : BOSS_CHAPTER_HP_BASE * Math.pow(BOSS_CHAPTER_HP_GROWTH, Math.min(60, bossIndex - 1));
+  const bossHp = Math.round(Math.min(MAX_ENEMY_STAT, chapterHp * (0.92 + mode.pressure * 0.08)));
   const composition = {
     grunt: Math.max(0.38, 0.82 - logScale * 0.055),
     gunner: Math.min(0.2, Math.max(0, (wave - 1) * 0.014)),

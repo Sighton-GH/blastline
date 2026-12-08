@@ -37,6 +37,7 @@ import {
   BOSS_ENRAGE_AT,
   BOSS_ENRAGE_RAMP,
   BOSS_ENRAGE_MIN,
+  bossAttackPatternCount,
   MAX_PLATES,
   clamp,
   claimKillReward,
@@ -88,7 +89,7 @@ import { enemyHull, prepareEnemyHitGeometry, prepareProjectileSweep } from './en
 import { enemyOpacity, measureEnemyVisibility, recordEnemyExposure, recordEnemyDraw, recordEnemyDeath } from './enemy-visibility.mjs';
 import { splitDeathPose } from './split-death-presentation.mjs';
 import { gateChoiceView, gateSignLines } from './gate-labels.mjs';
-import { MAX_PACKET_VOLLEYS, MAX_LOGICAL_ROUND_WORK, MAX_LOGICAL_COLLISION_WORK, MAX_ACTIVE_LOGICAL_ROUNDS, advanceFireClock, initializePacket, packetHitDamage, rollPacketShocks, packetArcDamage, rerollRicochetPacket, unpackLogicalRound, survivorRouteKey, packLogicalSurvivors, activeLogicalRoundCount, createVolleyBodyState, updateVolleyBodyState } from './fire-packets.mjs';
+import { MAX_PACKET_VOLLEYS, MAX_LOGICAL_ROUND_WORK, MAX_LOGICAL_COLLISION_WORK, MAX_ACTIVE_LOGICAL_ROUNDS, advanceFireClock, initializePacket, packetHitDamage, rollPacketShocks, packetArcDamage, rerollRicochetPacket, unpackLogicalRound, canReuseLogicalRound, resetLogicalRound, survivorRouteKey, packLogicalSurvivors, activeLogicalRoundCount, createVolleyBodyState, updateVolleyBodyState } from './fire-packets.mjs';
 import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize } from './projectiles.mjs';
 import { createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet } from './boats.mjs';
 import { projectileRenderGeometry } from './projectile-render.mjs';
@@ -1481,7 +1482,9 @@ function clampToLaneLocal(x, lane) {
 // grunt curve so it tracks the same difficulty slope as everything else,
 // landing at roughly 60-80% of the next boss's pool.
 function spawnElite(def) {
-  if (!def || run.boss) return null;
+  // A due event may retry while the physical pool is full. Refusal must not
+  // consume a lane draw or announce an elite that never entered the world.
+  if (!def || run.boss || run.enemies.length >= MAX_ACTIVE_ENEMIES) return null;
   const lane = Math.floor(rng() * 3);
   const enemy = spawnEnemy(def.baseType, {
     lane, x: laneCenter(lane), y: -.05,
@@ -1517,10 +1520,19 @@ function spawnElite(def) {
 // Mid-wave events (planned per wave by encounters.planWaveEvents): enemy
 // surges, strafing runs across the lanes, and elite minibosses.
 function triggerWaveEvent(event) {
-  if (!event || state !== GAME_STATE.PLAYING) return;
+  if (!event || state !== GAME_STATE.PLAYING) return false;
   if (event.kind === 'elite') {
-    spawnElite(eliteForWave(run.wave));
-    return;
+    const enemy = spawnElite(eliteForWave(run.wave));
+    if (run.waveAudit) {
+      const events = run.waveAudit.events ||= [];
+      let audit = events.find(value => value.kind === 'elite' && value.at === event.at);
+      if (!audit) events.push(audit = { kind: 'elite', at: event.at, firstAttemptAt: run.waveTime,
+        attempts: 0, capacityDeferrals: 0, deliveredAt: null, actorId: null });
+      audit.attempts += 1;
+      if (enemy) { audit.deliveredAt = run.waveTime; audit.actorId = enemy.id; }
+      else audit.capacityDeferrals += 1;
+    }
+    return Boolean(enemy);
   }
   if (event.kind === 'surge') {
     addFloater(0, .5, 'ENEMY SURGE', '#ff8a5c', 26, 1.6);
@@ -1721,7 +1733,7 @@ function updateBossPhase() {
 function spawnBossAttack() {
   const boss = run.boss;
   if (!boss) return;
-  const patternCount = boss.phase === 1 ? 2 : boss.phase === 2 ? 4 : 5;
+  const patternCount = bossAttackPatternCount(boss.phase, run.bossTime);
   const pattern = boss.attackSerial % patternCount;
   boss.attackSerial += 1;
   if (pattern === 0) {
@@ -2379,9 +2391,14 @@ function collidePlayerBullets() {
     bullet._bossCountedThisSweep=false;
     if(count===1){if(resolveProjectileContacts(bullet,hits,bossTime,bullet))return true;continue;}
     if(!cost)continue;
-    const logical={},survivors=new Map();
+    const reuseLogicalState=canReuseLogicalRound(bullet);
+    // Initializing the complete record at once retains a stable property
+    // layout for the hot per-round resets. Sparse legacy records still use
+    // the original assign semantics, including properties absent on a carrier.
+    const logical=reuseLogicalState?{...bullet}:{},survivors=new Map();
     for(let i=0;i<count;i++){
-      unpackLogicalRound(bullet,i,logical);
+      if(reuseLogicalState)resetLogicalRound(bullet,i,logical);
+      else unpackLogicalRound(bullet,i,logical);
       if(resolveProjectileContacts(logical,hits,bossTime,bullet))return true;
       if(logical.dead)continue;
       const key=survivorRouteKey(logical);
@@ -2568,7 +2585,10 @@ function update(dt) {
     run.spawnTimer -= dt;
     const gatePending = run.gateTimer <= 0;
     const active = run.enemies.reduce((total, enemy) => total + (!enemy.dead ? 1 : 0), 0);
-    if (!gatePending && run.gates.length === 0 && run.spawnTimer <= 0 && active < config.activeTarget && run.waveTime < config.duration - 5) {
+    // A retained, already-due elite owns the next available actor slot. Normal
+    // refills must not consume it on every retry; future events reserve nothing.
+    const eliteDue = run.events?.some(event => event.kind === 'elite' && event.at <= run.waveTime);
+    if (!eliteDue && !gatePending && run.gates.length === 0 && run.spawnTimer <= 0 && active < config.activeTarget && run.waveTime < config.duration - 5) {
       spawnFormation();
       run.spawnTimer = config.spawnInterval * (.88 + rng() * .2);
     }
@@ -2586,8 +2606,16 @@ function update(dt) {
       }
       run.delayedStrikes = run.delayedStrikes.filter(strike => !strike.fired);
     }
-    if (run.events?.length && run.waveTime < config.duration - 2) {
-      while (run.events.length && run.events[0].at <= run.waveTime) triggerWaveEvent(run.events.shift());
+    if (run.events?.length) {
+      // Keep an already-due named elite until a real slot opens, including
+      // cleanup. A refused elite must not block other scheduled event kinds.
+      for (let index = 0; index < run.events.length;) {
+        const event = run.events[index];
+        if (event.at > run.waveTime) break;
+        if (event.kind !== 'elite' && run.waveTime >= config.duration - 2) { index += 1; continue; }
+        if (triggerWaveEvent(event) === false) index += 1;
+        else run.events.splice(index, 1);
+      }
     }
     if (run.waveTime >= config.duration) {
       // A wave is cleared only when every enemy of that wave is actually down.
@@ -2599,7 +2627,8 @@ function update(dt) {
       // Counting them here parked the armory behind up to 8s of dead air
       // whenever a tame landed near the end of a wave.
       const remaining = run.enemies.reduce((total, enemy) => total + (!enemy.dead && !enemy.charmed ? 1 : 0), 0);
-      if (remaining === 0) {
+      const pendingElite = run.events?.some(event => event.kind === 'elite' && event.at <= run.waveTime);
+      if (remaining === 0 && !pendingElite) {
         if (run.waveAudit && run.waveAudit.clearedAt === undefined) Object.assign(run.waveAudit, {
           clearedAt: simulationTime, clearWaveTime: run.waveTime, normalEnemiesSpawned: run.enemiesSpawned,
           // Boss escorts share this wave's observer. Pin the normal phase now

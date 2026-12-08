@@ -80,6 +80,33 @@ export function rerollRicochetPacket(bullet,random) {
 // Resolve each round separately; never spend later rounds as overkill damage.
 export function unpackLogicalRound(packet,index,result={}) {
   Object.assign(result,packet);
+  return normalizeLogicalRound(packet,index,result);
+}
+
+// A carrier remains unchanged while its logical contacts resolve, except for
+// the explicit boss-audit flag. Copy its shared metadata once, then restore
+// every field that contact resolution or a ricochet can mutate. Older/sparse
+// records retain the full-copy path: Object.assign does not overwrite absent
+// properties, whereas an unconditional assignment would introduce undefined.
+const REUSABLE_LOGICAL_FIELDS=Object.freeze(['x','y','vx','vy','hitsLeft','bouncesLeft','criticalChance','_bossCountedThisSweep']);
+export function canReuseLogicalRound(packet) {
+  for(const key of REUSABLE_LOGICAL_FIELDS) {
+    if(!Object.prototype.propertyIsEnumerable.call(packet,key))return false;
+  }
+  return true;
+}
+
+// Internal same-carrier operation. The caller first uses unpackLogicalRound
+// and checks canReuseLogicalRound; this is not a copy between different shots.
+export function resetLogicalRound(packet,index,result) {
+  result.x=packet.x;result.y=packet.y;result.vx=packet.vx;result.vy=packet.vy;
+  result.hitsLeft=packet.hitsLeft;result.bouncesLeft=packet.bouncesLeft;
+  result.criticalChance=packet.criticalChance;
+  result._bossCountedThisSweep=packet._bossCountedThisSweep;
+  return normalizeLogicalRound(packet,index,result);
+}
+
+function normalizeLogicalRound(packet,index,result) {
   const count=packet.logicalMultiplicity||1;
   const sources=packet.bodySources||(packet.sourceCount||count)/count;
   const critical=count===1?!!packet.critical:packet._criticalRolls?!!packet._criticalRolls[index]:!!packet.critical;

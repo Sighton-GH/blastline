@@ -42,6 +42,95 @@ function runtime(names, overrides={}) {
   return context;
 }
 
+// Preserve undefined properties and typed-array contents as well as numerical
+// values. JSON alone would hide the absent-property copy regression.
+function exactRecord(value) {
+  if(value===undefined)return {$undefined:true};
+  if(typeof value==='number'&&!Number.isFinite(value))return {$number:String(value)};
+  if(value===null||typeof value!=='object')return value;
+  if(ArrayBuffer.isView(value))return {$typed:value.constructor.name,values:Array.from(value)};
+  if(Array.isArray(value))return Array.from(value,exactRecord);
+  return Object.fromEntries(Object.keys(value).sort().map(key=>[key,exactRecord(value[key])]));
+}
+
+test('same-carrier logical reset matches the original contact loop, complete state, effects and RNG order',()=>{
+  const collisionBeforeReset=fs.readFileSync(new URL('./fixtures/projectile-loop-before-reset.js.txt',import.meta.url),'utf8');
+  const scenarios=['ricochet','reflector','tamingShockFrost','shieldCritical','marshalDeath','undefinedCriticalChance','sparseFallback','budget'];
+  function play(scenario,reference,seed){
+    const events=[],rolls=[];let randomState=seed>>>0,fastResets=0,fullCopies=0,finished=0;
+    const random=()=>{
+      randomState=(Math.imul(randomState,1664525)+1013904223)>>>0;
+      const value=scenario==='tamingShockFrost'?0:randomState/4294967296;
+      rolls.push(value);return value;
+    };
+    const bossCase=scenario==='marshalDeath'||scenario==='budget';
+    const c=runtime(['collidePlayerBullets','drainProjectileTrajectories','spawnEnemyProjectile','burst','updateBossPhase'],{
+      rng:random,projectedBossHitTime:()=>bossCase?.5:Infinity,
+      resetLogicalRound:(...args)=>{fastResets++;return packets.resetLogicalRound(...args);},
+      unpackLogicalRound:(...args)=>{fullCopies++;return packets.unpackLogicalRound(...args);},
+      awardPoints:value=>events.push(['points',value]),
+      defeatEnemy:enemy=>{enemy.dead=true;events.push(['defeat',enemy.id]);},
+      finishBoss:()=>{finished++;events.push(['finishBoss']);},
+      addFloater:(...args)=>events.push(['floater',...args]),
+      addTrauma:value=>events.push(['trauma',value]),triggerHitStop:value=>events.push(['hitStop',value]),
+      audio:{hit:()=>events.push(['audio','hit']),bossHit:()=>events.push(['audio','bossHit']),bossPhase:()=>events.push(['audio','bossPhase'])},
+    });
+    if(reference)vm.runInContext(collisionBeforeReset,c);
+    c.pools.particles={take:values=>({...values})};c.run.particles=[];c.run.wave=24;
+    const actualBurst=c.burst;c.burst=(...args)=>{events.push(['burst',...args]);return actualBurst(...args);};
+    const enemy=(id,x,y,hp,type='grunt',shield=0)=>({id,type,lane:1,x,y,previousX:x,previousY:y,scale:1,hp,shield,damageEligible:true});
+    const make=(count,base=6,properties={})=>{
+      let criticalIndex=0;
+      return packets.initializePacket({previousX:0,previousY:.7,x:0,y:.3,originX:0,originY:.8,
+        vx:0,vy:-1,age:.4,previousAge:.3,kind:'rifle',radius:shots.RIFLE_RADIUS,
+        hitsLeft:1,bouncesLeft:2,lastHitId:-1,hitIds:null,shooter:3,barrel:1,
+        shock:0,frost:0,taming:0,deliveryDelay:0,unchangedMetadata:'kept',...properties},
+        count,1,base,.5,()=>[.9,.1,.9,.1][criticalIndex++%4]);
+    };
+    if(['ricochet','undefinedCriticalChance','sparseFallback'].includes(scenario)){
+      c.run.enemies=[enemy(1,0,.55,8),enemy(2,0,.4,9),enemy(3,.1,.55,10)];
+      c.run.bullets=[make(3)];
+      if(scenario==='undefinedCriticalChance')c.run.bullets[0].criticalChance=undefined;
+      if(scenario==='sparseFallback')delete c.run.bullets[0].criticalChance;
+    }else if(scenario==='reflector'){
+      c.run.enemies=[enemy(1,0,.55,30,'reflector'),enemy(2,0,.4,50),enemy(3,.1,.45,60)];
+      c.run.bullets=[make(4,10,{hitsLeft:2})];
+    }else if(scenario==='tamingShockFrost'){
+      c.run.enemies=[enemy(1,0,.55,100),enemy(2,.1,.55,3),enemy(3,0,.4,100),enemy(4,.2,.55,100)];
+      c.run.bullets=[make(6,4,{hitsLeft:3,taming:1,shock:3,frost:3})];
+    }else if(scenario==='shieldCritical'){
+      c.run.enemies=[enemy(1,0,.55,300,'bulwark',3),enemy(2,0,.4,300,'grunt',20)];
+      c.run.bullets=[make(8,4,{hitsLeft:3,bouncesLeft:0})];
+      // Reinitialize with two contributing bodies and the same ordered flags.
+      let index=0;packets.initializePacket(c.run.bullets[0],8,2,4,.5,()=>index++%2?.1:.9);
+    }else{
+      c.run.boss={type:'boss',archetype:'marshal',hp:scenario==='budget'?1e9:21,maxHp:scenario==='budget'?1e9:21,
+        dmgGate:1,reflectCount:3,x:0,y:.75,phase:1,audit:{hits:0,damageApplied:0,phases:[]}};
+      c.run.bullets=scenario==='budget'?Array.from({length:70},()=>make(128,1,{hitsLeft:1,bouncesLeft:0})):[make(5,10,{bouncesLeft:0})];
+      if(scenario==='budget')c.run.enemyBullets=Array.from({length:148},(_,id)=>({id}));
+    }
+    for(const target of c.run.enemies)geometry.indexEnemy(c.enemyBuckets,32,target);
+    const steps=[];
+    for(let step=0;step<(scenario==='budget'?3:1);step++){
+      const stopped=c.collidePlayerBullets();
+      steps.push(exactRecord({stopped,run:c.run,events,rolls,finished}));
+    }
+    c.run.bullets=c.run.bullets.filter(bullet=>!bullet.dead);c.drainProjectileTrajectories();
+    return {steps,final:exactRecord({run:c.run,events,rolls,finished}),fastResets,fullCopies};
+  }
+  for(const scenario of scenarios){
+    for(const seed of [1,0x732d,0xdeadbeef]){
+      const before=play(scenario,true,seed),after=play(scenario,false,seed);
+      assert.deepEqual(after.steps,before.steps,`${scenario} seed${seed}: exact intermediate state and effect/RNG sequence`);
+      assert.deepEqual(after.final,before.final,`${scenario} seed${seed}: drained survivor order/storage`);
+      if(scenario==='sparseFallback'){
+        assert.equal(after.fastResets,0,'absent property retains original full-copy semantics');
+        assert.ok(after.fullCopies>1);
+      }else assert.ok(after.fastResets>0,`${scenario} exercises the new path`);
+    }
+  }
+});
+
 test('actual runtime drains every barrel of a saturated 960-round volley exactly once',()=>{
   const slots=Array.from({length:60},(_,index)=>({index,y:.85}));
   const c=runtime(['veteranSlotSet','fireBurst','drainPlayerVolley'],{squadLogicalSlots:()=>slots});
