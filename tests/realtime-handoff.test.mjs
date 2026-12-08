@@ -57,3 +57,48 @@ test('an already-current normal frame schedule is identical with or without the 
     assert.deepEqual(plain(handedOff.run), plain(normal.run));
   }
 });
+
+for (const holdSeconds of [0, .08]) {
+  test(`an already-queued stale callback cannot restore setup debt (hit-stop ${holdSeconds}s)`, () => {
+    const stale = fixture(), fresh = fixture();
+    for (const c of [stale, fresh]) {
+      Object.assign(c, { now: 10_000, lastTimestamp: 1000, qaFrozen: true,
+        ambientTime: 20, simulationTime: 12, accumulator: .004,
+        hitStopHold: holdSeconds, hitStopEase: holdSeconds ? .12 : 0 });
+      c.actualQa.resumeRealtime();
+    }
+    const beforeRun = plain(stale.run);
+    // Chromium may deliver a callback timestamp sampled before the long setup
+    // task. Its receipt time is current; its timestamp must not rewind the clock.
+    stale.tick(9000);
+    assert.equal(stale.lastTimestamp, 10_000, 'the stale callback cannot rewind the accepted wall clock');
+    assert.equal(stale.ambientTime, 20);
+    assert.equal(stale.simulationTime, 12);
+    assert.equal(stale.hitStopHold, holdSeconds);
+    assert.equal(stale.hitStopEase, holdSeconds ? .12 : 0);
+    assert.deepEqual(plain(stale.run), beforeRun);
+
+    for (let frame = 1; frame <= 90; frame++) {
+      const timestamp = 10_000 + frame * 1000 / 60;
+      stale.tick(timestamp); fresh.tick(timestamp);
+      const left = stale.snapshot(), right = fresh.snapshot();
+      delete left.draws; delete right.draws; // the zero-time callback still draws
+      assert.deepEqual(left, right);
+      assert.deepEqual(plain(stale.run), plain(fresh.run));
+    }
+  });
+}
+
+test('ordinary pause/resume also rejects a callback timestamp queued before Resume', () => {
+  const c = fixture();
+  Object.assign(c, { now: 10_000, lastTimestamp: 1000, qaFrozen: false });
+  c.pauseGame();
+  assert.equal(c.state, 'paused');
+  c.resumeGame();
+  assert.equal(c.state, 'playing');
+  assert.equal(c.lastTimestamp, 10_000);
+  c.tick(9000);
+  c.tick(10_000 + 1000 / 60);
+  near(c.simulationTime, 1 / 60);
+  near(c.run.waveTime, 1 / 60);
+});

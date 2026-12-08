@@ -57,8 +57,12 @@ const handoffBlock = `    // QA-only handoff from synchronous setup to real anim
       return { before, after: { ambientTime, simulationTime, lastTimestamp, accumulator, qaFrozen, hitStopHold, hitStopEase } };
     },
 `;
+const monotonicClockBlock = `  // A queued callback can predate a newly resumed clock. Do not let that
+  // zero-time callback reintroduce the setup/pause interval on the next frame.
+  lastTimestamp = Math.max(lastTimestamp, timestamp);`;
 if (changedRuntime.length !== 1 || changedRuntime[0] !== 'src/game.js' || gameSource.split(handoffBlock).length !== 2
-  || digest(gameSource.replace(handoffBlock, '')) !== summary.sourceHashes['src/game.js']) throw Error('Only the exact approved QA clock seam may differ from the baseline runtime');
+  || gameSource.split(monotonicClockBlock).length !== 2
+  || digest(gameSource.replace(handoffBlock, '').replace(monotonicClockBlock, '  lastTimestamp = timestamp;')) !== summary.sourceHashes['src/game.js']) throw Error('Only the exact approved QA handoff and monotonic loop clock may differ from the baseline runtime');
 const driver = harnessBytes['runtime-balance-validation.mjs'].toString('utf8');
 const start = driver.indexOf('function runPolicy('), end = driver.indexOf('\nfunction summaryFor(', start);
 if (start < 0 || end < start || driver.indexOf('function runPolicy(', start + 1) !== -1) throw Error('Unknown original policy driver structure');
@@ -70,7 +74,7 @@ const writeJson = (file, value) => fs.writeFileSync(path.join(output, file), JSO
 const metadata = { kind: 'Hybrid automated encounter presentation, not natural full-run or performance acceptance',
   revision, dirty, runtimeSnapshot: snapshot.sha256, sourceMatchesRevision: true,
   referenceRevision: summary.revision, referenceRuntimeSnapshot: summary.runtimeSnapshot.sha256,
-  disclosedRuntimeDifference: 'Committed QA-only resumeRealtime() resets only lastTimestamp and qaFrozen; all other runtime bytes equal the baseline after removing that exact method/comment block.',
+  disclosedRuntimeDifference: 'Committed QA-only resumeRealtime() resets only lastTimestamp and qaFrozen. The production loop also retains Math.max(lastTimestamp,timestamp), preventing a queued stale callback from rewinding a resumed clock and admitting setup/pause time on the following frame. Removing exactly these two reviewed blocks reproduces every baseline runtime byte.',
   harnessFiles: summary.harnessFiles, policyHash: summary.policyHash, runPolicyHash: digest(runPolicySource),
   observerHash: digest(observerBytes), baselineDirectory, requested,
   referenceFiles: { 'summary.json': digest(summaryBytes), 'runs.ndjson': digest(runBytes) },
@@ -233,7 +237,7 @@ try {
         const record = globalThis.__hybridEncounter = { complete: false, prepared, handoff, nativeStartedAt, nativePerformanceStart,
           setupMatchesPreservedOpening: true,
           setupComparisonExclusion: 'Only allocation-pool counters are excluded from the repeated-setup comparison; the trusted Deploy preface can allocate different reusable objects before reset. Every exposed combat field, simulation time and remaining decision interval must match exactly.',
-          samples: [], decisions: [] };
+          samples: [], decisions: [], invalid: [] };
         // A completed accelerated decision interval makes the next input due
         // now, before the first native update; retain that original ordering.
         if (prepared.remainingDecisionSteps === 0) {
@@ -243,7 +247,14 @@ try {
           nextDecision += parameters.decisionSeconds;
         }
         const observe = now => {
-          const at = qa.ambient();
+          const receivedAt = performance.now(), at = qa.ambient(), clock = qa.clockAudit();
+          const elapsedBudget = Math.max(0, (clock.lastTimestamp - handoff.after.lastTimestamp) / 1000) + handoff.after.accumulator;
+          if (clock.lastTimestamp < handoff.after.lastTimestamp && !record.invalid.some(item => item.reason === 'rewound-clock')) {
+            record.invalid.push({ reason: 'rewound-clock', clock, rafTimestamp: now, receivedAt });
+          }
+          if (at - prepared.openingSimulationTime > elapsedBudget + 1e-7 && !record.invalid.some(item => item.reason === 'setup-debt')) {
+            record.invalid.push({ reason: 'setup-debt', combatElapsed: at - prepared.openingSimulationTime, elapsedBudget, clock, rafTimestamp: now, receivedAt });
+          }
           let state;
           if (at + 1e-9 >= nextDecision) {
             state = qa.getState();
@@ -254,9 +265,10 @@ try {
               do { nextDecision += parameters.decisionSeconds; } while (nextDecision <= at + 1e-9);
             }
           }
-          if (now >= nextSample || state?.state === 'armory' || state?.state === 'game-over') {
-            state ||= qa.getState(); nextSample = now + 50;
-            record.samples.push({ wallSeconds: (now - nativePerformanceStart) / 1000, simulationTime: at,
+          if (receivedAt >= nextSample || state?.state === 'armory' || state?.state === 'game-over') {
+            state ||= qa.getState(); nextSample = receivedAt + 50;
+            record.samples.push({ wallSeconds: (receivedAt - nativePerformanceStart) / 1000,
+              rafWallSeconds: (now - nativePerformanceStart) / 1000, rafTimestamp: now, receivedAt, clock, simulationTime: at,
               state: state.state, bossTime: state.bossTime, troops: state.troops, plates: state.plates,
               playerX: state.playerX, targetX: state.targetX, frenzyTimer: state.frenzyTimer,
               boss: state.boss ? { ...state.boss } : null, warnings: state.telegraphs,
@@ -281,7 +293,7 @@ try {
       if (!zlib.gunzipSync(compressed).equals(raw)) throw Error('Trace compression was not lossless');
       fs.writeFileSync(path.join(directory, 'observed.json.gz'), compressed);
       presentations.push({ identity: identity(job), folder, setup, motion, observedSha256: digest(raw), observedBytes: raw.length,
-        firstBoss: observed.final.bossHistory.find(boss => boss.wave === 3), finalState: observed.final.state });
+        firstBoss: observed.final.bossHistory.find(boss => boss.wave === 3), finalState: observed.final.state, invalid: observed.invalid });
       writeJson('report.json', { ...metadata, complete: false, pass: false, stage: 'running', proofs: proofs.map(({ outcome, ...rest }) => rest), presentations, errors });
       console.log(`${identity(job)}: native encounter recorded; ${motion.frames} actual frames`);
     } finally {
@@ -300,7 +312,8 @@ finally {
   const unchangedHarness = harnessNames.every(name => digest(fs.readFileSync(path.join(ROOT, 'tools', name))) === summary.harnessFiles[name])
     && digest(fs.readFileSync(observerFile)) === metadata.observerHash;
   const unchangedSource = snapshot.changedFiles().length === 0;
-  const pass = proofs.length === jobs.length && proofs.every(proof => proof.exact) && presentations.length === jobs.length && errors.length === 0 && unchangedSource && unchangedHarness;
+  const pass = proofs.length === jobs.length && proofs.every(proof => proof.exact) && presentations.length === jobs.length
+    && presentations.every(presentation => presentation.invalid.length === 0) && errors.length === 0 && unchangedSource && unchangedHarness;
   const complete = presentations.length === jobs.length, endedAt = new Date().toISOString();
   writeJson('manifest.json', { ...metadata, complete, pass, endedAt, unchangedSource, unchangedHarness });
   writeJson('preservation-proof.json', { complete: proofs.length === jobs.length, pass: proofs.length === jobs.length && proofs.every(proof => proof.exact) && errors.length === 0, proofs });

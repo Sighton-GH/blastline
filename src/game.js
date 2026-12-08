@@ -5340,7 +5340,9 @@ function applyScreenShake() {
 function loop(timestamp) {
   const rawElapsedMs = lastTimestamp ? timestamp - lastTimestamp : 0;
   const elapsedMs = Math.max(0, Math.min(MAX_CATCHUP_STEPS * SIM_STEP * 1000, rawElapsedMs));
-  lastTimestamp = timestamp;
+  // A queued callback can predate a newly resumed clock. Do not let that
+  // zero-time callback reintroduce the setup/pause interval on the next frame.
+  lastTimestamp = Math.max(lastTimestamp, timestamp);
   ambientTime += elapsedMs / 1000;
   // Hit-stop scales elapsed game time without changing the fixed physics step.
   const gameElapsed = consumeHitStopTime(elapsedMs / 1000);
