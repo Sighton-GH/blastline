@@ -539,6 +539,21 @@ test('large formations keep separate columns inside the rails with one coherent 
       assert.equal(c.run.player.x,c.run.player.targetX,'visible body centre and collision centre agree');
       assert.equal(c.veteranSlotSet(slots,35).size,15);
     }
+    // Compact changes continuously. Reuse only the static projection while
+    // keeping every offset and the legal centre identical to a fresh calculation.
+    for (const compact of [0, .09, .44, 1, .53, .0000001, 0]) {
+      c.run.compact = compact;
+      const slots = c.squadLogicalSlots();
+      const density = core.lerp(1.08, .78, c.run.player.formationDensity / 6) * core.lerp(1, .55, compact);
+      const aspect = core.clamp(.87 + W / H * .24, .96, 1.24);
+      const raw = Array.from(slots, slot => slot.colOffset * c.soldierHeightAt(slot.y) * .33 * density * aspect / Math.max(1, c.laneHalfWidth(slot.y)));
+      const minimum = Math.min(0, ...raw), maximum = Math.max(0, ...raw);
+      const scale = Math.min(1, 1.04 / Math.max(.001, maximum - minimum));
+      const actual = c.squadFormationGeometry();
+      assert.deepEqual(Array.from(actual.offsets), raw.map(x => x * scale));
+      assert.equal(actual.minCenter, -.86 - minimum * scale);
+      assert.equal(actual.maxCenter, .86 - maximum * scale);
+    }
   }
 });
 

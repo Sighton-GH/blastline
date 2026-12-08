@@ -1081,19 +1081,34 @@ function soldierHeightAt(y) {
 function squadFormationGeometry() {
   const slots = squadLogicalSlots();
   const compact = run.compact || 0;
-  if (squadFormationCache?.slots === slots && squadFormationCache.compact === compact &&
-      squadFormationCache.width === W && squadFormationCache.height === H) return squadFormationCache;
+  if (squadFormationCache?.slots !== slots || squadFormationCache.width !== W || squadFormationCache.height !== H) {
+    squadFormationCache = {
+      slots, width: W, height: H,
+      aspect: clamp(.87 + W / H * .24, .96, 1.24),
+      spacing: slots.map(slot => slot.colOffset * soldierHeightAt(slot.y) * .33),
+      laneWidths: slots.map(slot => Math.max(1, laneHalfWidth(slot.y))),
+      offsets: new Array(slots.length),
+    };
+  }
+  const geometry = squadFormationCache;
+  if (geometry.compact === compact) return geometry;
+  const { offsets, spacing, laneWidths, aspect } = geometry;
   const density = lerp(1.08, .78, run.player.formationDensity / 6) * lerp(1, .55, compact);
-  const aspect = clamp(.87 + W / H * .24, .96, 1.24);
-  const offsets = slots.map(slot => slot.colOffset * soldierHeightAt(slot.y) * .33 * density * aspect / Math.max(1, laneHalfWidth(slot.y)));
-  let minimum = Math.min(0, ...offsets), maximum = Math.max(0, ...offsets);
+  let minimum = 0, maximum = 0;
+  for (let i = 0; i < offsets.length; i++) {
+    const x = spacing[i] * density * aspect / laneWidths[i];
+    offsets[i] = x;
+    minimum = Math.min(minimum, x);
+    maximum = Math.max(maximum, x);
+  }
   // Keep room to reach both outside gate lanes even on a small portrait screen.
   // Compression applies uniformly, preserving distinct columns at the rail.
   const scale = Math.min(1, 1.04 / Math.max(.001, maximum - minimum));
   if (scale < 1) { for (let i = 0; i < offsets.length; i++) offsets[i] *= scale; minimum *= scale; maximum *= scale; }
-  squadFormationCache = { slots, compact, width: W, height: H, offsets,
-    minCenter: -LANE_LIMIT - minimum, maxCenter: LANE_LIMIT - maximum };
-  return squadFormationCache;
+  geometry.compact = compact;
+  geometry.minCenter = -LANE_LIMIT - minimum;
+  geometry.maxCenter = LANE_LIMIT - maximum;
+  return geometry;
 }
 
 function constrainSquadPosition() {
