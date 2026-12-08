@@ -127,11 +127,18 @@ export function canvasReplay(commands, images, width, height, options = {}) {
   function draw() {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, width, height);
+    let transform = null, alpha = 1, composite = 'source-over';
+    let smoothing = ctx.imageSmoothingEnabled, quality = ctx.imageSmoothingQuality;
     for (const command of prepared) {
       const t = command.transform;
-      ctx.setTransform(t.a, t.b, t.c, t.d, t.e, t.f);
-      ctx.globalAlpha = command.alpha; ctx.globalCompositeOperation = command.composite;
-      ctx.imageSmoothingEnabled = command.smoothing; ctx.imageSmoothingQuality = command.quality;
+      if (!transform || t.a !== transform.a || t.b !== transform.b || t.c !== transform.c ||
+          t.d !== transform.d || t.e !== transform.e || t.f !== transform.f) {
+        ctx.setTransform(t.a, t.b, t.c, t.d, t.e, t.f); transform = t;
+      }
+      if (alpha !== command.alpha) ctx.globalAlpha = alpha = command.alpha;
+      if (composite !== command.composite) ctx.globalCompositeOperation = composite = command.composite;
+      if (smoothing !== command.smoothing) ctx.imageSmoothingEnabled = smoothing = command.smoothing;
+      if (quality !== command.quality) ctx.imageSmoothingQuality = quality = command.quality;
       ctx.drawImage(command.source, ...command.args);
     }
   }
@@ -146,12 +153,12 @@ export function webglReplay(commands, images, width, height) {
   const gl = canvas.getContext('webgl2', requested) || canvas.getContext('webgl', requested);
   if (!gl) return { available: false, failures, requested };
   const version = typeof WebGL2RenderingContext !== 'undefined' && gl instanceof WebGL2RenderingContext ? 2 : 1;
-  const vertex = `attribute vec2 a_position;attribute vec2 a_uv;attribute float a_alpha;
-    varying vec2 v_uv;varying float v_alpha;
-    void main(){gl_Position=vec4(a_position,0.0,1.0);v_uv=a_uv;v_alpha=a_alpha;}`;
   const fragmentPrecision = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT).precision > 0 ? 'highp' : 'mediump';
+  const vertex = `attribute vec2 a_position;attribute vec2 a_uv;attribute float a_alpha;
+    varying ${fragmentPrecision} vec2 v_uv;varying ${fragmentPrecision} float v_alpha;
+    void main(){gl_Position=vec4(a_position,0.0,1.0);v_uv=a_uv;v_alpha=a_alpha;}`;
   const fragment = `precision ${fragmentPrecision} float;uniform sampler2D u_image;
-    varying vec2 v_uv;varying float v_alpha;
+    varying ${fragmentPrecision} vec2 v_uv;varying ${fragmentPrecision} float v_alpha;
     void main(){gl_FragColor=texture2D(u_image,v_uv)*v_alpha;}`;
   const compile = (type, source) => {
     const shader = gl.createShader(type); gl.shaderSource(shader, source); gl.compileShader(shader);
@@ -210,16 +217,24 @@ export function webglReplay(commands, images, width, height) {
     commands: commands.length, quads: data.length / 30, orderedBatches: batches.length,
     shaderPrecision: fragmentPrecision,
     filtering: 'Actual Canvas smoothing quality recorded; GL uses linear or nearest filtering without mipmaps.', failures };
+  let boundImage = -1, blend = null;
+  const textureSmoothing = images.map(() => true);
   function draw() {
     gl.clear(gl.COLOR_BUFFER_BIT);
     for (const batch of batches) {
-      gl.bindTexture(gl.TEXTURE_2D, textures[batch.image]);
-      const filter = batch.smoothing ? gl.LINEAR : gl.NEAREST;
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
-      if (batch.composite === 'lighter') gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ONE);
-      else if (batch.composite === 'screen') gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_COLOR, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      else gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      if (boundImage !== batch.image) { gl.bindTexture(gl.TEXTURE_2D, textures[batch.image]); boundImage = batch.image; }
+      if (textureSmoothing[batch.image] !== batch.smoothing) {
+        const filter = batch.smoothing ? gl.LINEAR : gl.NEAREST;
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+        textureSmoothing[batch.image] = batch.smoothing;
+      }
+      if (blend !== batch.composite) {
+        if (batch.composite === 'lighter') gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ONE, gl.ONE);
+        else if (batch.composite === 'screen') gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_COLOR, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        else gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        blend = batch.composite;
+      }
       gl.drawArrays(gl.TRIANGLES, batch.first, batch.count);
     }
   }

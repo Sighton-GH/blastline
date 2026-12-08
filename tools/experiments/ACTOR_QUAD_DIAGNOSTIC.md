@@ -36,7 +36,11 @@ effective: that option is ignored for ImageBitmap inputs by the WebGL specificat
 GL uses premultiplied alpha, the recorded source-over/lighter/screen blend modes,
 and contiguous batches only when image, smoothing and composite mode match.
 Transforms and ordering are unchanged. No actor sorting or command omission is
-permitted. Source-over and screen use normal source-over alpha; lighter adds and
+permitted. Both replays avoid redundant state assignments: Canvas elides unchanged
+matrix/alpha/smoothing/composite writes; GL elides unchanged texture/filter/blend
+writes. The frozen GL vertex buffer is constructed once, so a result cannot
+estimate the cost of updating moving geometry in a production renderer.
+Source-over and screen use normal source-over alpha; lighter adds and
 clamps both colors and alpha. GL uses linear or nearest sampling without mipmaps;
 Canvas's smoothing quality may differ. Eight-bit blending, crop-edge filtering,
 triangle edge coverage and resampling differences must be quantified and reviewed,

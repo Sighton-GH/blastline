@@ -34,12 +34,16 @@ try {
     const page=await context.newPage();page.on('pageerror',error=>{report.errors.push(error.message);save();});page.on('requestfailed',request=>report.failedRequests.push(request.url()));
     await page.goto(`http://127.0.0.1:${server.address().port}/?qa=1&capture=horde`);
     await page.waitForFunction(()=>__blastlineTest?.getState().assetsReady==='true');
+    await page.evaluate(()=>{
+      window.__contextDrawingState=ctx=>Object.fromEntries(['direction','fillStyle','filter','font','fontKerning','fontStretch','fontVariantCaps','globalAlpha','globalCompositeOperation','imageSmoothingEnabled','imageSmoothingQuality','letterSpacing','lineCap','lineDashOffset','lineJoin','lineWidth','miterLimit','shadowBlur','shadowColor','shadowOffsetX','shadowOffsetY','strokeStyle','textAlign','textBaseline','textRendering','wordSpacing'].map(key=>[key,String(ctx[key])]));
+    });
     const before=await page.evaluate(()=>{
       const q=__blastlineTest,canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');q.drawAtInterpolation(1);
       const matrix=ctx.getTransform();window.__contextPixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
-      return{state:q.getState(),matrix:{a:matrix.a,b:matrix.b,c:matrix.c,d:matrix.d,e:matrix.e,f:matrix.f},width:canvas.width,height:canvas.height};
+      return{state:q.getState(),surfaces:q.surfaceAudit(),drawingState:__contextDrawingState(ctx),canvasPng:canvas.toDataURL('image/png'),matrix:{a:matrix.a,b:matrix.b,c:matrix.c,d:matrix.d,e:matrix.e,f:matrix.f},width:canvas.width,height:canvas.height};
     });
     const label=`${viewport.width}x${viewport.height}-dpr${viewport.dpr}`;
+    fs.writeFileSync(path.join(output,`${label}-canvas-before.png`),Buffer.from(before.canvasPng.split(',')[1],'base64'));delete before.canvasPng;
     await page.screenshot({path:path.join(output,`${label}-before.webp`),type:'webp',quality:88});
     const lost=await page.evaluate(()=>{
       const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');ctx.reset();
@@ -51,14 +55,16 @@ try {
     const after=await page.evaluate(()=>{
       const q=__blastlineTest,canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');q.drawAtInterpolation(1);
       const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;let changedPixels=0,maxDifference=0;
-      for(let i=0;i<pixels.length;i+=4){let changed=false;for(let channel=0;channel<4;channel++){const d=Math.abs(pixels[i+channel]-__contextPixels[i+channel]);if(d)changed=true;maxDifference=Math.max(maxDifference,d);}if(changed)changedPixels++;}
-      delete window.__contextPixels;return{state:q.getState(),changedPixels,maxDifference};
+      let left=canvas.width,top=canvas.height,right=-1,bottom=-1;const bands={};
+      for(let i=0;i<pixels.length;i+=4){let changed=false;for(let channel=0;channel<4;channel++){const d=Math.abs(pixels[i+channel]-__contextPixels[i+channel]);if(d)changed=true;maxDifference=Math.max(maxDifference,d);}if(changed){changedPixels++;const x=(i/4)%canvas.width,y=Math.floor(i/4/canvas.width);left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);const band=Math.floor(y/50)*50;bands[band]=(bands[band]||0)+1;}}
+      delete window.__contextPixels;return{state:q.getState(),surfaces:q.surfaceAudit(),drawingState:__contextDrawingState(ctx),canvasPng:canvas.toDataURL('image/png'),changedPixels,maxDifference,changedBounds:changedPixels?{left,top,right,bottom}:null,changedRowsIn50PixelBands:bands};
     });
+    fs.writeFileSync(path.join(output,`${label}-canvas-after.png`),Buffer.from(after.canvasPng.split(',')[1],'base64'));delete after.canvasPng;
     await page.screenshot({path:path.join(output,`${label}-after.webp`),type:'webp',quality:88});
     const checks={restorationRequested:lost.prevented,combatPausedDuringLoss:lost.state==='paused',drawingScaleRestored:JSON.stringify(before.matrix)===JSON.stringify(restored),
       identicalCanvasPixels:after.changedPixels===0,encounterPreserved:before.state.state===after.state.state&&before.state.wave===after.state.wave&&before.state.waveTime===after.state.waveTime&&before.state.troops===after.state.troops};
     // Compact evidence retains exact relevant state rather than repeated arrays.
-    const stateView=s=>({state:s.state,wave:s.wave,waveTime:s.waveTime,troops:s.troops,renderScale:s.renderScale});
+    const stateView=s=>({state:s.state,wave:s.wave,waveTime:s.waveTime,troops:s.troops,playerX:s.playerX,targetX:s.targetX,compact:s.compact,renderScale:s.renderScale});
     report.cases.push({viewport,before:{...before,state:stateView(before.state)},lost,restored,after:{...after,state:stateView(after.state)},checks,pass:Object.values(checks).every(Boolean)});save();await context.close();
   }
   report.complete=true;report.pass=report.cases.every(c=>c.pass)&&!report.errors.length&&!report.failedRequests.length;
