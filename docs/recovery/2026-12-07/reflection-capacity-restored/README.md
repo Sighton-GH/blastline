@@ -39,6 +39,14 @@ priority/admission repair, not a claim that every due reflection is delivered.**
 The lower unwarned admission limit is a small real pressure change and must be
 included in subsequent balance controls.
 
+`burst()` uses the shared gameplay RNG and its draw count depends on available
+particle capacity. Removing a refused return's false launch flash can therefore
+also change later seeded outcomes. This repair makes **no RNG-parity claim**.
+Retaining invisible particles or arbitrary dummy random draws would not establish
+whole-run parity. Fresh matched controls must measure the complete repaired
+behavior. Production compaction retains warnings solely while `!warning.fired`,
+so an expired-but-unfired capacity retry remains allocated and visible.
+
 ## Verification status
 
 The six new production-function regressions and the existing 27 projectile
@@ -46,6 +54,9 @@ runtime regressions pass (33 total). They cover both saturation orderings, a
 deliberately injected reservation violation and exact retry, admission before a
 visible promise, unchanged low-pressure reflection behavior, and source reuse.
 `full-unit-after.txt` retains the full production-suite result: **200/200 pass**.
+The unchanged probe's `unit-after.json`, from committed runtime `bdaa113`, records
+200 returns due, 148 emitted, 52 explicitly rejected, and both accepted warnings
+actually firing in each ordering. It reaches the same total physical cap of 150.
 
 **Real-browser repetition and visual inspection remain pending for this restored
 source.** No performance, natural gameplay or release-acceptance claim is made.

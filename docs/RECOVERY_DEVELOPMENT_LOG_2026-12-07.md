@@ -252,3 +252,14 @@ changes remained committed; the complete pilot raw data was saved before the
 outage, but its analysis commit and a visibility observer were interrupted.
 After restoration, root verified the clean checkout and completed163-test log,
 then resumed from the saved state. Interrupted observations remain incomplete.
+
+
+## Second rollback reconstruction and immediate source checkpoints
+
+A second host replacement erased later local commits and fresh browser artifacts, restoring the same old d666e55 filesystem. Remote6c505 survived. `SECOND_EXECUTOR_ROLLBACK.md` records the exact historical results and missing artifacts; no screenshots or raw measurements were fabricated to replace them. Subsequent source/test batches are now backed up immediately before long browser runs.
+
+Reconstructed deferred feedback formatting reproduced10,000→100 format calls while checking every credited/displayed total. Splitter corpse presentation and immediate collision-index eligibility regressions were restored. Independent review then found a new grid/narrow-phase envelope mismatch: four exact visible-body contacts were lost across a depth-cell boundary. The correction encloses maximum endpoint radii at both centres and preserves narrow-phase/damage behavior.
+
+Marshal reflection saturation also erased accepted warnings. The repair reserves two physical slots for the existing two-lane warning rule and retries an unexpected admission failure without discarding a displayed warning. Its limit148 for unwarned shots and changed VFX RNG consumption are explicitly documented; no seeded-outcome parity is claimed. Native browser replay and new balance controls follow.
+
+Combined32ffb90:212/212 unit tests, zero failures/skips. Isolated contact-lighting work is separately checkpointed and unaccepted pending actual pixels and measured cost. Full release gates remain open; main is stillf213a7b. Evidence-image publication remains paused for the asynchronous explicit authorization request after an automatic review rejection.

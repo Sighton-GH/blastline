@@ -50,11 +50,16 @@ export function prepareEnemyHitGeometry(projection, enemy, nearHeight, clock, pr
   previous.radiusX = hull.radiusX * previousHeight; previous.radiusY = hull.radiusY * previousHeight;
   result.kind = hull.kind;
   result.bounds ||= {};
+  // The swept narrow phase uses the larger endpoint radii throughout the
+  // motion. Enclose that same hull at BOTH centres: endpoint-sized bounds can
+  // otherwise omit a real contact just across a spatial-cell boundary.
+  const radiusX = Math.max(current.radiusX, previous.radiusX);
+  const radiusY = Math.max(current.radiusY, previous.radiusY);
   worldBounds(projection,
-    Math.min(current.x - current.radiusX, previous.x - previous.radiusX),
-    Math.min(current.y - current.radiusY, previous.y - previous.radiusY),
-    Math.max(current.x + current.radiusX, previous.x + previous.radiusX),
-    Math.max(current.y + current.radiusY, previous.y + previous.radiusY), result.bounds);
+    Math.min(current.x, previous.x) - radiusX,
+    Math.min(current.y, previous.y) - radiusY,
+    Math.max(current.x, previous.x) + radiusX,
+    Math.max(current.y, previous.y) + radiusY, result.bounds);
   // Aim at the same visible body that is hit. This also lets a front-row shot
   // acquire a torso whose feet are already behind that shot's elevated muzzle.
   const aim = result.aim || (result.aim = {});

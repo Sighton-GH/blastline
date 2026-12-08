@@ -8,6 +8,12 @@ This is an active engineering register, **not a completed release certificate**.
 Evidence, tests, and exact revisions are added as work is verified. Historical
 August/September validation results are not evidence for this candidate.
 
+## Current evidence availability after executor rollbacks
+
+Two executor replacements restored an older filesystem snapshot. The durable source checkpoint and exact missing-work inventory are documented in `recovery/2026-12-07/SECOND_EXECUTOR_ROLLBACK.md`. Historical entries below retain their original observations, but raw artifacts from missing revisions (including numeric3bd2055, later boss/road/descendant captures and native-clock evidence) must be regenerated before final acceptance. No historical scoped pass certifies the current candidate.
+
+Fresh reconstruction now includes deferred feedback formatting, splitter corpse separation, collision-index eligibility filtering, conservative swept-body bounds and reserved hostile capacity for accepted warnings. The combined source at32ffb90 passes212/212 unit tests with no skips. Browser replay and performance are still pending for this exact source.
+
 ## Defects and acceptance evidence
 
 | ID | Severity | Reproduction / expected and actual | Root cause / affected system | Repair and regression evidence | Status |
@@ -96,3 +102,14 @@ Chromium CDN installation failed. Official Debian rootless Chromium headless-she
 installation succeeded, alongside Playwright Firefox and WebKit. These are real
 headless browser engines; physical mobile hardware and display presentation have
 not been tested. No failed gate is recorded as passed.
+
+## Newly reproduced defects and current work
+
+| ID | Severity | Reproduction and cause | Repair and evidence | Status |
+| --- | --- | --- | --- | --- |
+| R039 | P1 | A fully visible moving grunt straddles a grid boundary. Exact narrow phase reports contact while grid search returns no target, leaving HP10 rather than7. Broad phase used each endpoint's own radius; narrow phase uses the larger radius at both. | b5135bd encloses the exact narrow-phase swept hull. Four original viewport cases and five failing-before regressions are retained; all five pass after. Collision formula, visual radius and damage remain unchanged. | Fixed in production-function regressions; combined browser replay pending. |
+| R040 | P1 | Marshal reflections fill150 hostile slots. Two accepted .95s warnings expire with zero actual shots. |1f4c608 reserves2 slots, checks actual reservations and retains an expired warning on unexpected admission failure. Six fresh regressions pass. Unwarned limit148 and changed shared VFX RNG consumption are disclosed; no false reflection flash is emitted on refusal. | Source fixed; native browser proof and balance replay pending. |
+| R041 | P2 | Two swarmer children die between display callbacks and their original corpses overlap. |4b82e74 separates only their existing death presentation, freezes the dead animation frame and keeps original .24s lifetime. Four fresh production/render geometry regressions pass. Lost prior14-check matched browser report is historical, not current evidence. | Source restored; fresh matched motion required. |
+| R042 | P2 |10,000 reward events format10,000 intermediate strings over100 rendered totals. |51b6bff retains exact numeric accumulation and formats once at visible draw. Fresh before10000/after100 regression and195-unit raw logs retained. | Work reduction verified; browser frame-pacing benefit unmeasured. |
+
+The previous complete30-run control remains a failure. Full500 balance, natural full runs,20 boss cycles, current responsive/engine matrix, full stress/soak, visual quality floor, sound listening and final integration/deployment remain open. The last historical live dense profile was100ms p95 and99.0291% over50ms at4×, so performance remains FAILING. No thresholds are waived.
