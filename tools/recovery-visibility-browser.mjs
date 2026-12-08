@@ -4,6 +4,7 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 import {execFileSync,spawnSync} from 'node:child_process';
 import {fileURLToPath,pathToFileURL} from 'node:url';
+import {assessObservedKillVisibility} from './visibility-evidence.mjs';
 
 const lock='/workspace/scratch/d24462a695cd/browser-validation.lock';
 if(process.env.BLASTLINE_BROWSER_LOCK_HELD!=='1'){
@@ -98,13 +99,15 @@ try{
       shots.push({second,file,state:await page.evaluate(()=>({time:__blastlineTest.ambient(),...__blastlineTest.getState()}))});
     }
     const observation=await page.evaluate(()=>__visibilityObserver.stop());
-    observation.neverDrawnDeaths=observation.deaths.filter(enemy=>!enemy.death.visibleDrawFrames).map(enemy=>({id:enemy.id,type:enemy.type,death:enemy.death}));
+    observation.killVisibility=assessObservedKillVisibility(observation);
     report.runs.push({viewport,shots,...observation});
     const key=`${viewport.width}x${viewport.height}`;
     check(`${key}:actualDeathsObserved`,observation.deaths.length>0,{kills:observation.state.kills,observedDeaths:observation.deaths.length});
     check(`${key}:eligibleBodiesClearAndOpaque`,observation.seen.filter(enemy=>enemy.firstEligible).every(enemy=>enemy.firstEligible.alpha===1&&enemy.firstEligible.visible?.fullyClear));
-    check(`${key}:observedDeathsClearAndOpaque`,observation.deaths.every(enemy=>enemy.death.alpha===1&&enemy.death.visible?.fullyClear));
-    check(`${key}:exactDeathsClearAndOpaque`,observation.deaths.every(enemy=>enemy.death.exact?.alpha===1&&enemy.death.exact?.bodyClear&&enemy.death.exact?.damageEligible));
+    check(`${key}:completeUniqueKillRecords`,observation.killVisibility.complete,{kills:observation.state.kills,auditedKills:observation.killVisibility.kills.length,killVizKills:observation.audit.killViz?.kills});
+    check(`${key}:nonkillRemovalsRemainExplained`,!observation.killVisibility.unexplainedRemovals.length,observation.killVisibility.removals);
+    check(`${key}:observedKilledBodiesClear`,observation.killVisibility.observedBodiesClear);
+    check(`${key}:exactKillEventsClearAndOpaque`,observation.killVisibility.eventsClearAndOpaque);
     check(`${key}:noHudObscuredOrFadedKills`,observation.audit.killViz?.hudObscured===0&&observation.audit.killViz?.faded===0,observation.audit.killViz);
     // Report undrawn children and short visible lifetimes explicitly. No frame
     // counter is relabelled as a natural-play or subjective-quality pass.

@@ -56,7 +56,8 @@ actual profile start/end times and all phase-boundary counters remain recorded.
 ## Paired candidate follow-up
 
 `tools/profile-legal-pair.mjs` compares two explicit committed refs through fresh
-immutable Git archives. The baseline defaults to `7d6e27a`; the candidate must
+immutable Git archives. The baseline defaults to the durable source checkpoint
+`e67fc33e148e359f235374d1417b0d4bf92b9e5a`; the candidate must
 be supplied. The runner records every runtime file's identity, both fixture
 hashes and the complete runtime diff, and rejects differing legal-build fixture
 bytes. It runs separate baseline/candidate/candidate/baseline blocks at 1× and
@@ -67,7 +68,7 @@ physical packet multiplicities, pending debt and delay counts are retained.
 
 ```sh
 BLASTLINE_PROFILE_ROOT=/absolute/path/to/repository \
-BLASTLINE_BASELINE_REF=7d6e27a \
+BLASTLINE_BASELINE_REF=e67fc33e148e359f235374d1417b0d4bf92b9e5a \
 BLASTLINE_CANDIDATE_REF=COMMITTED_CANDIDATE \
 BLASTLINE_CHROMIUM_PATH=/absolute/path/to/chromium-headless-shell \
 node tools/profile-legal-pair.mjs
@@ -79,3 +80,21 @@ frozen-state comparison nor a substitute for exact logical-outcome tests or the
 full 60-second stress/five-minute soak gate. A warmup that exceeds its wall bound
 remains an explicit collection failure. The shared flock serializes all browser
 work; allow roughly three to four minutes for the complete two-rate comparison.
+
+## Durable source counterparts
+
+Local validation commits and connector-created source checkpoints have different
+Git histories. Their runtime bytes were compared across `index.html`,
+`styles.css`, `src/` and `assets/`; the following pairs have an empty runtime
+diff. Use the durable counterpart to reproduce a runtime from a fresh clone.
+The original report identities remain unchanged; a counterpart is not a new run.
+
+| Local source identity | Durable source identity | Runtime variant |
+| --- | --- | --- |
+| `7d6e27a95759` | `e67fc33e148e359f235374d1417b0d4bf92b9e5a` | Original per-round full record copy |
+| `920223c` | `4ab5ff471647e06c879614358c76da5e5459a055` | One shared copy plus mutable-field resets |
+| `afa0d13` | `b248d8a50ed2166c30a0117494f1d0ff2cf1d9f6` | Stable initial record layout plus the same resets |
+
+Fetch `recovery/comprehensive-2026-12-07` to obtain these source ancestors when
+working in a clone that has fetched only main. The diagnostic runner still
+verifies each archived runtime against its exact Git tree before launching.

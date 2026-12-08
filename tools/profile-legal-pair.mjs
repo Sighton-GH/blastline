@@ -19,7 +19,7 @@ if (process.env.BLASTLINE_BROWSER_LOCK_HELD !== '1') {
 const toolRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const root = path.resolve(process.env.BLASTLINE_PROFILE_ROOT || toolRoot);
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 }).trim();
-const refs = { baseline: process.env.BLASTLINE_BASELINE_REF || '7d6e27a', candidate: process.env.BLASTLINE_CANDIDATE_REF };
+const refs = { baseline: process.env.BLASTLINE_BASELINE_REF || 'e67fc33e148e359f235374d1417b0d4bf92b9e5a', candidate: process.env.BLASTLINE_CANDIDATE_REF };
 if (!refs.candidate) throw Error('Set BLASTLINE_CANDIDATE_REF to a committed candidate; the counterpart is explicit');
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const snapshots = {}, archiveDirectories = [];
