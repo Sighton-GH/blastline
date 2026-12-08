@@ -1,0 +1,48 @@
+# Native legal advanced-build attribution
+
+`tools/profile-legal-combat.mjs` profiles the actual unmodified production
+runtime. It is a diagnostic following the failed full legal-build stress gate,
+not an alternate acceptance gate. It imports the runtime's production core and
+`makeLegalAdvancedBuild`, purchases the four lines through their real rules,
+and applies the same explicit stress-population/protection/Frenzy overrides as
+the full validator. This is a funded QA workload, not a naturally acquired run.
+
+The runner acquires the shared browser lock, verifies exact committed runtime
+bytes, serves an immutable snapshot, and records source/tool/fixture hashes.
+It opens the ordinary Play control so audio follows the real path. Chromium
+uses the same launch configuration; no GPU or rendering flags change.
+
+Fresh 1× and 4× CPU cases each warm through **six actual combat seconds using
+the native loop**, with a visible failure if a 90-second wall bound expires.
+The warmup's clocks are retained. No `advance`, `freeze`, hidden scene update,
+draw suppression or source replacement is used. An unloaded timeout may not
+be described as a successful loaded profile.
+
+For each case, separate segments collect eight seconds of external rAF/full
+background-draw cadence, five seconds of 1 ms CPU sampling, and four seconds
+of Chrome main/raster/compositor trace. CPU and trace collection are excluded
+from the cadence sample. Actual durations and simulation progression remain
+available at every phase boundary. The two rate cases can reach different
+combat states during their later segments; this is attribution in a running
+game, not a paired frozen-state speed comparison.
+
+The existing QA audit is read only at phase boundaries, outside timed/profiled
+segments. Compact snapshots retain physical packet multiplicities, due/started/
+completed volley counts, outstanding debt, pending trajectories, logical round
+and collision-work peaks, all recorded delivery delays, hostile capacity and
+entity/build/audio counts. Original raw CPU/trace evidence is saved alongside
+self/inclusive functions and full call-stack analyses. Inclusive durations
+overlap and may not be summed; CPU sample weights under throttling are not
+unthrottled function costs.
+
+```sh
+BLASTLINE_PROFILE_ROOT=/absolute/path/to/committed/checkout \
+BLASTLINE_CHROMIUM_PATH=/absolute/path/to/chromium-headless-shell \
+node tools/profile-legal-combat.mjs
+```
+
+Reports are checkpointed before and after each phase. Final actual screenshots
+are taken after measurements, with throttling reset, and are labelled as the
+post-profile state. Collection success means source/fixture/instrumentation
+checks succeeded; it does not imply frame-time, gameplay, balance, memory or
+release acceptance.

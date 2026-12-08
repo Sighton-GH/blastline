@@ -56,14 +56,16 @@ globalThis.__actorDiagnostic = {
 };
 `;
 const timing = process.argv.includes('--timing');
+const atlasExperiment = process.argv.includes('--atlas');
+const atlasModuleBytes = atlasExperiment ? fs.readFileSync(path.join(toolRoot, 'tools/experiments/actor-atlas-replay.mjs')) : null;
 const output = path.join(root, 'docs/visual-audit/recovery-2026-12-07',
-  `actor-quad-${timing ? 'timing' : 'pixels'}-${new Date().toISOString().replace(/[:.]/g, '-')}-${revision.slice(0, 12)}`);
+  `actor-${atlasExperiment ? 'atlas' : 'quad'}-${timing ? 'timing' : 'pixels'}-${new Date().toISOString().replace(/[:.]/g, '-')}-${revision.slice(0, 12)}`);
 fs.mkdirSync(output, { recursive: true });
 fs.writeFileSync(path.join(output, 'runtime-manifest.json'), JSON.stringify({ revision, sha256: snapshot.sha256, files: snapshot.manifest }) + '\n');
-const report = { startedAt: new Date().toISOString(), complete: false, acceptanceEligible: false, timingRequested: timing,
+const report = { startedAt: new Date().toISOString(), complete: false, acceptanceEligible: false, timingRequested: timing, atlasRequested: atlasExperiment,
   scope: 'Exact production enemy/player drawImage stream from a frozen three-second stress scene, including any image-based actor shadows. Non-image paths, text, UI, physics and other layers are omitted from BOTH replays. Frozen image replay is not a game or release-performance gate. No browser launch flags are changed.',
   revision, sourceSha256: snapshot.sha256, servedGameSha256: sha(served), toolSha256: sha(fs.readFileSync(fileURLToPath(import.meta.url))),
-  replayModuleSha256: sha(moduleBytes), lock, viewport: { width: 1365, height: 768 }, deviceScaleFactor: 1,
+  replayModuleSha256: sha(moduleBytes), atlasModuleSha256: atlasModuleBytes ? sha(atlasModuleBytes) : null, lock, viewport: { width: 1365, height: 768 }, deviceScaleFactor: 1,
   checks: [], trials: [], profiles: [], synchronizedTrials: [], errors: [], console: [] };
 const persist = () => fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');
 const check = (name, pass, details = null) => report.checks.push({ name, pass: Boolean(pass), details });
@@ -75,7 +77,7 @@ persist();
 const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const server = http.createServer((request, response) => {
   const file = decodeURIComponent(new URL(request.url, 'http://localhost').pathname).replace(/^\/+/, '') || 'index.html';
-  const data = file === '__diagnostic/actor-quad-replay.mjs' ? moduleBytes : file === 'src/game.js' ? served : snapshot.read(file);
+  const data = file === '__diagnostic/actor-quad-replay.mjs' ? moduleBytes : file === '__diagnostic/actor-atlas-replay.mjs' ? atlasModuleBytes : file === 'src/game.js' ? served : snapshot.read(file);
   response.writeHead(data ? 200 : 404, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
   response.end(data || 'Not in frozen runtime');
 });
@@ -116,8 +118,9 @@ try {
   await page.screenshot({ path: path.join(output, 'full-production-frame.png') });
   persist();
   if (metadata.unsupported.length) throw Error('Exact replay refuses unsupported production image state');
-  const pixels = await page.evaluate(async () => {
+  const pixels = await page.evaluate(async atlasRequested => {
     const helpers = await import('/__diagnostic/actor-quad-replay.mjs');
+    const atlasHelpers = atlasRequested ? await import('/__diagnostic/actor-atlas-replay.mjs') : null;
     const raw = __actorDiagnostic.raw, fixture = document.querySelector('#game');
     const width = fixture.width, height = fixture.height;
     const images = await helpers.canonicalImages(raw.images);
@@ -150,15 +153,62 @@ try {
         delta.data[i] = Math.min(255, difference * 8); delta.data[i + 3] = 255;
       }
       d.putImageData(delta, 0, 0); result.diffPng = diff.toDataURL();
+      if (atlasRequested) {
+        let atlasStatic, atlasDynamic;
+        try {
+          const atlasOptions = { maxTextureSize: gpu.maxTextureSize, maxAtlasSize: 2048, padding: 2 };
+          atlasStatic = atlasHelpers.webglAtlasReplay(raw.commands, images, width, height, atlasOptions);
+          atlasDynamic = atlasHelpers.webglAtlasReplay(raw.commands, images, width, height, { ...atlasOptions, dynamicVertices: true });
+          if (!atlasStatic.available || !atlasDynamic.available) throw Error('Atlas GL context unavailable under unchanged flags');
+          const staticAudit = atlasHelpers.atlasPixelAudit(atlasStatic.atlas, images);
+          const dynamicAudit = atlasHelpers.atlasPixelAudit(atlasDynamic.atlas, images);
+          let destinationsUnchanged = true;
+          for (let index = 0; index < raw.commands.length; index++) {
+            const before = raw.commands[index], after = atlasStatic.translatedCommands[index], source = images[before.image];
+            const a = helpers.normalizeImageRect(source.width, source.height, before.args);
+            const b = helpers.normalizeImageRect(atlasStatic.atlas.plan.width, atlasStatic.atlas.plan.height, after.args);
+            if (Boolean(a) !== Boolean(b) || (a && ['dx', 'dy', 'dw', 'dh'].some(key => a[key] !== b[key])) ||
+                before.image !== after.atlasOriginalImage || before.alpha !== after.alpha || before.composite !== after.composite || before.smoothing !== after.smoothing ||
+                before.quality !== after.quality || before.layer !== after.layer || before.call !== after.call ||
+                ['a', 'b', 'c', 'd', 'e', 'f'].some(key => before.transform[key] !== after.transform[key])) destinationsUnchanged = false;
+          }
+          atlasStatic.draw(); const staticPixels = helpers.readSurface(atlasStatic.canvas);
+          atlasDynamic.draw(); const dynamicPixels = helpers.readSurface(atlasDynamic.canvas);
+          const staticOpaque = helpers.readSurface(staticPixels.canvas, '#06131e');
+          result.atlas = { available: true, staticMetadata: atlasStatic.metadata, dynamicMetadata: atlasDynamic.metadata,
+            staticSourceAudit: staticAudit, dynamicSourceAudit: dynamicAudit, destinationsUnchanged,
+            vsOriginalGlTransparent: helpers.comparePixels(gpuPixels.pixels, staticPixels.pixels),
+            vsOriginalGlOpaque: helpers.comparePixels(gpuOpaque.pixels, staticOpaque.pixels),
+            vsCanvasTransparent: helpers.comparePixels(originalPixels.pixels, staticPixels.pixels),
+            vsCanvasOpaque: helpers.comparePixels(originalOpaque.pixels, staticOpaque.pixels),
+            dynamicVsStatic: helpers.comparePixels(staticPixels.pixels, dynamicPixels.pixels),
+            staticGlError: atlasStatic.gl.getError(), dynamicGlError: atlasDynamic.gl.getError(),
+            staticContextLost: atlasStatic.gl.isContextLost(), dynamicContextLost: atlasDynamic.gl.isContextLost() };
+          result.atlasPng = staticPixels.canvas.toDataURL(); result.atlasDynamicPng = dynamicPixels.canvas.toDataURL();
+          result.atlasTexturePng = atlasStatic.atlas.canvas.toDataURL();
+          const atlasDiff = document.createElement('canvas'); atlasDiff.width = width; atlasDiff.height = height;
+          const atlasDiffCtx = atlasDiff.getContext('2d'), atlasDelta = atlasDiffCtx.createImageData(width, height);
+          for (let i = 0; i < atlasDelta.data.length; i += 4) {
+            let difference = 0;
+            for (let c = 0; c < 4; c++) difference = Math.max(difference, Math.abs(gpuOpaque.pixels[i + c] - staticOpaque.pixels[i + c]));
+            atlasDelta.data[i] = Math.min(255, difference * 8); atlasDelta.data[i + 3] = 255;
+          }
+          atlasDiffCtx.putImageData(atlasDelta, 0, 0); result.atlasDiffGlPng = atlasDiff.toDataURL();
+          __actorPixelSurfaces.atlas = staticPixels.canvas; __actorPixelSurfaces['atlas-dynamic'] = dynamicPixels.canvas;
+        } catch (error) { result.atlas = { available: false, error: error.stack || error.message }; }
+        finally { atlasStatic?.dispose?.(); atlasDynamic?.dispose?.(); }
+      }
       gpu.dispose();
     }
-    globalThis.__actorReplayInputs = { helpers, raw, images, width, height, options };
+    globalThis.__actorReplayInputs = { helpers, atlasHelpers, raw, images, width, height, options };
     // Readback surfaces are not reused for timing; neither backend gains a
     // readback-induced mode switch from this pixel-only comparison.
     return result;
-  });
+  }, atlasExperiment);
   for (const [key, name] of [['originalPng', 'raw-actor-images-canvas.png'], ['canonicalPng', 'raw-actor-images-canonical.png'],
-    ['gpuPng', 'raw-actor-images-webgl.png'], ['diffPng', 'analytical-error-8x-red.png']]) {
+    ['gpuPng', 'raw-actor-images-webgl.png'], ['diffPng', 'analytical-error-8x-red.png'],
+    ['atlasPng', 'raw-actor-images-atlas.png'], ['atlasDynamicPng', 'raw-actor-images-atlas-dynamic.png'], ['atlasTexturePng', 'raw-padded-atlas-texture.png'],
+    ['atlasDiffGlPng', 'analytical-atlas-vs-original-gl-error-8x-red.png']]) {
     if (pixels[key]) { writeDataUrl(name, pixels[key]); delete pixels[key]; }
   }
   report.pixels = pixels;
@@ -167,11 +217,22 @@ try {
     check('allCapturedImagesBecomeQuads', pixels.webgl.quads === report.capture.commands, { images: report.capture.commands, quads: pixels.webgl.quads });
     check('webglHasNoErrorOrLostContext', pixels.glError === 0 && !pixels.contextLost, { error: pixels.glError, contextLost: pixels.contextLost });
   }
+  if (atlasExperiment) {
+    check('atlasContextsAvailable', pixels.atlas?.available, pixels.atlas?.error || null);
+    if (pixels.atlas?.available) {
+      const a = pixels.atlas;
+      check('atlasRetainsAllQuadsAndDestinations', a.destinationsUnchanged && a.staticMetadata.quads === report.capture.commands && a.dynamicMetadata.quads === report.capture.commands);
+      check('atlasSourcePixelsAndGuardsExact', [a.staticSourceAudit, a.dynamicSourceAudit].every(audit => audit.interiorChangedPixels === 0 && audit.guardChangedPixels === 0), { static: a.staticSourceAudit, dynamic: a.dynamicSourceAudit });
+      check('dynamicUploadPreservesStaticAtlasPixels', a.dynamicVsStatic.changed === 0, a.dynamicVsStatic);
+      check('atlasHasNoGlErrorOrLostContext', a.staticGlError === 0 && a.dynamicGlError === 0 && !a.staticContextLost && !a.dynamicContextLost);
+    }
+  }
   // Pixel differences are recorded, not converted into a made-up pass threshold.
   // Visual review decides whether the experiment is worth timing or pursuing.
   report.outcome = pixels.webgl.available ? 'Pixel comparison collected; visual review required.' : 'WebGL context unavailable under the unchanged browser configuration. No timing comparison is possible.';
   persist();
-  for (const mode of pixels.webgl.available ? ['canvas', 'webgl'] : ['canvas']) {
+  const pixelModes = pixels.webgl.available ? ['canvas', 'webgl', ...(pixels.atlas?.available ? ['atlas', 'atlas-dynamic'] : [])] : ['canvas'];
+  for (const mode of pixelModes) {
     await page.evaluate(mode => {
       document.querySelector('#actorPixelPreview')?.remove();
       for (const child of document.body.children) child.style.display = 'none';
@@ -190,11 +251,15 @@ try {
     commands: report.capture.commands, comparisons: { canonical: pixels.canonicalSourceComparison, opaque: pixels.opaqueComparison } }));
   if (timing && pixels.webgl.available && report.checks.every(value => value.pass)) {
     report.timingScope = 'Fresh replay surfaces; original production image objects on Canvas, same pixel-verified canonical content uploaded once to GL. Contiguous texture/blend batches preserve order. No gl.finish/readback in timed frames. Own native rAF draws every callback; game loop and simulation stopped equally. CPU and trace sampling follow cadence separately. Copy trial copies the combined actor stream once; production interleaves other layers between enemies and player, so an ordered integration can require additional passes/copies.';
-    await page.evaluate(() => {
-      const { helpers, raw, images, width, height, options } = __actorReplayInputs;
+    report.timedRendererMetadata = await page.evaluate(atlasEnabled => {
+      const { helpers, atlasHelpers, raw, images, width, height, options } = __actorReplayInputs;
       const canvas = helpers.canvasReplay(raw.commands, images, width, height, options);
       const gpu = helpers.webglReplay(raw.commands, images, width, height);
       if (!gpu.available) throw Error('Timed WebGL context became unavailable');
+      const atlasOptions = { maxTextureSize: gpu.maxTextureSize, maxAtlasSize: 2048, padding: 2 };
+      const atlasStatic = atlasEnabled ? atlasHelpers.webglAtlasReplay(raw.commands, images, width, height, atlasOptions) : null;
+      const atlasDynamic = atlasEnabled ? atlasHelpers.webglAtlasReplay(raw.commands, images, width, height, { ...atlasOptions, dynamicVertices: true }) : null;
+      if (atlasEnabled && (!atlasStatic.available || !atlasDynamic.available)) throw Error('Timed atlas context became unavailable');
       const copy = document.createElement('canvas'); copy.width = width; copy.height = height;
       const copyCtx = copy.getContext('2d', { alpha: true, colorSpace: 'srgb', desynchronized: options.desynchronized });
       for (const child of document.body.children) child.style.display = 'none';
@@ -203,30 +268,35 @@ try {
       document.body.append(stage);
       const label = document.createElement('div');
       label.style.cssText = 'position:fixed;bottom:8px;left:8px;padding:7px;background:#701b25;color:#fff;font:bold 12px system-ui;z-index:2147483647';
-      for (const surface of [canvas.canvas, gpu.canvas, copy]) {
+      const surfaces = [canvas.canvas, gpu.canvas, atlasStatic?.canvas, atlasDynamic?.canvas, copy].filter(Boolean);
+      for (const surface of surfaces) {
         surface.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:none'; stage.append(surface);
       }
       stage.append(label);
-      const replay = globalThis.__actorReplay = { canvas, gpu, copy, stage, label, running: false };
+      const replay = globalThis.__actorReplay = { canvas, gpu, atlasStatic, atlasDynamic, copy, stage, label, running: false };
+      replay.currentGpu = () => replay.mode.startsWith('atlas-dynamic') ? atlasDynamic : replay.mode.startsWith('atlas') ? atlasStatic : gpu;
       replay.select = mode => {
-        for (const surface of [canvas.canvas, gpu.canvas, copy]) surface.style.display = 'none';
-        const visible = mode === 'canvas' ? canvas.canvas : mode === 'webgl' ? gpu.canvas : mode === 'copy' ? copy : null;
+        for (const surface of surfaces) surface.style.display = 'none';
+        if (!['canvas', 'webgl', 'copy', ...(atlasEnabled ? ['atlas', 'atlas-dynamic', 'atlas-copy', 'atlas-dynamic-copy'] : [])].includes(mode)) throw Error(`Unknown replay ${mode}`);
+        replay.mode = mode;
+        const visible = mode === 'canvas' ? canvas.canvas : mode.endsWith('copy') ? copy : replay.currentGpu().canvas;
         if (!visible) throw Error(`Unknown replay ${mode}`);
         visible.style.display = 'block'; label.textContent = `DIAGNOSTIC · ACTOR IMAGES ONLY · ${mode.toUpperCase()} · PATHS / UI / PHYSICS OMITTED`;
         replay.mode = mode;
       };
       replay.draw = () => {
         if (replay.mode === 'canvas') canvas.draw();
-        else { gpu.draw(); if (replay.mode === 'copy') { copyCtx.clearRect(0, 0, width, height); copyCtx.drawImage(gpu.canvas, 0, 0); } }
+        else { const renderer = replay.currentGpu(); renderer.draw(); if (replay.mode.endsWith('copy')) { copyCtx.clearRect(0, 0, width, height); copyCtx.drawImage(renderer.canvas, 0, 0); } }
       };
       replay.completeReadback = () => {
         // A complete RGBA readback forces completion on both APIs. A one-pixel
         // Canvas read could leave other deferred tiles unmeasured. Allocate a
         // fresh GL array just as getImageData returns a fresh Canvas image.
         let pixels;
-        if (replay.mode === 'webgl') {
+        if (replay.mode !== 'canvas' && !replay.mode.endsWith('copy')) {
+          const renderer = replay.currentGpu();
           pixels = new Uint8Array(width * height * 4);
-          gpu.gl.readPixels(0, 0, width, height, gpu.gl.RGBA, gpu.gl.UNSIGNED_BYTE, pixels);
+          renderer.gl.readPixels(0, 0, width, height, renderer.gl.RGBA, renderer.gl.UNSIGNED_BYTE, pixels);
         } else pixels = (replay.mode === 'canvas' ? canvas.ctx : copyCtx).getImageData(0, 0, width, height).data;
         let checksum = 0;
         for (let i = 0; i < pixels.length; i += 4093) checksum = (checksum + pixels[i]) >>> 0;
@@ -251,21 +321,33 @@ try {
         }
         requestAnimationFrame(frame);
       });
-    });
+      return { canvas: canvas.attributes, originalGl: gpu.metadata, atlasStatic: atlasStatic?.metadata || null, atlasDynamic: atlasDynamic?.metadata || null };
+    }, atlasExperiment);
     const cdp = await context.newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     const compactSummary = values => { const { rawIntervals, ...stats } = summarizeIntervals(values); return stats; };
     const intervals = values => values.slice(1).map((value, index) => value - values[index]);
-    const modes = ['canvas', 'webgl', 'webgl', 'canvas', 'canvas', 'copy', 'copy', 'canvas'];
-    for (const [index, mode] of modes.entries()) {
+    const groups = atlasExperiment ? [
+      { pair: 'Canvas vs original GL ABBA', modes: ['canvas', 'webgl', 'webgl', 'canvas'] },
+      { pair: 'Original GL vs static atlas ABBA', modes: ['webgl', 'atlas', 'atlas', 'webgl'] },
+      { pair: 'Static atlas vs rebuilt/uploaded atlas ABBA', modes: ['atlas', 'atlas-dynamic', 'atlas-dynamic', 'atlas'] },
+      { pair: 'Original GL copy vs static atlas copy ABBA', modes: ['copy', 'atlas-copy', 'atlas-copy', 'copy'] },
+      { pair: 'Static atlas copy vs rebuilt/uploaded atlas copy ABBA', modes: ['atlas-copy', 'atlas-dynamic-copy', 'atlas-dynamic-copy', 'atlas-copy'] },
+    ] : [
+      { pair: 'Canvas vs direct GL ABBA', modes: ['canvas', 'webgl', 'webgl', 'canvas'] },
+      { pair: 'Canvas vs GL-to-Canvas copy ABBA', modes: ['canvas', 'copy', 'copy', 'canvas'] },
+    ];
+    const schedule = groups.flatMap(({ pair, modes }) => modes.map(mode => ({ pair, mode })));
+    report.trialSchedule = schedule;
+    for (const [index, { mode, pair }] of schedule.entries()) {
       await page.evaluate(mode => __actorReplay.sample(mode, 500), mode);
       const raw = await page.evaluate(mode => __actorReplay.sample(mode, 4000), mode);
-      report.trials.push({ index, pair: index < 4 ? 'Canvas vs direct GL ABBA' : 'Canvas vs GL-to-Canvas copy ABBA', mode,
+      report.trials.push({ index, pair, mode,
         cpuThrottlingRate: 4, raw, raf: compactSummary(intervals(raw.raf)), drawWall: compactSummary(intervals(raw.starts)), submissions: compactSummary(raw.submissions) });
       persist();
       console.log(JSON.stringify({ phase: 'cadence-trial-complete', index, mode, rafP95: report.trials.at(-1).raf.p95, output }));
     }
-    for (const mode of ['canvas', 'webgl', 'copy']) {
+    for (const mode of ['canvas', 'webgl', 'copy', ...(atlasExperiment ? ['atlas', 'atlas-dynamic', 'atlas-copy', 'atlas-dynamic-copy'] : [])]) {
       await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start');
       const cpuFrames = await page.evaluate(mode => __actorReplay.sample(mode, 2500), mode);
       const { profile } = await cdp.send('Profiler.stop'); await cdp.send('Profiler.disable');
@@ -287,10 +369,10 @@ try {
       persist();
     }
     report.synchronizedScope = 'Separate completion-fenced diagnostic AFTER all native cadence/profiles: every full draw is followed by a full-surface RGBA readback (Canvas getImageData, GL readPixels, or destination Canvas getImageData after GL copy). Both APIs allocate fresh full-size pixel arrays. These timings include synchronization, readback, allocation and checksum costs and are not native presentation or release-gate measurements.';
-    for (const [index, mode] of modes.entries()) {
+    for (const [index, { mode, pair }] of schedule.entries()) {
       await page.evaluate(mode => __actorReplay.sample(mode, 250, true), mode);
       const raw = await page.evaluate(mode => __actorReplay.sample(mode, 1500, true), mode);
-      report.synchronizedTrials.push({ index, pair: index < 4 ? 'Canvas vs direct GL ABBA' : 'Canvas vs GL-to-Canvas copy ABBA', mode,
+      report.synchronizedTrials.push({ index, pair, mode,
         cpuThrottlingRate: 4, raw, raf: compactSummary(intervals(raw.raf)), drawWall: compactSummary(intervals(raw.starts)),
         submissions: compactSummary(raw.submissions), readback: compactSummary(raw.readbackCosts), completedFrame: compactSummary(raw.completedFrameCosts) });
       check(`synchronized:${index}:completeReadbackEveryDraw`, raw.readbackCount === raw.starts.length &&
@@ -300,8 +382,10 @@ try {
       console.log(JSON.stringify({ phase: 'synchronized-trial-complete', index, mode, completedP95: report.synchronizedTrials.at(-1).completedFrame.p95, output }));
     }
     report.final = await page.evaluate(() => ({ glError: __actorReplay.gpu.gl.getError(), contextLost: __actorReplay.gpu.gl.isContextLost(),
+      atlas: [__actorReplay.atlasStatic, __actorReplay.atlasDynamic].filter(Boolean).map(renderer => ({ error: renderer.gl.getError(), contextLost: renderer.gl.isContextLost(), metadata: renderer.metadata })),
       state: __blastlineTest.getState(), audio: __blastlineTest.audioAudit() }));
     check('timedContextRemainsValid', report.final.glError === 0 && !report.final.contextLost, report.final);
+    if (atlasExperiment) check('timedAtlasContextsRemainValid', report.final.atlas.length === 2 && report.final.atlas.every(renderer => renderer.error === 0 && !renderer.contextLost));
     report.outcome = 'Paired frozen image-only cadence, CPU and trace collected; review visual agreement and end-to-end copy cost. No production change or release claim.';
   }
   report.complete = true;

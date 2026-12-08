@@ -36,6 +36,22 @@ export function quadVertices(rect, transform, imageWidth, imageHeight, width, he
   }));
 }
 
+// A separately measured streaming path rebuilds the same vertices in place.
+// The original static path above and its draw loop remain the control.
+const QUAD_CORNERS = [0, 1, 2, 2, 1, 3];
+export function writeQuadVertices(target, offset, rect, transform, imageWidth, imageHeight, width, height, alpha) {
+  const { a, b, c, d, e, f } = transform;
+  for (const corner of QUAD_CORNERS) {
+    const right = corner & 1, bottom = corner >> 1;
+    const x = right ? rect.dx + rect.dw : rect.dx, y = bottom ? rect.dy + rect.dh : rect.dy;
+    const u = right ? rect.sx + rect.sw : rect.sx, v = bottom ? rect.sy + rect.sh : rect.sy;
+    target[offset++] = (a * x + c * y + e) * 2 / width - 1;
+    target[offset++] = 1 - (b * x + d * y + f) * 2 / height;
+    target[offset++] = u / imageWidth; target[offset++] = v / imageHeight; target[offset++] = alpha;
+  }
+  return offset;
+}
+
 export function createActorCapture(ctx) {
   const capture = { active: false, layerName: null, callName: null, commands: [], images: [], omitted: {}, unsupported: [], clipDepth: 0, stack: [] };
   const identities = new Map(), restores = [];
@@ -150,7 +166,7 @@ export function canvasReplay(commands, images, width, height, options = {}) {
   return { canvas, ctx, draw, attributes: ctx.getContextAttributes() };
 }
 
-export function webglReplay(commands, images, width, height) {
+export function webglReplay(commands, images, width, height, options = {}) {
   const canvas = makeCanvas(width, height), failures = [];
   const requested = { alpha: true, premultipliedAlpha: true, antialias: true,
     depth: false, stencil: false, preserveDrawingBuffer: false };
@@ -188,12 +204,13 @@ export function webglReplay(commands, images, width, height) {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source.canonical);
     return texture;
   });
-  const batches = [], data = [];
+  const batches = [], data = [], streamedQuads = options.dynamicVertices ? [] : null;
   for (const command of commands) {
     if (!['source-over', 'lighter', 'screen'].includes(command.composite)) throw Error(`Unsupported blend ${command.composite}`);
     const image = images[command.image], rect = normalizeImageRect(image.width, image.height, command.args);
     if (!rect) continue;
     const vertices = quadVertices(rect, command.transform, image.width, image.height, width, height, command.alpha);
+    if (streamedQuads) streamedQuads.push({ rect, transform: command.transform, imageWidth: image.width, imageHeight: image.height, alpha: command.alpha });
     const key = `${command.image}:${command.composite}:${command.smoothing}`;
     let batch = batches.at(-1);
     if (!batch || batch.key !== key) {
@@ -204,7 +221,8 @@ export function webglReplay(commands, images, width, height) {
     data.push(...vertices); batch.count += 6;
   }
   const buffer = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW);
+  const vertexData = new Float32Array(data);
+  gl.bufferData(gl.ARRAY_BUFFER, vertexData, streamedQuads ? gl.DYNAMIC_DRAW : gl.STATIC_DRAW);
   for (const [name, count, offset] of [['a_position', 2, 0], ['a_uv', 2, 8], ['a_alpha', 1, 16]]) {
     const location = gl.getAttribLocation(program, name); gl.enableVertexAttribArray(location);
     gl.vertexAttribPointer(location, count, gl.FLOAT, false, 20, offset);
@@ -220,6 +238,8 @@ export function webglReplay(commands, images, width, height) {
     shadingLanguageVersion: gl.getParameter(gl.SHADING_LANGUAGE_VERSION),
     maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE),
     commands: commands.length, quads: data.length / 30, orderedBatches: batches.length,
+    vertexMode: streamedQuads ? 'rebuild-and-upload-every-draw' : 'static-upload-once', vertexBufferBytes: vertexData.byteLength,
+    vertexScope: streamedQuads ? 'All affine-transformed corners/UVs are rebuilt from frozen input matrices/rectangles, then bufferSubData uploads the full DYNAMIC_DRAW buffer. World projection, sprite selection, changing-pose costs and physics are not measured.' : 'Frozen vertices uploaded once.',
     shaderPrecision: fragmentPrecision,
     filtering: 'Actual Canvas smoothing quality recorded; GL uses linear or nearest filtering without mipmaps.', failures };
   let boundImage = -1, blend = null;
@@ -248,7 +268,15 @@ export function webglReplay(commands, images, width, height) {
     gl.deleteBuffer(buffer); gl.deleteProgram(program);
     gl.getExtension('WEBGL_lose_context')?.loseContext();
   }
-  return { ...metadata, metadata, gl, canvas, draw, dispose };
+  function drawWithVertexUpload() {
+    let offset = 0;
+    for (const quad of streamedQuads) offset = writeQuadVertices(vertexData, offset, quad.rect, quad.transform,
+      quad.imageWidth, quad.imageHeight, width, height, quad.alpha);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, vertexData);
+    draw();
+  }
+  return { ...metadata, metadata, gl, canvas, draw: streamedQuads ? drawWithVertexUpload : draw, dispose };
 }
 
 export function comparePixels(a, b) {
