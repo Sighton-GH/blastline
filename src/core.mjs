@@ -120,6 +120,9 @@ export const MIN_FORMATION_DENSITY = -3;
 export const MAX_ENEMY_STAT = 1e12;
 export const MAX_LIVES = 2;
 export const MAX_ACTIVE_ENEMIES = 220;
+// No new parent is admitted while children are pending. Each of the at most
+// 220 already admitted parents can owe at most four non-splitting grunts.
+export const MAX_PENDING_CHILDREN = MAX_ACTIVE_ENEMIES * 4;
 
 export const ENEMY_BASE_STATS = Object.freeze({
   grunt: Object.freeze({ hp: 1, contact: 1 }),

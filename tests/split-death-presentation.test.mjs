@@ -48,7 +48,7 @@ function runtime(recycled=null) {
     addFloater:noop,triggerHitStop:noop,FRENZY_CHARGE_TARGET:1000,
     audio:{kill:noop,explosion:noop,streak:noop,bossPhase:noop}};
   vm.createContext(context);
-  for(const name of ['spawnEnemy','enemyMarchFrame','enemySpriteName','defeatEnemy']) {
+  for(const name of ['spawnEnemy','enemyMarchFrame','enemySpriteName','childSpawnStats','spawnEnemyChild','spillEnemyChildren','defeatEnemy']) {
     const match=source.match(new RegExp(`function ${name}\\([^]*?\\n}`));assert.ok(match);
     vm.runInContext(match[0],context);
   }

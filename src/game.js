@@ -9,6 +9,7 @@ import {
   LANE_LIMIT,
   ENGAGEMENT_Y,
   MAX_ACTIVE_ENEMIES,
+  MAX_PENDING_CHILDREN,
   MAX_TROOPS,
   SHOP_BY_ID,
   SHOP_CATALOG,
@@ -683,6 +684,7 @@ function clearPlayerVolley() {
 
 function clearTransient({ keepBoss = false } = {}) {
   clearPlayerVolley();
+  if (run.pendingChildren?.length) cancelPendingChildren('reset');
   releaseAll(run.bullets, pools.bullets);
   releaseAll(run.enemyBullets, pools.enemyBullets);
   releaseAll(run.enemies, pools.enemies);
@@ -1357,6 +1359,7 @@ function chooseEnemyType() {
 }
 
 function spawnEnemy(type = 'grunt', options = {}) {
+  if (run.pendingChildren?.length && !options.childAdmission) return null;
   if (run.enemies.length >= MAX_ACTIVE_ENEMIES) return null;
   const stats = TYPE_STATS[type] || TYPE_STATS.grunt;
   const lane = clamp(Math.round(options.lane ?? Math.floor(rng() * 3)), 0, 2);
@@ -1371,7 +1374,7 @@ function spawnEnemy(type = 'grunt', options = {}) {
     deathAudit: null, drawVisibility: null, drawVisibilityShape: null,
     spawnedAt: simulationTime, splitParentId: null, splitSide: 0, instantSplitDeath: false, deathFrame: null, splitDeathPose: null,
     splitKind: null, splitIndex: null, splitCount: 0, splitParentX: null, splitParentY: null,
-    birthX: null, birthY: null, birthFrame: null, childPresentationClaimed: false,
+    birthX: null, birthY: null, birthFrame: null, childPresentationClaimed: false, splitDueAt: null,
     elite: null, eliteName: null, eliteReward: 0, showBar: false, volleyCadence: null,
     shells: false, hitCap: null, auraRadiusX: null, auraRadiusY: null, auraFactor: null,
     noSplit: false, reflectedOnce: false, tameRolled: false, charmed: false,
@@ -1393,6 +1396,65 @@ function spawnEnemy(type = 'grunt', options = {}) {
   return enemy;
 }
 
+function childSpawnStats() {
+  return run.childSpawnAudit ||= { due:0, attempted:0, spawned:0, deferred:0, cancelled:0,
+    cancelledByReason:{reset:0,'boss-clear':0}, peakPending:0, maxDelay:0 };
+}
+
+function spawnEnemyChild(intent) {
+  const audit = childSpawnStats();
+  audit.attempted += 1;
+  const child = spawnEnemy('grunt', {lane:intent.lane,x:intent.x,y:intent.y,marchPhase:intent.marchPhase,childAdmission:true});
+  if (!child) return null;
+  child.noSplit = intent.kind === 'swarmer';
+  child.splitParentId = intent.parentId;
+  child.splitSide = intent.kind === 'swarmer' ? (intent.index ? 1 : -1) : 0;
+  child.splitKind = intent.kind; child.splitIndex = intent.index; child.splitCount = intent.count;
+  child.splitParentX = intent.parentX; child.splitParentY = intent.parentY;
+  child.birthX = child.x; child.birthY = child.y; child.birthFrame = enemyMarchFrame(child);
+  child.splitDueAt = intent.dueAt;
+  audit.spawned += 1; audit.maxDelay = Math.max(audit.maxDelay, simulationTime - intent.dueAt);
+  return child;
+}
+
+function spillEnemyChildren(parent, kind) {
+  const count = kind === 'transport' ? 4 : 2;
+  const audit = childSpawnStats();
+  for (let index = 0; index < count; index++) {
+    const offset = kind === 'transport' ? [-.055,-.018,.018,.055][index] : (index ? .05 : -.05);
+    // Preserve the existing one phase draw per intended passenger. Retrying an
+    // already captured intent consumes no new draw until an actor is admitted.
+    const intent = { parentId:parent.id, parentX:parent.x, parentY:parent.y, kind, index, count,
+      lane:parent.lane, x:clamp(parent.x+offset,-LANE_LIMIT,LANE_LIMIT),
+      y:parent.y+(kind === 'transport' ? (index%2)*.012 : 0), marchPhase:rng()*1000, dueAt:simulationTime };
+    audit.due += 1;
+    if (!run.pendingChildren?.length && spawnEnemyChild(intent)) continue;
+    (run.pendingChildren ||= []).push(intent);
+    audit.deferred += 1; audit.peakPending = Math.max(audit.peakPending,run.pendingChildren.length);
+  }
+}
+
+function drainEnemyChildren() {
+  const pending = run.pendingChildren;
+  if (!pending?.length) return 0;
+  let delivered = 0;
+  while (delivered < pending.length && run.enemies.length < MAX_ACTIVE_ENEMIES) {
+    if (!spawnEnemyChild(pending[delivered])) break;
+    delivered += 1;
+  }
+  if (delivered) pending.splice(0,delivered);
+  return delivered;
+}
+
+function cancelPendingChildren(reason = 'reset') {
+  const pending = run.pendingChildren;
+  if (!pending?.length) return;
+  const audit = childSpawnStats();
+  audit.cancelled += pending.length;
+  audit.cancelledByReason[reason] += pending.length;
+  pending.length = 0;
+}
+
 function formationLanes(type) {
   if (type === 'column') return [Math.floor(rng() * 3)];
   if (type === 'split-lane') {
@@ -1403,6 +1465,7 @@ function formationLanes(type) {
 }
 
 function spawnFormation(forcedType, forcedCount) {
+  if (run.pendingChildren?.length) return 0;
   const active = run.enemies.reduce((total, enemy) => total + (!enemy.dead ? 1 : 0), 0);
   const capacity = Math.min(config.activeCap - active, MAX_ACTIVE_ENEMIES - run.enemies.length);
   if (capacity <= 0) return 0;
@@ -1494,7 +1557,7 @@ function clampToLaneLocal(x, lane) {
 function spawnElite(def) {
   // A due event may retry while the physical pool is full. Refusal must not
   // consume a lane draw or announce an elite that never entered the world.
-  if (!def || run.boss || run.enemies.length >= MAX_ACTIVE_ENEMIES) return null;
+  if (!def || run.boss || run.pendingChildren?.length || run.enemies.length >= MAX_ACTIVE_ENEMIES) return null;
   const lane = Math.floor(rng() * 3);
   const enemy = spawnEnemy(def.baseType, {
     lane, x: laneCenter(lane), y: -.05,
@@ -1772,6 +1835,7 @@ function finishBoss() {
   boss.rewarded = true;
   if (boss.audit) { boss.audit.duration = run.bossTime; boss.audit.outcome = 'defeated'; }
   clearPlayerVolley();
+  if (run.pendingChildren?.length) cancelPendingChildren('boss-clear');
   awardEcoInterest();
   awardPoints(config.bossReward);
   run.bossesDefeated += 1;
@@ -2014,33 +2078,12 @@ function defeatEnemy(enemy) {
   enemy.dead = true;
   enemy.instantSplitDeath = Math.abs(enemy.splitSide) === 1 && simulationTime - enemy.spawnedAt <= .12;
   if (enemy.instantSplitDeath || (enemy.splitParentId != null && !enemy.visibleDrawFrames)) enemy.deathFrame = enemyMarchFrame(enemy);
-  if (enemy.type === 'swarmer' && !enemy.noSplit) {
-    for (let i = 0; i < 2; i += 1) {
-      const child = spawnEnemy('grunt', { lane: enemy.lane, x: clamp(enemy.x + (i ? .05 : -.05), -LANE_LIMIT, LANE_LIMIT), y: enemy.y, marchPhase: rng() * 1000 });
-      if (child) {
-        child.noSplit = true;
-        child.splitParentId = enemy.id;
-        child.splitSide = i ? 1 : -1;
-        child.splitKind = 'swarmer'; child.splitIndex = i; child.splitCount = 2;
-        child.splitParentX = enemy.x; child.splitParentY = enemy.y;
-        child.birthX = child.x; child.birthY = child.y; child.birthFrame = enemyMarchFrame(child);
-      }
-    }
-  }
+  if (enemy.type === 'swarmer' && !enemy.noSplit) spillEnemyChildren(enemy,'swarmer');
   // Armored transport: melting it spills the squad riding inside. They step
   // out where the hull died and keep marching - the kill stays visible.
   if (enemy.type === 'transport') {
     run.debugSpills = (run.debugSpills || 0) + 4;
-    for (let i = 0; i < 4; i += 1) {
-      const offset = [-.055, -.018, .018, .055][i];
-      const child = spawnEnemy('grunt', { lane: enemy.lane, x: clamp(enemy.x + offset, -LANE_LIMIT, LANE_LIMIT), y: enemy.y + (i % 2) * .012, marchPhase: rng() * 1000 });
-      if (child) {
-        child.splitParentId = enemy.id;
-        child.splitKind = 'transport'; child.splitIndex = i; child.splitCount = 4;
-        child.splitParentX = enemy.x; child.splitParentY = enemy.y;
-        child.birthX = child.x; child.birthY = child.y; child.birthFrame = enemyMarchFrame(child);
-      }
-    }
+    spillEnemyChildren(enemy,'transport');
     burst(enemy.x, enemy.y, '#ffa23c', 14);
   }
   // Sapper detonation: shot down, it explodes into the surrounding ranks
@@ -2582,6 +2625,10 @@ function update(dt) {
   });
   if (state === GAME_STATE.PLAYING) run.waveTime += dt;
   else run.bossTime += dt;
+  // An already-owed child owns the next free physical slot. New parents cannot
+  // enter while this queue exists, so 220 admitted parents can owe at most 880
+  // non-splitting grunt children; retries never grow an unbounded spawn stream.
+  if (run.pendingChildren?.length) drainEnemyChildren();
   if (run.frenzyTimer > 0) run.frenzyTimer = Math.max(0, run.frenzyTimer - dt);
   if (run.player.protectedFor > 0) run.player.protectedFor = Math.max(0, run.player.protectedFor - dt);
   // v2 plating: broken plates regenerate one per PLATE_REGEN_SECONDS up to the purchased max
@@ -2659,7 +2706,7 @@ function update(dt) {
       // whenever a tame landed near the end of a wave.
       const remaining = run.enemies.reduce((total, enemy) => total + (!enemy.dead && !enemy.charmed ? 1 : 0), 0);
       const pendingElite = run.events?.some(event => event.kind === 'elite' && event.at <= run.waveTime);
-      if (remaining === 0 && !pendingElite) {
+      if (remaining === 0 && !pendingElite && !run.pendingChildren?.length) {
         if (run.waveAudit && run.waveAudit.clearedAt === undefined) Object.assign(run.waveAudit, {
           clearedAt: simulationTime, clearWaveTime: run.waveTime, normalEnemiesSpawned: run.enemiesSpawned,
           // Boss escorts share this wave's observer. Pin the normal phase now
@@ -2839,6 +2886,7 @@ function update(dt) {
 }
 
 function maintainStressPressure() {
+  if (run.pendingChildren?.length) return;
   let active = run.enemies.reduce((total, enemy) => total + (!enemy.dead ? 1 : 0), 0);
   while (active < 180 && run.enemies.length < MAX_ACTIVE_ENEMIES) {
     const index = enemySerial % 180;
@@ -5279,6 +5327,7 @@ if (qaMode) {
         alpha:enemyOpacity(e.y),damageEligible:e.damageEligible,visibleAt:e.visibleAt,firstVisibleDrawAt:e.firstVisibleDrawAt,visibleDrawFrames:e.visibleDrawFrames,deathAudit:e.deathAudit,
         spawnedAt:e.spawnedAt,splitParentId:e.splitParentId,splitSide:e.splitSide,instantSplitDeath:e.instantSplitDeath,deathLife:e.deathLife,
         splitKind:e.splitKind,splitIndex:e.splitIndex,splitCount:e.splitCount,childPresentationClaimed:e.childPresentationClaimed,
+        splitDueAt:e.splitDueAt,
         deathPresentation:e.splitDeathPose ? {...e.splitDeathPose} : null,
         shape:e.hitGeometry ? {...e.hitGeometry.current,kind:e.hitGeometry.kind} : null,bounds:e.hitGeometry?.bounds,aim:e.hitGeometry?.aim,muzzle:enemyMuzzle(e) })),
       boss: run.boss ? { x:run.boss.x,y:run.boss.y,hp:run.boss.hp,shape:bossHitShape(run.boss) } : null,
@@ -5287,6 +5336,9 @@ if (qaMode) {
     visibilityAudit() { return { engageWorldY, occluders:visibilityOccluders.map(rect=>({...rect})), bannerBounds:run.combatBanner?.bounds || null, killViz:run.killViz || null }; },
     childPresentationAudit() { return { time:simulationTime, counters:{...run.childPresentationAudit},
       records:structuredClone(run.childPresentations || []) }; },
+    childSpawnAudit() { return { time:simulationTime, maximumPending:MAX_PENDING_CHILDREN,
+      counters:run.childSpawnAudit ? structuredClone(run.childSpawnAudit) : null,
+      pending:structuredClone(run.pendingChildren || []) }; },
     // Isolated, labelled fixtures exercise rare collision states through the
     // same update, damage, pooling and projectile code as natural gameplay.
     combatFixture(options = {}) {

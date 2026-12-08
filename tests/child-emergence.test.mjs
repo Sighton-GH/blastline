@@ -27,8 +27,10 @@ function runtime(source = current, recycled = null) {
     audio:{kill:effect('killAudio'),explosion:effect('explosionAudio'),streak:effect('streakAudio'),bossPhase:effect('phaseAudio')},
   };
   vm.createContext(c);
-  for (const name of ['spawnEnemy','enemyMarchFrame','enemySpriteName','defeatEnemy']) {
-    const definition=source.match(new RegExp(`function ${name}\\([^]*?\\n}`)); assert.ok(definition, name);
+  for (const name of ['spawnEnemy','enemyMarchFrame','enemySpriteName','childSpawnStats','spawnEnemyChild','spillEnemyChildren','defeatEnemy']) {
+    const definition=source.match(new RegExp(`function ${name}\\([^]*?\\n}`));
+    if(!definition&&['childSpawnStats','spawnEnemyChild','spillEnemyChildren'].includes(name))continue;
+    assert.ok(definition, name);
     vm.runInContext(definition[0],c);
   }
   return { c, effects, rolls };
@@ -67,16 +69,22 @@ test('actual swarmer and transport deaths queue only their genuinely born, unpai
 });
 
 const visualKeys=new Set(['splitKind','splitIndex','splitCount','splitParentX','splitParentY','birthX','birthY','birthFrame',
-  'childPresentationClaimed','childPresentations','childPresentationAudit','deathFrame','splitParentId']);
+  'childPresentationClaimed','childPresentations','childPresentationAudit','deathFrame','splitParentId','splitDueAt','childSpawnAudit']);
 function combatRecord(value) {
   if(Array.isArray(value))return Array.from(value,combatRecord);
   if(!value || typeof value!=='object')return value;
   return Object.fromEntries(Object.keys(value).filter(key=>!visualKeys.has(key)).sort().map(key=>[key,combatRecord(value[key])]));
 }
-test('frozen production comparison preserves full combat, rewards, effects, seeded draws and physical capacity',()=>{
+test('frozen production comparison preserves immediate actors, rewards, effects and seeded draws before deferred admission',()=>{
   for(const type of ['swarmer','transport'])for(const beforePaint of [true,false])for(const capacity of [1,2,3,220]) {
     const before=family(type,{beforePaint,capacity,source:original}),after=family(type,{beforePaint,capacity});
-    assert.deepEqual(combatRecord(after.c.run),combatRecord(before.c.run),`${type}, capacity=${capacity}, beforePaint=${beforePaint}`);
+    const {pendingChildren,...immediateRun}=after.c.run;
+    assert.deepEqual(combatRecord(immediateRun),combatRecord(before.c.run),`${type}, capacity=${capacity}, beforePaint=${beforePaint}`);
+    // R056 deliberately retains missing actors for future admission. Assert
+    // that new logical state separately instead of claiming whole-run parity.
+    const expected=(type==='swarmer'?2:4)-after.children.length;
+    assert.equal(pendingChildren?.length||0,expected);
+    if(expected)assert.deepEqual(Array.from(pendingChildren,intent=>intent.index),Array.from({length:expected},(_,index)=>after.children.length+index));
     assert.deepEqual(after.effects,before.effects);assert.deepEqual(after.rolls,before.rolls);
     assert.equal(after.c.run.enemies.length,before.c.run.enemies.length);
     assert.equal(after.c.run.childPresentations?.length||0,beforePaint?after.children.length:0);
