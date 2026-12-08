@@ -1721,7 +1721,9 @@ function updateBossPhase() {
   if (phase > run.boss.phase) {
     run.boss.phase = phase;
     run.boss.audit?.phases.push({ phase, time: run.bossTime });
-    run.boss.attackTimer = .85;
+    // A phase change may accelerate a distant attack, but must not postpone
+    // readiness already earned, including the visible-entry opening warning.
+    run.boss.attackTimer = Math.min(run.boss.attackTimer, .85);
     addFloater(run.boss.x, run.boss.y + .1, `PHASE ${phase}`, '#ffb25f', 25);
     burst(run.boss.x, run.boss.y, '#ff704e', 24);
     addTrauma(.7);
