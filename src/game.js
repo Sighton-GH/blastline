@@ -4570,6 +4570,9 @@ function drawEnemyBullets() {
 // Reuse depth groups so every projectile is visited once for grouping and
 // once for drawing, instead of scanning the entire array for each depth band.
 const playerBulletDrawGroups = Array.from({ length: 16 }, () => []);
+// One reusable record per admitted physical projectile. The later core and
+// Ordnance glint passes use precisely the same projection as the trail pass.
+const playerBulletDrawGeometry = [];
 function drawPlayerBullets() {
   for (const group of playerBulletDrawGroups) group.length = 0;
   for (const bullet of run.bullets) {
@@ -4581,6 +4584,7 @@ function drawPlayerBullets() {
   }
   ctx.save();
   ctx.lineCap = 'round';
+  let geometryCount = 0;
   for (let index = 0; index < playerBulletDrawGroups.length; index += 1) {
     const group = playerBulletDrawGroups[index];
     if (!group.length) continue;
@@ -4593,8 +4597,11 @@ function drawPlayerBullets() {
     ctx.globalAlpha = ordnance ? .4 : .65;
     ctx.lineWidth = Math.max(.65, roadHalfWidth((Math.floor(index / 2) + .5) / 8) * (ordnance ? .009 : .004));
     ctx.beginPath();
+    const groupStart = geometryCount;
     for (const bullet of group) {
-      const geometry = projectileRenderGeometry(sceneProjection, bullet, renderAlpha, bulletRenderScratch);
+      const record = (playerBulletDrawGeometry[geometryCount] ??= { head: {}, tail: {} });
+      geometryCount += 1;
+      const geometry = projectileRenderGeometry(sceneProjection, bullet, renderAlpha, record);
       if (!geometry.head.visible) continue;
       ctx.moveTo(geometry.tail.x, geometry.tail.y); ctx.lineTo(geometry.head.x, geometry.head.y);
     }
@@ -4602,16 +4609,16 @@ function drawPlayerBullets() {
     ctx.globalAlpha = 1;
     ctx.fillStyle = tint;
     ctx.beginPath();
-    for (const bullet of group) {
-      const { head, radius } = projectileRenderGeometry(sceneProjection, bullet, renderAlpha, bulletRenderScratch);
+    for (let i = groupStart; i < geometryCount; i += 1) {
+      const { head, radius } = playerBulletDrawGeometry[i];
       if (!head.visible) continue;
       ctx.moveTo(head.x + radius, head.y); ctx.arc(head.x, head.y, radius, 0, Math.PI * 2);
     }
     ctx.fill();
     if (ordnance) {
       ctx.fillStyle = '#fff2b9'; ctx.beginPath();
-      for (const bullet of group) {
-        const { head, radius } = projectileRenderGeometry(sceneProjection, bullet, renderAlpha, bulletRenderScratch);
+      for (let i = groupStart; i < geometryCount; i += 1) {
+        const { head, radius } = playerBulletDrawGeometry[i];
         if (!head.visible) continue;
         ctx.moveTo(head.x + radius * .45, head.y); ctx.arc(head.x, head.y, radius * .45, 0, Math.PI * 2);
       }

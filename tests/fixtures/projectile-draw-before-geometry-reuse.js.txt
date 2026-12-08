@@ -1,0 +1,73 @@
+function drawPlayerBullets() {
+  for (const group of playerBulletDrawGroups) group.length = 0;
+  for (const bullet of run.bullets) {
+    if (bullet.dead) continue;
+    const y = lerp(bullet.previousY, bullet.y, renderAlpha);
+    if (y <= -.1 || y >= 1.08) continue;
+    const band = clamp(Math.floor(y * 8), 0, 7);
+    playerBulletDrawGroups[band * 2 + (bullet.kind === 'ordnance' ? 1 : 0)].push(bullet);
+  }
+  ctx.save();
+  ctx.lineCap = 'round';
+  for (let index = 0; index < playerBulletDrawGroups.length; index += 1) {
+    const group = playerBulletDrawGroups[index];
+    if (!group.length) continue;
+    const sample = group[0];
+    const ordnance = sample.kind === 'ordnance';
+    const tint = sample.taming ? '#9bffa9' : sample.shock && sample.frost ? '#e4ffc8'
+      : sample.shock ? '#ffe477' : sample.frost ? '#b5eaff' : ordnance ? '#ffb83e' : '#ffd366';
+    // Grouped decorative streaks; the actual cores below use exact radii.
+    ctx.strokeStyle = tint;
+    ctx.globalAlpha = ordnance ? .4 : .65;
+    ctx.lineWidth = Math.max(.65, roadHalfWidth((Math.floor(index / 2) + .5) / 8) * (ordnance ? .009 : .004));
+    ctx.beginPath();
+    for (const bullet of group) {
+      const geometry = projectileRenderGeometry(sceneProjection, bullet, renderAlpha, bulletRenderScratch);
+      if (!geometry.head.visible) continue;
+      ctx.moveTo(geometry.tail.x, geometry.tail.y); ctx.lineTo(geometry.head.x, geometry.head.y);
+    }
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = tint;
+    ctx.beginPath();
+    for (const bullet of group) {
+      const { head, radius } = projectileRenderGeometry(sceneProjection, bullet, renderAlpha, bulletRenderScratch);
+      if (!head.visible) continue;
+      ctx.moveTo(head.x + radius, head.y); ctx.arc(head.x, head.y, radius, 0, Math.PI * 2);
+    }
+    ctx.fill();
+    if (ordnance) {
+      ctx.fillStyle = '#fff2b9'; ctx.beginPath();
+      for (const bullet of group) {
+        const { head, radius } = projectileRenderGeometry(sceneProjection, bullet, renderAlpha, bulletRenderScratch);
+        if (!head.visible) continue;
+        ctx.moveTo(head.x + radius * .45, head.y); ctx.arc(head.x, head.y, radius * .45, 0, Math.PI * 2);
+      }
+      ctx.fill();
+    }
+  }
+  // Shock arcs: jagged lightning between the hit enemy and the arc target,
+  // kept to a short life so the chain reads without lingering clutter.
+  if (run.arcFlashes && run.arcFlashes.length) {
+    run.arcFlashes = run.arcFlashes.filter(flash => flash.until > simulationTime);
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.strokeStyle = '#ffe98f';
+    ctx.lineWidth = 2;
+    for (const flash of run.arcFlashes) {
+      const a = projectToScreen(flash.x1, flash.y1, projectionScratchA);
+      const b = projectToScreen(flash.x2, flash.y2, projectionScratchB);
+      const jitter = Math.sin(flash.x1 * 91.7 + flash.y2 * 57.3 + flash.until * 431);
+      const midX = (a.x + b.x) / 2 + jitter * 7;
+      const midY = (a.y + b.y) / 2 + Math.sin(jitter * 13.1) * 5;
+      ctx.globalAlpha = clamp((flash.until - simulationTime) / .12, 0, 1) * .9;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(midX, midY);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
