@@ -316,3 +316,13 @@ The isolated vehicle and veteran artwork, performance of legally purchased
 builds, natural play, the balance matrix and final release gate still need
 combined evidence. The older webgame checkout and its existing local
 deletion were preserved.
+
+## Continued integrated runtime
+
+The full-duration Chromium predecessor finished after the credit interruption.
+Preserved all three failing 4× timing series and the complete five-minute heap
+measurement. Restored optimized original vehicles with the independently
+reviewed contour solver, retained projectile fan and projection work reuse,
+and verified bridge cache recovery after a real rotation. An exact Chromium
+short replay completed with no technical browser errors. Full-duration
+throttled performance, final balance and natural gameplay remain open.

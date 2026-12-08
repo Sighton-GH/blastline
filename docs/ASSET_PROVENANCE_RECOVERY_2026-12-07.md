@@ -81,3 +81,11 @@ flames or glow. Preserve the source's stylized3D game-art appearance and match
 the existing animation cycle. One isolated complete figure only, close framing
 with a small transparent margin. Sharpen the existing edges cleanly without
 adding new equipment.”
+
+## Restored enemy vehicles
+
+The Technical and Transport use their recovered project-original alpha WebPs.
+Exact hashes, optimized file sizes and the source provenance are stored in
+`assets/source/blastline/vehicles/provenance.json`. The two original master PNG
+files remain unavailable. The master checks explicitly skip absent files.
+The runtime derivative and provenance checks are mandatory and passed.

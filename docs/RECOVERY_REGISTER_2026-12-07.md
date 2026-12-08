@@ -149,3 +149,19 @@ stalled browser was closed. None of these durations certifies full acceptance.
 | R049 | P1 | A due surge at the enemy cap announces a wave even though the formation cannot enter. A normal refill can also consume cooldown while a dead actor occupies the last slot. | `b518c86` retains the due surge and announces it only after admission. `faf1029` keeps normal refill due until it creates actors. Focused runtime cases pass and Chromium functional validation passed on the recovery branch. The independently reproduced refill fix is on main in `5b14714`. |
 | R050 | P1 | Lower a boss into the next phase shortly before its attack. The phase change resets the delay and postpones the earned warning. A queued callback can also rewind the clock immediately after a resume. | `913ee77` applies both timing fixes on main. Failing-before unit checks pass and Chromium confirmed the phase-change warning in portrait and landscape. |
 | R051 | P1 | When a maximum stress renderer stops responding, requesting throttle reset or context teardown can block the following legal-build fixture. | `b89c2a4` records completed cadence before throttle reset and gives each advanced fixture a separately stoppable process. This does not change workload or performance thresholds. |
+
+## December 8 revalidation
+
+The complete exact `b89c2a4` full-duration result failed performance with
+116.7/683.3/216.7 ms p95 for ordinary, synthetic and legally purchased 4×
+stress respectively. Each completed 60 seconds with 100% of frames above
+50 ms. The five-minute heap increase was 3.46%. On `2b96d10` the corresponding
+short diagnostics measured 116.7/383.3/200.0 ms. The shorter scope and differing
+source prevent a full-duration comparison. Normal portrait and desktop p95
+were 16.7 ms in the newer short run. The restored vehicle art and geometry
+underwent isolated pixel, exact collision and native comparison tests first.
+
+| ID | Severity | Reproduction and cause | Repair and verification status |
+| --- | --- | --- | --- |
+| R049 | P2 | Switch render scale under dense pressure. The bridge surface is rebuilt even though only the combat backing changed. | Preserve the existing static surface and invalidate only for genuine projection/backing changes. Paired Chromium test at DPR 1 and 2 observed no quality-only cache rebuild and one correct rebuild on rotation. |
+| R050 | P1 | A shot can pass through the visible vehicle bounds in visually empty alpha and still damage it. | Original WebPs and size-aligned contours restored. Isolated checks found 333 empty-alpha damaging samples with the box control, zero with the contour. Equivalent optimized contour matched 500,000 seeded sweeps and eliminated the first native contour timing regression. Combined vehicle replay follows. |

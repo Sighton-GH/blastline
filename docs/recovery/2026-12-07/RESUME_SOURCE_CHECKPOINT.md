@@ -54,3 +54,40 @@ The native-play tool distinguishes smoke/partial matrices from acceptance, pins 
 Three unique historical divergent tips were preserved under `archive/2026-12-07/`. Original obsolete refs have not been deleted; do not claim cleanup is finished.
 
 Detailed local audit updates and raw evidence were not published after automatic approval review rejected those payloads. The existing explicit authorization request remains unanswered. This source inventory contains no screenshot, recording, trace, raw report, or detailed telemetry payload. Do not resend rejected evidence through a different route.
+
+## December 8 subscription resume
+
+The active verified checkout is `/tmp/blastline-resumed`. Its local
+`recovery/verified-runtime-2026-12-08` work leads the existing draft branch.
+The older `webgame` checkout still contains the user's local work. Main is
+`913ee77eb84f4e7f85a9886bf7a19cd72fe2567a`; the cache-busted production
+`src/game.js` matched the corresponding Git blob. The current recovery preview
+serves on port 4175 when its local process is live.
+
+The recovery's exact `b89c2a4` full-duration Chromium run completed. Normal
+portrait and desktop p95 were 16.8 and 16.7 ms raw. Its 60-second 4× cases were
+116.7 ms ordinary stress, 683.3 ms synthetic combined maxima and 216.7 ms with a
+legally purchased advanced build. All three had 100% of intervals above 50 ms.
+The five-minute post-GC heap increase was 3.46%. These are failed release gates;
+do not shorten or suppress workloads. Raw local evidence is under
+`/tmp/blastline-resumed/docs/visual-audit/recovery-2026-12-07/resumed-full-2026-12-08T17-51-37-632Z-b89c2a4cc9af/`.
+
+Runtime `2b96d10` restores original optimized vehicle WebPs and the accurate
+silhouette solver with bounded narrow-phase work. The same-art isolated
+comparison found no repeatable native timing regression after the contour
+optimization. It also reuses native barrel aim within a single fan, projects
+each physical projectile once per paint, and preserves the static bridge cache
+when only combat backing resolution changes. The Node matrix reported 326
+passes and two explicit missing-master skips. Chromium's 738-check short run
+had zero runtime/request errors and passed the functional/capture coverage.
+Stress and the short soak cadence still failed. Its evidence is in
+`/tmp/blastline-resumed/docs/visual-audit/recovery-2026-12-07/integrated-vehicle-2b96d10-2026-12-08T18-01-46-812Z-2b96d10b941b/`.
+
+The refined veteran artwork at `9a992e0` passed 264 alignment and art checks
+including the compact micro LOD. Its paired native legal workload was interrupted.
+Both completed candidate 1× samples measured 50.0 ms p95 compared with 33.4 ms
+in both controls. Keep the art and tooling available while investigating the
+cost. The contact-history code is already on the draft; its independent native
+pair did not show a repeatable benefit. Do not claim either as a performance
+pass. Natural full gameplay, the final 500-run balance matrix, independent
+full visual review and release acceptance are outstanding.

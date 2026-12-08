@@ -54,3 +54,21 @@ Suggested archival tag names (verify publication before deletion):
 `audit/stability-2026-12-07` at `efb7d9f127c6899f9b6201567e7dfead709d8c97` is part of the current independent review/integration. Keep it until its useful fixes and subsequent corrections are integrated on main and the actual candidate is validated; then its branch ref is redundant. Temporary recovery worktrees are active during this audit and must not be removed until their commits are integrated and their processes complete.
 
 Final cleanup evidence must list the fetched-before head, archive verification where applicable, deletion result and fetched-after refs. No force push or history rewrite is needed.
+
+## December 8 recovery branch disposition
+
+The latest comprehensive work continues in draft PR #9. Main contains scoped
+refill and timing repairs at `5b14714` and `913ee77`. The complete recovery
+still fails the unchanged performance gates. No branch deletion occurred.
+
+| Work | Reviewed disposition |
+| --- | --- |
+| Pacing `a755b5e` | Timing and encounter changes already selected into the current source. The old hybrid observer requires its original complete cohort and exact source hashes. It remains preserved for that specific comparison. |
+| Contact history `920b652` | Source already present at `7f48e09`. Focused differential tests passed. Native A/B/B/A did not establish a repeatable gain. |
+| Vehicle `1323b33` / local `869954a` | Original WebPs, scoped contact and art tooling restored with the optimized exact contour. Master PNGs remain unavailable. Optimized native 4× contact measurements matched the box comparator within repeat noise. |
+| Veteran `b151ce80` / `f48970e` / local `9a992e0` | Art and 264 scoped alignment checks verified. The partial native report recorded a repeatable 1× cadence regression. Preserve in isolation for render-cost repair. |
+| Child capacity `5680bb7` and surge `74a1907` | Equivalent bounded local delivery and scoped surge/refill checks integrated. The more elaborate independent staged child presentation remains isolated. |
+| Boss impact `47cdca6` | Warm alpha mask selected into `ef41edc` with brief cubic fade. Actual paired visual test passed. |
+| Packet component `9669891` and balance controls `e22e31e`, `3ab0e4b` | Preserve diagnostic and fixed historical control inputs. The corresponding full runtime revisions are unsuitable for reapplication. |
+| Stable contact `bc74fed` | Isolated CPU experiment. Keep until an exact native comparison justifies selection. |
+| Contact lighting `04874c9` and stability `efb7d9f` | Reviewed fixes are represented in later integrated branches. Preserve their history pending final content and ancestry audit. |

@@ -211,3 +211,9 @@ and both unpainted descendant death sequences. It keeps live-paint counts
 separate from emergence/impact/collapse presentation. See R043 and R044 in
 the register for scope. Vehicle artwork and collision alignment are separate
 candidate checks.
+
+EN-12 and EN-13 now use restored original vehicle artwork and corresponding
+physical silhouettes. The isolated replay checked actual hostile and allied
+muzzles and held death frames at four viewport sizes. The optimized contact
+solver retained the sampled silhouette geometry and scoped timing. See R050
+and the continuation checkpoint for combined evidence limits.
