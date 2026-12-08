@@ -19,7 +19,7 @@ function runtime(names, overrides={}) {
   const noop=()=>{};
   const context={...core,...geometry,...shots,...packets,...visibility,...muzzleFlashes,console,Math,Set,
     config:{pressure:1},rng:()=>.99,simulationTime:0,engageWorldY:.04,Y_BUCKETS:32,collisionPadding:.1,
-    collisionHits:[],collisionSweep:{},collisionDamage:{},activeWardens:[],visibilityOccluders:[],enemyBuckets:geometry.createEnemyBuckets(32),
+    collisionHits:[],collisionSweep:{},collisionDamage:{},stableContactScratch:[],activeWardens:[],visibilityOccluders:[],enemyBuckets:geometry.createEnemyBuckets(32),
     W:1365,H:768,SIM_STEP:1/60,state:core.GAME_STATE.PLAYING,TYPE_STATS:{},
     MAX_PLAYER_BULLETS:1000,MAX_ENEMY_BULLETS:150,MAX_WARNED_LANES:2,
     pools:{bullets:{take:v=>({...v})},enemyBullets:{take:v=>({...v})},telegraphs:{take:v=>({...v})}},
@@ -253,8 +253,8 @@ test('cached contact histories preserve actual per-round damage, effects and ord
 test('stable packet contacts retain exact round-first combat and fall back before any route-changing event',()=>{
   const frozen=fs.readFileSync(new URL('./fixtures/projectile-loop-before-stable.js.txt',import.meta.url),'utf8');
   const modes=['plain','frost','shield','aura','fractional','inactive','death','ricochet','reflector','special','boss','sparse','missingFlags',
-    'hpAtBound','hpAboveBound','pierceEqual','pierceAbove','spentReflector'];
-  const expectedFast=new Set(['plain','frost','shield','aura','fractional','inactive','hpAboveBound','pierceAbove','spentReflector']);
+    'hpAtBound','hpAboveBound','pierceEqual','pierceAbove','spentReflector','negativeShield','fractionalShield'];
+  const expectedFast=new Set(['plain','frost','shield','aura','fractional','inactive','hpAboveBound','pierceAbove','spentReflector','negativeShield','fractionalShield']);
   function play(mode,count,seed,reference){
     const events=[],rolls=[],random=core.mulberry32(seed);let stable=0;
     const c=runtime(['collidePlayerBullets','drainProjectileTrajectories','spawnEnemyProjectile','burst'],{
@@ -276,7 +276,7 @@ test('stable packet contacts retain exact round-first combat and fall back befor
     const actualBurst=c.burst;c.burst=(...args)=>{events.push(['burst',...args]);return actualBurst(...args);};
     c.run.enemies=Array.from({length:8},(_,i)=>({id:i+1,type:i%3===0?'bulwark':'grunt',
       x:i*.025,y:.6-i*.025,previousX:i*.025,previousY:.6-i*.025,
-      hp:mode==='death'?i*9+3:1e7,shield:mode==='shield'?i*3+.75:0,damageEligible:true}));
+      hp:mode==='death'?i*9+3:1e7,shield:mode==='shield'?i*3+.75:mode==='negativeShield'?-3.125:mode==='fractionalShield'?i*.375+.0625:0,damageEligible:true}));
     if(mode==='inactive'){c.run.enemies[1].dead=true;c.run.enemies[3].charmed=true;c.run.enemies[5].damageEligible=false;}
     if(mode==='reflector')c.run.enemies[0].type='reflector';
     if(mode==='spentReflector'){c.run.enemies[0].type='reflector';c.run.enemies[0].reflectedOnce=true;}
@@ -292,7 +292,7 @@ test('stable packet contacts retain exact round-first combat and fall back befor
       hitsLeft:mode==='ricochet'?1:mode==='pierceEqual'?8:['pierceAbove','spentReflector'].includes(mode)?9:25,
       bouncesLeft:['ricochet','spentReflector'].includes(mode)?3:0,hitIds:[91],lastHitId:91,
       shooter:0,barrel:0,shock:mode==='special'?3:0,frost:mode==='frost'?3:0,taming:mode==='special'?1:0,
-      deliveryDelay:.02,retainedMetadata:'unchanged'},count,mode==='fractional'?1.75:1,4,.37,random)];
+      deliveryDelay:.02,retainedMetadata:'unchanged'},count,['fractional','fractionalShield'].includes(mode)?1.75:1,4,.37,random)];
     if(mode==='sparse')delete c.run.bullets[0].criticalChance;
     if(mode==='missingFlags')delete c.run.bullets[0]._criticalRolls;
     if(mode==='hpAtBound'||mode==='hpAboveBound'){

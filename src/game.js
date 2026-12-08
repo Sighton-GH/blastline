@@ -90,7 +90,7 @@ import { enemyOpacity, measureEnemyVisibility, recordEnemyExposure, recordEnemyD
 import { splitDeathPose } from './split-death-presentation.mjs';
 import { gateChoiceView, gateSignLines } from './gate-labels.mjs';
 import { MAX_PACKET_VOLLEYS, MAX_LOGICAL_ROUND_WORK, MAX_LOGICAL_COLLISION_WORK, MAX_ACTIVE_LOGICAL_ROUNDS, advanceFireClock, initializePacket, packetHitDamage, rollPacketShocks, packetArcDamage, rerollRicochetPacket, unpackLogicalRound, canReuseLogicalRound, resetLogicalRound, survivorRouteKey, sameSurvivorRoute, packLogicalSurvivors, activeLogicalRoundCount, createVolleyBodyState, updateVolleyBodyState, createContactHistoryCache, beginContactHistory, appendContactHistory } from './fire-packets.mjs';
-import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize } from './projectiles.mjs';
+import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize, groupedHitDamage } from './projectiles.mjs';
 import { createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet } from './boats.mjs';
 import { projectileRenderGeometry } from './projectile-render.mjs';
 import { MUZZLE_FLASH_LIFETIME, markMuzzleFlash, advanceMuzzleFlashes, muzzleFlashPower } from './muzzle-flashes.mjs';
@@ -240,6 +240,7 @@ let collisionPadding = 0;
 const collisionHits = [];
 const collisionSweep = {};
 const collisionDamage = {};
+const stableContactScratch = [];
 let W = innerWidth;
 let H = innerHeight;
 let sceneProjection = createProjection(W, H);
@@ -2390,21 +2391,36 @@ function resolveStablePacketContacts(packet, hits, bossTime) {
     if(!(enemy.hp>maximumDamage) || (enemy.type==='reflector'&&!enemy.reflectedOnce))return false;
     contacts++;
   }
-  if(!contacts || !(contacts<packet.hitsLeft))return false;
+  if(!contacts || contacts>MAX_ACTIVE_ENEMIES || !(contacts<packet.hitsLeft))return false;
   const logical={...packet};
   resetLogicalRound(packet,0,logical);
   const sources=logical.bodySources,base=logical.basePower;
+  let prepared=0;
+  for(const {enemy,t} of hits){
+    if(enemy.dead || enemy.charmed || enemy.damageEligible===false)continue;
+    const contact=stableContactScratch[prepared] || (stableContactScratch[prepared]={});
+    prepared++;
+    contact.enemy=enemy;contact.x=lerp(packet.previousX,packet.x,t);contact.y=lerp(packet.previousY,packet.y,t);
+    contact.aura=wardenAuraFactor(enemy,activeWardens);
+    let value=groupedHitDamage(enemy,base*sources,sources,0,collisionDamage).damage;
+    contact.normalDamage=value>0?value*contact.aura:value;
+    value=groupedHitDamage(enemy,base*sources*2,sources,0,collisionDamage).damage;
+    contact.criticalDamage=value>0?value*contact.aura:value;
+  }
   for(let i=0;i<count;i++){
     const critical=!!packet._criticalRolls[i];
     logical.critical=critical;logical.criticalCount=Number(critical);
     logical.power=base*sources*(1+Number(critical));
-    for(const {enemy,t} of hits){
-      if(enemy.dead || enemy.charmed || enemy.damageEligible===false)continue;
-      const hitX=lerp(packet.previousX,packet.x,t),hitY=lerp(packet.previousY,packet.y,t);
-      const hit=packetHitDamage(enemy,logical,collisionDamage);
-      let damage=hit.damage;
-      if(hit.absorbed>0){enemy.shield-=hit.absorbed;burst(hitX,hitY,'#6fe6ff',3);}
-      damage*=damage>0?wardenAuraFactor(enemy,activeWardens):1;
+    for(let j=0;j<contacts;j++){
+      const contact=stableContactScratch[j],enemy=contact.enemy;
+      const hitX=contact.x,hitY=contact.y;
+      let damage;
+      if(enemy.shield>0){
+        const hit=packetHitDamage(enemy,logical,collisionDamage);
+        damage=hit.damage;
+        if(hit.absorbed>0){enemy.shield-=hit.absorbed;burst(hitX,hitY,'#6fe6ff',3);}
+        damage*=damage>0?contact.aura:1;
+      }else damage=critical?contact.criticalDamage:contact.normalDamage;
       enemy.hp-=damage;enemy.hitFlash=.08;
       if(logical.frost>0){
         enemy.chillFactor=Math.min(enemy.chillFactor??1,1-.11*logical.frost);
@@ -2415,6 +2431,8 @@ function resolveStablePacketContacts(packet, hits, bossTime) {
   }
   // All logical rounds have this exact surviving route and critical ordering.
   // Keep the original packing semantics for shared fields and pool storage.
+  // Damage-helper scratch fields are private to this no-special-effects path
+  // and are deliberately not among the persistent fields copied by packing.
   for(const {enemy} of hits){
     if(enemy.dead || enemy.charmed || enemy.damageEligible===false)continue;
     logical.lastHitId=enemy.id;
