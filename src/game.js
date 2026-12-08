@@ -2378,10 +2378,13 @@ function collidePlayerBullets() {
     bullet._bossCountedThisSweep=false;
     if(count===1){if(resolveProjectileContacts(bullet,hits,bossTime,bullet))return true;continue;}
     if(!cost)continue;
-    const logical={},survivors=new Map();
     const reuseLogicalState=canReuseLogicalRound(bullet);
+    // Initializing the complete record at once retains a stable property
+    // layout for the hot per-round resets. Sparse legacy records still use
+    // the original assign semantics, including properties absent on a carrier.
+    const logical=reuseLogicalState?{...bullet}:{},survivors=new Map();
     for(let i=0;i<count;i++){
-      if(i>0&&reuseLogicalState)resetLogicalRound(bullet,i,logical);
+      if(reuseLogicalState)resetLogicalRound(bullet,i,logical);
       else unpackLogicalRound(bullet,i,logical);
       if(resolveProjectileContacts(logical,hits,bossTime,bullet))return true;
       if(logical.dead)continue;

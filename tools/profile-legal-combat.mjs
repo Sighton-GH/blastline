@@ -29,23 +29,27 @@ const revision = git('rev-parse', 'HEAD'), snapshot = captureRuntimeSnapshot(roo
 if (!snapshotMatchesGitTree(snapshot, git('ls-tree', '-r', revision))) throw Error('Commit the exact production runtime before profiling');
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 const fixtureBytes = fs.readFileSync(path.join(root, 'tools/legal-build-fixture.mjs'));
+const cpuOnly = process.argv.includes('--cpu-only');
+const ratesArgument = process.argv.find(argument => argument.startsWith('--rates='));
+const rates = ratesArgument ? ratesArgument.slice('--rates='.length).split(',').map(Number) : [1, 4];
+if (!rates.length || rates.some(rate => ![1, 4].includes(rate)) || new Set(rates).size !== rates.length) throw Error('Use --rates=1, --rates=4 or --rates=1,4');
 const output = path.join(root, 'docs/visual-audit/recovery-2026-12-07',
-  `legal-native-profile-${new Date().toISOString().replace(/[:.]/g, '-')}-${revision.slice(0, 12)}`);
+  `legal-native-${cpuOnly ? 'cpu' : 'profile'}-${new Date().toISOString().replace(/[:.]/g, '-')}-${revision.slice(0, 12)}`);
 fs.mkdirSync(output, { recursive: true });
 fs.writeFileSync(path.join(output, 'runtime-manifest.json'), JSON.stringify({ revision, sha256: snapshot.sha256, files: snapshot.manifest }) + '\n');
 const report = {
   startedAt: new Date().toISOString(), complete: false, collectionSucceeded: false, acceptanceEligible: false,
-  scope: 'Actual native update/render loop on the unmodified immutable production runtime, using a funded four-line build purchased by makeLegalAdvancedBuild. Native cadence, CPU sampling and Chrome tracing are separate segments. Not natural progression, release performance acceptance or a soak test.',
+  scope: cpuOnly ? 'Five-second CPU attribution of the actual loaded native legal-build loop after six combat seconds. No frame probe, cadence measurement or trace is collected in this mode. Not production frame-time, release or soak acceptance.' : 'Actual native update/render loop on the unmodified immutable production runtime, using a funded four-line build purchased by makeLegalAdvancedBuild. Native cadence, CPU sampling and Chrome tracing are separate segments. Not natural progression, release performance acceptance or a soak test.',
   revision, sourceSha256: snapshot.sha256, fixtureSha256: sha(fixtureBytes),
   tools: Object.fromEntries(['tools/profile-legal-combat.mjs', 'tools/browser-metrics.mjs', 'tools/cpu-profile-analysis.mjs', 'tools/validation-snapshot.mjs']
     .map(file => [file, sha(fs.readFileSync(path.join(toolRoot, file)))])),
   lock, viewport: { width: 1365, height: 768 }, deviceScaleFactor: 1,
-  caseSchedule: [1, 4],
-  phaseDurations: { warmupTargetCombatSeconds: 6, warmupMaximumWallMs: 90_000, nativeCadenceMs: 8_000, cpuSamplingMs: 5_000, chromeTraceMs: 4_000 },
+  cpuOnly, caseSchedule: rates,
+  phaseDurations: { warmupTargetCombatSeconds: 6, warmupMaximumWallMs: 90_000, nativeCadenceMs: cpuOnly ? 0 : 8_000, cpuSamplingMs: 5_000, chromeTraceMs: cpuOnly ? 0 : 4_000 },
   fixtureOverrides: { formationDensity: 4, protectedFor: 1_000_000, frenzySeconds: 62,
     combatWave: 24, population: 'Same production 180-enemy phase-three stress fixture as the full legal-build gate. Held protection and Frenzy are explicit QA workload conditions.' },
   environment: { platform: os.platform(), arch: os.arch(), cpus: [...new Set(os.cpus().map(cpu => cpu.model))], logicalCpus: os.cpus().length, totalMemory: os.totalmem() },
-  cases: [], checks: [], errors: [], console: [],
+  cases: [], checks: [], errors: [], httpErrors: [], console: [],
 };
 const persist = () => fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');
 const check = (name, pass, details = null) => report.checks.push({ name, pass: Boolean(pass), details });
@@ -117,7 +121,8 @@ try {
     page.on('pageerror', error => { report.errors.push({ rate, kind: 'page', message: error.stack || error.message }); persist(); });
     page.on('console', message => { if (['warning', 'error'].includes(message.type())) report.console.push({ rate, type: message.type(), text: message.text() }); });
     page.on('requestfailed', request => { if (request.failure()?.errorText !== 'net::ERR_ABORTED') report.errors.push({ rate, kind: 'request', url: request.url(), error: request.failure()?.errorText }); });
-    await installFrameProbe(page);
+    page.on('response', response => { if (response.status() >= 400) report.httpErrors.push({ rate, url: response.url(), status: response.status() }); });
+    if (!cpuOnly) await installFrameProbe(page);
     await page.goto(`http://127.0.0.1:${server.address().port}/?qa=1`);
     await page.waitForFunction(() => globalThis.__blastlineTest?.getState().assetsReady === 'true');
     await page.click('#playBtn');
@@ -155,10 +160,12 @@ try {
     check(`case:${rate}:warmupReachedActualCombatTime`, entry.phases.warmup.combatSeconds >= report.phaseDurations.warmupTargetCombatSeconds,
       { combatSeconds: entry.phases.warmup.combatSeconds, wallDurationMs: entry.phases.warmup.wallDurationMs });
 
+    if (!cpuOnly) {
     entry.phases.cadence = { before: await observe(page) }; progress(`case:${rate}:native-cadence`);
     entry.phases.cadence.frames = await measureFrames(page, report.phaseDurations.nativeCadenceMs);
     entry.phases.cadence.after = await observe(page);
     progress(`case:${rate}:native-cadence-complete`, { p95: entry.phases.cadence.frames.raf.p95 });
+    }
 
     entry.phases.cpu = { before: await observe(page) }; progress(`case:${rate}:cpu-sampling`);
     await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start');
@@ -179,6 +186,7 @@ try {
     entry.phases.cpu.topStacks = cpuAnalysis.stacks.slice(0, 25);
     progress(`case:${rate}:cpu-sampling-complete`);
 
+    if (!cpuOnly) {
     entry.phases.trace = { before: await observe(page) }; progress(`case:${rate}:chrome-trace`);
     await cdp.send('Tracing.start', { categories: '-*,devtools.timeline,disabled-by-default-devtools.timeline,blink,cc,gpu,toplevel,v8', transferMode: 'ReturnAsStream', streamFormat: 'json', streamCompression: 'gzip' });
     await page.waitForTimeout(report.phaseDurations.chromeTraceMs);
@@ -189,10 +197,12 @@ try {
     fs.writeFileSync(path.join(output, `trace-analysis-${rate}x.json`), JSON.stringify(traceAnalysis, null, 2) + '\n');
     entry.phases.trace.traceSha256 = sha(traceBytes); entry.phases.trace.events = traceAnalysis.events;
     entry.phases.trace.warning = traceAnalysis.warning; entry.phases.trace.topEvents = traceAnalysis.timings.slice(0, 60);
+    }
     entry.finalHeap = await cdp.send('Runtime.getHeapUsage');
-    check(`case:${rate}:allSegmentsAdvanceNativeSimulation`, ['cadence', 'cpu', 'trace'].every(name => entry.phases[name].after.clocks.simulationTime > entry.phases[name].before.clocks.simulationTime));
-    check(`case:${rate}:allSegmentsRemainUnfrozen`, ['warmup', 'cadence', 'cpu', 'trace'].every(name => !entry.phases[name].before.clocks.qaFrozen && !entry.phases[name].after.clocks.qaFrozen));
-    check(`case:${rate}:everyCallbackHasCompleteDraw`, entry.phases.cadence.frames.raf.samples > 0 && entry.phases.cadence.frames.drawTimestamps.length === entry.phases.cadence.frames.rafTimestamps.length,
+    const measuredPhases = cpuOnly ? ['cpu'] : ['cadence', 'cpu', 'trace'];
+    check(`case:${rate}:allSegmentsAdvanceNativeSimulation`, measuredPhases.every(name => entry.phases[name].after.clocks.simulationTime > entry.phases[name].before.clocks.simulationTime));
+    check(`case:${rate}:allSegmentsRemainUnfrozen`, ['warmup', ...measuredPhases].every(name => !entry.phases[name].before.clocks.qaFrozen && !entry.phases[name].after.clocks.qaFrozen));
+    if (!cpuOnly) check(`case:${rate}:everyCallbackHasCompleteDraw`, entry.phases.cadence.frames.raf.samples > 0 && entry.phases.cadence.frames.drawTimestamps.length === entry.phases.cadence.frames.rafTimestamps.length,
       { drawRatio: entry.phases.cadence.frames.renderedPerRaf, note: 'This collection check is not a frame-time release threshold.' });
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     await page.screenshot({ path: path.join(output, `actual-native-legal-${rate}x-after.png`) });
@@ -206,6 +216,7 @@ finally {
   await new Promise(resolve => server.close(resolve));
   report.endedAt = new Date().toISOString(); report.changedOnDisk = snapshot.changedFiles();
   check('noBrowserConsoleErrors', !report.console.some(message => message.type === 'error'), report.console.filter(message => message.type === 'error'));
+  check('noHttpErrorResponses', report.httpErrors.length === 0, report.httpErrors);
   report.collectionSucceeded = report.complete && !report.errors.length && report.checks.every(value => value.pass);
   progress('browser-closed', { complete: report.complete, collectionSucceeded: report.collectionSucceeded, errors: report.errors });
 }

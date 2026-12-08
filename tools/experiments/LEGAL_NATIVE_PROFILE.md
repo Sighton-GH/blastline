@@ -47,6 +47,12 @@ post-profile state. Collection success means source/fixture/instrumentation
 checks succeeded; it does not imply frame-time, gameplay, balance, memory or
 release acceptance.
 
+For a short attribution-only follow-up, use `--cpu-only --rates=1` (or select
+`--rates=4` / `--rates=1,4`). CPU-only mode retains the real six-combat-second
+warmup and five-second native CPU sample but installs no frame probe and runs
+neither cadence nor trace phases. It makes no frame-time claim. Mode/rates,
+actual profile start/end times and all phase-boundary counters remain recorded.
+
 ## Paired candidate follow-up
 
 `tools/profile-legal-pair.mjs` compares two explicit committed refs through fresh
