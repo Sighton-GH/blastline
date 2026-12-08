@@ -9,6 +9,7 @@ import { installFrameProbe, measureFrames, normalizeRefreshQuantization, summari
 import { captureRuntimeSnapshot, snapshotMatchesGitTree } from './validation-snapshot.mjs';
 import { makeLegalAdvancedBuild } from './legal-build-fixture.mjs';
 import { writeValidationCheckpoint } from './validation-checkpoint.mjs';
+import { assessBossEntrance } from './boss-entry-observation.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REVISION = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
@@ -220,6 +221,18 @@ async function captureState(context, viewportName, mode) {
   const filename = `${label.replaceAll('boss-phase-', 'boss-p')}.png`;
   const state = await page.evaluate(() => __blastlineTest.getState());
   const audit = await visualAudit(page);
+  const bossEntrance = mode === 'boss-entrance' ? await page.evaluate(() => ({
+    visual: __blastlineTest.bossVisualAudit(),
+    // Measure the actual complete HUD rectangles, independently of the
+    // production reframe helper and its cached entry.clear flag.
+    occluders: [...document.querySelectorAll('#hud, #floatingStats, #bossHud, #frenzyBadge')]
+      .filter(element => !element.hidden && !element.classList.contains('hidden'))
+      .filter(element => { const style = getComputedStyle(element); return style.display !== 'none' && style.visibility !== 'hidden'; })
+      .map(element => ({ ...element.getBoundingClientRect().toJSON(), source: `DOM:${element.id}` }))
+      .filter(rect => rect.width > 0 && rect.height > 0)
+      .concat(__blastlineTest.visibilityAudit().bannerBounds ? [{ ...__blastlineTest.visibilityAudit().bannerBounds, source: 'actual canvas encounter banner' }] : []),
+    viewport: { width: innerWidth, height: innerHeight },
+  })) : null;
   const flow = await page.evaluate(() => ({
     state: __blastlineTest.getState().state,
     pauseVisible: document.querySelector('#pausePanel').classList.contains('visible'),
@@ -256,7 +269,11 @@ async function captureState(context, viewportName, mode) {
   if (mode === 'shop') record(`${label}:pausedPaidShop`, flow.state === 'paused-shop' && flow.armoryVisible && !flow.pauseVisible && flow.kind === 'PAUSED' && flow.cards.length === SHOP_CATALOG.length, flow);
   if (mode === 'armory') record(`${label}:paidArmory`, flow.state === 'armory' && flow.armoryVisible && flow.kind === 'WAVE CLEARED' && flow.cards.length === SHOP_CATALOG.length && flow.cards.some(card => !card.disabled) && flow.balanceVisible && flow.balance === state.skillPoints, flow);
   if (mode === 'boss-reward') record(`${label}:freeBossReward`, flow.state === 'armory' && flow.armoryVisible && flow.kind === 'BOSS DOWN' && flow.cards.length === 3 && flow.cards.every(card => !card.disabled && card.detail === 'FREE UPGRADE') && flow.continueDisabled && !flow.balanceVisible, flow);
-  if (mode === 'boss-entrance') record(`${label}:bossEntrance`, state.boss?.phase === 1 && state.boss.hp === state.boss.maxHp && state.boss.y < 0, state.boss);
+  if (bossEntrance) {
+    const observation = assessBossEntrance(state.boss, bossEntrance.visual, bossEntrance.viewport, bossEntrance.occluders);
+    captures[label].bossEntrance = observation;
+    record(`${label}:bossEntrance`, observation.pass, observation);
+  }
   if (mode === 'boss-death') record(`${label}:bossDeathBeat`, state.state === 'boss' && !state.boss && state.particles > 0 && !flow.armoryVisible, { state: state.state, boss: state.boss, particles: state.particles, flow });
   if (mode === 'dense') record(`${label}:crowdInVisibleCombatArea`, audit.engagementEnemies >= 80, audit.engagementEnemies);
   record(`${label}:planarDeck`, audit.projection.leftMaxDeviation < .1 && audit.projection.rightMaxDeviation < .1, audit.projection);

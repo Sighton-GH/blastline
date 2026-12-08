@@ -97,7 +97,7 @@ import { prepareActorShadow, shareActorShadow, drawActorShadow } from './actor-s
 import { createCombatTextCache } from './combat-text.mjs';
 import { mergeCombatFeedback, feedbackText, combatBannerLayout } from './combat-feedback.mjs';
 import { createImmutableSurfaceStore, createReplaceableSurfaceSnapshot } from './immutable-surfaces.mjs';
-import { visibleBossEntry } from './boss-entry.mjs';
+import { bossEntryBounds, visibleBossEntry } from './boss-entry.mjs';
 import {
   bridgeHalfWidth as projectedBridgeHalfWidth,
   buildBridgeGeometry,
@@ -5055,6 +5055,19 @@ if (qaMode) {
     ambient() { return simulationTime; },
     // Observation only: visual ambience and physics clocks are deliberately separate.
     clockAudit() { return { ambientTime, simulationTime, lastTimestamp, accumulator, qaFrozen }; },
+    // Read the exact interpolated pose used by drawBoss. The damage ellipse
+    // does not include boots/equipment and cannot prove full-art visibility.
+    bossVisualAudit() {
+      if (!run.boss) return null;
+      const boss = run.boss;
+      const y = lerp(boss.previousY ?? boss.y, boss.y, renderAlpha);
+      const x = lerp(boss.previousX ?? boss.x, boss.x, renderAlpha);
+      const pose = bossPose(boss, y, x);
+      const image = runtimeAssets.boss;
+      const aspect = image ? image.width / image.height : .9;
+      return { pose, bounds: bossEntryBounds(pose, aspect), opacity: horizonFade(sceneProjection, y),
+        asset: image ? { width: image.width, height: image.height } : null };
+    },
     audioAudit() { return audio.diagnostics(); },
     surfaceAudit() { return { actors: actorSurfaces.audit(), environment: environmentSnapshot.audit() }; },
     enemyBulletList() { return run.enemyBullets.filter(b => !b.dead).map(b => ({ x: +b.x.toFixed(3), y: +b.y.toFixed(3), lane: b.lane, kind: b.kind, damage: b.damage })); },
