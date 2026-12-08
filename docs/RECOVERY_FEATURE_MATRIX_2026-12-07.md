@@ -201,3 +201,13 @@ Pure-function before/after evidence: `docs/recovery/2026-12-07/progression-repro
 ## Remaining work and evidence honesty
 
 All rows marked browser pending remain open until tied to final-candidate observations. Gameplay semantics repaired in pure functions still require on-screen demonstration and subjective feel review. The runtime policy harness uses actual fixed-step `update()` with no stat/wave advantages, while steering and shopping are scripted policies; its output must not be described as human natural gameplay. Existing `balance.mjs`/`balance2.mjs` model tests do not include all current build limits or real collisions and must not be cited as runtime balance proof. The mandate's raw frame, 60s stress,5min soak, visual-score, input, natural-play and clean integration gates remain independent requirements.
+
+### December 8 continuation evidence
+
+EN-08, EN-13 and EN-21 have actual-function regressions for FIFO child
+admission at the existing actor cap and wave-clear blocking while children
+are pending. The Chromium mechanics witness exercises the saturated transport
+and both unpainted descendant death sequences. It keeps live-paint counts
+separate from emergence/impact/collapse presentation. See R043 and R044 in
+the register for scope. Vehicle artwork and collision alignment are separate
+candidate checks.

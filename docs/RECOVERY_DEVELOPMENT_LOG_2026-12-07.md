@@ -263,3 +263,19 @@ Reconstructed deferred feedback formatting reproduced10,000→100 format calls w
 Marshal reflection saturation also erased accepted warnings. The repair reserves two physical slots for the existing two-lane warning rule and retries an unexpected admission failure without discarding a displayed warning. Its limit148 for unwarned shots and changed VFX RNG consumption are explicitly documented; no seeded-outcome parity is claimed. Native browser replay and new balance controls follow.
 
 Combined32ffb90:212/212 unit tests, zero failures/skips. Isolated contact-lighting work is separately checkpointed and unaccepted pending actual pixels and measured cost. Full release gates remain open; main is stillf213a7b. Evidence-image publication remains paused for the asynchronous explicit authorization request after an automatic review rejection.
+
+## Local continuation on the December 8 GitHub tip
+
+Verified draft PR #9 and official refs, and preserved the older local checkout.
+The recovery tip had one new commit after the supplied checkpoint. It already
+contained the contact-history source. Installed the exact npm lockfile and
+Playwright browser builds. Started local previews on ports 4173 and 4174.
+Preserved raw short-run Chromium diagnostics and confirmed the two sampled
+production files match main. Dense combat remains a failing release gate.
+
+Commit `90db748` reached the draft branch. The fresh detailed Node run passed
+294 tests with zero failures or skips. It fixes capped descendant delivery,
+adds real newborn death presentation, and repairs two stale validation setups.
+Three independent workstreams are checking history sharing, vehicle geometry
+and veteran barrel art. The current release is unmerged and has no new
+production deployment.

@@ -691,44 +691,52 @@ async function runPerformanceValidation() {
   record('soakNoCanvasGrowth', entitySamples.length > 0 && entitySamples.every(sample => sample.surfaces === entitySamples[0].surfaces), { scope: 'DOM canvas elements only; does not enumerate offscreen canvases, ImageBitmaps or native graphics memory.', counts: entitySamples.map(sample => sample.surfaces) });
   retainPerformance('soak');
 
-  // Deliberately impossible breadth: individually supported values combined
-  // beyond four build lines. Keep this explicit synthetic case for robustness;
-  // it is not evidence that a player can purchase the whole combination.
-  const maxStart = await page.evaluate(({ maximum, frenzySeconds }) => {
-    __blastlineTest.stressScene();
-    __blastlineTest.setBuild({ ...maximum, ricochet: 3, shock: 3, frost: 3 });
-    __blastlineTest.setVeterans(60);
-    __blastlineTest.setFrenzy(frenzySeconds);
-    return __blastlineTest.getState();
-  }, { maximum: { fireRate: CORE.MAX_FIRE_RATE, projectiles: CORE.MAX_PROJECTILES, bulletSpeed: CORE.MAX_BULLET_SPEED, pierce: CORE.MAX_PIERCE }, frenzySeconds: STRESS_DURATION_MS / 1000 + 5 });
-  await page.waitForTimeout(1000);
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  checkpoint('performance:syntheticCombinedMaxima4x:started');
-  performance.syntheticCombinedMaxima4x = await measureFrames(page, STRESS_DURATION_MS);
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-  performance.syntheticCombinedMaxima4x.fixture = { kind: 'Synthetic combination of individually supported maxima; exceeds the legal four-line breadth. QA population and sustained-Frenzy fixture.', starting: maxStart };
-  recordFrameGates('syntheticCombinedMaxima4x', performance.syntheticCombinedMaxima4x, 1000 / 30);
-  retainPerformance('syntheticCombinedMaxima4x');
-
-  const legalBuild = makeLegalAdvancedBuild(CORE);
-  const legalStart = await page.evaluate(({ build, frenzySeconds }) => {
-    __blastlineTest.stressScene();
-    __blastlineTest.setBuild({ ...build.player, formationDensity: 4, protectedFor: 1_000_000 });
-    __blastlineTest.setUpgradeTiers(build.upgradeTiers);
-    __blastlineTest.setFrenzy(frenzySeconds);
-    return __blastlineTest.getState();
-  }, { build: legalBuild, frenzySeconds: STRESS_DURATION_MS / 1000 + 2 });
-  record('legalAdvancedBuildRules', legalBuild.lines.length <= CORE.MAX_BUILD_LINES && legalBuild.items <= legalBuild.itemCap && legalBuild.purchases.every(purchase => purchase.picksThisVisit <= CORE.MAX_PICKS_PER_VISIT), legalBuild);
-  record('legalAdvancedBuildApplied', legalStart.fireRate === legalBuild.player.fireRate && legalStart.projectiles === legalBuild.player.projectiles && legalStart.pierce === legalBuild.player.pierce && legalStart.troops === legalBuild.player.troops, legalStart);
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  checkpoint('performance:legalAdvancedBuild4x:started');
-  performance.legalAdvancedBuild4x = await measureFrames(page, STRESS_DURATION_MS);
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-  performance.legalAdvancedBuild4x.fixture = { ...legalBuild, starting: legalStart, explicitQaOverrides: { formationDensity: 4, protection: 'Held for the workload sample', frenzy: 'Held for the workload sample', combatWave: 24, population: 'Same 180-enemy phase-three stress fixture' } };
-  recordFrameGates('legalAdvancedBuild4x', performance.legalAdvancedBuild4x, 1000 / 30);
-  retainPerformance('legalAdvancedBuild4x');
-  performance.layerDiagnostics = await page.evaluate(() => ({ drawMs: __blastlineTest.benchmarkDraw(6), updateMs: __blastlineTest.benchmarkUpdate(12), layers: __blastlineTest.benchmarkLayers(3) }));
   await context.close();
+  await runSection('syntheticCombinedMaxima4x', () => runAdvancedStress('syntheticCombinedMaxima4x'));
+  await runSection('legalAdvancedBuild4x', () => runAdvancedStress('legalAdvancedBuild4x'));
+}
+
+async function runAdvancedStress(name) {
+  const context = await browser.newContext({ viewport: { width: 1365, height: 768 }, deviceScaleFactor: 1 });
+  const page = await newPage(context, `performance-${name}`);
+  const cdp = await context.newCDPSession(page);
+  if (name === 'syntheticCombinedMaxima4x') {
+    // Deliberately combines more than four lines to exercise supported numeric
+    // maxima together. This is a separate measurement from the legal build.
+    const starting = await page.evaluate(({ maximum, frenzySeconds }) => {
+      __blastlineTest.stressScene();
+      __blastlineTest.setBuild({ ...maximum, ricochet: 3, shock: 3, frost: 3 });
+      __blastlineTest.setVeterans(60);
+      __blastlineTest.setFrenzy(frenzySeconds);
+      return __blastlineTest.getState();
+    }, { maximum: { fireRate: CORE.MAX_FIRE_RATE, projectiles: CORE.MAX_PROJECTILES, bulletSpeed: CORE.MAX_BULLET_SPEED, pierce: CORE.MAX_PIERCE }, frenzySeconds: STRESS_DURATION_MS / 1000 + 5 });
+    await page.waitForTimeout(1000);
+    await recordAdvancedStress(name, page, cdp, { kind: 'Synthetic combination of individually supported maxima; exceeds the legal four-line breadth. QA population and sustained-Frenzy fixture.', starting });
+  } else {
+    const legalBuild = makeLegalAdvancedBuild(CORE);
+    const starting = await page.evaluate(({ build, frenzySeconds }) => {
+      __blastlineTest.stressScene();
+      __blastlineTest.setBuild({ ...build.player, formationDensity: 4, protectedFor: 1_000_000 });
+      __blastlineTest.setUpgradeTiers(build.upgradeTiers);
+      __blastlineTest.setFrenzy(frenzySeconds);
+      return __blastlineTest.getState();
+    }, { build: legalBuild, frenzySeconds: STRESS_DURATION_MS / 1000 + 2 });
+    record('legalAdvancedBuildRules', legalBuild.lines.length <= CORE.MAX_BUILD_LINES && legalBuild.items <= legalBuild.itemCap && legalBuild.purchases.every(purchase => purchase.picksThisVisit <= CORE.MAX_PICKS_PER_VISIT), legalBuild);
+    record('legalAdvancedBuildApplied', starting.fireRate === legalBuild.player.fireRate && starting.projectiles === legalBuild.player.projectiles && starting.pierce === legalBuild.player.pierce && starting.troops === legalBuild.player.troops, starting);
+    await recordAdvancedStress(name, page, cdp, { ...legalBuild, starting, explicitQaOverrides: { formationDensity: 4, protection: 'Held for the workload sample', frenzy: 'Held for the workload sample', combatWave: 24, population: 'Same 180-enemy phase-three stress fixture' } });
+    performance.layerDiagnostics = await page.evaluate(() => ({ drawMs: __blastlineTest.benchmarkDraw(6), updateMs: __blastlineTest.benchmarkUpdate(12), layers: __blastlineTest.benchmarkLayers(3) }));
+  }
+  await context.close();
+}
+
+async function recordAdvancedStress(name, page, cdp, fixture) {
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  checkpoint(`performance:${name}:started`, { fixture });
+  performance[name] = await measureFrames(page, STRESS_DURATION_MS);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  performance[name].fixture = fixture;
+  recordFrameGates(name, performance[name], 1000 / 30);
+  retainPerformance(name);
 }
 
 async function makeComparisonBoard(label, referenceRelative, captureKey) {

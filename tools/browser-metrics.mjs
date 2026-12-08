@@ -30,7 +30,7 @@ export function summarizeIntervals(values) {
 }
 
 export async function measureFrames(page, durationMs) {
-  const raw = await page.evaluate(duration => new Promise(resolve => {
+  const measurement = page.evaluate(duration => new Promise(resolve => {
     const probe = globalThis.__blastlineFrameProbe;
     if (!probe) throw new Error('Frame probe must be installed before navigation');
     const before = __blastlineTest.getState();
@@ -67,6 +67,17 @@ export async function measureFrames(page, durationMs) {
     }
     requestAnimationFrame(frame);
   }), durationMs);
+  // A hung renderer delivers no next rAF, and Playwright's evaluate has no
+  // timeout. The independent runner clock turns that into a failed sample.
+  let watchdog;
+  let raw;
+  try {
+    raw = await Promise.race([measurement, new Promise((_, reject) => {
+      watchdog = setTimeout(() => reject(new Error(`Frame sample did not return within ${durationMs + 15_000} ms`)), durationMs + 15_000);
+    })]);
+  } finally {
+    clearTimeout(watchdog);
+  }
   const intervals = timestamps => timestamps.slice(1).map((value, index) => value - timestamps[index]);
   return {
     ...raw,

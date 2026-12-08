@@ -106,3 +106,14 @@ The mandate additionally requires several uninterrupted natural runs per difficu
 The lamp-image cache was visually faithful but rejected after an alternating same-page trace showed greater Canvas raster cost. Its evidence remains under the two `lamps-` / `lamp-alternating-` directories dated December 7, and exact replay material is under `tools/experiments/rejected-lamp-cache/`. The experiment loader reconstructs the recorded ancestor runtime plus archived prototype bytes in memory and verifies the complete historical hash. The production renderer does not import that rejected cache. Keeping a reviewed negative result prevents repeating an ineffective optimization and does not count as release acceptance.
 
 The scoped `tools/profile-actor-layers.mjs` diagnostic separately omits ordinary infantry shadows, upright squad shadows, or static equipment marks while retaining every actor. It repeats complete controls, records actual draw/rAF samples during the trace, and distinguishes actor submission time from deferred Canvas finalization. These omissions and the tracing overhead make every result ineligible for acceptance. The first packet-corrected run did not establish a useful raster gain and did not lead to a production shadow cache.
+
+The isolated 20-boss transaction fixture explicitly stages a cleared ordinary
+wave with its scheduled events resolved. The live update still chooses the
+phase and runs the boss reward countdown. DOM reward and continue actions are
+exercised for all 60 waves. Dedicated elite-event regressions separately
+exercise an occupied pool and the retained due event.
+
+An independent runner watchdog fails a sample that never returns from the
+browser. It does not discard intervals from a completed sample. The synthetic
+and legally purchased advanced workloads run in separate browser contexts so
+one failed trial cannot consume the other trial's result.

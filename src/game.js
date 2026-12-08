@@ -4310,7 +4310,10 @@ function drawBoss() {
     if (boss.hitFlash > 0) {
       const mask = actorMask(bossImage, 'hit');
       if (mask) {
-        ctx.globalAlpha = baseAlpha * clamp(boss.hitFlash / .085, 0, 1) * .36;
+        // Local impact sparks already identify every strike. Keep the body
+        // reaction brief and below the contrast of the red phase paint.
+        const flash = clamp(boss.hitFlash / .085, 0, 1);
+        ctx.globalAlpha = baseAlpha * .13 * flash ** 3;
         drawBossRig(mask, height, liftL, liftR, strideAmp);
       }
     }

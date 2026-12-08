@@ -113,3 +113,31 @@ not been tested. No failed gate is recorded as passed.
 | R042 | P2 |10,000 reward events format10,000 intermediate strings over100 rendered totals. |51b6bff retains exact numeric accumulation and formats once at visible draw. Fresh before10000/after100 regression and195-unit raw logs retained. | Work reduction verified; browser frame-pacing benefit unmeasured. |
 
 The previous complete30-run control remains a failure. Full500 balance, natural full runs,20 boss cycles, current responsive/engine matrix, full stress/soak, visual quality floor, sound listening and final integration/deployment remain open. The last historical live dense profile was100ms p95 and99.0291% over50ms at4×, so performance remains FAILING. No thresholds are waived.
+
+## Local continuation on the December 8 GitHub tip
+
+The old local checkout referenced `Sighton-GH/webgame`; recovery resumed in an
+isolated checkout of `Sighton-GH/blastline`. The remote starting revision
+`7f48e090576733833feacee8a56bf7878c919c6a` already includes immutable contact
+history sharing after `1f360403`. Main is still
+`f213a7b865536c5a87d68ae894424de8d2d071de`. The served HTML and cache-busted game
+module each matched their Git blob on that main revision.
+
+| ID | Severity | Reproduction and cause | Repair and verification status |
+| --- | --- | --- | --- |
+| R043 | P1 | Kill a swarmer or transport with 219–220 allocated enemies. Corpse slots prevent admission and refused children vanish. Transport telemetry increments by four before admission. | `90db748` queues refused descendants in birth order, drains available slots after compaction, prevents an early wave clear, and counts actual transport admissions. Detailed Node suite passes 294 tests. Chromium fixture records full-cap waiting and four later real live children. Exact integrated replay required. |
+| R044 | P2 | Kill a transport child before any live paint, or a swarmer child after the old arbitrary 120 ms cutoff while it has never been painted. The original stagger is restricted to swarmer children and has no distinct impact beat. | `90db748` uses actual live-paint telemetry for both parents and renders emergence, impact at the actual contact, and collapse during the existing corpse lifetime. Combat positions and live draw counts remain untouched. Motion fixtures cover both parent types and reference layouts. |
+| R045 | P2 | Dense visual capture asks for 96 actors in one entrance pulse; the current entry-row bound yields 60. | `90db748` stages three real formation pulses inside the frozen capture. The existing visible-crowd assertions remain in force. |
+| R046 | P1 | Accelerated progression jumps past due elite events, waits for actors it never deliberately clears, and stalls by wave 13 on the baseline. | `90db748` stages completed ordinary encounters explicitly. Production update still chooses boss/armory and actual DOM visits advance exactly once. Separate elite-event regressions verify retention and delivery. |
+| R047 | P1 | Under a wedged renderer the rAF-based sample can await a callback indefinitely, keeping later stress scenarios from running. | An independent runner watchdog fails a missing sample. Synthetic and legally purchased pressure each receive a separate context. No interval filters or cadence gates change. |
+| R048 | P2 | A continuously struck boss repeatedly layers a 36% white mask over all red armor. | The same alpha mask now peaks at 13% and fades cubically. The existing localized sparks still follow actual impacts. Before/after pixel and natural-motion review remain open. |
+
+Local baseline evidence is under
+`/tmp/blastline-active/docs/visual-audit/recovery-2026-12-07/baseline-7f48e09-2026-12-08T04-15-45-902Z-7f48e0905767-dirty/`.
+The sparse checkout lacked tracked source artwork at snapshot time and is
+diagnostic. Chromium 156 on the i7-6700 software-Canvas/SwiftShader host recorded
+short normal mobile/desktop raw rendered p95 of 16.7/16.8 ms, eight-second
+ordinary stress p95 of 116.6 ms with 100% over 50 ms, and synthetic maxima p95 of
+383.2 ms with 100% over 50 ms. The 15-second soak recorded 3.78% post-GC heap
+growth. The later legal case and comparison boards were interrupted when the
+stalled browser was closed. None of these durations certifies full acceptance.

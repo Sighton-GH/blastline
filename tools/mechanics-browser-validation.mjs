@@ -177,6 +177,78 @@ try {
       for (const child of row.first.enemies.filter(enemy => !enemy.dead)) assert.ok(child.y >= .55 && child.y <= .57 && Math.abs(child.x) <= .06);
     } });
 
+    await check(`${label}:Saturated enemy pool delivers the four children before wave clear`, async () => page.evaluate(async () => {
+      const q = __blastlineTest;
+      const { MAX_ACTIVE_ENEMIES } = await import('/src/core.mjs');
+      const enemies = [{ type: 'transport', y: .55, hp: 1, maxHp: 1 },
+        ...Array.from({ length: MAX_ACTIVE_ENEMIES - 1 }, () => ({ y: .3, dead: true, deathLife: .2 }))];
+      const { aim } = q.combatFixture({ enemies }).enemies[0];
+      const { enemies: initial } = q.combatFixture({ enemies, bullets: [{ ...aim, vx: 0, vy: -.1, power: 10 }] });
+      q.advance(1 / 60);
+      const first = q.projectileAudit();
+      const waiting = { slots: first.enemies.length, queued: first.pendingDescendants, spills: q.spillCount() };
+      q.setWaveTime(q.getState().waveDuration);
+      q.advance(1 / 60);
+      const waitingPhase = q.getState().state;
+      q.advance(.25);
+      const delivered = q.projectileAudit();
+      return {
+        parentId: initial[0].id, waiting, waitingPhase, cap: MAX_ACTIVE_ENEMIES,
+        delivered: { queued: delivered.pendingDescendants, spills: q.spillCount(), kills: q.getState().kills,
+          state: q.getState().state, active: delivered.enemies.filter(enemy => !enemy.dead) },
+      };
+    }), ({ parentId, waiting, waitingPhase, cap, delivered }) => {
+      assert.deepEqual(waiting, { slots: cap, queued: 4, spills: 0 });
+      assert.equal(waitingPhase, 'playing');
+      assert.equal(delivered.queued, 0);
+      assert.equal(delivered.spills, 4);
+      assert.equal(delivered.kills, 1);
+      assert.equal(delivered.state, 'playing');
+      assert.equal(delivered.active.length, 4);
+      assert.equal(new Set(delivered.active.map(enemy => enemy.id)).size, 4);
+      assert.ok(delivered.active.every(enemy => enemy.splitParentId === parentId && enemy.hp > 0));
+    });
+
+    for (const type of ['swarmer', 'transport']) {
+      await check(`${label}:${type} children killed between paints show their real death sequence`, async () => {
+        const initial = await page.evaluate(type => {
+          const q = __blastlineTest;
+          const enemies = [{ type, y: .55, hp: 1, maxHp: 1 }];
+          const { aim } = q.combatFixture({ enemies }).enemies[0];
+          const parentShot = { ...aim, vx: 0, vy: -.1, power: 10 };
+          q.combatFixture({ enemies, bullets: [parentShot] });
+          q.advance(2 / 60);
+          const childShots = q.projectileAudit().enemies.filter(enemy => !enemy.dead)
+            .map(child => ({ ...child.aim, vx: 0, vy: -.1, power: 10 }));
+          q.combatFixture({ enemies, bullets: [parentShot, ...childShots] });
+          q.advance(2 / 60);
+          const selectChildren = () => q.projectileAudit().enemies.filter(enemy => enemy.splitParentId != null);
+          q.drawAtInterpolation(1);
+          return { kills: q.getState().kills, children: selectChildren() };
+        }, type);
+        await capture(page, `${label}-${type}-emergence`);
+        const trail = [];
+        for (const [stage, seconds] of [['impact', 3 / 60], ['collapse', 5 / 60]]) {
+          trail.push(await page.evaluate(seconds => {
+            const q = __blastlineTest;
+            q.advance(seconds);
+            q.drawAtInterpolation(1);
+            return q.projectileAudit().enemies.filter(enemy => enemy.splitParentId != null);
+          }, seconds));
+          await capture(page, `${label}-${type}-${stage}`);
+        }
+        return { initial, trail };
+      }, ({ initial, trail }) => {
+        const expected = type === 'swarmer' ? 2 : 4;
+        assert.equal(initial.kills, expected + 1);
+        for (const [index, children] of [initial.children, ...trail].entries()) {
+          assert.equal(children.length, expected);
+          assert.ok(children.every(child => child.dead && child.visibleDrawFrames === 0 && child.deathAudit.visibleDrawFrames === 0));
+          assert.ok(children.every(child => child.deathPresentation?.stage === ['emergence', 'impact', 'collapse'][index]));
+        }
+      });
+    }
+
     await check(`${label}:Plating absorbs real damage and regenerates only after twenty active seconds`, async () => {
       const first = await page.evaluate(() => {
         const q = __blastlineTest; q.combatFixture({ player: { troops: 14, plates: 2, platesMax: 2, armor: 2, protectedFor: 0 } });
