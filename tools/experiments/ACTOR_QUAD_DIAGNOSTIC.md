@@ -1,0 +1,83 @@
+# Actor image replay experiment
+
+This is a diagnostic hypothesis, not a replacement renderer. Production imports
+neither file. A production rewrite is not justified unless the same actor image
+stream has acceptable pixels and an unambiguous end-to-end improvement on the
+actual backend, including any copy back into the existing Canvas scene.
+
+## Exact scope
+
+`tools/actor-quad-validation.mjs` snapshots a committed runtime before launching
+Chromium and acquires the shared browser-validation flock. It instruments the
+served bytes only. After three seconds of the ordinary stress fixture, it freezes
+time and records every real `drawImage` in `drawEnemies` (including the boss) and
+`drawPlayer`, during an otherwise complete production `draw()`.
+
+The record preserves image identity, dimensions, source crop, destination,
+transformation matrix, global alpha, composite mode and smoothing. It counts
+omitted path/text/gradient operations. Unsupported clips, filters, shadow state
+or composite modes fail explicitly. The complete frozen production screenshot
+is separate from the actor-image-only surfaces.
+
+Only those image commands are replayed on transparent surfaces of the original
+Canvas backing size, then displayed at the original CSS viewport. Actor positions,
+image contents, ordering, opacity, boss boot crops and additive glows remain.
+All paths, equipment marks, ground shadows, health bars, text, background,
+projectiles, UI and physics are omitted from **both** image replays. Their absence
+makes every result ineligible for gameplay or release performance acceptance.
+
+Canvas timing uses the original production image objects, including ImageBitmaps.
+The GL texture upload uses a one-time canonical sRGB Canvas copy, which is compared
+against the original Canvas stream pixel for pixel before timing. This avoids
+accidentally slowing the Canvas baseline by replacing its ImageBitmaps with
+Canvas sources. It also makes WebGL's premultiplied-alpha pixel-store option
+effective: that option is ignored for ImageBitmap inputs by the WebGL specification.
+
+GL uses premultiplied alpha, the recorded source-over/lighter/screen blend modes,
+and contiguous batches only when image, smoothing and composite mode match.
+Transforms and ordering are unchanged. No actor sorting or command omission is
+permitted. Source-over and screen use normal source-over alpha; lighter adds and
+clamps both colors and alpha. GL uses linear or nearest sampling without mipmaps;
+Canvas's smoothing quality may differ. Eight-bit blending, crop-edge filtering,
+triangle edge coverage and resampling differences must be quantified and reviewed,
+not relabeled as exact pixel equality.
+
+Primary specification:
+<https://registry.khronos.org/webgl/specs/latest/1.0/>
+
+## Commands
+
+Use the same Chromium executable used by the existing evidence, without adding
+GPU/SwiftShader flags. First run the default pixel/capability pass:
+
+```sh
+BLASTLINE_CHROMIUM_PATH=/absolute/path/to/chromium-headless-shell \
+node tools/actor-quad-validation.mjs
+```
+
+`BLASTLINE_PROFILE_ROOT=/absolute/checkout` selects a different committed runtime.
+The output directory contains the source manifest, exact ordered image commands,
+raw pixel images, a clearly named analytical error map, backend metadata and a
+checkpointed report. A successful collection is not a visual or speed pass. If
+WebGL is unavailable under the existing launch configuration, preserve that result
+and do not add flags to force a comparison.
+
+Only after actual pixel review, request timing explicitly:
+
+```sh
+BLASTLINE_CHROMIUM_PATH=/absolute/path/to/chromium-headless-shell \
+node tools/actor-quad-validation.mjs --timing
+```
+
+Fresh surfaces prevent pixel-readback heuristics from biasing timing. Two four-trial
+ABBA groups compare Canvas/direct GL and Canvas/GL-to-Canvas copy. Each has a
+separately excluded 500 ms warmup followed by **all** native rAF/draw/submission
+samples for four seconds at 4x CPU throttle. No `gl.finish` or readback occurs in
+these measured frames. Rendering runs once per callback. Separate 2.5-second CPU
+and Chrome trace samples follow for each mode; their instrumentation is not mixed
+into the cadence trials. Raw timelines, compressed profiles/traces and analyses
+remain available. Inclusive trace durations overlap and must not be summed as
+an independent frame budget.
+
+Physical display presentation, full live gameplay, the required 60-second dense
+sample, and the five-minute soak are **not** measured by this experiment.
