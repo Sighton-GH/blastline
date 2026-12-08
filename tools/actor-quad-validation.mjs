@@ -32,6 +32,9 @@ for (const name of ['drawEnemies', 'drawPlayer']) {
   if (served.split(needle).length !== 2) throw Error(`Expected one production ${name}`);
   served = served.replace(needle, `function ${name}Production() {`);
 }
+const rigNeedle = 'function drawBossRig(';
+if (served.split(rigNeedle).length !== 2) throw Error('Expected one production boss rig');
+served = served.replace(rigNeedle, 'function drawBossRigProduction(');
 const loopNeedle = 'function loop(timestamp) {';
 if (served.split(loopNeedle).length !== 2) throw Error('Expected one production loop');
 served = `import { createActorCapture } from '/__diagnostic/actor-quad-replay.mjs';\n` +
@@ -40,6 +43,7 @@ served += `
 let actorCapture = null;
 function drawEnemies(){return actorCapture ? actorCapture.layer('enemies',drawEnemiesProduction) : drawEnemiesProduction();}
 function drawPlayer(){return actorCapture ? actorCapture.layer('player',drawPlayerProduction) : drawPlayerProduction();}
+function drawBossRig(...args){return actorCapture ? actorCapture.tag('boss-rig',()=>drawBossRigProduction(...args)) : drawBossRigProduction(...args);}
 globalThis.__actorDiagnostic = {
   prepare(){globalThis.__actorReplayStopped=true;qaFrozen=true;setupStressScene();qaFrozen=true;
     for(let i=0;i<180;i++)update(SIM_STEP);ambientTime=12;renderAlpha=1;accumulator=0;draw();
@@ -57,7 +61,7 @@ const output = path.join(root, 'docs/visual-audit/recovery-2026-12-07',
 fs.mkdirSync(output, { recursive: true });
 fs.writeFileSync(path.join(output, 'runtime-manifest.json'), JSON.stringify({ revision, sha256: snapshot.sha256, files: snapshot.manifest }) + '\n');
 const report = { startedAt: new Date().toISOString(), complete: false, acceptanceEligible: false, timingRequested: timing,
-  scope: 'Exact production enemy/player drawImage stream from a frozen three-second stress scene. Paths, shadows, text, UI, physics and all other layers are omitted from BOTH replays. Frozen image replay is not a game or release-performance gate. No browser launch flags are changed.',
+  scope: 'Exact production enemy/player drawImage stream from a frozen three-second stress scene, including any image-based actor shadows. Non-image paths, text, UI, physics and other layers are omitted from BOTH replays. Frozen image replay is not a game or release-performance gate. No browser launch flags are changed.',
   revision, sourceSha256: snapshot.sha256, servedGameSha256: sha(served), toolSha256: sha(fs.readFileSync(fileURLToPath(import.meta.url))),
   replayModuleSha256: sha(moduleBytes), lock, viewport: { width: 1365, height: 768 }, deviceScaleFactor: 1,
   checks: [], trials: [], profiles: [], errors: [], console: [] };
@@ -97,9 +101,11 @@ try {
   report.capture = { images: metadata.images, commands: metadata.commands.length, omitted: metadata.omitted, unsupported: metadata.unsupported,
     layers: Object.fromEntries(['enemies', 'player'].map(layer => [layer, metadata.commands.filter(command => command.layer === layer).length])),
     compositeCounts: Object.fromEntries([...new Set(metadata.commands.map(command => command.composite))].map(mode => [mode, metadata.commands.filter(command => command.composite === mode).length])),
-    croppedImages: metadata.commands.filter(command => command.args.length === 8).length };
+    croppedImages: metadata.commands.filter(command => command.args.length === 8).length,
+    bossRigImages: metadata.commands.filter(command => command.call === 'boss-rig').length };
   check('captureHasBothProductionActorLayers', report.capture.layers.enemies > 0 && report.capture.layers.player >= 60, report.capture.layers);
-  check('captureIncludesCroppedBossRig', report.capture.croppedImages >= 3, report.capture.croppedImages);
+  check('captureIncludesCroppedBossRig', report.capture.bossRigImages >= 3 &&
+    metadata.commands.filter(command => command.call === 'boss-rig').every(command => command.args.length === 8), report.capture.bossRigImages);
   check('noUnsupportedImageState', metadata.unsupported.length === 0, metadata.unsupported);
   await page.evaluate(() => {
     const label = document.createElement('div'); label.id = 'actorDiagnosticLabel';
@@ -183,7 +189,7 @@ try {
   console.log(JSON.stringify({ phase: 'pixels-complete', output, webglAvailable: pixels.webgl.available,
     commands: report.capture.commands, comparisons: { canonical: pixels.canonicalSourceComparison, opaque: pixels.opaqueComparison } }));
   if (timing && pixels.webgl.available && report.checks.every(value => value.pass)) {
-    report.timingScope = 'Fresh replay surfaces; original production image objects on Canvas, same pixel-verified canonical content uploaded once to GL. Contiguous texture/blend batches preserve order. No gl.finish/readback in timed frames. Own native rAF draws every callback; game loop and simulation stopped equally. CPU and trace sampling follow cadence separately.';
+    report.timingScope = 'Fresh replay surfaces; original production image objects on Canvas, same pixel-verified canonical content uploaded once to GL. Contiguous texture/blend batches preserve order. No gl.finish/readback in timed frames. Own native rAF draws every callback; game loop and simulation stopped equally. CPU and trace sampling follow cadence separately. Copy trial copies the combined actor stream once; production interleaves other layers between enemies and player, so an ordered integration can require additional passes/copies.';
     await page.evaluate(() => {
       const { helpers, raw, images, width, height, options } = __actorReplayInputs;
       const canvas = helpers.canvasReplay(raw.commands, images, width, height, options);

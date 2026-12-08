@@ -37,7 +37,7 @@ export function quadVertices(rect, transform, imageWidth, imageHeight, width, he
 }
 
 export function createActorCapture(ctx) {
-  const capture = { active: false, layerName: null, commands: [], images: [], omitted: {}, unsupported: [], clipDepth: 0, stack: [] };
+  const capture = { active: false, layerName: null, callName: null, commands: [], images: [], omitted: {}, unsupported: [], clipDepth: 0, stack: [] };
   const identities = new Map(), restores = [];
   const counted = ['fill', 'stroke', 'fillRect', 'strokeRect', 'clearRect', 'fillText', 'strokeText',
     'beginPath', 'closePath', 'moveTo', 'lineTo', 'arc', 'ellipse', 'rect', 'roundRect',
@@ -51,6 +51,11 @@ export function createActorCapture(ctx) {
     const previous = capture.layerName;
     capture.layerName = name;
     try { return draw(); } finally { capture.layerName = previous; }
+  };
+  capture.tag = (name, draw) => {
+    const previous = capture.callName;
+    capture.callName = name;
+    try { return draw(); } finally { capture.callName = previous; }
   };
   capture.begin = () => {
     if (capture.active) throw Error('Already recording');
@@ -74,7 +79,7 @@ export function createActorCapture(ctx) {
             constructor: image.constructor.name, src: image.currentSrc || image.src || null });
         }
         const matrix = this.getTransform();
-        const command = { layer: capture.layerName, image: id, args,
+        const command = { layer: capture.layerName, call: capture.callName, image: id, args,
           transform: Object.fromEntries(['a', 'b', 'c', 'd', 'e', 'f'].map(key => [key, matrix[key]])),
           alpha: this.globalAlpha, composite: this.globalCompositeOperation,
           smoothing: this.imageSmoothingEnabled, quality: this.imageSmoothingQuality,

@@ -22,8 +22,9 @@ is separate from the actor-image-only surfaces.
 Only those image commands are replayed on transparent surfaces of the original
 Canvas backing size, then displayed at the original CSS viewport. Actor positions,
 image contents, ordering, opacity, boss boot crops and additive glows remain.
-All paths, equipment marks, ground shadows, health bars, text, background,
-projectiles, UI and physics are omitted from **both** image replays. Their absence
+Every image-based actor shadow remains in the stream. Non-image paths, equipment
+marks, vector shadows, health bars, text, background, projectiles, UI and physics
+are omitted from **both** image replays. Their absence
 makes every result ineligible for gameplay or release performance acceptance.
 
 Canvas timing uses the original production image objects, including ImageBitmaps.
@@ -82,6 +83,11 @@ and Chrome trace samples follow for each mode; their instrumentation is not mixe
 into the cadence trials. Raw timelines, compressed profiles/traces and analyses
 remain available. Inclusive trace durations overlap and must not be summed as
 an independent frame budget.
+
+The copy trial combines the actor stream into one GL-to-Canvas copy. The real
+production draw order includes other layers between enemies and the squad, so
+preserving that order can require additional passes/copies. This trial is an
+optimistic integration estimate, not the complete cost of a production port.
 
 Physical display presentation, full live gameplay, the required 60-second dense
 sample, and the five-minute soak are **not** measured by this experiment.
