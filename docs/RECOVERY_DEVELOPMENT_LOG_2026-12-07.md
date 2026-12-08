@@ -407,3 +407,14 @@ single active flag for all touches. Chromium reproduced both defects. The
 fix normalizes letter keys and pins active dragging to a pointer ID. The
 `ff05da6` Chromium replay passed all 30 cases in portrait and landscape,
 including continued movement of the original finger after a second contact.
+
+Chromium passed all 219 functional cases at `c457354`. A measured squad
+renderer improvement at `89b2cdc` reuses the weighted role distribution
+for each full draw. Exact frozen canvas pixels matched in six comparisons
+covering both layouts, a fresh squad, a real legal build with 60 visible
+sprites, and a changed mix of purchased roles. In a shared-load Node
+diagnostic the isolated role selection took 60–62 ms with reuse and
+444–493 ms in the controls for 720,000 lookups. Those are microbenchmark
+times. The following `e285a68` change caches projected spacing for the
+current roster and viewport. Formation tests verify the exact original
+offsets and steering limits through changing compact strength.

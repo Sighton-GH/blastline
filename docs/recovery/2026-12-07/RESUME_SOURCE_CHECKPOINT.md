@@ -148,3 +148,18 @@ diagnostic showed no repeatable speed difference under shared host load.
 The local `blastline-legal-prune-pair` service queues the unchanged live
 legal-build comparison after both gameplay cohorts release their locks.
 Keep this source candidate isolated pending native evidence.
+
+The integrated Chromium functional suite completed all 219 cases at
+`c457354`, including the 11 requested layouts and the rotation matrix.
+The next runtime builds the role distribution once per rendered squad
+instead of once per slot. Six actual Chromium canvas comparisons at
+`89b2cdc` were pixel identical across two layouts and three build states.
+That includes a legal 60-sprite buildup and a changed upgrade mix that
+really selected different art. The matched local pixel and selector
+diagnostic is in `/tmp/blastline-role-parity-89b2cdc/`.
+Runtime `e285a68` also reuses fixed projected slot dimensions while compact
+alignment changes. The formation regression compares all offsets and
+legal steering bounds against direct recalculation across four layouts.
+These scoped improvements still need exact full-duration native
+acceptance. The 500-run accelerated cohort and the real-time input cohort
+remain running locally under their recorded base revisions.
