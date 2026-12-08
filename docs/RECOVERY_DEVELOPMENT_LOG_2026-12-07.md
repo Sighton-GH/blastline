@@ -349,3 +349,11 @@ reviewed contour solver, retained projectile fan and projection work reuse,
 and verified bridge cache recovery after a real rotation. An exact Chromium
 short replay completed with no technical browser errors. Full-duration
 throttled performance, final balance and natural gameplay remain open.
+
+The combined vehicle capture at `ac1d098` passed 42 Chromium assertions and
+retained 98 genuine screenshots, with no technical errors. A separate paired
+Chromium replay reproduced three mislabeled simultaneous ammunition colors
+and verified all five corrected colors at 390×844 and 1365×768. The same
+sessions supplied a stale pre-resume callback to the real game loop. Its
+baseline timestamp, ambient time and simulation time stayed monotonic. The
+older exact hybrid observer still requires its original cohort evidence.
