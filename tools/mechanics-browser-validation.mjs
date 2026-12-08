@@ -341,7 +341,9 @@ try {
 } catch (error) { report.errors.push({ kind: 'setup', message: error.stack }); }
 finally {
   report.runtimeSnapshot.changedFilesAfterCapture = snapshot.changedFiles();
-  report.pass = matchesGitTree && report.checks.length === 16 && report.checks.every(check => check.pass) && report.errors.length === 0;
+  const expectedChecks = 22; // Eleven fixtures in each reference viewport.
+  report.pass = matchesGitTree && report.runtimeSnapshot.changedFilesAfterCapture.length === 0
+    && report.checks.length === expectedChecks && report.checks.every(check => check.pass) && report.errors.length === 0;
   fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');
   await browser?.close(); await new Promise(resolve => server.close(resolve));
   console.log(JSON.stringify({ output, pass: report.pass, passed: report.checks.filter(check => check.pass).length, checks: report.checks.length, errors: report.errors.length }));
