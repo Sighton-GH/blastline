@@ -5087,6 +5087,14 @@ if (qaMode) {
     ambient() { return simulationTime; },
     // Observation only: visual ambience and physics clocks are deliberately separate.
     clockAudit() { return { ambientTime, simulationTime, lastTimestamp, accumulator, qaFrozen }; },
+    // QA-only handoff from synchronous setup to real animation callbacks.
+    // Preserve combat and hit-stop state; discard only setup's wall-time debt.
+    resumeRealtime() {
+      const before = { ambientTime, simulationTime, lastTimestamp, accumulator, qaFrozen, hitStopHold, hitStopEase };
+      lastTimestamp = performance.now();
+      qaFrozen = false;
+      return { before, after: { ambientTime, simulationTime, lastTimestamp, accumulator, qaFrozen, hitStopHold, hitStopEase } };
+    },
     audioAudit() { return audio.diagnostics(); },
     surfaceAudit() { return { actors: actorSurfaces.audit(), environment: environmentSnapshot.audit() }; },
     enemyBulletList() { return run.enemyBullets.filter(b => !b.dead).map(b => ({ x: +b.x.toFixed(3), y: +b.y.toFixed(3), lane: b.lane, kind: b.kind, damage: b.damage })); },
