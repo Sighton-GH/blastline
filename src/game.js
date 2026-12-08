@@ -2666,7 +2666,7 @@ function update(dt) {
     // A retained, already-due elite owns the next available actor slot. Normal
     // refills must not consume it on every retry; future events reserve nothing.
     const eliteDue = run.events?.some(event => event.kind === 'elite' && event.at <= run.waveTime);
-    if (!eliteDue && !gatePending && run.gates.length === 0 && run.spawnTimer <= 0 && active < config.activeTarget && run.waveTime < config.duration - 5) {
+    if (!run.pendingChildren?.length && !eliteDue && !gatePending && run.gates.length === 0 && run.spawnTimer <= 0 && active < config.activeTarget && run.waveTime < config.duration - 5) {
       spawnFormation();
       run.spawnTimer = config.spawnInterval * (.88 + rng() * .2);
     }

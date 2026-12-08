@@ -87,6 +87,17 @@ test('due children receive freed slots before normal, elite and stress refills',
   c.run.enemies.pop();step(c);assert.equal(c.run.events.length,0);assert.equal(c.run.enemies.filter(enemy=>enemy.elite).length,1);
 });
 
+test('a blocked normal refill leaves its timer due and consumes no scheduling draw while child corpses occupy slots',()=>{
+  const f=fixture(),c=f.c;c.defeatEnemy(f.parent);
+  for(const enemy of c.run.enemies)if(enemy!==f.parent){enemy.dead=true;enemy.deathLife=0;}
+  c.run.spawnTimer=0;c.config.activeTarget=c.config.activeCap=core.MAX_ACTIVE_ENEMIES;c.run.events=[];
+  const draws=f.randomCalls();step(c);
+  assert.equal(c.run.pendingChildren.length,4);assert.equal(c.run.enemies.length,1,'ordinary compaction reclaims expired slots after scheduling');
+  assert.equal(f.randomCalls(),draws,'the outer normal refill branch must not consume its timer draw on a known child reservation');
+  assert.ok(c.run.spawnTimer<0,'a blocked refill remains due instead of receiving an invented future cadence');
+  assert.equal(c.hordeSerial,0);
+});
+
 test('normal cleanup cannot clear a wave ahead of pending children',()=>{
   const f=fixture(),c=f.c;c.defeatEnemy(f.parent);
   for(const enemy of c.run.enemies){enemy.dead=true;enemy.deathLife=0;}
