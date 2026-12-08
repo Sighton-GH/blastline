@@ -13,6 +13,14 @@ export function runtimeJobKey(job) {
   return JSON.stringify([job.section, job.difficulty, job.seed, job.policy, job.policySeed ?? job.seed]);
 }
 
+// Completed outcomes are authoritative even if a process stopped before its
+// separate diagnostic append. No restart may turn a retained invalid run green.
+export function runtimeTechnicalPass({ runs, expected, failures, errors, deterministic, sourceMatchesRevision }) {
+  return runs.length === expected && failures.length === 0 && errors.length === 0 &&
+    runs.every(run => Array.isArray(run.invalid) && run.invalid.length === 0) &&
+    deterministic === true && sourceMatchesRevision === true;
+}
+
 export function runtimeEvidenceIdentity(manifest) {
   const { startPaused, stopAfter, ...parameters } = manifest.parameters;
   return { schemaVersion: manifest.schemaVersion, revision: manifest.revision,

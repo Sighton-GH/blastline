@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createRuntimePolicy } from './runtime-policy.mjs';
 import { captureRuntimeSnapshot, snapshotMatchesGitTree } from './validation-snapshot.mjs';
-import { EVIDENCE_SCHEMA, appendEvidence, openRuntimeEvidence } from './balance-evidence.mjs';
+import { EVIDENCE_SCHEMA, appendEvidence, openRuntimeEvidence, runtimeTechnicalPass } from './balance-evidence.mjs';
 
 if (process.env.BLASTLINE_BROWSER_LOCK_HELD !== '1') {
   const result = spawnSync('flock', ['/workspace/scratch/d24462a695cd/browser-validation.lock', process.execPath,
@@ -234,9 +234,9 @@ try {
         const [metrics, dom] = await Promise.all([diagnostics.send('Performance.getMetrics'), diagnostics.send('Memory.getDOMCounters')]);
         const wanted = new Set(['JSHeapUsedSize', 'JSHeapTotalSize', 'Documents', 'Nodes', 'JSEventListeners', 'Frames']);
         run.memory = { ...Object.fromEntries(metrics.metrics.filter(metric => wanted.has(metric.name)).map(metric => [metric.name, metric.value])), ...dom, availableHostMemory: os.freemem() };
+        if (run.invalid.length) recordFailure({ ...job, invalid: run.invalid });
         appendEvidence(output, 'runs', run);
         runs.push(run);
-        if (run.invalid.length) recordFailure({ ...job, invalid: run.invalid });
         if (runs.length % 5 === 0 || runs.length === jobs.length) console.log(`${runs.length}/${jobs.length} policies: latest ${run.difficulty}/${run.policy} seed ${run.seed}, wave ${run.wave}, ${run.seconds}s, ${run.state}`);
       } catch (error) {
         recordFailure({ ...job, error: error.message });
@@ -289,7 +289,7 @@ finally {
     openingBossCombat: firstBosses.length >= Math.max(3, Math.floor(seedCount * .5)) && openingBoss.medianSeconds >= 10 && openingBoss.medianSeconds <= 20 && openingBoss.fightsWithoutShots === 0,
   };
   const coverageComplete = seedCount >= 100 && searchCount >= 200 && ['recruit','veteran','elite'].every(d => difficulties.includes(d)) && standardPolicies.every(policy => policies.includes(policy));
-  const technicalPass = runs.length === jobs.length && failures.length === 0 && errors.length === 0 && deterministic === true && sourceMatchesRevision;
+  const technicalPass = runtimeTechnicalPass({ runs, expected: jobs.length, failures, errors, deterministic, sourceMatchesRevision });
   const report = { kind: 'accelerated deterministic policies using actual game update(); not natural play, rendering, or human-rated fun', revision, dirty, sourceHashes: hashes, runtimeSnapshot: snapshotMetadata, harnessHash, harnessBundleHash, harnessFiles, policyHash, browser: browser?.version(), hardware, parameters, completed: runs.length, expected: jobs.length, matrix, openingBoss, randomSearch: summaryFor(searchRuns), dominantSearch, statistics: 'Conventional median: average the middle pair for an even sample count. Censored runs remain flagged and fail duration gates.', elapsedWallSeconds: (Date.now() - began) / 1000, elapsedScope: 'This process only; completed prior cohort records are retained without rerunning them.', attemptId, resume: { requested: resume, completedAtStart, completedThisAttempt: runs.length - completedAtStart, interruptedPriorAttempts: evidence.interruptedAttempts }, errors, failures, acceptance: { technicalPass, coverageComplete, designChecks, balancePass: technicalPass && coverageComplete && Object.values(designChecks).every(Boolean), designTargetSeconds: [300, 600], note: 'Simulation target misses fail the balance gate; even a passing simulation still needs natural gameplay and visual/performance acceptance.' } };
   fs.writeFileSync(path.join(output, 'summary.json'), JSON.stringify(report, null, 2) + '\n');
   fs.writeFileSync(path.join(output, `summary-${attemptId}.json`), JSON.stringify(report, null, 2) + '\n');

@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { openRuntimeEvidence, appendEvidence, EVIDENCE_SCHEMA } from '../tools/balance-evidence.mjs';
+import vm from 'node:vm';
+import { execFileSync } from 'node:child_process';
+import { openRuntimeEvidence, appendEvidence, EVIDENCE_SCHEMA, runtimeTechnicalPass } from '../tools/balance-evidence.mjs';
 
 const jobs = [1, 2].map(seed => ({ section: 'difficulty-matrix', difficulty: 'veteran', seed, policy: 'balanced' }));
 const manifest = () => ({ schemaVersion: EVIDENCE_SCHEMA, revision: 'committed', sourceHashes: { 'src/game.js': 'hash' },
@@ -75,4 +77,23 @@ test('missing or malformed error/attempt ledgers cannot reset prior evidence', (
       assert.deepEqual(bytes(f.output), before);
     } finally { f.cleanup(); }
   }
+});
+
+test('a completed invalid outcome still fails after loss before its diagnostic append', () => {
+  const f = fixture();
+  try {
+    // Reproduce the exact inter-append boundary identified in independent review:
+    // the completed outcome is durable, but its separate failure record is absent.
+    appendEvidence(f.output, 'runs', { ...outcome(0), invalid: [{ reason: 'nonfinite value', key: 'power', value: 'Infinity' }] });
+    appendEvidence(f.output, 'runs', outcome(1));
+    const loaded = openRuntimeEvidence({ output: f.output, manifest: manifest(), jobs, resume: true });
+    assert.equal(loaded.pendingJobs.length, 0); assert.equal(loaded.failures.length, 0);
+    const source = process.env.BLASTLINE_RESUME_GATE_REVISION
+      ? execFileSync('git', ['show', `${process.env.BLASTLINE_RESUME_GATE_REVISION}:tools/runtime-balance-validation.mjs`], { cwd: new URL('..', import.meta.url), encoding: 'utf8' })
+      : fs.readFileSync(new URL('../tools/runtime-balance-validation.mjs', import.meta.url), 'utf8');
+    const expression = source.match(/^  const technicalPass = (.+);$/m);
+    assert.ok(expression, 'actual production driver acceptance expression exists');
+    const accepted = vm.runInNewContext(expression[1], { ...loaded, jobs, runtimeTechnicalPass, deterministic: true, sourceMatchesRevision: true });
+    assert.equal(accepted, false, 'a retained invalid outcome must independently fail technical acceptance');
+  } finally { f.cleanup(); }
 });
