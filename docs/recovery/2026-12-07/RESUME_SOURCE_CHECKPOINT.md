@@ -130,3 +130,21 @@ releases the actors. The fixed Chromium mechanics suite passed 22/22 with no
 technical errors. Baseline and fixed captures are in
 `/tmp/blastline-charm-collapse-repro/` and
 `/tmp/blastline-charm-collapse-fixed/`.
+
+Steering now normalizes letter-key case across press and release and assigns
+an active drag to one pointer until that pointer ends or loses capture.
+Chromium reproduced continued steering after a Shift-modified key release
+and a second touch stealing a drag on the preceding runtime. The fixed
+`ff05da6` replay passed 30/30 focused input, combat and motion checks with
+zero browser errors, using genuine Chromium keyboard, mouse and two-finger
+events in both layouts. The Node suite with the same runtime reported 329
+passes and the two missing-master skips. Firefox functional validation
+passed on `5bb9386`, and WebKit functional validation passed on `5f08cfd`.
+Re-run the cross-engine suite on the exact release candidate.
+
+The isolated collision-pruning candidate `779303e` matched 60,000 exact
+sweeps, including 23,555 contacts, across five viewports. Its matching Node
+diagnostic showed no repeatable speed difference under shared host load.
+The local `blastline-legal-prune-pair` service queues the unchanged live
+legal-build comparison after both gameplay cohorts release their locks.
+Keep this source candidate isolated pending native evidence.

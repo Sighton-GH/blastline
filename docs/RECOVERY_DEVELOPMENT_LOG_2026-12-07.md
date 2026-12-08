@@ -400,3 +400,10 @@ fighting at expiry and never award a second kill. Their real actor records
 run through a 0.28-second collapse before returning to the pool. Chromium
 passed 22/22 mechanics cases with no browser errors. A portrait sequence from
 the genuine canvas showed the actor fade and removal.
+
+The original keyboard path used case-sensitive state for A/D, allowing a
+Shift change to leave steering held after release. The drag path also used a
+single active flag for all touches. Chromium reproduced both defects. The
+fix normalizes letter keys and pins active dragging to a pointer ID. The
+`ff05da6` Chromium replay passed all 30 cases in portrait and landscape,
+including continued movement of the original finger after a second contact.
