@@ -459,18 +459,24 @@ export const SQUAD_ROLES = Object.freeze([
 ]);
 export const ROLE_BY_LINE = Object.freeze(Object.fromEntries(SQUAD_ROLES.filter(role => role.line).map(role => [role.line, role.id])));
 
-export function squadRoleForSlot(session, slotIndex) {
+export function createSquadRoleSelector(session) {
   const lines = buildLines(session)
-    .map(id => ({ id, tier: upgradeTier(session, id) }))
-    .filter(entry => ROLE_BY_LINE[entry.id] && entry.tier > 0);
-  if (!lines.length) return 'rifleman';
+    .map(id => ({ role: ROLE_BY_LINE[id], tier: upgradeTier(session, id) }))
+    .filter(entry => entry.role && entry.tier > 0);
   const total = lines.reduce((sum, entry) => sum + entry.tier, 0);
-  let pick = Math.abs(Math.floor(slotIndex)) % total;
-  for (const entry of lines) {
-    if (pick < entry.tier) return ROLE_BY_LINE[entry.id];
-    pick -= entry.tier;
-  }
-  return 'rifleman';
+  return slotIndex => {
+    if (!total) return 'rifleman';
+    let pick = Math.abs(Math.floor(slotIndex)) % total;
+    for (const entry of lines) {
+      if (pick < entry.tier) return entry.role;
+      pick -= entry.tier;
+    }
+    return 'rifleman';
+  };
+}
+
+export function squadRoleForSlot(session, slotIndex) {
+  return createSquadRoleSelector(session)(slotIndex);
 }
 
 export function purchaseUpgrade(session, id) {

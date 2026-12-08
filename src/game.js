@@ -22,7 +22,7 @@ import {
   buildItemCount,
   ITEM_CAP_PER_BOSS,
   buildLines,
-  squadRoleForSlot,
+  createSquadRoleSelector,
   MAX_BUILD_LINES,
   MAX_PICKS_PER_VISIT,
   UNCAPPED_UPGRADES,
@@ -4751,6 +4751,7 @@ function drawPlayer() {
     }
     ctx.restore();
   }
+  const roleForSlot = createSquadRoleSelector(run);
   for (const slot of slots) {
     const worldX = squadSlotWorldX(slot);
     const screen = projectToScreen(worldX, slot.y, projectionScratchA);
@@ -4759,7 +4760,7 @@ function drawPlayer() {
     // Squad composition renders the build: each slot fields the soldier type of an
     // owned line, weighted by tier. Falls back to the rifleman sprite if a role
     // asset failed to load.
-    const role = squadRoleForSlot(run, slot.index);
+    const role = roleForSlot(slot.index);
     let imageName = `${role === 'rifleman' ? 'playerRun' : `playerRun${role[0].toUpperCase()}${role.slice(1)}`}${frame + 1}`;
     if (!runtimeAssets[imageName]) imageName = `playerRun${frame + 1}`;
     const image = height < 42
