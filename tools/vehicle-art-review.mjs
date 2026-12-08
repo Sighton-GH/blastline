@@ -51,13 +51,23 @@ report.browser=browser.version();
 async function newPage(variant,viewport,observe=false) {
   const context=await browser.newContext({viewport,deviceScaleFactor:1});
   if(observe) await context.addInitScript(()=>{
-    const meta=new WeakMap(),probe={active:false,calls:[]};globalThis.__vehicleRenderProbe=probe;
+    const meta=new WeakMap(),sourceIds=new WeakMap(),probe={active:false,calls:[],sources:[]};globalThis.__vehicleRenderProbe=probe;
+    probe.alphaAt=(call,x,y)=>{
+      const image=probe.sources[call.sourceId],canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+      const g=canvas.getContext('2d');g.drawImage(image,0,0);const pixels=g.getImageData(0,0,canvas.width,canvas.height).data;
+      const [dx,dy,dw,dh]=call.args;
+      const sample=(sx,sy)=>{const ix=Math.floor((sx-dx)/dw*canvas.width),iy=Math.floor((sy-dy)/dh*canvas.height);return ix<0||iy<0||ix>=canvas.width||iy>=canvas.height?0:pixels[(iy*canvas.width+ix)*4+3];};
+      return{centre:sample(x,y),coreMaximum:Math.max(sample(x,y),sample(x-.45,y),sample(x+.45,y),sample(x,y-.45),sample(x,y+.45)),coreRadiusPixels:.45};
+    };
     const original=CanvasRenderingContext2D.prototype.drawImage;
     CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
       let tag=meta.get(image);
       if(!tag&&image.src){const match=image.src.match(/enemy-(technical|transport)-v1\.webp/);if(match){tag={type:match[1]};meta.set(image,tag);}}
       if(tag&&this.canvas.id!=='game')meta.set(this.canvas,tag);
-      if(tag&&probe.active&&this.canvas.id==='game')probe.calls.push({type:tag.type,width:image.width,height:image.height,args,alpha:this.globalAlpha});
+      if(tag&&probe.active&&this.canvas.id==='game'){
+        if(!sourceIds.has(image)){sourceIds.set(image,probe.sources.length);probe.sources.push(image);}
+        probe.calls.push({type:tag.type,sourceId:sourceIds.get(image),width:image.width,height:image.height,args,alpha:this.globalAlpha});
+      }
       return original.call(this,image,...args);
     };
     if(typeof createImageBitmap==='function'){const originalBitmap=createImageBitmap.bind(window);window.createImageBitmap=async(...args)=>{const image=await originalBitmap(...args);const tag=meta.get(args[0]);if(tag)meta.set(image,tag);return image;};}
@@ -127,11 +137,14 @@ try {
           const sx=shape.x+side*(shape.radiusX+(miss?1.1:-.6));
           const start=unprojectGround(projection,sx,shape.y+3),end=unprojectGround(projection,sx,shape.y-3);
           q.combatFixture({enemies,bullets:[{x:start.x,y:start.y,vx:(end.x-start.x)*60,vy:(end.y-start.y)*60,radius:0,power:5}]});
-          q.advance(1/60);const actual=q.projectileAudit().enemies[0];rows.push({type,side,miss,hp:actual.hp,shape,screenX:sx,pass:miss?actual.hp===100:actual.hp<100});
+          const probe=globalThis.__vehicleRenderProbe;probe.calls=[];probe.active=true;q.drawAtInterpolation(1);probe.active=false;
+          const art=probe.calls.find(call=>call.type===type&&call.args.length===4),pixel=art?probe.alphaAt(art,sx,shape.y):null;
+          q.advance(1/60);const actual=q.projectileAudit().enemies[0];rows.push({type,side,miss,hp:actual.hp,shape,screenX:sx,pixel,pass:miss?actual.hp===100:actual.hp<100});
         }
         return rows;
       });
       check(variant+':'+viewport.width+':edge-hits-and-near-misses',edges.every(row=>row.pass),{rows:edges});
+      if(variant==='after')check(variant+':'+viewport.width+':edge-hits-touch-visible-vehicle',edges.filter(row=>!row.miss).every(row=>row.pixel&&row.pixel.coreMaximum>=32),{rows:edges.filter(row=>!row.miss),scope:'Actual selected LOD alpha at the centre and cardinal edges of the existing .45px collision core. A transparent damaging edge fails; no collider or threshold is changed by the fixture.'});
       if(viewport.width===390||viewport.width===1365) {
         for(const type of ['technical','transport']) {
           await page.evaluate(async type=>{
