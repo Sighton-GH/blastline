@@ -32,7 +32,7 @@ const report = { startedAt: new Date().toISOString(), revision, runtimeSha256: s
   toolSha256: crypto.createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))).digest('hex'),
   matcherSha256: crypto.createHash('sha256').update(matcherSource).digest('hex'),
   complete: false, acceptanceEligible: false, lock, checks: [], poses: [], captures: [], errors: [], httpErrors: [], console: [], blockedAssets: [],
-  scope: 'Dry weapon screenshots precede actual fireBurst calls. Recorded production drawImage sources/transforms are sampled directly; projected bores must match both actual emitted origins after removing only the documented firing recoil. Native ArrowRight poses use real rAF/keyboard motion with firing disabled between labelled QA volley triggers. Missing-image context intentionally aborts all36 player-frame requests and distinguishes them from unexpected errors. No production source rewrite or draw omission.' };
+  scope: 'Dry weapon screenshots precede actual fireBurst calls. Recorded production drawImage sources/transforms are sampled directly; projected bores must match both actual emitted origins both before and during the documented firing recoil. Native ArrowRight poses use real rAF/keyboard motion with firing disabled between labelled QA volley triggers. Missing-image context intentionally aborts all36 player-frame requests and distinguishes them from unexpected errors. No production source rewrite or draw omission.' };
 const save = () => fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');
 const check = (name, pass, details = null) => { report.checks.push({ name, pass: Boolean(pass), details }); save(); };
 const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.webp': 'image/webp', '.png': 'image/png' };
@@ -60,7 +60,7 @@ async function capturePose(page, name, options = null, shootingCapture = false) 
   }, options);
   const dryFile = `${name}-dry.png`;
   await page.screenshot({ path: path.join(output, dryFile) }); report.captures.push(dryFile);
-  const proof = await page.evaluate(async () => {
+  const proof = await page.evaluate(async includeFiring => {
     const q = __blastlineTest, { createProjection, projectGround } = await import('/src/projection.mjs');
     const { SQUAD_MUZZLE_ANCHORS } = await import('/src/projectiles.mjs');
     const { compareCanvasMuzzlePair } = await import('/_validation/veteran-canvas-match.mjs');
@@ -107,12 +107,7 @@ async function capturePose(page, name, options = null, shootingCapture = false) 
         darkPixel, brightPixel, apertureSamples: aperture.length, rimSamples: rim.length,
         legible: dark != null && bright != null && dark <= 110 && bright >= 110 && bright - dark >= 30 };
     }
-    const actors = [];
-    for (const [shooter, ports] of groups) {
-      ports.sort((a, b) => a.barrel - b.barrel);
-      if (ports.length !== 2 || ports[0].barrel !== -1 || ports[1].barrel !== 1) { actors.push({ shooter, ports, pair: false }); continue; }
-      const height = Math.hypot(ports[1].x - ports[0].x, ports[1].y - ports[0].y) / .11;
-      const expected = ports.map(p => ({ ...p, y: p.y - height * .012 }));
+    function findActorDraws(expected, height) {
       const matches = [];
       let nearest = null;
       for (const command of __veteranDraws) {
@@ -125,6 +120,15 @@ async function capturePose(page, name, options = null, shootingCapture = false) 
           if (alignment.match) matches.push({ command, frame, projected, error, alignment });
         }
       }
+      return { matches, nearest };
+    }
+    const actors = [];
+    for (const [shooter, ports] of groups) {
+      ports.sort((a, b) => a.barrel - b.barrel);
+      if (ports.length !== 2 || ports[0].barrel !== -1 || ports[1].barrel !== 1) { actors.push({ shooter, ports, pair: false }); continue; }
+      const height = Math.hypot(ports[1].x - ports[0].x, ports[1].y - ports[0].y) / .11;
+      const expected = ports.map(p => ({ ...p, y: p.y - height * .012 }));
+      const { matches, nearest } = findActorDraws(expected, height);
       const matched = matches.length === 1 ? matches[0] : null;
       const screenPixels = expected.map(p => ({ barrel: p.barrel, x: p.x, y: p.y,
         rgba: Array.from(screenContext.getImageData(Math.round(p.x * dpr) - 1, Math.round(p.y * dpr) - 1, 3, 3).data) }));
@@ -133,9 +137,19 @@ async function capturePose(page, name, options = null, shootingCapture = false) 
           frame: matched.frame, projected: matched.projected, error: matched.error, alignment: matched.alignment,
           ports: [-1, 1].map(barrel => ({ barrel, ...portPixels(matched.command.image, matched.frame, barrel) })) } : {}) });
     }
-    return { emitted, bullets: bullets.length, actors, cache: q.veteranEquipmentAudit?.() || null, dpr,
+    const firing = [];
+    if (includeFiring) {
+      __veteranDraws = []; __recordVeteranDraws = true;
+      try { q.drawAtInterpolation(1); } finally { __recordVeteranDraws = false; }
+      for (const actor of actors) {
+        if (!actor.pair) continue;
+        const { matches, nearest } = findActorDraws(groups.get(actor.shooter), actor.height);
+        firing.push({ shooter: actor.shooter, matches: matches.length, nearest, alignment: matches[0]?.alignment });
+      }
+    }
+    return { emitted, bullets: bullets.length, actors, firing, cache: q.veteranEquipmentAudit?.() || null, dpr,
       finalMatrix: [finalMatrix.a, finalMatrix.b, finalMatrix.c, finalMatrix.d, finalMatrix.e, finalMatrix.f] };
-  });
+  }, shootingCapture);
   const entry = { name, dry, ...proof }; report.poses.push(entry);
   check(`${name}:dry-weapon-without-flash-cover`, dry.flashes.length === 0, dry.flashes);
   check(`${name}:complete-twin-volley`, proof.emitted > 0 && proof.emitted === proof.bullets && proof.actors.length > 0 && proof.actors.every(a => a.pair), { emitted: proof.emitted, bullets: proof.bullets, actors: proof.actors.length });
@@ -145,7 +159,10 @@ async function capturePose(page, name, options = null, shootingCapture = false) 
     ports: actor.ports?.map(({ barrel, inside, dark, bright, contrast, legible }) => ({ barrel, inside, dark, bright, contrast, legible })) }));
   check(`${name}:both-uncropped-metal-bores-visible`, proof.actors.every(a => a.ports?.every(p => p.inside && p.legible)), boreSummary);
   if (shootingCapture) {
-    await page.evaluate(() => __blastlineTest.drawAtInterpolation(1));
+    check(`${name}:recoiled-art-matches-actual-fired-origins`, proof.firing.length === proof.actors.length &&
+      proof.firing.every(actor => actor.matches === 1 && actor.alignment?.match && actor.alignment.precisionError <= 1e-6),
+      proof.firing.map(actor => ({ shooter: actor.shooter, matches: actor.matches, rawError: actor.alignment?.rawError,
+        precisionError: actor.alignment?.precisionError })));
     const file = `${name}-firing.png`; await page.screenshot({ path: path.join(output, file) }); report.captures.push(file);
   }
   save(); return entry;
@@ -194,6 +211,11 @@ try {
       const roles = ['damage', 'fireRate', 'multishot', 'armor', 'piercing', 'criticalChance', 'projectileSpeed', 'ricochet'];
       for (const role of roles) for (let frame = 0; frame < 4; frame++)
         await capturePose(page, `${label}-role-${role}-frame-${frame}`, { role, clock: frame / 10, lean: [0, -.06, .06, 0][frame] });
+    }
+    if (label === 'small-high-dpr') {
+      const compact = await capturePose(page, `${label}-sixty-veterans`, { troops: 90, clock: .2, lean: .045 });
+      const microActors = compact.actors.filter(actor => actor.source?.height === 80).length;
+      check(`${label}:actual-micro-art-used-under-crowd`, microActors > 0, { microActors, actors: compact.actors.length });
     }
     if (label !== 'small-high-dpr') {
       await capturePose(page, `${label}-sixty-veterans`, { troops: 90, clock: .2, lean: .045 });
