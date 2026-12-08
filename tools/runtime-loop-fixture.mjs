@@ -30,7 +30,7 @@ export function createLoopFixture(source) {
     updateBoatFleet: noop, deliverBoatReinforcements: noop, constrainSquadPosition: noop,
     updateEnemyAttacks: noop, updateTelegraphs: noop, rebuildBuckets: noop,
     collidePlayerBullets: () => false, drainProjectileTrajectories: noop, drainPlayerVolley: noop,
-    updateEffects: noop, updateHud: noop, adaptRenderQuality: noop, applyScreenShake: noop,
+    updateEffects: noop, updateHud: noop, updateGateChoices: () => false, refreshEngagementY: noop, adaptRenderQuality: noop, applyScreenShake: noop,
     draw: noop, requestAnimationFrame: noop, renderPauseDashboard: noop,
     performance: { now: () => context.now }, now: 1000,
     setState: next => { context.state = next; },

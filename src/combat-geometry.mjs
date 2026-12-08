@@ -67,7 +67,7 @@ export function findAimTarget(buckets, count, bullet, engagementY, range = .10) 
         if (record.seen === query) continue;
         record.seen = query;
         const enemy = record.enemy, aim = enemy.hitGeometry?.aim || enemy;
-        if (enemy.dead || enemy.charmed || enemy.y < engagementY || aim.y >= bullet.y ||
+        if (enemy.dead || enemy.charmed || enemy.damageEligible === false || enemy.y < engagementY || aim.y >= bullet.y ||
             Math.abs(aim.x - bullet.x) > range) continue;
         if (!best || aim.y > bestY || (aim.y === bestY && enemy.id < best.id)) { best = enemy; bestY = aim.y; }
       }
@@ -118,7 +118,7 @@ export function collectProjectileHits(buckets, count, bullet, engagementY, paddi
         if (record.seen === query) continue;
         record.seen = query;
         const enemy = record.enemy;
-        if (enemy.dead || enemy.charmed || enemy.y < engagementY ||
+        if (enemy.dead || enemy.charmed || enemy.damageEligible === false || enemy.y < engagementY ||
             enemy.id === bullet.lastHitId || bullet.hitIds?.includes(enemy.id)) continue;
         const t = sweep && enemy.hitGeometry ? projectedEnemyHitTime(sweep,enemy.hitGeometry) : segmentCircleTime(
           bullet.previousX - (enemy.previousX ?? enemy.x),

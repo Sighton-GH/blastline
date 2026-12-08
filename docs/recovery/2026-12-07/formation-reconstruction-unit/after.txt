@@ -1,0 +1,12 @@
+✔ actual two-file column reaches positive depth within six unimpeded combat seconds (4.699721ms)
+✔ actual formation positions and speed variants respect the faded-entry budget (165.279376ms)
+✔ optional actual pulse telemetry leaves actor output and RNG state unchanged (4.98425ms)
+✔ full runtime actor pool rejects a pulse without deleting or moving actors (1.055114ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 262.825267

@@ -3,6 +3,7 @@ import {
   addSafeCounter,
   DIFFICULTIES,
   GAME_STATE,
+  GATE_LIBRARY,
   LANE_CENTERS,
   LANE_HALF_WIDTH,
   LANE_LIMIT,
@@ -83,15 +84,18 @@ import { loadProfile, saveProfile, offlineAccrual, recordRunEnd, startingBonuses
 import { EMPTY_RECORDS, normalizeRecords } from './records.mjs';
 import * as audio from './audio.mjs';
 import { createEnemyBuckets, clearEnemyBuckets, indexEnemy, findAimTarget, collectProjectileHits } from './combat-geometry.mjs';
-import { prepareEnemyHitGeometry, prepareProjectileSweep } from './enemy-hit-geometry.mjs';
+import { enemyHull, prepareEnemyHitGeometry, prepareProjectileSweep } from './enemy-hit-geometry.mjs';
+import { enemyOpacity, measureEnemyVisibility, recordEnemyExposure, recordEnemyDraw, recordEnemyDeath } from './enemy-visibility.mjs';
+import { gateChoiceView, gateSignLines } from './gate-labels.mjs';
 import { MAX_PACKET_VOLLEYS, MAX_LOGICAL_ROUND_WORK, MAX_LOGICAL_COLLISION_WORK, MAX_ACTIVE_LOGICAL_ROUNDS, advanceFireClock, initializePacket, packetHitDamage, rollPacketShocks, packetArcDamage, rerollRicochetPacket, unpackLogicalRound, survivorRouteKey, packLogicalSurvivors, activeLogicalRoundCount, createVolleyBodyState, updateVolleyBodyState } from './fire-packets.mjs';
 import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize } from './projectiles.mjs';
 import { createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet } from './boats.mjs';
 import { projectileRenderGeometry } from './projectile-render.mjs';
 import { prepareActorMasks, actorMask, tintActor, orderActors, prepareEnemyIdentities, enemyIdentity, freezeActorSurfaces } from './actor-render.mjs';
 import { createCombatTextCache } from './combat-text.mjs';
-import { mergeCombatFeedback, feedbackText } from './combat-feedback.mjs';
+import { mergeCombatFeedback, feedbackText, combatBannerLayout } from './combat-feedback.mjs';
 import { createImmutableSurfaceStore, createReplaceableSurfaceSnapshot } from './immutable-surfaces.mjs';
+import { visibleBossEntry } from './boss-entry.mjs';
 import {
   bridgeHalfWidth as projectedBridgeHalfWidth,
   buildBridgeGeometry,
@@ -110,7 +114,7 @@ const RUNTIME_ASSET_PATHS = Object.freeze({
   homeHero: 'assets/blastline/characters/home-hero.webp',
   oceanSurface: 'assets/blastline/environment/ocean-surface-v2.webp',
   oceanWhitecaps: 'assets/blastline/environment/ocean-whitecaps.webp',
-  asphalt: 'assets/blastline/environment/asphalt.webp',
+  asphalt: 'assets/blastline/environment/asphalt-fine-v2.webp',
   playerRun1: 'assets/blastline/characters/player-run-1.webp',
   playerRun2: 'assets/blastline/characters/player-run-2.webp',
   playerRun3: 'assets/blastline/characters/player-run-3.webp',
@@ -136,7 +140,7 @@ const canvas = document.querySelector('#game');
 const stageElement = document.querySelector('#stage');
 const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
 const dom = Object.fromEntries([
-  'menu', 'hud', 'floatingStats', 'frenzyBadge', 'frenzyTimeLabel', 'bossHud', 'bossName', 'bossHint',
+  'menu', 'hud', 'floatingStats', 'frenzyBadge', 'frenzyTimeLabel', 'bossHud', 'bossName', 'bossHint', 'gateChoices',
   'bossPhaseText', 'bossHealthText', 'bossHealthFill', 'pausePanel', 'rewardPanel', 'rewardKind', 'rewardCards', 'upgradeInfo', 'upgradeInfoTitle', 'upgradeInfoTier', 'upgradeInfoBody', 'upgradeInfoClose',
   'rewardWave', 'rewardFooter', 'rewardBalance', 'rewardBalanceValue', 'recoveryPanel', 'recoveryCount', 'recoveryReserves', 'gameOverPanel', 'playBtn', 'playLabel', 'playDifficulty', 'assetStatus',
   'upcomingBoss', 'upcomingBossName', 'upcomingBossAdvice',
@@ -171,6 +175,11 @@ const MAX_PLAYER_BULLETS = 1000;
 const MAX_ENEMY_BULLETS = 150;
 const Y_BUCKETS = 16;
 const FORMATIONS = Object.freeze(['wall', 'wedge', 'column', 'staggered', 'protected-core', 'split-lane']);
+// Bound the initial fully faded approach, keeping the existing row spacing.
+// Normal refills stop five seconds before the scheduled wave boundary; a six
+// second march budget brings even a late tail to world Y=0 by boundary+1.
+// Full opacity, body clearance, status effects and actual kills take longer.
+const FORMATION_ENTRY_SECONDS = 6;
 const TYPE_STATS = Object.freeze({
   grunt: { hp: 1, speed: 1, scale: 1, contact: 1 },
   gunner: { hp: 1, speed: .9, scale: 1.04, contact: 1 },
@@ -223,16 +232,20 @@ let W = innerWidth;
 let H = innerHeight;
 let sceneProjection = createProjection(W, H);
 let engageWorldY = ENGAGEMENT_Y;
-function refreshEngagementY() {
+const visibilityOccluders = [];
+let visibilityHudKey = '';
+function refreshEngagementY(force = true) {
   engageWorldY = ENGAGEMENT_Y;
-  if (sceneProjection.profile.name !== 'landscape') return; // portrait field reads fine at the floor (verified)
-  const hud = document.getElementById('hud');
-  const hudBottom = hud && !hud.classList.contains('hidden') ? hud.getBoundingClientRect().bottom : 64;
-  const safeScreenY = hudBottom + 18;
-  const span = sceneProjection.deckBottom - sceneProjection.horizon;
-  const scale = clamp((safeScreenY - sceneProjection.horizon) / Math.max(1, span), .02, 1);
-  const r = sceneProjection.profile.depthRatio;
-  engageWorldY = clamp((r - 1 / scale) / (r - 1), ENGAGEMENT_Y, .28);
+  const elements = [dom.hud, dom.floatingStats, dom.bossHud, dom.frenzyBadge, dom.comboBadge, dom.gateChoices];
+  const key = `${W}:${H}:${elements.map(element => element.className).join('|')}:${dom.floatingStats.textContent}`;
+  if (!force && key === visibilityHudKey) return;
+  visibilityHudKey = key;
+  visibilityOccluders.length = 0;
+  for (const element of elements) {
+    if (element.hidden || element.classList.contains('hidden')) continue;
+    const rect = element.getBoundingClientRect();
+    if (rect.width && rect.height) visibilityOccluders.push({ id:element.id, left:rect.left, right:rect.right, top:rect.top, bottom:rect.bottom });
+  }
 }
 let DPR = 1;
 let state = GAME_STATE.HOME;
@@ -332,6 +345,7 @@ let enemySerial = 0;
 let hordeSerial = 0;
 let gateSerial = 0;
 let qaFrozen = false;
+let waveAuditEnabled = false;
 // Environment background renders into a JS-side offscreen canvas that is
 // composited into the main canvas every frame. A separate DOM canvas layer
 // can lose its backing store on memory-pressured mobile browsers and come
@@ -541,6 +555,9 @@ function resize() {
   // The initial resize precedes formation-cache initialization. Later resizes
   // keep the actual squad/collision center inside the newly projected road.
   if (canvas.dataset.state && ACTIVE_STATES.includes(state)) constrainSquadPosition();
+  // Paused encounters also retain a boss. Re-evaluate the real HUD layout now
+  // and again on resume, when a shop/modal may have hidden the boss panel.
+  if (run.boss) reframeBoss();
 }
 
 addEventListener('resize', resize, { passive: true });
@@ -721,6 +738,11 @@ function startWave() {
   run.spawnTimer = .35;
   run.gateTimer = run.wave === 1 ? 4.8 : 6.4;
   run.enemiesSpawned = 0;
+  run.waveAudit = waveAuditEnabled ? {
+    wave: run.wave, beganAt: simulationTime, duration: config.duration,
+    peakActive: 0, peakPositiveDepth: 0, peakOpaque: 0, peakExposedBody: 0,
+    peakEligible: 0, hudBottom: null, pulses: [], truncatedPulses: 0,
+  } : null;
   run.events = planWaveEvents(rng, run.wave, config.duration);
   run.delayedStrikes = [];
   run.player.x = 0;
@@ -779,6 +801,8 @@ function setState(next) {
   setText(dom.pauseBtn, next === GAME_STATE.PAUSED ? '▶' : '❚❚');
   dom.pauseBtn.setAttribute('aria-label', next === GAME_STATE.PAUSED ? 'Resume game' : 'Pause game');
   focusPanelForState(next);
+  updateGateChoices();
+  refreshEngagementY();
 }
 
 function focusPanelForState(next) {
@@ -800,8 +824,41 @@ function awardPoints(amount) {
   return run.points - before;
 }
 
+function updateGateChoices() {
+  const encounter = state === GAME_STATE.PLAYING ? run.gates.find(gate => !gate.resolved && gate.y >= .1 && gate.y <= .855) : null;
+  const panel = dom.gateChoices;
+  dom.floatingStats.classList.toggle('gate-summary', Boolean(encounter));
+  if (!encounter) {
+    if (panel.hidden) return false;
+    panel.hidden = true;panel.classList.add('hidden');panel.dataset.encounter = '';return true;
+  }
+  const changed = panel.hidden || panel.dataset.encounter !== String(encounter.id);
+  const selected = String(nearestLane(run.player.x));
+  if (!changed && panel.dataset.selectedLane === selected) return false;
+  panel.hidden = false;panel.classList.remove('hidden');
+  if (changed) {
+    panel.replaceChildren();
+    const view = gateChoiceView(encounter);
+    const heading = document.createElement('div');heading.className = 'gate-choice-heading';heading.textContent = 'STEER THROUGH A GATE';panel.append(heading);
+    const cards = document.createElement('div');cards.className = 'gate-choice-cards';panel.append(cards);
+    for (const choice of view.choices) {
+      const card = document.createElement('div');card.className = 'gate-choice';card.dataset.lane = String(choice.lane);
+      card.style.setProperty('--gate-tone', gatePalette(choice.tone)[0]);
+      const title = document.createElement('strong');title.textContent = choice.laneLabel;card.append(title);
+      for (const effect of choice.effects) {
+        const line = document.createElement('span');line.textContent = effect;if (/^[−-]|^WIDE/.test(effect)) line.className = 'cost';card.append(line);
+      }
+      cards.append(card);
+    }
+    const neutral = document.createElement('div');neutral.className = 'gate-choice-neutral';neutral.dataset.lane = String(view.neutralLane);neutral.textContent = view.neutralLabel;panel.append(neutral);
+    panel.dataset.encounter = String(encounter.id);
+  }
+  for (const choice of panel.querySelectorAll('[data-lane]')) choice.dataset.selected = String(choice.dataset.lane === selected);
+  panel.dataset.selectedLane = selected;
+  return changed;
+}
+
 function updateHud(force = false) {
-  if (force) refreshEngagementY();
   const activeEnemies = run.enemies.reduce((total, enemy) => total + (!enemy.dead ? 1 : 0), 0);
   const hudVisible = ACTIVE_STATES.includes(state) || state === GAME_STATE.PAUSED;
   const visibleSquad = visibleSquadCount(Math.max(1, run.player.troops), run.player.formationDensity);
@@ -839,6 +896,8 @@ function updateHud(force = false) {
   canvas.dataset.visibleSquad = String(visibleSquad);
   canvas.dataset.activeEnemies = String(activeEnemies);
   if (force && state === GAME_STATE.PAUSED) renderPauseDashboard();
+  const gateLayoutChanged = updateGateChoices();
+  refreshEngagementY(force || gateLayoutChanged);
   hudUpdateTimer = .1;
 }
 
@@ -1062,7 +1121,7 @@ function fireCharmedShot(enemy) {
   let target = null, best = Infinity;
   for (const other of run.enemies) {
     const aim = other.hitGeometry?.aim || other;
-    if (other.dead || other.charmed || other.y < engageWorldY || aim.y >= origin.y) continue;
+    if (other.dead || other.charmed || other.damageEligible === false || other.y < engageWorldY || aim.y >= origin.y) continue;
     const distance = Math.abs(aim.x-origin.x) + Math.abs(aim.y-origin.y)*.6;
     if (distance < best) { best=distance; target=aim; }
   }
@@ -1273,6 +1332,10 @@ function spawnEnemy(type = 'grunt', options = {}) {
   const enemy = pools.enemies.take({
     id: ++enemySerial, type, lane, x: lineX, previousX: lineX, lineX,
     y: options.y ?? (-.04 - rng() * .04), previousY: options.y ?? -.04, engagedAt: null,
+    damageEligible: false, visibility: null, visibleAt: null, visibleSeconds: 0,
+    lastVisibilityAt: null, lastBodyVisible: false, firstVisibleDrawAt: null,
+    visibleDrawFrames: 0, visibleDrawSeconds: 0, lastVisibleDrawAt: null, lastVisibleRenderFrame: -1,
+    deathAudit: null, drawVisibility: null, drawVisibilityShape: null,
     elite: null, eliteName: null, eliteReward: 0, showBar: false, volleyCadence: null,
     shells: false, hitCap: null, auraRadiusX: null, auraRadiusY: null, auraFactor: null,
     noSplit: false, reflectedOnce: false, tameRolled: false, charmed: false,
@@ -1314,13 +1377,30 @@ function spawnFormation(forcedType, forcedCount) {
   const formation = forcedType || (swarmWave ? 'wall' : FORMATIONS[Math.floor(rng() * FORMATIONS.length)]);
   const baseDesired = forcedCount ?? Math.min(config.hordeSize, Math.max(0, config.activeTarget - active));
   const desired = swarmWave ? Math.round(baseDesired * 1.6) : baseDesired;
-  const count = Math.min(capacity, Math.max(0, desired));
+  let count = Math.min(capacity, Math.max(0, desired));
   if (!count) return 0;
   const lanes = formationLanes(formation);
-  const hordeId = ++hordeSerial;
-  const perLane = Math.ceil(count / lanes.length);
   const columnsPerLane = swarmWave ? 5 : formation === 'column' ? 2 : formation === 'wedge' ? 3 : 4;
   const rowGap = swarmWave ? .026 : formation === 'column' ? .029 : .033;
+  // A long two-file column could put its last soldier almost one world unit
+  // behind the horizon. Limit only the next pulse's rows; never compress rows,
+  // move existing actors, discard emitted actors, or clear a wave early.
+  const possibleTypes = swarmWave ? ['grunt', 'sprinter', 'swarmer']
+    : Object.keys(config.composition).filter(type => config.composition[type] > 0);
+  if (!swarmWave && formation === 'protected-core' && run.wave >= 3) possibleTypes.push('shield');
+  if (!swarmWave && run.wave >= 8 && formation !== 'column' && formation !== 'split-lane') {
+    possibleTypes.push('shield');
+    if (run.wave >= 12) possibleTypes.push('heavy');
+  }
+  const slowestType = Math.min(...(possibleTypes.length ? possibleTypes : ['grunt'])
+    .map(type => (TYPE_STATS[type]?.speed || 1) * (type === 'demolition' ? .85 : 1)));
+  const minimumSpeed = config.enemySpeed * slowestType * .97 * (swarmWave ? 1.06 : 1);
+  const maximumDepth = minimumSpeed * FORMATION_ENTRY_SECONDS;
+  const maximumRows = Math.max(1, Math.floor((maximumDepth - .008 - (lanes.length - 1) * .008) / rowGap) + 1);
+  count = Math.min(count, maximumRows * columnsPerLane * lanes.length);
+  const hordeId = ++hordeSerial;
+  const perLane = Math.ceil(count / lanes.length);
+  const firstEnemyId = enemySerial + 1;
   let spawned = 0;
   for (let laneIndex = 0; laneIndex < lanes.length && spawned < count; laneIndex += 1) {
     const lane = lanes[laneIndex];
@@ -1354,6 +1434,14 @@ function spawnFormation(forcedType, forcedCount) {
       });
       spawned += 1;
     }
+  }
+  if (run.waveAudit) {
+    if (run.waveAudit.pulses.length < 128) run.waveAudit.pulses.push({
+      time: run.waveTime, simulationTime, formation, lanes: [...lanes],
+      desired, spawned, columnsPerLane, rowGap, activeBefore: active,
+      firstEnemyId, lastEnemyId: enemySerial,
+    });
+    else run.waveAudit.truncatedPulses += 1;
   }
   return spawned;
 }
@@ -1516,6 +1604,31 @@ function spawnBoss() {
   run.combatBanner = { title: `WAVE ${format(run.wave)} BOSS`, detail: archetype.name, life: 2.4, maxLife: 2.4 };
   setText(dom.bossHint, '');
   updateHud(true);
+  reframeBoss();
+}
+
+function bossOccluders() {
+  return [dom.hud, dom.floatingStats, dom.bossHud, dom.frenzyBadge]
+    .filter(element => element && !element.hidden && !element.classList.contains('hidden'))
+    .filter(element => {
+      const style = getComputedStyle(element);
+      return style.display !== 'none' && style.visibility !== 'hidden';
+    })
+    .map(element => element.getBoundingClientRect())
+    .filter(rect => rect.width > 0 && rect.height > 0);
+}
+
+function reframeBoss() {
+  const boss = run.boss;
+  if (!boss) return null;
+  const image = runtimeAssets.boss;
+  const entry = visibleBossEntry(y => bossPose(boss, y), image ? image.width / image.height : .9,
+    { width: W, height: H }, bossOccluders(), { minimum: Math.max(.16, boss.y) });
+  // No HP, phase, attack timer, resistance or immunity change. Reset both
+  // positions so a viewport correction cannot become a swept collision.
+  boss.y = boss.previousY = entry.y;
+  boss.entry = { y: entry.y, bodyClear: entry.clear, bounds: entry.bounds, viewport: { width: W, height: H } };
+  return boss.entry;
 }
 
 const BOSS_ARCHETYPES = [
@@ -1855,7 +1968,7 @@ function defeatEnemy(enemy) {
     const blastDamage = sapperBlastDamage(enemy);
     const chained = [];
     for (const other of run.enemies) {
-      if (other.dead || other === enemy || other.y < engageWorldY) continue;
+      if (other.dead || other === enemy || other.damageEligible === false || other.y < engageWorldY) continue;
       if (Math.abs(other.x - enemy.x) <= SAPPER_BLAST.radiusX && Math.abs(other.y - enemy.y) <= SAPPER_BLAST.radiusY) {
         other.hp -= blastDamage;
         other.hitFlash = .08;
@@ -1895,16 +2008,7 @@ function defeatEnemy(enemy) {
       burst(enemy.x + .06, enemy.y - .02, '#ff8a3c', 18);
     }
   }
-  const killViz = run.killViz || (run.killViz = { kills: 0, onScreen: 0, visibleSum: 0, visibleMin: 99, visibleMax: 0, samples: [] });
-  killViz.kills += 1;
-  if (enemy.y >= -0.005) killViz.onScreen += 1;
-  if (enemy.engagedAt !== null) {
-    const visibleLife = Math.max(0, simulationTime - enemy.engagedAt);
-    killViz.visibleSum += visibleLife;
-    killViz.visibleMin = Math.min(killViz.visibleMin, visibleLife);
-    killViz.visibleMax = Math.max(killViz.visibleMax, visibleLife);
-    if (killViz.samples.length < 240) killViz.samples.push(+visibleLife.toFixed(3));
-  }
+  recordEnemyDeath(run, enemy, simulationTime);
   run.combo = run.comboTimer > 0 ? run.combo + 1 : 1;
   run.comboTimer = 2.6;
   run.bestCombo = Math.max(run.bestCombo, run.combo);
@@ -2022,12 +2126,35 @@ function rebuildBuckets() {
   collisionPadding = 0;
   const clock = state === GAME_STATE.BOSS ? run.bossTime : run.waveTime;
   const nearHeight = Math.min(122, H * .17, W * .28);
+  const audit = run.waveAudit;
+  if (audit && audit.hudBottom === null) audit.hudBottom = dom.hud.getBoundingClientRect().bottom;
+  let active = 0, positiveDepth = 0, opaque = 0, exposedBody = 0, eligible = 0;
   for (const enemy of run.enemies) {
     if (enemy.dead || enemy.charmed) continue;
-    if (enemy.type === 'warden') activeWardens.push(enemy);
     enemy.hitGeometry = prepareEnemyHitGeometry(sceneProjection, enemy, nearHeight * (TYPE_STATS[enemy.type]?.scale || 1),
       clock, Math.max(0,clock-SIM_STEP), enemy.hitGeometry || {});
+    enemy.visibility = measureEnemyVisibility(sceneProjection, enemy.hitGeometry.current, enemyOpacity(enemy.y), visibilityOccluders, enemy.visibility || {});
+    recordEnemyExposure(enemy, enemy.visibility, simulationTime);
+    if (enemy.type === 'warden' && enemy.damageEligible) activeWardens.push(enemy);
     indexEnemy(enemyBuckets, Y_BUCKETS, enemy);
+    if (audit) {
+      active += 1;
+      if (enemy.y > 0) positiveDepth += 1;
+      if (enemy.damageEligible ?? enemy.y >= engageWorldY) eligible += 1;
+      if (horizonFade(sceneProjection, enemy.y) >= 1) {
+        opaque += 1;
+        const shape = enemy.hitGeometry.current;
+        if (shape.y - shape.radiusY >= audit.hudBottom && shape.y + shape.radiusY <= H &&
+            shape.x - shape.radiusX >= 0 && shape.x + shape.radiusX <= W) exposedBody += 1;
+      }
+    }
+  }
+  if (audit) {
+    audit.peakActive = Math.max(audit.peakActive, active);
+    audit.peakPositiveDepth = Math.max(audit.peakPositiveDepth, positiveDepth);
+    audit.peakOpaque = Math.max(audit.peakOpaque, opaque);
+    audit.peakExposedBody = Math.max(audit.peakExposedBody, exposedBody);
+    audit.peakEligible = Math.max(audit.peakEligible, eligible);
   }
 }
 
@@ -2035,7 +2162,7 @@ function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet) {
   let bounced = false;
   for (const { enemy, t } of hits) {
     if (t > bossTime || bullet.dead) break;
-    if (enemy.dead || enemy.charmed) continue;
+    if (enemy.dead || enemy.charmed || enemy.damageEligible === false) continue;
       const hitX = lerp(bullet.previousX, bullet.x, t);
       const hitY = lerp(bullet.previousY, bullet.y, t);
       const hpBefore=enemy.hp,shieldBefore=enemy.shield||0;
@@ -2078,7 +2205,7 @@ function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet) {
       if (bullet.shock > 0 && rollPacketShocks(bullet,rng)>0) {
         let arc = null; let arcBest = .42;
         for (const other of run.enemies) {
-          if (other.dead || other.charmed || other.id === enemy.id || other.y < engageWorldY) continue;
+          if (other.dead || other.charmed || other.damageEligible === false || other.id === enemy.id || other.y < engageWorldY) continue;
           const d = Math.abs(other.x - enemy.x) + Math.abs(other.y - enemy.y) * .6;
           if (d < arcBest) { arcBest = d; arc = other; }
         }
@@ -2105,7 +2232,7 @@ function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet) {
       if (bullet.hitsLeft <= 0 && bullet.bouncesLeft > 0) {
         let target = null; let best = .35;
         for (const other of run.enemies) {
-          if (other.dead || other.charmed || bullet.hitIds.includes(other.id) || other.y < engageWorldY) continue;
+          if (other.dead || other.charmed || other.damageEligible === false || bullet.hitIds.includes(other.id) || other.y < engageWorldY) continue;
           const d = Math.abs(other.x - hitX) + Math.abs(other.y - hitY) * .6;
           if (d < best) { best = d; target = other; }
         }
@@ -2252,6 +2379,7 @@ function updateTelegraphs(dt) {
     if (warning.source && (warning.source.id !== warning.sourceId || warning.source.dead || warning.source.charmed || warning.source.rewarded)) continue;
     const source = warning.source || run.boss || { x: warning.x, y: .18, lane: warning.lane, shotFlash: 0, type: null };
     const fromBoss = source === run.boss || source.type === 'boss';
+    if (!fromBoss && warning.source && source.damageEligible === false) continue;
     const muzzleSide = warning.lane === 0 ? -1 : warning.lane === 2 ? 1 : ((source.attackSerial || 0) % 2 ? -1 : 1);
     let origin;
     if (fromBoss) origin = bossMuzzle(source, muzzleSide);
@@ -2280,7 +2408,7 @@ function updateTelegraphs(dt) {
 }
 
 function updateEnemyAttacks(enemy, dt) {
-  if (!enemy.canShoot || enemy.y < .1 || enemy.y > .61 || run.enemyBullets.length >= MAX_ENEMY_BULLETS) return;
+  if (enemy.damageEligible === false || !enemy.canShoot || enemy.y < .1 || enemy.y > .61 || run.enemyBullets.length >= MAX_ENEMY_BULLETS) return;
   enemy.shotTimer -= dt;
   if (enemy.shotTimer > 0) return;
   if (enemy.elite) {
@@ -2402,6 +2530,9 @@ function update(dt) {
       // whenever a tame landed near the end of a wave.
       const remaining = run.enemies.reduce((total, enemy) => total + (!enemy.dead && !enemy.charmed ? 1 : 0), 0);
       if (remaining === 0) {
+        if (run.waveAudit && run.waveAudit.clearedAt === undefined) Object.assign(run.waveAudit, {
+          clearedAt: simulationTime, clearWaveTime: run.waveTime, normalEnemiesSpawned: run.enemiesSpawned,
+        });
         awardEcoInterest();
         if (run.wave % 3 === 0) spawnBoss();
         else openArmory();
@@ -2411,6 +2542,7 @@ function update(dt) {
   }
 
   for (const encounter of run.gates) encounter.y += dt * .205;
+  if (updateGateChoices()) refreshEngagementY();
   for (const enemy of run.enemies) {
     enemy.previousX = enemy.x;
     enemy.previousY = enemy.y;
@@ -2451,9 +2583,9 @@ function update(dt) {
       enemy.y += dt * enemy.speed * marchFactor;
       enemy.x = enemy.lineX;
     }
-    if (enemy.engagedAt === null && enemy.y >= engageWorldY) enemy.engagedAt = simulationTime;
-    updateEnemyAttacks(enemy, dt);
   }
+  rebuildBuckets();
+  for (const enemy of run.enemies) if (!enemy.dead && !enemy.charmed) updateEnemyAttacks(enemy, dt);
 
   if (state === GAME_STATE.BOSS && run.pendingBossReward > 0) {
     run.pendingBossReward -= dt;
@@ -2488,21 +2620,20 @@ function update(dt) {
       addTrauma(.5);
       audio.bossPhase();
     }
-    if (run.boss.y >= .725) {
-      run.boss.attackTimer -= dt;
-      if (run.boss.attackTimer <= 0) {
-        spawnBossAttack();
-        const enrage = run.boss.phase === 3 ? .92 : run.boss.phase === 2 ? 1.02 : 1.12;
-        const archetypePace = run.boss.archetype === 'engine' ? .78 : run.boss.archetype === 'reaper' ? .9 : 1;
-        const over = Math.max(0, run.bossTime - BOSS_ENRAGE_AT);
-        const timeEnrage = Math.max(BOSS_ENRAGE_MIN, 1 - over / BOSS_ENRAGE_RAMP);
-        run.boss.attackTimer = config.bossCadence * enrage * archetypePace * timeEnrage + (run.boss.attackSerial % 3) * .07;
-      }
+    // Every layout gets the existing 1.05-second first-warning countdown from
+    // visible spawn. Responsive staging depth must not change attack readiness.
+    run.boss.attackTimer -= dt;
+    if (run.boss.attackTimer <= 0) {
+      spawnBossAttack();
+      const enrage = run.boss.phase === 3 ? .92 : run.boss.phase === 2 ? 1.02 : 1.12;
+      const archetypePace = run.boss.archetype === 'engine' ? .78 : run.boss.archetype === 'reaper' ? .9 : 1;
+      const over = Math.max(0, run.bossTime - BOSS_ENRAGE_AT);
+      const timeEnrage = Math.max(BOSS_ENRAGE_MIN, 1 - over / BOSS_ENRAGE_RAMP);
+      run.boss.attackTimer = config.bossCadence * enrage * archetypePace * timeEnrage + (run.boss.attackSerial % 3) * .07;
     }
   }
 
   updateTelegraphs(dt);
-  rebuildBuckets();
   for (const bullet of run.bullets) moveProjectile(bullet, dt);
   for (const bullet of run.enemyBullets) moveProjectile(bullet, dt);
 
@@ -2520,6 +2651,7 @@ function update(dt) {
     }
   }
 
+  if (updateGateChoices()) refreshEngagementY();
   constrainSquadPosition();
   if (collidePlayerBullets()) return;
   for (const enemy of run.enemies) {
@@ -2668,6 +2800,7 @@ function resumeGame() {
   const next = resumeState;
   resumeState = null;
   setState(next);
+  if (run.boss) reframeBoss();
   lastTimestamp = performance.now();
 }
 
@@ -2815,6 +2948,55 @@ function traceDeck(target, halfWidth, yEnd = 1.04, yStart = 0) {
     target.lineTo(W / 2 + halfWidth(y), perspectiveY(y));
   }
   target.closePath();
+}
+
+function drawRoadFinish(target) {
+  // Resolve the pinhole projection for each screen row. The grain is sampled
+  // from one original material, with a mirrored vertical repeat so no tile
+  // boundary appears across the road. This runs only when the environment
+  // cache is rebuilt; combat frames still draw the same cached surface.
+  const texture = runtimeAssets.asphalt;
+  target.save();
+  traceDeck(target, roadHalfWidth, 1.04, BRIDGE_FAR);
+  target.clip();
+  if (texture) {
+    const span = sceneProjection.deckBottom - sceneProjection.horizon;
+    const ratio = sceneProjection.profile.depthRatio;
+    const period = texture.height * 2;
+    target.globalAlpha = .32;
+    for (let row = 0; row < H; row += 1) {
+      const scale = (row + .5 - sceneProjection.horizon) / span;
+      if (scale <= .02) continue;
+      const worldY = (ratio - 1 / scale) / (ratio - 1);
+      const repeat = ((worldY * texture.width * 2.8) % period + period) % period;
+      const sourceY = Math.min(texture.height - 1, repeat < texture.height ? repeat : period - repeat - 1);
+      const half = W * sceneProjection.profile.nearRoadHalf * scale;
+      target.drawImage(texture, 0, Math.max(0, sourceY), texture.width, 1, W / 2 - half, row, half * 2, 1.15);
+    }
+    target.globalAlpha = 1;
+  }
+  const ribbon = (left, right, color) => {
+    const a = worldToScreen(left, BRIDGE_FAR), b = worldToScreen(right, BRIDGE_FAR);
+    const c = worldToScreen(right, 1.04), d = worldToScreen(left, 1.04);
+    target.fillStyle = color;
+    target.beginPath(); target.moveTo(a.x, a.y); target.lineTo(b.x, b.y);
+    target.lineTo(c.x, c.y); target.lineTo(d.x, d.y); target.closePath(); target.fill();
+  };
+  // Worn wheel paths and contact shade follow the same rigid ground plane.
+  for (const center of [-.61, -.43, .43, .61]) {
+    for (let band = -3; band <= 3; band += 1) {
+      const start = center + band * .016;
+      ribbon(start, start + .016, `rgba(21,26,29,${.012 + .009 * (3 - Math.abs(band))})`);
+    }
+  }
+  for (const side of [-1, 1]) {
+    for (let band = 0; band < 6; band += 1) {
+      ribbon(side * (.935 + band * .011), side * (.946 + band * .011), `rgba(20,23,26,${.025 + band * .018})`);
+    }
+    ribbon(side * .915, side * .925, 'rgba(229,192,118,.62)');
+    ribbon(side * .925, side * .93, 'rgba(53,45,34,.42)');
+  }
+  target.restore();
 }
 
 function traceWaterRegions(target) {
@@ -3221,11 +3403,12 @@ function drawStaticEnvironment(target) {
 
   traceDeck(target, roadHalfWidth, 1.04, BRIDGE_FAR);
   const road = target.createLinearGradient(W * .25, horizon, W * .72, H);
-  road.addColorStop(0, '#5b626e');
-  road.addColorStop(.55, '#4d5462');
-  road.addColorStop(1, '#454c5b');
+  road.addColorStop(0, '#7d7c74');
+  road.addColorStop(.55, '#696b6b');
+  road.addColorStop(1, '#5f6267');
   target.fillStyle = road;
   target.fill();
+  drawRoadFinish(target);
 
   // Tapered fill ribbon instead of a constant-width stroke: the edge line converges
   // to the vanishing point exactly like everything else instead of staying one width
@@ -3244,7 +3427,7 @@ function drawStaticEnvironment(target) {
     left.forEach((point, index) => index ? target.lineTo(point.x, point.y) : target.moveTo(point.x, point.y));
     for (let index = right.length - 1; index >= 0; index -= 1) target.lineTo(right[index].x, right[index].y);
     target.closePath();
-    target.fillStyle = '#faf6f3';
+    target.fillStyle = '#eee5d3';
     target.fill();
   }
 
@@ -3620,16 +3803,15 @@ function drawGate(gate, foreground = false) {
     const textAlpha = clamp((gate.encounter.y - .06) / .08, 0, 1);
     if (textAlpha > 0) {
       ctx.globalAlpha *= textAlpha;
-      // Compound gates carry one unit per part ("+16 SQUAD / −12% FIRE RATE"); split
-      // on the slash so each effect reads as its own line instead of bare numbers
-      // the player has to map to units by position.
-      const lines = gateText(gate).includes(' / ') ? gateText(gate).split(' / ') : [gateText(gate)];
+      // Match the values to the full lane-labelled effects in the readable
+      // status panel without letting the physical sign spill across its lane.
+      const lines = gateSignLines(gateText(gate));
       let fontSize = Math.min(64, visual.panelHeight * (lines.length > 1 ? .3 : .46));
-      const limit = gateWidth - postWidth * 2.8;
-      while (fontSize > 9 && lines.some(line => {
+      const limit = Math.max(2, panelRight - panelLeft - 4);
+      while (fontSize > 2 && lines.some(line => {
         ctx.font = `1000 ${fontSize}px system-ui`;
         return ctx.measureText(line).width > limit;
-      })) fontSize -= 1;
+      })) fontSize -= .25;
       ctx.font = `1000 ${fontSize}px system-ui`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -3643,15 +3825,6 @@ function drawGate(gate, foreground = false) {
         ctx.strokeText(line, visual.center.x, lineY);
         ctx.fillText(line, visual.center.x, lineY);
       });
-      // At long range a second text line turns into overlapping shimmer. Keep the
-      // decision value readable first, then reveal the explanatory subtitle as the
-      // gate approaches and has enough physical pixels to support it.
-      if (fontSize >= 13) {
-        ctx.font = `950 ${Math.max(7, fontSize * .3)}px system-ui`;
-        ctx.fillStyle = '#eaf9ff';
-        const subY = lines.length > 1 ? textY + fontSize * .86 : textY + fontSize * .55;
-        ctx.fillText(gate.subtitle || 'TRADEOFF', visual.center.x, subY);
-      }
     }
   }
   ctx.restore();
@@ -3711,7 +3884,7 @@ function drawVehicle(enemy, screen, baseline, height, clock) {
   // footprint shadow
   ctx.fillStyle = 'rgba(14,18,22,.4)';
   ctx.beginPath();
-  ctx.ellipse(x, yb + 2, w * .6, height * .048, 0, 0, Math.PI * 2);
+  ctx.ellipse(x, screen.y + 2, w * .6, height * .048, 0, 0, Math.PI * 2);
   ctx.fill();
   // wheels: four dark drums, slightly squashed, hint of rotation from the bob
   ctx.fillStyle = '#14191d';
@@ -3780,7 +3953,7 @@ function drawEnemy(enemy) {
   const screen = projectToScreen(x, y, projectionScratchA);
   const height = enemyHeightAt(y, enemy.type);
   if (!screen.visible || height < .65) return;
-  const horizonAlpha = horizonFade(sceneProjection, y);
+  const horizonAlpha = enemyOpacity(y);
   const fade = enemy.dead ? clamp(enemy.deathLife / .28, 0, 1) : 1;
   const imageName = enemySpriteName(enemy);
   const fullImage = litAssets[imageName] || runtimeAssets[imageName];
@@ -3791,6 +3964,13 @@ function drawEnemy(enemy) {
   const clock = state === GAME_STATE.BOSS ? run.bossTime : run.waveTime;
   const bob = Math.sin(clock * 8 + enemy.bob) * height * .006;
   const baseline = screen.y + bob;
+  if (!enemy.dead && enemy.lastVisibleRenderFrame !== frameCounter) {
+    const hull = enemyHull(enemy.type), shape = enemy.drawVisibilityShape || (enemy.drawVisibilityShape = {});
+    shape.x = screen.x + hull.x * height;shape.y = baseline + hull.y * height;
+    shape.radiusX = hull.radiusX * height;shape.radiusY = hull.radiusY * height;
+    const visibility = enemy.drawVisibility = measureEnemyVisibility(sceneProjection, shape, horizonAlpha, visibilityOccluders, enemy.drawVisibility || {});
+    recordEnemyDraw(enemy, visibility, simulationTime, frameCounter);
+  }
   const horizonFaded = horizonAlpha < .999;
   if (horizonFaded) {
     ctx.save();
@@ -3802,7 +3982,7 @@ function drawEnemy(enemy) {
     if (height > 23) {
       ctx.fillStyle = 'rgba(14,18,22,.34)';
       ctx.beginPath();
-      ctx.ellipse(screen.x, baseline + 2, height * .19, height * .042, 0, 0, Math.PI * 2);
+      ctx.ellipse(screen.x, screen.y + 2, height * .19, height * .042, 0, 0, Math.PI * 2);
       ctx.fill();
     }
     drawSprite(image, screen.x, baseline, height);
@@ -3931,12 +4111,12 @@ function drawBoss() {
     ctx.save();
     ctx.globalAlpha *= horizonFade(sceneProjection, y);
     const baseAlpha = ctx.globalAlpha;
-    ctx.translate(screen.x + sway, screen.y + bob);
-    if (Math.abs(lean) > .001) ctx.rotate(lean);
     ctx.fillStyle = 'rgba(20,22,25,.3)';
     ctx.beginPath();
-    ctx.ellipse(0, 4, height * .31, height * .065, 0, 0, Math.PI * 2);
+    ctx.ellipse(screen.x, screen.y + 4, height * .31, height * .065, 0, 0, Math.PI * 2);
     ctx.fill();
+    ctx.translate(screen.x + sway, screen.y + bob);
+    if (Math.abs(lean) > .001) ctx.rotate(lean);
     // Phase heat is baked into the actual armor. It cannot wash over nearby
     // troops or turn the surrounding air into a large translucent ellipse.
     const phaseImage = bossPhaseSprites.get(bossImage)?.[boss.phase - 1] || bossImage;
@@ -4216,14 +4396,10 @@ function drawPlayer() {
     if (n && squadPower > 0) {
       cx /= n; cy /= n;
       const washR = Math.max(60, W * .16);
-      const wash = ctx.createRadialGradient(cx, cy, washR * .1, cx, cy, washR);
-      const a = .2 * squadPower * (run.frenzyTimer > 0 ? 1.5 : 1);
-      wash.addColorStop(0, `rgba(255,176,80,${a})`);
-      wash.addColorStop(1, 'rgba(255,150,40,0)');
-      ctx.fillStyle = wash;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, washR, washR * .42, 0, 0, Math.PI * 2);
-      ctx.fill();
+      // Scale the complete radial falloff into the ellipse. Clipping a circular
+      // gradient at .42 of its radius left an opaque, hard-edged beige disk.
+      ctx.globalAlpha = .14 * squadPower * (run.frenzyTimer > 0 ? 1.35 : 1);
+      ctx.drawImage(glow, cx - washR, cy - washR * .42, washR * 2, washR * .84);
     }
     for (const slot of slots) {
       const power = flashPower.get(slot.index);
@@ -4257,13 +4433,13 @@ function drawPlayer() {
     if (image) {
       const baseline = screen.y + bob + (shooting ? height * .012 : 0);
       const lean = run.player._visualLean || 0;
+      if (height > 24) {
+        ctx.fillStyle = 'rgba(9,22,28,.34)';
+        ctx.beginPath();
+        ctx.ellipse(screen.x, screen.y + 2, height * .16, height * .038, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
       if (Math.abs(lean) < .001) {
-        if (height > 24) {
-          ctx.fillStyle = 'rgba(9,22,28,.34)';
-          ctx.beginPath();
-          ctx.ellipse(screen.x, baseline + 2, height * .16, height * .038, 0, 0, Math.PI * 2);
-          ctx.fill();
-        }
         drawSprite(image, screen.x, baseline, height);
         if (shooting) {
           const muzzle = squadMuzzle(slot, veteranSlotsForDraw.has(slot.index));
@@ -4441,18 +4617,20 @@ function drawBossDefeat() {
 function drawCombatBanner() {
   const banner = run.combatBanner;
   if (!banner) return;
-  const portrait = H >= W;
-  const compactWide = !portrait && H <= 560;
-  const width = compactWide ? Math.min(W * .5, 390) : Math.min(W - 32, 390);
-  const centerX = compactWide ? W * .69 : W / 2;
-  const x = centerX - width / 2;
-  let y = portrait ? Math.max(200, Math.min(H * .22, 220)) : compactWide ? 105 : Math.max(130, Math.min(H * .22, 190));
+  // On portrait screens the existing boss health card already announces the
+  // encounter. A second central card obscures the newly visible boss body.
+  if (H >= W && run.boss?.hp > 0 && !dom.bossHud.classList.contains('hidden')) {
+    banner.bounds = null;
+    return;
+  }
   if (banner.viewportWidth !== W || banner.viewportHeight !== H) {
     const hudBounds = dom.bossHud.classList.contains('hidden') ? null : dom.bossHud.getBoundingClientRect();
-    banner.hudBottom = hudBounds && hudBounds.right > x && hudBounds.left < x + width ? hudBounds.bottom : 0;
+    banner.layout = combatBannerLayout(sceneProjection, hudBounds);
     banner.viewportWidth = W; banner.viewportHeight = H;
   }
-  y = Math.max(y, banner.hudBottom + 43);
+  const { left: x, top, width } = banner.layout;
+  const y = top + 35;
+  const centerX = x + width / 2;
   banner.bounds = { left:x, right:x+width, top:y-35, bottom:y+34 };
   const titleSize = Math.min(30, width * .08);
   const detailSize = Math.max(11, Math.min(14, width * .04));
@@ -4652,7 +4830,7 @@ function getStateSnapshot() {
     state, phase: state, paused: state === GAME_STATE.PAUSED, resumeState,
     bossArchetype: run.boss ? run.boss.archetype : null, bossDmgGate: run.boss ? run.boss.dmgGate : null, bossX: run.boss ? run.boss.x : null, bossHp: run.boss ? Math.round(run.boss.hp) : null, volleyDrops: run.debugVolleyDrops || 0, bulletsInFlight: run.bullets.length,
     seed: run.seed, difficulty: run.difficulty, wave: run.wave,
-    waveTime: run.waveTime, waveDuration: config.duration, bossTime: run.bossTime,
+    waveTime: run.waveTime, waveDuration: config.duration, bossTime: run.bossTime, enemiesSpawned: run.enemiesSpawned,
     score: run.score, skillPoints: run.points, ecoUnspent: run.ecoUnspent || 0, lives: run.lives, kills: run.kills, killViz: run.killViz || null,
     combo: run.combo, comboTimer: run.comboTimer, bestCombo: run.bestCombo, records: { ...records },
     troops: run.player.troops, armor: run.player.plates, plates: run.player.plates, platesMax: run.player.platesMax, power: run.player.power,
@@ -4755,6 +4933,10 @@ const qaMode = navigator.webdriver || query.has('qa') || Boolean(captureMode);
 if (qaMode) {
   globalThis.__blastlineTest = {
     reset(seed = 42, difficulty = selectedDifficulty) { startRun(seed, difficulty); return this.getState(); },
+    // Enable before reset. Observation only: no RNG, input, timing or stats change.
+    auditWaves(value = true) { waveAuditEnabled = Boolean(value); if (!waveAuditEnabled) run.waveAudit = null; return waveAuditEnabled; },
+    waveMetrics() { return run.waveAudit ? { ...structuredClone(run.waveAudit),
+      enemiesSpawned: run.enemiesSpawned, observedAt: simulationTime, waveTime: run.waveTime } : null; },
     setDifficulty(value) { run.difficulty = normalizeDifficulty(value); selectedDifficulty = run.difficulty; config = getWaveConfig(run.wave, run.difficulty); updateDifficultyPicker(); updateHud(true); return run.difficulty; },
     setWave(value) { run.wave = clamp(Math.round(Number(value) || 1), 1, 1_000_000); config = getWaveConfig(run.wave, run.difficulty); updateHud(true); return run.wave; },
     setWaveTime(value) { run.waveTime = Math.max(0, Number(value) || 0); return run.waveTime; },
@@ -4799,10 +4981,12 @@ if (qaMode) {
       bullets: run.bullets.map(b => ({ ...sampleBullet(b), previousX: b.previousX, previousY: b.previousY, dead: b.dead, hitIds: b.hitIds, barrel: b.barrel })),
       hostile: run.enemyBullets.map(b => ({ ...b })),
       enemies: run.enemies.map(e => ({ id:e.id,type:e.type,x:e.x,y:e.y,hp:e.hp,shield:e.shield,dead:e.dead,charmed:e.charmed,
+        alpha:enemyOpacity(e.y),damageEligible:e.damageEligible,visibleAt:e.visibleAt,firstVisibleDrawAt:e.firstVisibleDrawAt,visibleDrawFrames:e.visibleDrawFrames,deathAudit:e.deathAudit,
         shape:e.hitGeometry ? {...e.hitGeometry.current,kind:e.hitGeometry.kind} : null,bounds:e.hitGeometry?.bounds,aim:e.hitGeometry?.aim,muzzle:enemyMuzzle(e) })),
       boss: run.boss ? { x:run.boss.x,y:run.boss.y,hp:run.boss.hp,shape:bossHitShape(run.boss) } : null,
       muzzle: squadLogicalSlots().map(slot => ({ slot:slot.index,...squadMuzzle(slot,veteranSlotSet(squadLogicalSlots(),run.player.veterans).has(slot.index)) })),
     }; },
+    visibilityAudit() { return { engageWorldY, occluders:visibilityOccluders.map(rect=>({...rect})), bannerBounds:run.combatBanner?.bounds || null, killViz:run.killViz || null }; },
     // Isolated, labelled fixtures exercise rare collision states through the
     // same update, damage, pooling and projectile code as natural gameplay.
     combatFixture(options = {}) {
@@ -4829,7 +5013,7 @@ if (qaMode) {
     spawnEnemyAt(type = 'grunt', lane = 1, y = .82, ready = false) { const enemy = spawnEnemy(type, { lane, x: laneCenter(lane), y }); if (enemy && ready) enemy.shotTimer = 0; return enemy ? { type: enemy.type, lane: enemy.lane, x: enemy.x, y: enemy.y, hp: enemy.hp, shield: enemy.shield } : null; },
     spawnFormation(type = 'wall', count) { return spawnFormation(type, count); },
     spawnHordeNow() { return spawnFormation(); },
-    setGateEncounter(options, y = .52, neutralLane = 1) { const encounter = setDebugGateEncounter(options, y, neutralLane); return encounter.gates.map(gate => ({ id: gate.id, lane: gate.lane, x: gate.x, text: gateText(gate), tone: gate.tone })); },
+    setGateEncounter(options, y = .52, neutralLane = 1) { const encounter = setDebugGateEncounter(options, y, neutralLane); updateHud(true); return encounter.gates.map(gate => ({ id: gate.id, lane: gate.lane, x: gate.x, text: gateText(gate), tone: gate.tone })); },
     setGatePair(left, right, y = .52) { return this.setGateEncounter([left, right], y, 1); },
     forceBoss() { if (!ACTIVE_STATES.includes(state)) setState(GAME_STATE.PLAYING); spawnBoss(); run.boss.y = run.boss.previousY = .75; updateHud(true); return this.getState(); },
     setBossY(value) { if (run.boss) { run.boss.y = run.boss.previousY = clamp(Number(value) || 0, -.2, .8); } return run.boss?.y ?? null; },
@@ -4914,10 +5098,7 @@ function prepareCapture(mode) {
     fireBurst();
   } else if (mode === 'gate' || mode === 'lane') {
     run.player.troops = 20;
-    setDebugGateEncounter([
-      { id: 'rapid-ranks', text: '+16 / −12%', subtitle: 'SQUAD / RATE', tone: 'cyan', effects: [{ stat: 'troops', mode: 'add', value: 16 }, { stat: 'fireRate', mode: 'multiply', value: .88 }] },
-      { id: 'fortify', text: '+6 / −2', subtitle: 'ARMOR / SQUAD', tone: 'gold', effects: [{ stat: 'armor', mode: 'add', value: 6 }, { stat: 'troops', mode: 'add', value: -2 }] },
-    ], .55, 1);
+    setDebugGateEncounter(GATE_LIBRARY.filter(gate => ['rapid-ranks','fortify'].includes(gate.id)).map(gate => ({ ...gate, text:gate.title })), .55, 1);
     spawnFormation('split-lane', 18);
     for (const enemy of run.enemies) { enemy.y += .08; enemy.previousY = enemy.y; }
   } else if (mode === 'dense' || mode === 'large') {
@@ -4934,7 +5115,10 @@ function prepareCapture(mode) {
     config = getWaveConfig(run.wave, run.difficulty);
     run.player.troops = 36;
     spawnBoss();
-    if (mode !== 'boss-entrance') run.boss.y = run.boss.previousY = .68;
+    if (mode !== 'boss-entrance') {
+      run.boss.y = run.boss.previousY = .68;
+      run.combatBanner = null; // Ongoing phase fixture, after the real entry card expires.
+    }
     fireBurst();
   } else if (mode === 'boss-phase-3') {
     run.wave = 15;
@@ -4943,6 +5127,7 @@ function prepareCapture(mode) {
     spawnBoss();
     run.boss.y = run.boss.previousY = .68;
     run.boss.hp = run.boss.maxHp * .2;
+    run.combatBanner = null; // Phase-three fixture must not retain the spawn-only card.
     updateBossPhase();
     spawnBossAttack();
     fireBurst();

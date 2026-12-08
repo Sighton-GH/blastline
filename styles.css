@@ -697,6 +697,53 @@ button:disabled { filter: saturate(.55); }
 
 /* Boss telemetry occupies free water, leaving the boss and firing lanes clear. */
 #bossHud { display: block; padding: 9px 11px; }
+.gate-choices { position: absolute; z-index: 18; top: max(146px,calc(env(safe-area-inset-top) + 140px)); left: max(8px,env(safe-area-inset-left)); right: max(8px,env(safe-area-inset-right)); pointer-events: none; color: #effaff; }
+.gate-choice-heading { margin: 0 0 5px; font-size: 9px; font-weight: 900; letter-spacing: .13em; color: #c8efff; text-shadow: 0 1px 3px #071b2b; }
+.gate-choice-cards { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.gate-choice { display: grid; align-content: start; gap: 3px; min-width: 0; padding: 7px 8px; border: 1px solid var(--gate-tone,#49d5ff); border-left-width: 4px; border-radius: 8px; background: rgba(4,25,39,.94); }
+.gate-choice strong { font-size: 9px; line-height: 12px; letter-spacing: .07em; color: #b6d6e4; }
+.gate-choice span { font-size: clamp(13px,3.5vw,14px); line-height: 17px; font-weight: 850; white-space: nowrap; }
+.gate-choice .cost { color: #ffb2a2; }
+.gate-choice[data-selected="true"] { outline: 2px solid #ffe783; outline-offset: 1px; }
+.gate-choice-neutral { margin-top: 5px; font-size: 11px; line-height: 17px; font-weight: 850; text-align: center; color: #dbf2fa; text-shadow: 0 1px 3px #071b2b; }
+.gate-choice-neutral[data-selected="true"] { color: #ffe783; }
+/* Keep phone choice information inside the status area. The original live
+   Frenzy/combo nodes share its instruction line, without duplicate timers. */
+@media (orientation: portrait) and (max-width: 700px) {
+  #floatingStats.gate-summary { right: max(8px,env(safe-area-inset-right)); gap: 0; }
+  #floatingStats.gate-summary .stat { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 3px; padding: 1px 3px; }
+  #floatingStats.gate-summary .stat span { letter-spacing: 0; }
+  #floatingStats.gate-summary .stat b { font-size: 12px; line-height: 14px; }
+  .gate-choices { display: flex; flex-direction: column; top: max(82px,calc(env(safe-area-inset-top) + 76px)); }
+  .gate-choice-heading { display: none; }
+  .gate-choice-cards { grid-template-columns: minmax(0,1fr); gap: 3px; }
+  .gate-choice { display: flex; align-items: center; gap: 6px; padding: 1px 5px; border-left-width: 3px; border-radius: 5px; }
+  .gate-choice strong { flex: 0 0 55px; font-size: 9px; line-height: 15px; letter-spacing: 0; }
+  .gate-choice span { font-size: 13px; line-height: 15px; }
+  .gate-choice span + span::before { content: ' / '; color: #bdd3df; }
+  .gate-choice-neutral { order: -1; align-self: flex-start; margin: 0 0 2px; text-align: left; font-size: 9px; line-height: 11px; }
+  .gate-choice-neutral::before { content: 'STEER · '; color: #b6d6e4; }
+  #floatingStats.gate-summary ~ #frenzyBadge,
+  #floatingStats.gate-summary ~ #comboBadge { top: max(79px,calc(env(safe-area-inset-top) + 73px)); bottom: auto; left: auto; min-width: 0; height: 15px; display: flex; align-items: center; justify-content: center; gap: 2px; padding: 0; border-radius: 5px; box-shadow: none; }
+  #floatingStats.gate-summary ~ #frenzyBadge { right: 100px; width: 66px; }
+  #floatingStats.gate-summary ~ #comboBadge { right: 8px; width: 88px; }
+  #floatingStats.gate-summary ~ #frenzyBadge > small,
+  #floatingStats.gate-summary ~ #comboBadge > small { margin: 0; font-size: 8px; letter-spacing: 0; line-height: 11px; }
+  #floatingStats.gate-summary ~ #frenzyBadge > b,
+  #floatingStats.gate-summary ~ #comboBadge > b { font-size: 12px; line-height: 12px; }
+  #floatingStats.gate-summary ~ #frenzyBadge > span,
+  #floatingStats.gate-summary ~ #comboBadge > span { font-size: 8px; line-height: 11px; }
+}
+@media (orientation: landscape) {
+  .gate-choices { top: max(124px,calc(env(safe-area-inset-top) + 116px)); right: auto; left: max(18px,env(safe-area-inset-left)); width: clamp(180px,22vw,280px); }
+  .gate-choice-cards { grid-template-columns: minmax(0,1fr); gap: 7px; }
+}
+@media (orientation: landscape) and (min-width: 1340px) {
+  .gate-choices { top: max(76px,calc(env(safe-area-inset-top) + 68px)); }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .gate-choices { left: max(8px,env(safe-area-inset-left)); width: clamp(160px,25vw,210px); }
+}
 .boss-heading { grid-template-columns: minmax(0,1fr) auto; gap: 6px 8px; font-size: 11px; }
 #bossName { grid-row: 1; grid-column: 1; }
 .boss-heading b { font-size: 10px; }

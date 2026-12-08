@@ -1,53 +1,46 @@
-# Progression work checkpoint
+# Progression recovery checkpoint
 
-The parent integration worktree has incorporated the counter fixes from
-`600c6b0` and `8849203`, and packet ordering from `2b2927e`/`ffbe51f`.
-The unchanged five-case independent collision probe passed at `ffbe51f`;
-`7778d79` preserves its exact after evidence beside the original failures.
-The further legal-training failure at `101af73` is preserved in `d23bf2f`.
-All 15 independent roster cases pass after the event-aware cohort correction
-`2f46a70`; `8ef7318` preserves that after evidence and review. The visible-body
-ricochet repair `1d92dad` is also included before the new pilot.
+The executor restored an older snapshot. Progression's restored Git HEAD was
+`8ef7318`; isolated tuning was `36f7cc8`; root subsequently recovered source/tools
+onto `6770033cc14841563d5e989c01ed922362085eb9`. The later local formation
+worktree, cleanup/formation raw captures, and resume implementation/proof were
+absent. Their historical outcomes must not substitute for recovered raw evidence
+or new executions.
 
-The isolated balance worktree is now at `36f7cc8`, with unaccepted tuning:
-opening boss health 6,000, later boss health multiplier 2.4, and post-wave-four
-health/contact escalation offsets Recruit .50, Veteran .65, Elite .80. Early
-waves remain unchanged. The prior 30-run actual-runtime pilot and both elemental
-ordering comparisons are retained. The original greedy elemental policy and
-its 64.25-second opening boss fight remain in the record and default policies.
+The complete original 30-run pilot at `36f7cc8` survived as six unmodified raw
+files in `balance-pilot-10-36f7cc8/`. All 30 original policy runs ended in real
+Game Over; the same-seed replay passed; there were no recorded runtime errors,
+invalid states, or censored runs. The balance verdict remains **failed**:
+Veteran Power lasted 622.5 seconds, and the original greedy Elemental opening
+boss fight lasted 66.3667 seconds despite the passing aggregate boss median.
+The README is explicitly reconstructed from surviving raw records. Original
+unit stdout and later restored unit stdout are absent, not fabricated.
 
-All 157 integrated unit tests passed before the 30-run single-worker pilot.
-Its immutable source matches `36f7cc8`; `balance-pilot-10-36f7cc8/` retains every
-raw run and the full analysis. All 30 runs reached actual Game Over with no
-errors, nonfinite values or censoring, and the complete same-seed replay matched.
-Nonweak median seconds/wave: Recruit 644.433/15, Veteran 546.083/13, Elite
-534.383/12. The original Power policy still misses the Veteran duration gate
-at 622.500 seconds; the greedy elemental opening boss still lasts 66.367
-seconds. The unchanged acceptance result is false. The browser is closed.
+Previously preserved packet-ordering, legal-training cohort, ricochet, currency,
+and first timed-mechanics evidence survives in older tracked history. The first
+timed-mechanics run recorded 16/16 checks at exact source `911f618`, with 22
+captures. That is fixture evidence, not a natural-play substitute.
 
-The first mechanics browser run is complete: 16/16 checks, zero errors, 22 real
-captures at exact root `911f618`. `8ee2ced` records evidence and scoped matrix
-updates. It is fixture evidence, not a natural-play substitute.
+The unaccepted tuning remains isolated: opening boss HP 6,000; later multiplier
+2.4; post-wave-four health/contact growth offsets Recruit .50, Veteran .65,
+Elite .80. It must not be published as validated balance. The original policy
+set and all acceptance thresholds are unchanged.
 
-Next steps, in order:
+Current work is to reconstruct strict hash-checked resume with durable failures,
+and the measured six-second fully-faded formation-entry bound plus optional wave
+telemetry on a new branch from `6770033`. These need fresh unit regressions and
+an actual uninterrupted/resumed equivalence proof. The next 30-run pilot stays
+on hold until visibility, formation, visible boss entry, uniform first-warning
+timing, and responsive boss reframing are integrated.
 
-1. Observe actual remaining enemy types/positions and last spawn intervals
-   during long normal-wave cleanup, especially Elite seed-one Balanced wave
-   five (77.40 seconds versus configured 28.6). Do not assume increased HP is
-   the cause: the source also permits deep, slow offscreen column tails.
-2. Integrate separately owned body/HUD visibility and native rAF timing fixes
-   before the next pilot. When credible, run the unchanged matrix: 100 seeds per
-   difficulty plus 200 matched random-policy runs. Do not weaken thresholds or
-   remove failing policies. Cooperative pauses allow isolated performance work.
-3. Repeat timed-mechanics fixtures for the final integration as needed, inspect
-   the remaining saved captures, and fix any newly reproduced failure.
-4. Run several complete live human-rate input-policy runs per difficulty, then
-   review screenshots and motion. Only short input smokes have been completed.
+All browser jobs must acquire the shared
+`/workspace/scratch/d24462a695cd/browser-validation.lock`. No browser was active
+from this workstream when this checkpoint was written.
 
-The pilot browser is closed at this checkpoint. The host disconnected after
-raw results were complete; their analysis write resumed after reconnection.
-Root's short UI replay and candidate's visibility observer have the next
-browser windows. The integration owner's full
-responsive functional replay has passed on its earlier candidate. Runtime
-performance, full balance, natural play, final visual acceptance and publication
-remain open; no completion claim is made.
+The full 500-run matrix, complete human-rate input runs, final visual review,
+stress/soak/frame-pacing gates, clean repository integration, and publication
+remain open. No overall completion claim is made.
+
+## Reconstructed formation source
+
+Source commit `71f01eb` has now been reconstructed with four passing production-function regressions and 178 passing unit tests in its isolated worktree. Root integrated its source onto the WIP branch as `9974709`. This is not balance acceptance; the combined visibility, boss-staging and formation candidate still requires a fresh unchanged pilot.

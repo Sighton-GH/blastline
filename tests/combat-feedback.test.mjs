@@ -1,6 +1,27 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mergeCombatFeedback, feedbackText } from '../src/combat-feedback.mjs';
+import { mergeCombatFeedback, feedbackText, combatBannerLayout } from '../src/combat-feedback.mjs';
+import { createProjection, roadHalfWidthAtRow } from '../src/projection.mjs';
+
+test('landscape announcements remain outside the projected firing road and below their HUD', () => {
+  for (const [width, height, top, bottom] of [
+    [568, 320, 110, 193], [664, 390, 110, 193], [800, 360, 110, 193],
+    [844, 390, 110, 193], [932, 430, 110, 193], [1024, 768, 124, 226],
+    [1280, 720, 124, 226], [1365, 768, 76, 178], [1440, 900, 76, 178], [1920, 1080, 76, 178],
+  ]) {
+    const projection = createProjection(width, height);
+    const bounds = combatBannerLayout(projection, { left: 18, right: 298, top, bottom });
+    assert.ok(bounds.width >= 150, `${width}: readable card width`);
+    assert.ok(bounds.left >= 8 && bounds.left + bounds.width <= width - 8);
+    assert.ok(bounds.top >= 0 && bounds.top + bounds.height <= height);
+    const half = roadHalfWidthAtRow(projection, bounds.top + bounds.height);
+    if (height <= 560) assert.ok(bounds.left >= width / 2 + half + 10, `${width}: right water`);
+    else {
+      assert.ok(bounds.left + bounds.width <= width / 2 - half - 10, `${width}: left water`);
+      assert.ok(bounds.top >= bottom + 8, `${width}: boss HUD gap`);
+    }
+  }
+});
 
 test('dense feedback retains the exact point and casualty totals without duplicate labels', () => {
   const points = { feedbackKey:'points:1', feedbackValue:18, mergeUntil:.24, life:.5 };

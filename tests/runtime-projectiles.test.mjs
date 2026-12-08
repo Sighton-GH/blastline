@@ -10,14 +10,15 @@ import * as shots from '../src/projectiles.mjs';
 import * as projection from '../src/projection.mjs';
 import * as hitGeometry from '../src/enemy-hit-geometry.mjs';
 import * as packets from '../src/fire-packets.mjs';
+import * as visibility from '../src/enemy-visibility.mjs';
 import { cappedHitDamage, wardenAuraFactor } from '../src/encounters.mjs';
 
 const source=fs.readFileSync(new URL('../src/game.js',import.meta.url),'utf8');
 function runtime(names, overrides={}) {
   const noop=()=>{};
-  const context={...core,...geometry,...shots,...packets,console,Math,Set,
+  const context={...core,...geometry,...shots,...packets,...visibility,console,Math,Set,
     config:{pressure:1},rng:()=>.99,simulationTime:0,engageWorldY:.04,Y_BUCKETS:32,collisionPadding:.1,
-    collisionHits:[],collisionSweep:{},collisionDamage:{},activeWardens:[],enemyBuckets:geometry.createEnemyBuckets(32),
+    collisionHits:[],collisionSweep:{},collisionDamage:{},activeWardens:[],visibilityOccluders:[],enemyBuckets:geometry.createEnemyBuckets(32),
     W:1365,H:768,SIM_STEP:1/60,state:core.GAME_STATE.PLAYING,TYPE_STATS:{},
     MAX_PLAYER_BULLETS:1000,MAX_ENEMY_BULLETS:150,
     pools:{bullets:{take:v=>({...v})},enemyBullets:{take:v=>({...v})},telegraphs:{take:v=>({...v})}},
@@ -519,4 +520,35 @@ test('sideward ricochets aim at the cached visible body instead of missing benea
     assert.equal(target.hp,94,`${W}px x${x}, offset${offset}, bob${bob}`);
     assert.equal(bullet.dead,true);
   }
+});
+
+test('actual runtime body visibility gates collision, bounded aim and hostile warnings together',()=>{
+  const warnings=[];
+  const c=runtime(['rebuildBuckets','collidePlayerBullets','updateEnemyAttacks'],{W:1365,H:768,
+    sceneProjection:projection.createProjection(1365,768),prepareProjectileSweep:hitGeometry.prepareProjectileSweep,
+    visibilityOccluders:[{left:0,right:1365,top:0,bottom:66}],findAimTarget:geometry.findAimTarget,
+    addTelegraph:(...args)=>warnings.push(args)});
+  const enemy={id:1,type:'gunner',x:0,previousX:0,lineX:0,y:.15,previousY:.15,scale:1,hp:10,shield:0,bob:0,canShoot:true,shotTimer:0};
+  c.run.enemies=[enemy];c.rebuildBuckets();
+  assert.equal(enemy.damageEligible,false);assert.equal(enemy.visibility.bodyClear,false);
+  assert.equal(c.findAimTarget(c.enemyBuckets,c.Y_BUCKETS,{x:0,y:.8},.04),null);
+  c.updateEnemyAttacks(enemy,1/60);assert.equal(warnings.length,0);
+  const aim=enemy.hitGeometry.aim;
+  c.run.bullets=[{previousX:0,x:0,previousY:aim.y+.03,y:aim.y-.03,power:5,radius:.004,hitsLeft:1,lastHitId:-1}];
+  c.collidePlayerBullets();assert.equal(enemy.hp,10);
+  enemy.y=enemy.previousY=.4;c.simulationTime=2;c.rebuildBuckets();
+  assert.equal(enemy.damageEligible,true);assert.equal(enemy.engagedAt,2);
+  c.updateEnemyAttacks(enemy,1/60);assert.equal(warnings.length,1);
+  assert.equal(c.findAimTarget(c.enemyBuckets,c.Y_BUCKETS,{x:0,y:.8},.04),enemy);
+});
+
+test('actual spawn resets every visibility and death field on pooled enemies',()=>{
+  const reused={damageEligible:true,visibility:{bodyClear:true},visibleAt:8,visibleSeconds:9,lastVisibilityAt:8,lastBodyVisible:true,
+    firstVisibleDrawAt:8,visibleDrawFrames:99,visibleDrawSeconds:9,lastVisibleDrawAt:8,lastVisibleRenderFrame:300,deathAudit:{},drawVisibility:{},drawVisibilityShape:{}};
+  const c=runtime(['spawnEnemy'],{enemySerial:0,MAX_ACTIVE_ENEMIES:220,TYPE_STATS:{grunt:{speed:1,scale:1}},
+    pools:{enemies:{take:values=>Object.assign(reused,values)}}});
+  c.run.wave=1;c.run.enemiesSpawned=0;c.spawnEnemy('grunt',{x:0,lane:1,y:.3,speed:0});
+  assert.equal(reused.damageEligible,false);assert.equal(reused.visibleDrawFrames,0);assert.equal(reused.visibleSeconds,0);
+  for(const key of ['visibility','visibleAt','lastVisibilityAt','firstVisibleDrawAt','lastVisibleDrawAt','deathAudit','drawVisibility','drawVisibilityShape'])assert.equal(reused[key],null,key);
+  assert.equal(reused.lastVisibleRenderFrame,-1);assert.equal(reused.lastBodyVisible,false);
 });
