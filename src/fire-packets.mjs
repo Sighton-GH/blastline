@@ -172,7 +172,7 @@ export function sameSurvivorRoute(a,b) {
   return true;
 }
 
-export function packLogicalSurvivors(target,source,criticals) {
+export function packLogicalSurvivors(target,source,criticals,count=criticals.length) {
   // Never copy another pooled packet's typed-array storage: two independently
   // redirected packets must not overwrite each other's critical results.
   // Fixed property access keeps this high-frequency record copy optimizable.
@@ -184,7 +184,8 @@ export function packLogicalSurvivors(target,source,criticals) {
   target.shooter=source.shooter;target.barrel=source.barrel;target.shock=source.shock;target.frost=source.frost;
   target.taming=source.taming;target.basePower=source.basePower;target.bodySources=source.bodySources;target.criticalChance=source.criticalChance;
   target.deliveryDelay=source.deliveryDelay;
-  const count=criticals.length,rolls=count>1?storage(target,'_criticalRolls',count,Uint8Array):null;
+  // Stable routes can reuse the original flags without reading the pooled tail.
+  const rolls=count>1?storage(target,'_criticalRolls',count,Uint8Array):null;
   let criticalCount=0;
   for(let i=0;i<count;i++){const flag=Number(!!criticals[i]);if(rolls)rolls[i]=flag;criticalCount+=flag;}
   target.logicalMultiplicity=count;target.sourceCount=target.bodySources*count;

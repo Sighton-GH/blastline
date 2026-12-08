@@ -78,6 +78,8 @@ test('same-carrier logical reset matches the original contact loop, complete sta
       addTrauma:value=>events.push(['trauma',value]),triggerHitStop:value=>events.push(['hitStop',value]),
       audio:{hit:()=>events.push(['audio','hit']),bossHit:()=>events.push(['audio','bossHit']),bossPhase:()=>events.push(['audio','bossPhase'])},
     });
+    // Isolate the per-round reset path; the stable-route shortcut has its own parity test.
+    c.resolveStablePacketContacts=()=>false;
     if(reference)vm.runInContext(collisionBeforeReset,c);
     c.pools.particles={take:values=>({...values})};c.run.particles=[];c.run.wave=24;
     const actualBurst=c.burst;c.burst=(...args)=>{events.push(['burst',...args]);return actualBurst(...args);};
@@ -261,7 +263,7 @@ test('cached contact histories preserve actual per-round damage, effects and ord
 
 test('stable packet contacts retain exact round-first combat and fall back before any route-changing event',()=>{
   const modes=['plain','frost','shield','aura','fractional','inactive','death','ricochet','reflector','special','boss','sparse','missingFlags',
-    'hpAtBound','hpAboveBound','pierceEqual','pierceAbove','spentReflector','negativeShield','fractionalShield'];
+    'hpAtBound','hpAboveBound','pierceEqual','pierceAbove','spentReflector','negativeShield','fractionalShield','nullBase'];
   const expectedFast=new Set(['plain','frost','shield','aura','fractional','inactive','hpAboveBound','pierceAbove','spentReflector','negativeShield','fractionalShield']);
   function play(mode,count,seed,reference){
     const events=[],rolls=[],random=core.mulberry32(seed);let stable=0;
@@ -295,12 +297,14 @@ test('stable packet contacts retain exact round-first combat and fall back befor
     if(mode==='boss')c.run.boss={type:'boss',archetype:'marshal',x:0,y:.3,hp:1e9,maxHp:1e9,dmgGate:.65,reflectCount:3,
       audit:{hits:0,damageApplied:0,phases:[]}};
     c.collectProjectileHits=()=>c.run.enemies.map((enemy,i)=>({enemy,t:(i+1)/12}));
+    const initialHistory=Object.freeze([91]);
     c.run.bullets=[packets.initializePacket({x:0,y:.3,previousX:0,previousY:.7,originX:0,originY:.8,
       vx:0,vy:-1,age:.4,previousAge:.3,kind:'rifle',radius:shots.RIFLE_RADIUS,
       hitsLeft:mode==='ricochet'?1:mode==='pierceEqual'?8:['pierceAbove','spentReflector'].includes(mode)?9:25,
-      bouncesLeft:['ricochet','spentReflector'].includes(mode)?3:0,hitIds:[91],lastHitId:91,
+      bouncesLeft:['ricochet','spentReflector'].includes(mode)?3:0,hitIds:initialHistory,lastHitId:91,
       shooter:0,barrel:0,shock:mode==='special'?3:0,frost:mode==='frost'?3:0,taming:mode==='special'?1:0,
       deliveryDelay:.02,retainedMetadata:'unchanged'},count,['fractional','fractionalShield'].includes(mode)?1.75:1,4,.37,random)];
+    if(mode==='nullBase')c.run.bullets[0].basePower=null;
     if(mode==='sparse')delete c.run.bullets[0].criticalChance;
     if(mode==='missingFlags')delete c.run.bullets[0]._criticalRolls;
     if(mode==='hpAtBound'||mode==='hpAboveBound'){

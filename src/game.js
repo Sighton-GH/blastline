@@ -2493,10 +2493,10 @@ function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet,hi
 // actual hit/shield arithmetic and effects still execute round-first, in the
 // original order. Nothing is aggregated into a stronger averaged hit.
 function resolveStablePacketContacts(packet, hits, bossTime) {
-  const count=packet.logicalMultiplicity||1;
+  const count=packet.logicalMultiplicity||1,criticals=packet._criticalRolls;
   if(count<=1 || !Number.isInteger(count) || count>MAX_PACKET_VOLLEYS || bossTime!==Infinity ||
-    packet.shock>0 || packet.taming>0 || !(packet.bodySources>0) || !(packet.basePower>=0) ||
-    !packet._criticalRolls || packet._criticalRolls.length<count || !canReuseLogicalRound(packet))return false;
+    packet.shock>0 || packet.taming>0 || !(packet.bodySources>0) || packet.basePower==null || !(packet.basePower>=0) ||
+    !criticals || criticals.length<count || !canReuseLogicalRound(packet) || (packet.hitIds && !Array.isArray(packet.hitIds)))return false;
   const maximumDamage=packet.basePower*packet.bodySources*2*count*(1+count*Number.EPSILON*4);
   if(!Number.isFinite(maximumDamage))return false;
   let contacts=0;
@@ -2506,54 +2506,47 @@ function resolveStablePacketContacts(packet, hits, bossTime) {
     contacts++;
   }
   if(!contacts || contacts>MAX_ACTIVE_ENEMIES || !(contacts<packet.hitsLeft))return false;
-  const logical={...packet};
-  resetLogicalRound(packet,0,logical);
-  const sources=logical.bodySources,base=logical.basePower;
+  const sources=packet.bodySources,normalPower=packet.basePower*sources,criticalPower=normalPower*2;
+  const frost=packet.frost;
+  // All rounds follow this route; copy the shared history only once.
+  const history=packet.hitIds?packet.hitIds.slice():[];
   let prepared=0;
   for(const {enemy,t} of hits){
     if(enemy.dead || enemy.charmed || enemy.damageEligible===false)continue;
     const contact=stableContactScratch[prepared] || (stableContactScratch[prepared]={});
     prepared++;
+    history.push(enemy.id);
     contact.enemy=enemy;contact.x=lerp(packet.previousX,packet.x,t);contact.y=lerp(packet.previousY,packet.y,t);
     contact.aura=wardenAuraFactor(enemy,activeWardens);
-    let value=groupedHitDamage(enemy,base*sources,sources,0,collisionDamage).damage;
+    let value=groupedHitDamage(enemy,normalPower,sources,0,collisionDamage).damage;
     contact.normalDamage=value>0?value*contact.aura:value;
-    value=groupedHitDamage(enemy,base*sources*2,sources,0,collisionDamage).damage;
+    value=groupedHitDamage(enemy,criticalPower,sources,0,collisionDamage).damage;
     contact.criticalDamage=value>0?value*contact.aura:value;
   }
   for(let i=0;i<count;i++){
-    const critical=!!packet._criticalRolls[i];
-    logical.critical=critical;logical.criticalCount=Number(critical);
-    logical.power=base*sources*(1+Number(critical));
+    const critical=!!criticals[i],power=critical?criticalPower:normalPower;
     for(let j=0;j<contacts;j++){
       const contact=stableContactScratch[j],enemy=contact.enemy;
       const hitX=contact.x,hitY=contact.y;
       let damage;
       if(enemy.shield>0){
-        const hit=packetHitDamage(enemy,logical,collisionDamage);
+        const hit=groupedHitDamage(enemy,power,sources,enemy.shield,collisionDamage);
         damage=hit.damage;
         if(hit.absorbed>0){enemy.shield-=hit.absorbed;burst(hitX,hitY,'#6fe6ff',3);}
         damage*=damage>0?contact.aura:1;
       }else damage=critical?contact.criticalDamage:contact.normalDamage;
       enemy.hp-=damage;enemy.hitFlash=.08;
-      if(logical.frost>0){
-        enemy.chillFactor=Math.min(enemy.chillFactor??1,1-.11*logical.frost);
+      if(frost>0){
+        enemy.chillFactor=Math.min(enemy.chillFactor??1,1-.11*frost);
         enemy.chillUntil=simulationTime+1.6;
       }
       burst(hitX,hitY,critical?'#ffe75d':'#ff685e',critical?5:2);audio.hit();
     }
   }
-  // All logical rounds have this exact surviving route and critical ordering.
-  // Keep the original packing semantics for shared fields and pool storage.
-  // Damage-helper scratch fields are private to this no-special-effects path
-  // and are deliberately not among the persistent fields copied by packing.
-  for(const {enemy} of hits){
-    if(enemy.dead || enemy.charmed || enemy.damageEligible===false)continue;
-    logical.lastHitId=enemy.id;
-    logical.hitIds=(logical.hitIds||[]).concat(enemy.id);
-  }
-  logical.hitsLeft=packet.hitsLeft-contacts;
-  packLogicalSurvivors(packet,logical,packet._criticalRolls.subarray(0,count));
+  packet.lastHitId=history[history.length-1];
+  packet.hitIds=history;
+  packet.hitsLeft-=contacts;
+  packLogicalSurvivors(packet,packet,criticals,count);
   return true;
 }
 
