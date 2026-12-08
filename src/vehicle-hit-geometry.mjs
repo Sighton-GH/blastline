@@ -107,11 +107,9 @@ function circleEntry(x0, y0, x1, y1, radius) {
 }
 
 // A circle contacts a simple outline either by beginning inside it, meeting an
-// edge strip, or meeting a vertex circle. Taking the first of those exact
-// contacts works for concave joins as well as convex corners: there is no
-// enclosing-hull/miter approximation. Target translation is already relative
-// in x/y; uniform depth scale interpolates with height, so edge support and
-// segment extents are linear in the same sweep time.
+// edge strip, or meeting a vertex circle. The first contact works for concave
+// joins and convex corners. Relative translation and uniform depth scale keep
+// support and segment extents linear in sweep time.
 export function vehicleBodyScreenHitTime(model, x0, y0, x1, y1, height0, height1, radius) {
   if (!model) return Infinity;
   const polygon = model.polygons[0];
@@ -120,11 +118,22 @@ export function vehicleBodyScreenHitTime(model, x0, y0, x1, y1, height0, height1
   if (containsPolygon(polygon, x0, y0, height0)) return 0;
 
   let first = Infinity;
-  for (const edge of polygon.edges) {
+  const dx = x1 - x0, dy = y1 - y0, heightDelta = height1 - height0;
+  for (let i = 0; i < polygon.edges.length; i++) {
+    const edge = polygon.edges[i];
     if ((x0 < edge.minX * height0 - radius && x1 < edge.minX * height1 - radius) ||
         (x0 > edge.maxX * height0 + radius && x1 > edge.maxX * height1 + radius) ||
         (y0 < edge.minY * height0 - radius && y1 < edge.minY * height1 - radius) ||
         (y0 > edge.maxY * height0 + radius && y1 > edge.maxY * height1 + radius)) continue;
+
+    // The edge bounds also enclose its start vertex. Check the rounded corner
+    // here so a rejected edge needs no separate vertex sweep.
+    const vertex = polygon.vertices[i];
+    const corner = circleEntry(x0 - vertex.x * height0, y0 - vertex.y * height0,
+      x1 - vertex.x * height1, y1 - vertex.y * height1, radius);
+    if (corner === 0) return 0;
+    if (corner < first) first = corner;
+
     const distance0 = edge.nx * x0 + edge.ny * y0 - edge.offset * height0;
     const distance1 = edge.nx * x1 + edge.ny * y1 - edge.offset * height1;
     if (Math.abs(distance0) <= radius) {
@@ -135,16 +144,10 @@ export function vehicleBodyScreenHitTime(model, x0, y0, x1, y1, height0, height1
     if (distance0 > radius && distance1 <= radius) t = (distance0 - radius) / (distance0 - distance1);
     else if (distance0 < -radius && distance1 >= -radius) t = (distance0 + radius) / (distance0 - distance1);
     if (t >= first) continue;
-    const height = height0 + (height1 - height0) * t;
-    const x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t;
+    const height = height0 + heightDelta * t;
+    const x = x0 + dx * t, y = y0 + dy * t;
     const along = edge.tx * x + edge.ty * y - edge.along * height;
     if (along >= 0 && along <= edge.length * height) first = t;
-  }
-  for (const vertex of polygon.vertices) {
-    const t = circleEntry(x0 - vertex.x * height0, y0 - vertex.y * height0,
-      x1 - vertex.x * height1, y1 - vertex.y * height1, radius);
-    if (t < first) first = t;
-    if (first === 0) return 0;
   }
   return first;
 }
