@@ -160,3 +160,47 @@ test('outer transport children separate from inner children on both sides', () =
     assert.ok(poses.every(({ pose }) => pose.left >= pose.roadLeft && pose.right <= pose.roadRight));
   }
 });
+
+test('children born from a kill at the breach line enter behind it with room to engage', () => {
+  for (const [type, count] of [['swarmer', 2], ['transport', 4]]) {
+    const c = runtime();
+    const parent = c.spawnEnemy(type, {lane: 0, x: -.7, y: core.ENEMY_BREACH_Y});
+    c.defeatEnemy(parent);
+    const children = c.run.enemies.slice(1);
+    assert.equal(children.length, count);
+    assert.ok(children.every(child => !child.dead && child.lane === 0 && child.splitParentId === parent.id));
+    assert.ok(children.every(child => child.y <= core.ENEMY_BREACH_Y - .06 + 1e-12));
+    if (type === 'transport') assert.ok(Math.abs(children[1].y - children[0].y - .012) < 1e-12);
+  }
+});
+
+test('reserve recovery clears nearby hostiles without deleting a converted ally', () => {
+  const c = runtime();
+  const ally = c.spawnEnemy('grunt', {lane: 1, y: .65});
+  ally.charmed = true;
+  ally.charmedUntil = 8;
+  const threat = c.spawnEnemy('grunt', {lane: 1, y: .65});
+  const distant = c.spawnEnemy('grunt', {lane: 1, y: .42});
+  c.run.lives = 1;
+  Object.assign(c, {
+    recoveryReturnState: null, clearPlayerVolley() {}, updateHud() {}, setText() {},
+    setState: state => { c.state = state; },
+    dom: { recoveryCount: {}, recoveryReserves: { classList: { toggle() {} } } },
+  });
+  for (const name of ['triggerRevival', 'releaseAll', 'compactEntities', 'compactPlain']) {
+    const match = source.match(new RegExp(`function ${name}\\([^]*?\\n}`));
+    assert.ok(match);
+    vm.runInContext(match[0], c);
+  }
+  c.pools.enemies.release = () => {};
+  c.triggerRevival();
+  assert.equal(c.state, core.GAME_STATE.RECOVERY);
+  assert.equal(c.run.lives, 0);
+  assert.equal(c.run.recoveryTime, 3);
+  assert.equal(c.run.player.protectedFor, 3);
+  assert.equal(c.run.enemies.includes(threat), false);
+  assert.equal(c.run.enemies.includes(distant), true);
+  assert.equal(c.run.enemies.includes(ally), true);
+  assert.equal(ally.charmed, true);
+  assert.equal(ally.charmedUntil, 8);
+});

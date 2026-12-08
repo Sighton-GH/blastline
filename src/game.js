@@ -7,6 +7,7 @@ import {
   LANE_HALF_WIDTH,
   LANE_LIMIT,
   ENGAGEMENT_Y,
+  ENEMY_BREACH_Y,
   MAX_ACTIVE_ENEMIES,
   MAX_TROOPS,
   SHOP_BY_ID,
@@ -2084,12 +2085,15 @@ function admitDescendant(options) {
 }
 
 function spawnDescendants(enemy, offsets) {
+  const rowGap = enemy.type === 'transport' ? .012 : 0;
+  // Keep the front row behind the breach line long enough to engage it.
+  const originY = Math.min(enemy.y, ENEMY_BREACH_Y - .06 - rowGap);
   for (let index = 0; index < offsets.length; index += 1) {
     const offset = offsets[index];
     const options = {
       lane: enemy.lane,
       x: clamp(enemy.x + offset, -LANE_LIMIT, LANE_LIMIT),
-      y: enemy.y + (enemy.type === 'transport' && index % 2 ? .012 : 0),
+      y: originY + (index % 2) * rowGap,
       marchPhase: rng() * 1000,
       splitParentId: enemy.id,
       splitSide: Math.sign(offset),
@@ -2239,7 +2243,7 @@ function triggerRevival() {
   releaseAll(run.enemyBullets, pools.enemyBullets);
   releaseAll(run.telegraphs, pools.telegraphs);
   run.hazards.length = 0;
-  for (const enemy of run.enemies) if (!enemy.dead && enemy.y > .52) enemy.dead = true;
+  for (const enemy of run.enemies) if (!enemy.dead && !enemy.charmed && enemy.y > .52) enemy.dead = true;
   compactEntities(run.enemies, pools.enemies, enemy => !enemy.dead || enemy.deathLife > 0);
   compactPlain(run.pendingDescendants, options => options.y <= .52);
   deliverPendingDescendants();
@@ -2964,7 +2968,7 @@ function update(dt) {
   constrainSquadPosition();
   if (collidePlayerBullets()) return;
   for (const enemy of run.enemies) {
-    if (enemy.dead || enemy.charmed || enemy.y <= .895) continue;
+    if (enemy.dead || enemy.charmed || enemy.y <= ENEMY_BREACH_Y) continue;
     enemy.dead = true;
     enemy.deathLife = .12;
     const radius = .16 + enemy.scale * .035;

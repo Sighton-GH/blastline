@@ -258,6 +258,54 @@ try {
       assert.ok(delivered.active.every(enemy => enemy.splitParentId === parentId && enemy.hp > 0));
     });
 
+    await check(`${label}:Near-line carrier kill gives all four grunts room to enter combat`, async () => page.evaluate(async () => {
+      const q = __blastlineTest;
+      const { ENEMY_BREACH_Y } = await import('/src/core.mjs');
+      const enemies = [{ type: 'transport', lane: 0, x: -.58, y: ENEMY_BREACH_Y - .005, hp: 1, maxHp: 1 }];
+      const { aim } = q.combatFixture({ enemies }).enemies[0];
+      const { enemies: initial } = q.combatFixture({
+        enemies, bullets: [{ ...aim, vx: 0, vy: -.1, power: 10 }],
+        player: { x: 0, targetX: 0, troops: 20, plates: 0, protectedFor: 0 },
+      });
+      q.advance(1 / 60);
+      const sample = () => ({
+        troops: q.getState().troops, kills: q.getState().kills,
+        children: q.projectileAudit().enemies.filter(enemy => enemy.splitParentId === initial[0].id),
+      });
+      const birth = sample();
+      q.advance(.1);
+      return { line: ENEMY_BREACH_Y, birth, after: sample() };
+    }), ({ line, birth, after }) => {
+      assert.equal(birth.kills, 1);
+      for (const sample of [birth, after]) {
+        assert.equal(sample.troops, 20);
+        assert.equal(sample.children.length, 4);
+        assert.ok(sample.children.every(child => !child.dead && child.y < line && child.x < 0));
+      }
+      assert.ok(after.children.every(child => child.damageEligible));
+    });
+
+    await check(`${label}:Reserve clears nearby threats and preserves the converted ally`, async () => page.evaluate(() => {
+      const q = __blastlineTest;
+      const { enemies: [ally, threat, distant] } = q.combatFixture({
+        enemies: [{ y: .65, charmed: true, charmedUntil: 8, charmedShot: .4 }, { y: .65 }, { y: .42 }],
+      });
+      q.setLives(1);
+      const recovery = q.forceRevival();
+      const held = q.projectileAudit().enemies;
+      q.advance(3.05);
+      const after = q.getState();
+      return { recovery, held, after, allyId: ally.id, threatId: threat.id, distantId: distant.id };
+    }), ({ recovery, held, after, allyId, threatId, distantId }) => {
+      assert.equal(recovery.state, 'recovery');
+      assert.equal(recovery.lives, 0);
+      assert.ok(held.some(enemy => enemy.id === allyId && !enemy.dead && enemy.charmed));
+      assert.ok(held.some(enemy => enemy.id === distantId && !enemy.dead));
+      assert.ok(!held.some(enemy => enemy.id === threatId));
+      assert.equal(after.state, 'playing');
+      assert.equal(after.lives, 0);
+    });
+
     for (const type of ['swarmer', 'transport']) {
       await check(`${label}:${type} children killed between paints show their real death sequence`, async () => {
         const initial = await page.evaluate(type => {
@@ -390,7 +438,7 @@ try {
 } catch (error) { report.errors.push({ kind: 'setup', message: error.stack }); }
 finally {
   report.runtimeSnapshot.changedFilesAfterCapture = snapshot.changedFiles();
-  const expectedChecks = 24; // Twelve fixtures in each reference viewport.
+  const expectedChecks = 28; // Fourteen fixtures in each reference viewport.
   report.pass = matchesGitTree && report.runtimeSnapshot.changedFilesAfterCapture.length === 0
     && report.checks.length === expectedChecks && report.checks.every(check => check.pass) && report.errors.length === 0;
   fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');
