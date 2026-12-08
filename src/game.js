@@ -89,7 +89,7 @@ import { enemyHull, prepareEnemyHitGeometry, prepareProjectileSweep } from './en
 import { enemyOpacity, measureEnemyVisibility, recordEnemyExposure, recordEnemyDraw, recordEnemyDeath } from './enemy-visibility.mjs';
 import { splitDeathPose } from './split-death-presentation.mjs';
 import { gateChoiceView, gateSignLines } from './gate-labels.mjs';
-import { MAX_PACKET_VOLLEYS, MAX_LOGICAL_ROUND_WORK, MAX_LOGICAL_COLLISION_WORK, MAX_ACTIVE_LOGICAL_ROUNDS, advanceFireClock, initializePacket, packetHitDamage, rollPacketShocks, packetArcDamage, rerollRicochetPacket, unpackLogicalRound, canReuseLogicalRound, resetLogicalRound, survivorRouteKey, sameSurvivorRoute, packLogicalSurvivors, activeLogicalRoundCount, createVolleyBodyState, updateVolleyBodyState } from './fire-packets.mjs';
+import { MAX_PACKET_VOLLEYS, MAX_LOGICAL_ROUND_WORK, MAX_LOGICAL_COLLISION_WORK, MAX_ACTIVE_LOGICAL_ROUNDS, advanceFireClock, initializePacket, packetHitDamage, rollPacketShocks, packetArcDamage, rerollRicochetPacket, unpackLogicalRound, canReuseLogicalRound, resetLogicalRound, survivorRouteKey, sameSurvivorRoute, packLogicalSurvivors, activeLogicalRoundCount, createVolleyBodyState, updateVolleyBodyState, createContactHistoryCache, beginContactHistory, appendContactHistory } from './fire-packets.mjs';
 import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize } from './projectiles.mjs';
 import { createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet } from './boats.mjs';
 import { projectileRenderGeometry } from './projectile-render.mjs';
@@ -2231,7 +2231,7 @@ function rebuildBuckets() {
   }
 }
 
-function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet) {
+function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet,historyCache=null) {
   let bounced = false;
   for (const { enemy, t } of hits) {
     if (t > bossTime || bullet.dead) break;
@@ -2292,7 +2292,7 @@ function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet) {
         }
       }
       bullet.lastHitId = enemy.id;
-      bullet.hitIds=(bullet.hitIds||[]).concat(enemy.id);
+      bullet.hitIds=historyCache ? appendContactHistory(bullet.hitIds,enemy.id,historyCache) : (bullet.hitIds||[]).concat(enemy.id);
       if (enemy.type === 'reflector' && !enemy.reflectedOnce) {
         enemy.reflectedOnce = true;
         bullet.dead = true;
@@ -2377,6 +2377,7 @@ function collidePlayerBullets() {
   const bossShape=bossHitShape(run.boss),previousBossShape=bossHitShape(run.boss,true);
   const length=run.bullets.length,start=(run.collisionCursor||0)%Math.max(1,length);
   let budget=MAX_LOGICAL_COLLISION_WORK,firstDeferred=-1;
+  let historyCache=null;
   for(let offset=0;offset<length;offset++){
     const index=(start+offset)%length,bullet=run.bullets[index];
     if(bullet.dead)continue;
@@ -2404,11 +2405,13 @@ function collidePlayerBullets() {
     // layout for the hot per-round resets. Sparse legacy records still use
     // the original assign semantics, including properties absent on a carrier.
     const logical=reuseLogicalState?{...bullet}:{};
+    historyCache ||= createContactHistoryCache();
+    beginContactHistory(historyCache,bullet.hitIds);
     let firstGroup=null,survivors=null;
     for(let i=0;i<count;i++){
       if(reuseLogicalState)resetLogicalRound(bullet,i,logical);
       else unpackLogicalRound(bullet,i,logical);
-      if(resolveProjectileContacts(logical,hits,bossTime,bullet))return true;
+      if(resolveProjectileContacts(logical,hits,bossTime,bullet,historyCache))return true;
       if(logical.dead)continue;
       let group=firstGroup;
       if(!group)firstGroup=group={state:{...logical},criticals:[]};

@@ -207,6 +207,46 @@ test('actual pool allocation preserves firing, critical storage and reuse agains
   assert.deepEqual(play(currentPool),play(beforePool));
 });
 
+test('cached contact histories preserve actual per-round damage, effects and order against the frozen resolver', () => {
+  const oldResolver = fs.readFileSync(new URL('./fixtures/projectile-contacts-before-history.js.txt', import.meta.url), 'utf8');
+  function play(reference, count, special, seed) {
+    const events = [], rolls = [], random = core.mulberry32(seed), histories = new Set();
+    let appends = 0;
+    const c = runtime(['collidePlayerBullets', 'drainProjectileTrajectories', 'spawnEnemyProjectile', 'burst'], {
+      rng: () => { const value = random(); rolls.push(value); return value; },
+      appendContactHistory: (...args) => { appends++; const value = packets.appendContactHistory(...args); histories.add(value); return value; },
+      audio: { hit: () => events.push('hit'), bossHit: () => events.push('boss-hit') },
+      defeatEnemy: enemy => { enemy.dead = true; events.push(['defeat', enemy.id]); },
+    });
+    if (reference) vm.runInContext(oldResolver, c);
+    c.pools.particles = { take: value => ({ ...value }) }; c.run.particles = [];
+    c.run.enemies = Array.from({ length: 24 }, (_, i) => ({
+      id: i + 1, type: special && i === 3 ? 'reflector' : i % 4 === 0 ? 'bulwark' : 'grunt',
+      x: 0, y: .6 - i * .01, previousX: 0, previousY: .6 - i * .01,
+      hp: special ? 3 + i * 7 : 1e7, shield: special ? i % 5 : 0, damageEligible: true,
+    }));
+    c.collectProjectileHits = () => c.run.enemies.map((enemy, i) => ({ enemy, t: (i + 1) / 25 }));
+    c.run.bullets = [packets.initializePacket({
+      x: 0, y: .3, previousX: 0, previousY: .7, originX: 0, originY: .8,
+      vx: 0, vy: -1, age: .4, previousAge: .3, kind: 'rifle', radius: shots.RIFLE_RADIUS,
+      hitsLeft: 25, bouncesLeft: special ? 3 : 0, hitIds: null, lastHitId: -1,
+      shooter: 0, barrel: 0, shock: special ? 3 : 0, frost: special ? 2 : 0,
+      taming: special ? 1 : 0, deliveryDelay: 0,
+    }, count, 1, 4, .37, random)];
+    const snapshots = [];
+    for (let sweep = 0; sweep < 3; sweep++) {
+      c.collidePlayerBullets(); c.drainProjectileTrajectories();
+      snapshots.push(exactRecord({ run: c.run, events, rolls }));
+    }
+    return { snapshots, appends, uniqueHistories: histories.size };
+  }
+  for (const count of [2, 8, 128]) for (const special of [false, true]) for (const seed of [19, 0xdeadbeef]) {
+    const before = play(true, count, special, seed), after = play(false, count, special, seed);
+    assert.deepEqual(after.snapshots, before.snapshots, `${count} rounds/special${special}/seed${seed}`);
+    if (!special) assert.ok(after.uniqueHistories < after.appends / 1.5, 'the common path actually reuses immutable arrays');
+  }
+});
+
 test('actual runtime drains every barrel of a saturated 960-round volley exactly once',()=>{
   const slots=Array.from({length:60},(_,index)=>({index,y:.85}));
   const c=runtime(['veteranSlotSet','fireBurst','drainPlayerVolley'],{squadLogicalSlots:()=>slots});
