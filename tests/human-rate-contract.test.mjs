@@ -7,7 +7,7 @@ function finishedRuns(policies = options.policies) {
   return options.difficulties.flatMap(difficulty => policies.map((policy, index) => ({ difficulty, policy, input: options.inputs[index % 3],
     censored: false, state: 'game-over', invalid: [], errors: [], motion: { video: 'full-run.mp4' }, retry: { pass: true } })));
 }
-const evaluate = overrides => assessHumanRateRuns({ ...options, complete: true, sourceMatchesRevision: true, results: finishedRuns(), errors: [], smoke: false, ...overrides });
+const evaluate = overrides => assessHumanRateRuns({ ...options, complete: true, sourceMatchesRevision: true, toolIdentityUnchanged: true, results: finishedRuns(), errors: [], smoke: false, ...overrides });
 
 test('full native-play acceptance requires every requested run to finish, even when minimum coverage is present', () => {
   assert.equal(evaluate({}).pass, true);
@@ -22,6 +22,7 @@ test('full native-play acceptance requires every requested run to finish, even w
   assert.equal(evaluate({ smoke: true }).technicalPass, true);
   assert.equal(evaluate({ complete: false }).pass, false);
   assert.equal(evaluate({ sourceMatchesRevision: false }).pass, false);
+  assert.equal(evaluate({ toolIdentityUnchanged: false }).technicalPass, false);
   const noRetry = finishedRuns(); noRetry[0].retry = null;
   assert.equal(evaluate({ results: noRetry }).technicalPass, false);
   const aborted = finishedRuns(); aborted[0].errors.push({ kind: 'network', message: 'net::ERR_ABORTED' });

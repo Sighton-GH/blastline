@@ -8,15 +8,15 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { chromium } from 'playwright';
-import { captureRuntimeSnapshot, snapshotMatchesGitTree } from './validation-snapshot.mjs';
 
 // Import the exact retained policy/contract bytes that their hashes describe.
 // These dependency-free modules must not be reread after a separate import.
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
-const toolSources = Object.fromEntries(['human-rate-gameplay-validation.mjs', 'runtime-policy.mjs', 'human-rate-contract.mjs']
+const toolSources = Object.fromEntries(['human-rate-gameplay-validation.mjs', 'runtime-policy.mjs', 'human-rate-contract.mjs', 'validation-snapshot.mjs']
   .map(name => [name, fs.readFileSync(new URL(`./${name}`, import.meta.url))]));
 const { createRuntimePolicy } = await import(`data:text/javascript;base64,${toolSources['runtime-policy.mjs'].toString('base64')}`);
 const { validateHumanRateOptions, assessHumanRateRuns } = await import(`data:text/javascript;base64,${toolSources['human-rate-contract.mjs'].toString('base64')}`);
+const { captureRuntimeSnapshot, snapshotMatchesGitTree } = await import(`data:text/javascript;base64,${toolSources['validation-snapshot.mjs'].toString('base64')}`);
 
 const ROOT = path.resolve(process.env.BLASTLINE_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
 const lock = process.env.BLASTLINE_BROWSER_LOCK || path.resolve(ROOT, '..', 'browser-validation.lock');
@@ -52,6 +52,7 @@ const manifest = {
   startedAtUtc: new Date().toISOString(), complete: false, lock,
   revision, dirty, sourceHashes: hashes, runtimeSnapshot: snapshotMetadata, harnessHash, policyHash,
   contractHash: hash(toolSources['human-rate-contract.mjs']),
+  snapshotHelperHash: hash(toolSources['validation-snapshot.mjs']),
   hardware: { cpus: os.cpus().length, memory: os.totalmem(), platform: process.platform },
   parameters: { difficulties, policies, inputs, maxWallSeconds, decisionMs, smoke },
   qaCalls: ['getState (read)', 'ambient (read)', 'enemyBulletList (read)', 'frameMetrics (read)', 'projectileAudit (read at run end)'],
@@ -254,8 +255,9 @@ finally {
     try { currentHash = hash(fs.readFileSync(new URL(`./${name}`, import.meta.url))); } catch {}
     return [name, { retainedHash: hash(bytes), currentHash, unchanged: hash(bytes) === currentHash }];
   }));
+  manifest.toolIdentityUnchanged = Object.values(manifest.toolIdentityAtClosure).every(entry => entry.unchanged);
   fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
-  const acceptance = assessHumanRateRuns({ complete: manifest.complete, sourceMatchesRevision, results, errors, difficulties, policies, smoke });
+  const acceptance = assessHumanRateRuns({ complete: manifest.complete, sourceMatchesRevision, toolIdentityUnchanged: manifest.toolIdentityUnchanged, results, errors, difficulties, policies, smoke });
   const report = { ...manifest, results, errors, acceptance: { ...acceptance, requiresHumanReview: true, note: 'Live browser observations and scripted input do not establish subjective enjoyment or replace visual review. A censored or smoke run is incomplete, never a passing full run.' } };
   fs.writeFileSync(path.join(output, 'summary.json'), JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify({ output, completed: results.length, acceptance: report.acceptance, errors }, null, 2));
