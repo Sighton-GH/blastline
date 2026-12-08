@@ -1,4 +1,5 @@
 import { ENGAGEMENT_Y } from './core.mjs';
+import { recordChildPresentation } from './child-emergence.mjs';
 
 export const HUD_BODY_MARGIN = 18;
 
@@ -75,4 +76,5 @@ export function recordEnemyDeath(run, enemy, time) {
     damageEligible:enemy.damageEligible === true, visibleAt:enemy.visibleAt ?? null,
     firstVisibleDrawAt:enemy.firstVisibleDrawAt ?? null, visibleSeconds, visibleDrawFrames, visibleDrawSeconds,
     bounds:visibility ? {left:visibility.left,right:visibility.right,top:visibility.top,bottom:visibility.bottom} : null };
+  recordChildPresentation(run, enemy, time);
 }

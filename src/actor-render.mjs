@@ -121,10 +121,11 @@ export function tintActor(image, color, alpha, createCanvas = () => document.cre
 
 // A newly spawned distant reinforcement must never cover a nearer survivor.
 // The boss participates in the same ground-depth ordering as ordinary actors.
-export function orderActors(enemies, boss, alpha, result = []) {
+export function orderActors(enemies, boss, alpha, result = [], presentations = null) {
   result.length = 0;
   for (const enemy of enemies) result.push(enemy);
   if (boss) result.push(boss);
+  if (presentations) for (const presentation of presentations) result.push(presentation);
   const depth = actor => (actor.previousY ?? actor.y) * (1 - alpha) + actor.y * alpha;
   result.sort((a, b) => depth(a) - depth(b) || (a.id || 0) - (b.id || 0));
   return result;

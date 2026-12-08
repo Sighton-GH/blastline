@@ -88,6 +88,7 @@ import { createEnemyBuckets, clearEnemyBuckets, indexEnemy, findAimTarget, colle
 import { enemyHull, prepareEnemyHitGeometry, prepareProjectileSweep } from './enemy-hit-geometry.mjs';
 import { enemyOpacity, measureEnemyVisibility, recordEnemyExposure, recordEnemyDraw, recordEnemyDeath } from './enemy-visibility.mjs';
 import { splitDeathPose } from './split-death-presentation.mjs';
+import { pruneChildPresentations, childPresentationFrame, paintChildPresentation, childPresentationPose } from './child-emergence.mjs';
 import { gateChoiceView, gateSignLines } from './gate-labels.mjs';
 import { MAX_PACKET_VOLLEYS, MAX_LOGICAL_ROUND_WORK, MAX_LOGICAL_COLLISION_WORK, MAX_ACTIVE_LOGICAL_ROUNDS, advanceFireClock, initializePacket, packetHitDamage, rollPacketShocks, packetArcDamage, rerollRicochetPacket, unpackLogicalRound, canReuseLogicalRound, resetLogicalRound, survivorRouteKey, sameSurvivorRoute, packLogicalSurvivors, activeLogicalRoundCount, createVolleyBodyState, updateVolleyBodyState } from './fire-packets.mjs';
 import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize } from './projectiles.mjs';
@@ -692,6 +693,7 @@ function clearTransient({ keepBoss = false } = {}) {
   run.hazards.length = 0;
   run.muzzleFlashes.length = 0;
   if (run.decals) run.decals.length = 0;
+  if (run.childPresentations) run.childPresentations.length = 0;
   run.events = [];
   run.delayedStrikes = [];
   if (!keepBoss) run.boss = null;
@@ -1368,6 +1370,8 @@ function spawnEnemy(type = 'grunt', options = {}) {
     visibleDrawFrames: 0, visibleDrawSeconds: 0, lastVisibleDrawAt: null, lastVisibleRenderFrame: -1,
     deathAudit: null, drawVisibility: null, drawVisibilityShape: null,
     spawnedAt: simulationTime, splitParentId: null, splitSide: 0, instantSplitDeath: false, deathFrame: null, splitDeathPose: null,
+    splitKind: null, splitIndex: null, splitCount: 0, splitParentX: null, splitParentY: null,
+    birthX: null, birthY: null, birthFrame: null, childPresentationClaimed: false,
     elite: null, eliteName: null, eliteReward: 0, showBar: false, volleyCadence: null,
     shells: false, hitCap: null, auraRadiusX: null, auraRadiusY: null, auraFactor: null,
     noSplit: false, reflectedOnce: false, tameRolled: false, charmed: false,
@@ -2009,7 +2013,7 @@ function defeatEnemy(enemy) {
   if (enemy.dead) return;
   enemy.dead = true;
   enemy.instantSplitDeath = Math.abs(enemy.splitSide) === 1 && simulationTime - enemy.spawnedAt <= .12;
-  if (enemy.instantSplitDeath) enemy.deathFrame = enemyMarchFrame(enemy);
+  if (enemy.instantSplitDeath || (enemy.splitParentId != null && !enemy.visibleDrawFrames)) enemy.deathFrame = enemyMarchFrame(enemy);
   if (enemy.type === 'swarmer' && !enemy.noSplit) {
     for (let i = 0; i < 2; i += 1) {
       const child = spawnEnemy('grunt', { lane: enemy.lane, x: clamp(enemy.x + (i ? .05 : -.05), -LANE_LIMIT, LANE_LIMIT), y: enemy.y, marchPhase: rng() * 1000 });
@@ -2017,6 +2021,9 @@ function defeatEnemy(enemy) {
         child.noSplit = true;
         child.splitParentId = enemy.id;
         child.splitSide = i ? 1 : -1;
+        child.splitKind = 'swarmer'; child.splitIndex = i; child.splitCount = 2;
+        child.splitParentX = enemy.x; child.splitParentY = enemy.y;
+        child.birthX = child.x; child.birthY = child.y; child.birthFrame = enemyMarchFrame(child);
       }
     }
   }
@@ -2026,7 +2033,13 @@ function defeatEnemy(enemy) {
     run.debugSpills = (run.debugSpills || 0) + 4;
     for (let i = 0; i < 4; i += 1) {
       const offset = [-.055, -.018, .018, .055][i];
-      spawnEnemy('grunt', { lane: enemy.lane, x: clamp(enemy.x + offset, -LANE_LIMIT, LANE_LIMIT), y: enemy.y + (i % 2) * .012, marchPhase: rng() * 1000 });
+      const child = spawnEnemy('grunt', { lane: enemy.lane, x: clamp(enemy.x + offset, -LANE_LIMIT, LANE_LIMIT), y: enemy.y + (i % 2) * .012, marchPhase: rng() * 1000 });
+      if (child) {
+        child.splitParentId = enemy.id;
+        child.splitKind = 'transport'; child.splitIndex = i; child.splitCount = 4;
+        child.splitParentX = enemy.x; child.splitParentY = enemy.y;
+        child.birthX = child.x; child.birthY = child.y; child.birthFrame = enemyMarchFrame(child);
+      }
     }
     burst(enemy.x, enemy.y, '#ffa23c', 14);
   }
@@ -2550,6 +2563,7 @@ function updateRecovery(dt) {
 function update(dt) {
   if (!ACTIVE_STATES.includes(state)) return;
   simulationTime += dt;
+  if (run.childPresentations?.length) pruneChildPresentations(run, simulationTime);
   run.logicalWorkRemaining=MAX_LOGICAL_ROUND_WORK;
   shakeTrauma = Math.max(0, shakeTrauma - dt * 1.8);
   if (run.comboTimer > 0) {
@@ -4070,6 +4084,9 @@ function drawVehicle(enemy, screen, baseline, height, clock) {
 }
 
 function drawEnemy(enemy) {
+  // This body has its own bounded birth/impact/collapse record. Its physical
+  // corpse still expires and returns to the pool at the original time.
+  if (enemy.dead && enemy.childPresentationClaimed) return;
   const y = lerp(enemy.previousY ?? enemy.y, enemy.y, renderAlpha);
   const x = lerp(enemy.previousX ?? enemy.x, enemy.x, renderAlpha);
   const screen = projectToScreen(x, y, projectionScratchA);
@@ -4296,9 +4313,60 @@ function drawBoss() {
   }
 }
 
+function childRenderImage(frame, height) {
+  const name = `enemyGrunt${frame + 1}`;
+  const full = litAssets[name] || runtimeAssets[name];
+  return height < 36 ? litMicroLodAssets[name] || microLodAssets[name] || full
+    : height < 75 ? litLodAssets[name] || lodAssets[name] || full : full;
+}
+
+function drawChildPresentation(record) {
+  const screen = projectToScreen(record.parentX, record.parentY, projectionScratchA);
+  const height = enemyHeightAt(record.parentY, 'grunt');
+  if (!screen.visible || height < .65) return;
+  const next = childPresentationFrame(record, simulationTime + accumulator, frameCounter, record.nextPaint || (record.nextPaint = {}));
+  if (next.done) { record.done = true; return; }
+  const image = childRenderImage(next.phase === 'birth' ? record.birthFrame : record.deathFrame, height);
+  let layoutAspect = .55;
+  for (let frame = 0; frame < 4; frame++) {
+    const siblingImage = childRenderImage(frame, height);
+    if (siblingImage) layoutAspect = Math.max(layoutAspect, siblingImage.width / siblingImage.height);
+  }
+  // Simulation plus its retained fractional step is frozen by pause and QA
+  // freeze. Rendering never adds a target, a reward, RNG or a live-draw count.
+  const pose = childPresentationPose(record, sceneProjection, screen, height, image ? image.width / image.height : .55,
+    REDUCED_MOTION, record.pose || (record.pose = {}), next, layoutAspect);
+  const clear = pose.height >= .65 && pose.top >= 0 && pose.bottom <= H && visibilityOccluders.every(rect =>
+    pose.right <= rect.left || pose.left >= rect.right || pose.bottom <= rect.top || pose.top >= rect.bottom);
+  if (!clear) return;
+  paintChildPresentation(run, record, simulationTime + accumulator, frameCounter);
+  ctx.save();
+  ctx.globalAlpha *= pose.alpha;
+  if (record.phase === 'birth') {
+    ctx.strokeStyle = record.kind === 'transport' ? '#f2b166' : '#d2a1ed';
+    ctx.lineWidth = Math.max(.75, pose.height * .018);
+    ctx.beginPath();
+    ctx.moveTo(screen.x, screen.y - pose.height * .35);
+    ctx.lineTo(pose.x, pose.y - pose.height * .35);
+    ctx.stroke();
+  }
+  ctx.translate(pose.x, pose.y); ctx.rotate(pose.rotation);
+  if (image) drawSprite(image, 0, 0, pose.height);
+  else {
+    record.hitFlash = pose.impactAlpha;
+    drawEnemyCombatant(ctx, record, {x:0,y:0}, pose.height, 0);
+  }
+  if (image && pose.impactAlpha > 0) {
+    const mask = actorMask(image, 'hit');
+    if (mask) { ctx.globalAlpha *= pose.impactAlpha; drawSprite(mask, 0, 0, pose.height); }
+  }
+  ctx.restore();
+}
+
 function drawEnemies() {
-  for (const actor of orderActors(run.enemies, run.boss, renderAlpha, actorDrawOrder)) {
-    if (actor === run.boss) drawBoss(); else drawEnemy(actor);
+  const presentations = pruneChildPresentations(run, simulationTime + accumulator);
+  for (const actor of orderActors(run.enemies, run.boss, renderAlpha, actorDrawOrder, presentations)) {
+    if (actor === run.boss) drawBoss(); else if (actor.childPresentation) drawChildPresentation(actor); else drawEnemy(actor);
   }
 }
 
@@ -5210,12 +5278,15 @@ if (qaMode) {
       enemies: run.enemies.map(e => ({ id:e.id,type:e.type,x:e.x,y:e.y,hp:e.hp,shield:e.shield,dead:e.dead,charmed:e.charmed,
         alpha:enemyOpacity(e.y),damageEligible:e.damageEligible,visibleAt:e.visibleAt,firstVisibleDrawAt:e.firstVisibleDrawAt,visibleDrawFrames:e.visibleDrawFrames,deathAudit:e.deathAudit,
         spawnedAt:e.spawnedAt,splitParentId:e.splitParentId,splitSide:e.splitSide,instantSplitDeath:e.instantSplitDeath,deathLife:e.deathLife,
+        splitKind:e.splitKind,splitIndex:e.splitIndex,splitCount:e.splitCount,childPresentationClaimed:e.childPresentationClaimed,
         deathPresentation:e.splitDeathPose ? {...e.splitDeathPose} : null,
         shape:e.hitGeometry ? {...e.hitGeometry.current,kind:e.hitGeometry.kind} : null,bounds:e.hitGeometry?.bounds,aim:e.hitGeometry?.aim,muzzle:enemyMuzzle(e) })),
       boss: run.boss ? { x:run.boss.x,y:run.boss.y,hp:run.boss.hp,shape:bossHitShape(run.boss) } : null,
       muzzle: squadLogicalSlots().map(slot => ({ slot:slot.index,...squadMuzzle(slot,veteranSlotSet(squadLogicalSlots(),run.player.veterans).has(slot.index)) })),
     }; },
     visibilityAudit() { return { engageWorldY, occluders:visibilityOccluders.map(rect=>({...rect})), bannerBounds:run.combatBanner?.bounds || null, killViz:run.killViz || null }; },
+    childPresentationAudit() { return { time:simulationTime, counters:{...run.childPresentationAudit},
+      records:structuredClone(run.childPresentations || []) }; },
     // Isolated, labelled fixtures exercise rare collision states through the
     // same update, damage, pooling and projectile code as natural gameplay.
     combatFixture(options = {}) {

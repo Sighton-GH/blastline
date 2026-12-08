@@ -1,0 +1,150 @@
+// Exact selected production functions from 1f3604032fa484134265f7af3a047f3f6a9d6044.
+// Frozen solely for unchanged combat/RNG/spawn/corpse differential checks.
+
+function spawnEnemy(type = 'grunt', options = {}) {
+  if (run.enemies.length >= MAX_ACTIVE_ENEMIES) return null;
+  const stats = TYPE_STATS[type] || TYPE_STATS.grunt;
+  const lane = clamp(Math.round(options.lane ?? Math.floor(rng() * 3)), 0, 2);
+  const lineX = clamp(options.x ?? laneCenter(lane), laneBounds(lane, .018).min, laneBounds(lane, .018).max);
+  const scaledHp = Math.max(1, Math.round(enemyHitPoints(type, run.wave, undefined, config.enemyGrowthOffset) * (options.hpFactor || 1)));
+  const enemy = pools.enemies.take({
+    id: ++enemySerial, type, lane, x: lineX, previousX: lineX, lineX,
+    y: options.y ?? (-.04 - rng() * .04), previousY: options.y ?? -.04, engagedAt: null,
+    damageEligible: false, visibility: null, visibleAt: null, visibleSeconds: 0,
+    lastVisibilityAt: null, lastBodyVisible: false, firstVisibleDrawAt: null,
+    visibleDrawFrames: 0, visibleDrawSeconds: 0, lastVisibleDrawAt: null, lastVisibleRenderFrame: -1,
+    deathAudit: null, drawVisibility: null, drawVisibilityShape: null,
+    spawnedAt: simulationTime, splitParentId: null, splitSide: 0, instantSplitDeath: false, deathFrame: null, splitDeathPose: null,
+    elite: null, eliteName: null, eliteReward: 0, showBar: false, volleyCadence: null,
+    shells: false, hitCap: null, auraRadiusX: null, auraRadiusY: null, auraFactor: null,
+    noSplit: false, reflectedOnce: false, tameRolled: false, charmed: false,
+    charmedUntil: 0, charmedShot: 0, chillFactor: 1, chillUntil: 0, haltUntil: 0,
+    hp: scaledHp, maxHp: scaledHp, rewardFactor: options.rewardFactor || 1,
+    shield: type === 'shield' ? Math.min(3, (stats.shield || 0) + Math.floor(run.wave / 14)) : 0,
+    maxShield: type === 'shield' ? Math.min(3, (stats.shield || 0) + Math.floor(run.wave / 14)) : 0,
+    speed: options.speed ?? config.enemySpeed * stats.speed * (.97 + rng() * .06) * (options.speedFactor || 1),
+    scale: stats.scale, contact: enemyContactDamage(type, run.wave, config.enemyGrowthOffset),
+    bob: options.marchPhase ?? rng() * 1000,
+    hordeId: options.hordeId ?? null, hordeRow: options.hordeRow ?? 0,
+    formation: options.formation ?? 'wall', shotTimer: options.shotTimer ?? (.9 + rng() * 1.5),
+    canShoot: type === 'gunner' || type === 'demolition' || type === 'technical',
+    rewarded: false, dead: false, deathLife: 0, hitFlash: 0, shotFlash: 0,
+  });
+  enemy.previousY = enemy.y;
+  run.enemies.push(enemy);
+  run.enemiesSpawned += 1;
+  return enemy;
+}
+
+function enemyMarchFrame(enemy) {
+  const clock = state === GAME_STATE.BOSS ? run.bossTime : run.waveTime;
+  return ((Math.floor(clock * (enemy.type === 'heavy' ? 6 : 8) + enemy.bob) % 4) + 4) % 4;
+}
+
+function enemySpriteName(enemy) {
+  const frame = (enemy.dead && enemy.instantSplitDeath ? enemy.deathFrame : enemyMarchFrame(enemy)) + 1;
+  if (enemy.type === 'heavy' || enemy.type === 'bulwark') return `enemyElite${frame}`;
+  if (enemy.type === 'shield' || enemy.type === 'demolition' || enemy.type === 'warden') return `enemySpecial${frame}`;
+  return `enemyGrunt${frame}`;
+}
+
+function defeatEnemy(enemy) {
+  if (enemy.dead) return;
+  enemy.dead = true;
+  enemy.instantSplitDeath = Math.abs(enemy.splitSide) === 1 && simulationTime - enemy.spawnedAt <= .12;
+  if (enemy.instantSplitDeath) enemy.deathFrame = enemyMarchFrame(enemy);
+  if (enemy.type === 'swarmer' && !enemy.noSplit) {
+    for (let i = 0; i < 2; i += 1) {
+      const child = spawnEnemy('grunt', { lane: enemy.lane, x: clamp(enemy.x + (i ? .05 : -.05), -LANE_LIMIT, LANE_LIMIT), y: enemy.y, marchPhase: rng() * 1000 });
+      if (child) {
+        child.noSplit = true;
+        child.splitParentId = enemy.id;
+        child.splitSide = i ? 1 : -1;
+      }
+    }
+  }
+  // Armored transport: melting it spills the squad riding inside. They step
+  // out where the hull died and keep marching - the kill stays visible.
+  if (enemy.type === 'transport') {
+    run.debugSpills = (run.debugSpills || 0) + 4;
+    for (let i = 0; i < 4; i += 1) {
+      const offset = [-.055, -.018, .018, .055][i];
+      spawnEnemy('grunt', { lane: enemy.lane, x: clamp(enemy.x + offset, -LANE_LIMIT, LANE_LIMIT), y: enemy.y + (i % 2) * .012, marchPhase: rng() * 1000 });
+    }
+    burst(enemy.x, enemy.y, '#ffa23c', 14);
+  }
+  // Sapper detonation: shot down, it explodes into the surrounding ranks
+  // (chains included). Breaching sappers never get here - they ram the line
+  // for full contact instead. The same horizon gate as bullets applies, so
+  // the blast never melts enemies that are not visibly on the field yet.
+  if (enemy.type === 'sapper') {
+    const blastDamage = sapperBlastDamage(enemy);
+    const chained = [];
+    for (const other of run.enemies) {
+      if (other.dead || other === enemy || other.damageEligible === false || other.y < engageWorldY) continue;
+      if (Math.abs(other.x - enemy.x) <= SAPPER_BLAST.radiusX && Math.abs(other.y - enemy.y) <= SAPPER_BLAST.radiusY) {
+        other.hp -= blastDamage;
+        other.hitFlash = .08;
+        if (other.hp <= 0) chained.push(other);
+      }
+    }
+    explosionBurst(enemy.x, enemy.y);
+    addTrauma(.18);
+    audio.explosion();
+    for (const victim of chained) defeatEnemy(victim);
+  }
+  enemy.deathLife = enemy.type === 'grunt' || enemy.type === 'gunner' ? .24 : .36;
+  const heavyKill = enemy.type === 'heavy' || enemy.type === 'demolition' || enemy.type === 'shield' || enemy.type === 'transport' || enemy.type === 'sapper';
+  {
+    burst(enemy.x, enemy.y, enemy.type === 'shield' ? '#8fd8ff' : enemy.type === 'heavy' || enemy.type === 'demolition' ? '#ffb02f' : enemy.type === 'sprinter' ? '#9fffc8' : enemy.type === 'reflector' || enemy.type === 'gunner' ? '#ffd56a' : enemy.type === 'swarmer' ? '#e59bff' : '#ff8a5c', enemy.type === 'heavy' || enemy.type === 'demolition' ? 12 : 7);
+    debrisBurst(enemy.x, enemy.y, enemy.type === 'shield' ? '#8fd8ff' : enemy.type === 'heavy' || enemy.type === 'demolition' ? '#ffb02f' : enemy.type === 'sprinter' ? '#9fffc8' : enemy.type === 'reflector' || enemy.type === 'gunner' ? '#ffd56a' : enemy.type === 'swarmer' ? '#e59bff' : '#ff8a5c', heavyKill);
+    addScorch(enemy.x, enemy.y, heavyKill);
+  }
+  if ((enemy.type === 'heavy' || enemy.type === 'demolition')) {
+    addTrauma(.12);
+    audio.explosion();
+  } else {
+    audio.kill();
+  }
+  run.kills += 1;
+  if (enemy.elite) {
+    const bonus = enemy.eliteReward || 250;
+    awardPoints(bonus);
+    run.score = addSafeCounter(run.score, bonus * .5);
+    run.frenzy += 4;
+    addFloater(enemy.x, enemy.y - .05, `ELITE DOWN +${format(bonus)}`, '#ffd56a', 23, 1.7);
+    addTrauma(.5);
+    triggerHitStop(.1);
+    audio.bossPhase();
+    {
+      burst(enemy.x, enemy.y, '#ffc54a', 30);
+      burst(enemy.x + .06, enemy.y - .02, '#ff8a3c', 18);
+    }
+  }
+  recordEnemyDeath(run, enemy, simulationTime);
+  run.combo = run.comboTimer > 0 ? run.combo + 1 : 1;
+  run.comboTimer = 2.6;
+  run.bestCombo = Math.max(run.bestCombo, run.combo);
+  const comboMultiplier = Math.min(5, 1 + Math.floor(run.combo / 5));
+  const claim = claimKillReward(enemy, run.kills, config.density);
+  enemy.rewarded = claim.enemy.rewarded;
+  if (!claim.reward) return;
+  // v2 economy fix: combo multiplies SCORE only. Spendable points pay the
+  // density-normalized base so armory prices stay meaningful (before this,
+  // kills paid base*(combo+1) to BOTH pools, inflating income ~2-6x past the
+  // calibrated model and making every armory card affordable from wave ~4).
+  awardPoints(claim.reward.points);
+  if (comboMultiplier > 1) run.score = addSafeCounter(run.score, claim.reward.points * (comboMultiplier - 1));
+  if (run.combo === 5 || run.combo === 10 || run.combo === 20 || run.combo === 30) {
+    addFloater(enemy.x, enemy.y - .035, `${run.combo} KILL STREAK · ×${comboMultiplier}`, '#fff07a', 19);
+    addTrauma(.07);
+    audio.streak(comboMultiplier);
+  }
+  run.frenzy += claim.reward.frenzy;
+  if (claim.reward.points) addCombatFloater('points', enemy.x, enemy.y, claim.reward.points);
+  if (run.frenzy >= FRENZY_CHARGE_TARGET) {
+    run.frenzy = 0;
+    run.frenzyTimer = run.player.frenzyDuration;
+    addFloater(0, .53, 'FRENZY!', '#79e5ff', 31);
+  }
+}
