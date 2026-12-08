@@ -64,7 +64,7 @@ const report = { startedAt: new Date().toISOString(), complete: false, acceptanc
   scope: 'Exact production enemy/player drawImage stream from a frozen three-second stress scene, including any image-based actor shadows. Non-image paths, text, UI, physics and other layers are omitted from BOTH replays. Frozen image replay is not a game or release-performance gate. No browser launch flags are changed.',
   revision, sourceSha256: snapshot.sha256, servedGameSha256: sha(served), toolSha256: sha(fs.readFileSync(fileURLToPath(import.meta.url))),
   replayModuleSha256: sha(moduleBytes), lock, viewport: { width: 1365, height: 768 }, deviceScaleFactor: 1,
-  checks: [], trials: [], profiles: [], errors: [], console: [] };
+  checks: [], trials: [], profiles: [], synchronizedTrials: [], errors: [], console: [] };
 const persist = () => fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');
 const check = (name, pass, details = null) => report.checks.push({ name, pass: Boolean(pass), details });
 const writeDataUrl = (name, url) => {
@@ -219,13 +219,33 @@ try {
         if (replay.mode === 'canvas') canvas.draw();
         else { gpu.draw(); if (replay.mode === 'copy') { copyCtx.clearRect(0, 0, width, height); copyCtx.drawImage(gpu.canvas, 0, 0); } }
       };
-      replay.sample = (mode, duration) => new Promise(resolve => {
+      replay.completeReadback = () => {
+        // A complete RGBA readback forces completion on both APIs. A one-pixel
+        // Canvas read could leave other deferred tiles unmeasured. Allocate a
+        // fresh GL array just as getImageData returns a fresh Canvas image.
+        let pixels;
+        if (replay.mode === 'webgl') {
+          pixels = new Uint8Array(width * height * 4);
+          gpu.gl.readPixels(0, 0, width, height, gpu.gl.RGBA, gpu.gl.UNSIGNED_BYTE, pixels);
+        } else pixels = (replay.mode === 'canvas' ? canvas.ctx : copyCtx).getImageData(0, 0, width, height).data;
+        let checksum = 0;
+        for (let i = 0; i < pixels.length; i += 4093) checksum = (checksum + pixels[i]) >>> 0;
+        return { bytes: pixels.byteLength, checksum };
+      };
+      replay.sample = (mode, duration, synchronized = false) => new Promise(resolve => {
         if (replay.running) throw Error('Replay already running');
         replay.running = true; replay.select(mode);
-        const started = performance.now(), raw = { raf: [], starts: [], submissions: [], durationMs: 0 };
+        const started = performance.now(), raw = { raf: [], starts: [], submissions: [], durationMs: 0,
+          synchronized, readbackCosts: [], completedFrameCosts: [], readbackCount: 0, readbackBytes: 0, readbackChecksum: null };
         function frame(timestamp) {
           raw.raf.push(timestamp); const start = performance.now(); raw.starts.push(start);
           replay.draw(); raw.submissions.push(performance.now() - start);
+          if (synchronized) {
+            const fenceStart = performance.now(), completed = replay.completeReadback();
+            raw.readbackCosts.push(performance.now() - fenceStart);
+            raw.completedFrameCosts.push(performance.now() - start);
+            raw.readbackCount++; raw.readbackBytes = completed.bytes; raw.readbackChecksum = completed.checksum;
+          }
           if (performance.now() - started < duration) requestAnimationFrame(frame);
           else { replay.running = false; raw.durationMs = performance.now() - started; resolve(raw); }
         }
@@ -265,6 +285,19 @@ try {
       fs.writeFileSync(path.join(output, `${mode}-trace-analysis.json`), JSON.stringify(trace, null, 2) + '\n');
       report.profiles.push({ mode, cpuFrames, traceFrames, topCpu: cpu.functions.slice(0, 15), topTrace: trace.timings.slice(0, 25) });
       persist();
+    }
+    report.synchronizedScope = 'Separate completion-fenced diagnostic AFTER all native cadence/profiles: every full draw is followed by a full-surface RGBA readback (Canvas getImageData, GL readPixels, or destination Canvas getImageData after GL copy). Both APIs allocate fresh full-size pixel arrays. These timings include synchronization, readback, allocation and checksum costs and are not native presentation or release-gate measurements.';
+    for (const [index, mode] of modes.entries()) {
+      await page.evaluate(mode => __actorReplay.sample(mode, 250, true), mode);
+      const raw = await page.evaluate(mode => __actorReplay.sample(mode, 1500, true), mode);
+      report.synchronizedTrials.push({ index, pair: index < 4 ? 'Canvas vs direct GL ABBA' : 'Canvas vs GL-to-Canvas copy ABBA', mode,
+        cpuThrottlingRate: 4, raw, raf: compactSummary(intervals(raw.raf)), drawWall: compactSummary(intervals(raw.starts)),
+        submissions: compactSummary(raw.submissions), readback: compactSummary(raw.readbackCosts), completedFrame: compactSummary(raw.completedFrameCosts) });
+      check(`synchronized:${index}:completeReadbackEveryDraw`, raw.readbackCount === raw.starts.length &&
+        raw.readbackBytes === report.fixture.backing.width * report.fixture.backing.height * 4 && raw.readbackCount > 0,
+        { draws: raw.starts.length, readbacks: raw.readbackCount, bytes: raw.readbackBytes });
+      persist();
+      console.log(JSON.stringify({ phase: 'synchronized-trial-complete', index, mode, completedP95: report.synchronizedTrials.at(-1).completedFrame.p95, output }));
     }
     report.final = await page.evaluate(() => ({ glError: __actorReplay.gpu.gl.getError(), contextLost: __actorReplay.gpu.gl.isContextLost(),
       state: __blastlineTest.getState(), audio: __blastlineTest.audioAudit() }));

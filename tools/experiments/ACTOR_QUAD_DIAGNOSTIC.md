@@ -84,6 +84,17 @@ into the cadence trials. Raw timelines, compressed profiles/traces and analyses
 remain available. Inclusive trace durations overlap and must not be summed as
 an independent frame budget.
 
+After all native cadence and profiler samples, two additional four-trial ABBA
+groups measure explicit completion fences. Each draw reads the **entire** RGBA
+surface back: Canvas `getImageData`, GL `readPixels`, or destination Canvas
+`getImageData` after a GL-to-Canvas copy. Both APIs allocate a fresh pixel array.
+Each 1.5-second sample follows a separately excluded 250 ms warmup and retains
+all per-frame submission, readback and completed-frame times. These are
+synchronized readback diagnostics, including allocation/checksum costs, not
+native frame-pacing gates. Keeping them last prevents readback heuristics from
+contaminating the earlier native comparison. A one-pixel read would not provide
+equivalent whole-surface completion evidence for a deferred tiled renderer.
+
 The copy trial combines the actor stream into one GL-to-Canvas copy. The real
 production draw order includes other layers between enemies and the squad, so
 preserving that order can require additional passes/copies. This trial is an
