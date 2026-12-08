@@ -2,8 +2,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import assert from 'node:assert/strict';
+
+const lock='/workspace/scratch/d24462a695cd/browser-validation.lock';
+if(process.env.BLASTLINE_BROWSER_LOCK_HELD!=='1'){
+  const result=spawnSync('flock',[lock,process.execPath,...process.argv.slice(1)],{stdio:'inherit',env:{...process.env,BLASTLINE_BROWSER_LOCK_HELD:'1'}});
+  if(result.error)throw result.error;
+  process.exit(result.status??1);
+}
 
 const ROOT = process.env.BLASTLINE_TEST_ROOT || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { captureRuntimeSnapshot, snapshotMatchesGitTree } = await import(pathToFileURL(path.join(ROOT,'tools/validation-snapshot.mjs')).href);
@@ -12,6 +19,7 @@ const { chromium } = await import(process.env.BLASTLINE_PLAYWRIGHT_MODULE
 const revision = execFileSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'utf8'}).trim();
 const snapshot=captureRuntimeSnapshot(ROOT);
 const tree=execFileSync('git',['ls-tree','-r','HEAD'],{cwd:ROOT,encoding:'utf8'});
+if(!snapshotMatchesGitTree(snapshot,tree))throw Error('Combat audit requires a committed immutable runtime snapshot');
 const sources=Object.fromEntries(Object.entries(snapshot.manifest).filter(([file])=>file.startsWith('src/')||file==='index.html'||file==='styles.css')
   .map(([file,metadata])=>[file,metadata.sha256]));
 const stamp = new Date().toISOString().replace(/[:.]/g,'-');
@@ -30,7 +38,7 @@ const server=http.createServer((req,res)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const browser=await chromium.launch({headless:true,executablePath:process.env.BLASTLINE_CHROMIUM_PATH||undefined,args:['--no-sandbox']});
 const report={revision,sources,runtimeSnapshot:{sha256:snapshot.sha256,capturedAt:snapshot.capturedAt,matchesGitTree:snapshotMatchesGitTree(snapshot,tree)},browser:await browser.version(),startedAt:new Date().toISOString(),
-  scope:'Real Chromium DOM controls and labelled deterministic combat fixtures; these are not complete natural-run or performance acceptance.',checks:[],consoleErrors:[],failedRequests:[],captures:[]};
+  scope:'Real Chromium DOM controls and labelled deterministic combat fixtures; these are not complete natural-run or performance acceptance.',complete:false,lock,checks:[],consoleErrors:[],failedRequests:[],httpErrors:[],runnerErrors:[],captures:[]};
 async function check(name,fn){try{const details=await fn();report.checks.push({name,pass:true,details});console.log(`PASS ${name}`);}
   catch(error){report.checks.push({name,pass:false,error:error.stack});console.log(`FAIL ${name}: ${error.message}`);}}
 async function capture(page,name){const file=`${name}.webp`;await page.screenshot({path:path.join(OUTPUT,file),type:'webp',quality:84});report.captures.push(file);}
@@ -42,6 +50,7 @@ try {
     page.on('pageerror',error=>report.consoleErrors.push(`${label}: ${error.message}`));
     page.on('console',message=>{if(message.type()==='error')report.consoleErrors.push(`${label}: ${message.text()}`);});
     page.on('requestfailed',request=>{if(request.failure()?.errorText!=='net::ERR_ABORTED')report.failedRequests.push({label,url:request.url(),error:request.failure()?.errorText});});
+    page.on('response',response=>{if(response.status()>=400)report.httpErrors.push({label,url:response.url(),status:response.status()});});
     await page.goto(`http://127.0.0.1:${server.address().port}/?qa=1`,{waitUntil:'networkidle'});
     await page.waitForFunction(()=>globalThis.__blastlineTest?.getState().assetsReady==='true');
     await check(`${label}:natural keyboard, pointer, pause and resume`,async()=>{
@@ -246,12 +255,15 @@ try {
     });
     await context.close();
   }
+  report.complete=true;
+} catch(error) {
+  report.runnerErrors.push(error.stack||String(error));
 } finally {
   report.finishedAt=new Date().toISOString();
   report.runtimeSnapshot.changedFilesAfterCapture=snapshot.changedFiles();
-  report.pass=report.checks.length>0&&report.checks.every(check=>check.pass)&&!report.consoleErrors.length&&!report.failedRequests.length;
+  report.pass=report.complete&&report.checks.length>0&&report.checks.every(check=>check.pass)&&!report.consoleErrors.length&&!report.failedRequests.length&&!report.httpErrors.length&&!report.runnerErrors.length;
   fs.writeFileSync(path.join(OUTPUT,'combat-report.json'),JSON.stringify(report,null,2)+'\n');
-  await browser.close();server.close();
+  await browser.close();await new Promise(resolve=>server.close(resolve));
   console.log(JSON.stringify({pass:report.pass,passed:report.checks.filter(c=>c.pass).length,total:report.checks.length,errors:report.consoleErrors,output:OUTPUT}));
 }
 if(!report.pass)process.exitCode=1;

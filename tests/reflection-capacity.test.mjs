@@ -111,3 +111,28 @@ test('a recycled warning source still cancels rather than firing another actor w
   assert.equal(c.run.enemyBullets.length, 0);
   assert.equal(c.run.boss.audit.shots, 0);
 });
+
+for (const occupied of [147, 148]) test(`ordinary reflector launch feedback follows actual admission at ${occupied} hostile slots`, () => {
+  const { c, effects } = world();
+  c.run.boss = null;
+  c.run.enemyBullets = Array.from({ length: occupied }, (_, id) => ({ id, kind: 'reflect' }));
+  const enemy = { id: 2, type: 'reflector', x: 0, y: .5, hp: 10, shield: 0,
+    reflectedOnce: false, shotFlash: 0, damageEligible: true };
+  const bullet = { previousX: 0, previousY: .6, x: 0, y: .4, power: 3,
+    logicalMultiplicity: 1, hitsLeft: 1, bouncesLeft: 0, shock: 0, frost: 0, taming: 0 };
+  c.resolveProjectileContacts(bullet, [{ enemy, t: .5 }], Infinity);
+  const admitted = occupied === 147;
+  assert.equal(c.run.enemyBullets.length, occupied + Number(admitted));
+  assert.equal(enemy.hp, 7, 'the incoming hit still applies its actual damage');
+  assert.equal(enemy.reflectedOnce, true, 'the one-use reflector still consumes the incoming round');
+  assert.equal(bullet.dead, true);
+  assert.equal(enemy.shotFlash, admitted ? .12 : 0);
+  assert.equal(effects.filter(effect => effect[2] === '#ffd56a').length, Number(admitted),
+    'a capacity refusal must not display a launched reflected projectile');
+  assert.equal(c.run.hostileCapacityRejections?.reflect || 0, Number(!admitted));
+  if(admitted){
+    const shot=c.run.enemyBullets.at(-1);
+    assert.equal(shot.damage,1);assert.equal(shot.originX,0);assert.equal(shot.originY,.5);
+    assert.equal(shot.vy,.5*1.25);
+  }
+});
