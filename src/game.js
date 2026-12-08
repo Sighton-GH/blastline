@@ -1401,6 +1401,7 @@ function formationLanes(type) {
 }
 
 function spawnFormation(forcedType, forcedCount) {
+  if (run.pendingDescendants.length) return 0;
   const active = run.enemies.reduce((total, enemy) => total + (!enemy.dead ? 1 : 0), 0);
   const capacity = Math.min(config.activeCap - active, MAX_ACTIVE_ENEMIES - run.enemies.length);
   if (capacity <= 0) return 0;
@@ -1543,11 +1544,22 @@ function triggerWaveEvent(event) {
     return Boolean(enemy);
   }
   if (event.kind === 'surge') {
+    const firstEnemyId = enemySerial + 1;
+    const spawned = spawnFormation('staggered', Math.min(34, 12 + run.wave * 2));
+    if (run.waveAudit) {
+      const events = run.waveAudit.events ||= [];
+      let audit = events.find(value => value.kind === 'surge' && value.at === event.at);
+      if (!audit) events.push(audit = { kind:'surge',at:event.at,firstAttemptAt:run.waveTime,
+        attempts:0,capacityDeferrals:0,deliveredAt:null,spawned:0,firstEnemyId:null,lastEnemyId:null });
+      audit.attempts += 1;
+      if (spawned) Object.assign(audit,{deliveredAt:run.waveTime,spawned,firstEnemyId,lastEnemyId:enemySerial});
+      else audit.capacityDeferrals += 1;
+    }
+    if (!spawned) return false;
     addFloater(0, .5, 'ENEMY SURGE', '#ff8a5c', 26, 1.6);
     addTrauma(.25);
     audio.streak(2);
-    spawnFormation('staggered', Math.min(34, 12 + run.wave * 2));
-    return;
+    return true;
   }
   if (event.kind === 'strafe') {
     addFloater(0, .5, 'STRAFING RUN', '#ffb25f', 24, 1.4);
@@ -2633,10 +2645,10 @@ function update(dt) {
     run.spawnTimer -= dt;
     const gatePending = run.gateTimer <= 0;
     const active = run.enemies.reduce((total, enemy) => total + (!enemy.dead ? 1 : 0), 0);
-    // A retained, already-due elite owns the next available actor slot. Normal
-    // refills must not consume it on every retry; future events reserve nothing.
-    const eliteDue = run.events?.some(event => event.kind === 'elite' && event.at <= run.waveTime);
-    if (!eliteDue && !gatePending && run.gates.length === 0 && run.spawnTimer <= 0 && active < config.activeTarget && run.waveTime < config.duration - 5) {
+    // Pay existing child and wave-event obligations before the regular refill.
+    // A later event reserves no capacity.
+    const spawningEventDue = run.events?.some(event => (event.kind === 'elite' || event.kind === 'surge') && event.at <= run.waveTime);
+    if (!run.pendingDescendants.length && !spawningEventDue && !gatePending && run.gates.length === 0 && run.spawnTimer <= 0 && active < config.activeTarget && run.waveTime < config.duration - 5) {
       spawnFormation();
       run.spawnTimer = config.spawnInterval * (.88 + rng() * .2);
     }
@@ -2655,12 +2667,12 @@ function update(dt) {
       run.delayedStrikes = run.delayedStrikes.filter(strike => !strike.fired);
     }
     if (run.events?.length) {
-      // Keep an already-due named elite until a real slot opens, including
-      // cleanup. A refused elite must not block other scheduled event kinds.
+      // Keep already-due spawning events until real actors enter, including
+      // cleanup. A refused spawn must not block other scheduled event kinds.
       for (let index = 0; index < run.events.length;) {
         const event = run.events[index];
         if (event.at > run.waveTime) break;
-        if (event.kind !== 'elite' && run.waveTime >= config.duration - 2) { index += 1; continue; }
+        if (event.kind !== 'elite' && event.kind !== 'surge' && run.waveTime >= config.duration - 2) { index += 1; continue; }
         if (triggerWaveEvent(event) === false) index += 1;
         else run.events.splice(index, 1);
       }
@@ -2675,8 +2687,8 @@ function update(dt) {
       // Counting them here parked the armory behind up to 8s of dead air
       // whenever a tame landed near the end of a wave.
       const remaining = run.enemies.reduce((total, enemy) => total + (!enemy.dead && !enemy.charmed ? 1 : 0), 0);
-      const pendingElite = run.events?.some(event => event.kind === 'elite' && event.at <= run.waveTime);
-      if (remaining === 0 && !pendingElite && !run.pendingDescendants.length) {
+      const pendingSpawn = run.events?.some(event => (event.kind === 'elite' || event.kind === 'surge') && event.at <= run.waveTime);
+      if (remaining === 0 && !pendingSpawn && !run.pendingDescendants.length) {
         if (run.waveAudit && run.waveAudit.clearedAt === undefined) Object.assign(run.waveAudit, {
           clearedAt: simulationTime, clearWaveTime: run.waveTime, normalEnemiesSpawned: run.enemiesSpawned,
           // Boss escorts share this wave's observer. Pin the normal phase now
