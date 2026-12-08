@@ -1183,7 +1183,7 @@ function updateBossPhase() {
   const phase = config.bossPhaseCount === 2 ? (fraction <= .48 ? 2 : 1) : (fraction <= .28 ? 3 : fraction <= .64 ? 2 : 1);
   if (phase > run.boss.phase) {
     run.boss.phase = phase;
-    run.boss.attackTimer = .85;
+    run.boss.attackTimer = Math.min(run.boss.attackTimer, .85);
     addFloater(run.boss.x, run.boss.y + .1, `PHASE ${phase}`, '#ffb25f', 25);
     burst(run.boss.x, run.boss.y, '#ff704e', 24);
     addTrauma(.7);
@@ -4436,8 +4436,9 @@ function applyScreenShake() {
 }
 
 function loop(timestamp) {
-  const elapsedMs = lastTimestamp ? Math.min(100, timestamp - lastTimestamp) : 0;
-  lastTimestamp = timestamp;
+  const elapsedMs = lastTimestamp ? Math.max(0, Math.min(100, timestamp - lastTimestamp)) : 0;
+  // A queued callback can predate the clock set by resumeGame.
+  lastTimestamp = Math.max(lastTimestamp, timestamp);
   ambientTime += elapsedMs / 1000;
   // Hit-stop scales the delta fed into the accumulator, not SIM_STEP itself -- the fixed
   // step and its 2-step catch-up cap are untouched, so this is purely a perceived-time effect.
