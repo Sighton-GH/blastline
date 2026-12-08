@@ -12,7 +12,7 @@ const source = fs.readFileSync(new URL('../src/game.js', import.meta.url), 'utf8
 const before = fs.readFileSync(new URL('./fixtures/muzzle-before.js.txt', import.meta.url), 'utf8');
 const functions = ['squadLogicalSlots', 'soldierHeightAt', 'squadFormationGeometry', 'squadSlotWorldX',
   'veteranSlotSet', 'squadAnimationFrame', 'squadMuzzle', 'syncQueuedRoster', 'fireBurst', 'drainPlayerVolley',
-  'drawPlayer', 'updateEffects', 'compactEntities', 'compactPlain'];
+  'playerImageFor', 'drawPlayer', 'updateEffects', 'compactEntities', 'compactPlain'];
 
 // Execute the actual firing, squad projection, effect-expiry and player drawing
 // functions. Only Canvas rasterization, image loading and unrelated enemy/audio
@@ -47,6 +47,8 @@ function runtime({ reference = false, width = 390, height = 844, player = {}, se
     roadHalfWidth: y => projection.roadHalfWidth(sceneProjection, y),
     runtimeAssets: Object.fromEntries([1, 2, 3, 4].map(frame => [`playerRun${frame}`, image])),
     litMicroLodAssets: {}, microLodAssets: {}, litLodAssets: {}, lodAssets: {}, litAssets: {},
+    veteranAssets: {}, veteranLodAssets: {}, veteranMicroLodAssets: {}, fallbackVeteranEquipment: [],
+    fallbackVeteranPose: { bob: 0, anchor: null },
     getMuzzleGlow: () => ({ width: 64, height: 64 }), drawActorShadow: () => true,
     drawSprite: (...args) => commands.bodies.push(args), drawBlueSoldier: (...args) => commands.fallback.push(args.slice(1)),
     MAX_PLAYER_BULLETS: 1000, Y_BUCKETS: 32, enemyBuckets: [], engageWorldY: .04,
@@ -180,6 +182,31 @@ test('fallback soldier keeps shooting recoil and delegates flashes to the same p
   assert.equal(r.commands.fallback.length, 1);
   assert.equal(r.commands.fallback[0][4], true, 'shooting recoil remains active');
   assert.equal(r.commands.fallback[0][6], false, 'no second procedural muzzle effect');
+  assert.equal(r.commands.cores.length, 2);
+});
+
+test('actual player image selection uses one prepared veteran sprite at each LOD without changing ordinary art', () => {
+  const r = runtime(), name = 'playerRun1';
+  const full = {}, lod = {}, micro = {};
+  r.c.veteranAssets[name] = full; r.c.veteranLodAssets[name] = lod; r.c.veteranMicroLodAssets[name] = micro;
+  for (const [height, expected] of [[36, micro], [64, lod], [120, full]]) {
+    assert.equal(r.c.playerImageFor(name, height, true), expected);
+    assert.equal(r.c.playerImageFor(name, height, false), r.c.runtimeAssets[name]);
+  }
+});
+
+test('missing-image veteran equipment uses the same body baseline and lean as its emitted tips', () => {
+  const r = runtime({ player: { veterans: 1, _visualLean: -.06 } });
+  r.c.runtimeAssets = {};
+  r.c.fallbackVeteranEquipment = Array.from({ length: 4 }, () => ({ width: 180, height: 256 }));
+  r.run.waveTime = .2;
+  r.c.fireBurst(); r.draw();
+  const slot = r.c.squadLogicalSlots()[0], frame = r.c.squadAnimationFrame(slot), height = r.c.soldierHeightAt(slot.y) * 1.38;
+  const pose = r.commands.fallback[0][7];
+  assert.equal(pose.anchor, projectiles.SQUAD_MUZZLE_ANCHORS[frame]);
+  assert.ok(Math.abs(pose.bob - (Math.sin(r.run.waveTime * 10.5 + slot.phase) * height * .016 + height * .012)) < 1e-8);
+  assert.equal(r.commands.bodies.length, 1);
+  assert.equal(r.commands.bodies[0][0], r.c.fallbackVeteranEquipment[frame]);
   assert.equal(r.commands.cores.length, 2);
 });
 
