@@ -88,7 +88,7 @@ import { enemyHull, prepareEnemyHitGeometry, prepareProjectileSweep } from './en
 import { enemyOpacity, measureEnemyVisibility, recordEnemyExposure, recordEnemyDraw, recordEnemyDeath } from './enemy-visibility.mjs';
 import { splitDeathPose } from './split-death-presentation.mjs';
 import { gateChoiceView, gateSignLines } from './gate-labels.mjs';
-import { MAX_PACKET_VOLLEYS, MAX_LOGICAL_ROUND_WORK, MAX_LOGICAL_COLLISION_WORK, MAX_ACTIVE_LOGICAL_ROUNDS, advanceFireClock, initializePacket, packetHitDamage, rollPacketShocks, packetArcDamage, rerollRicochetPacket, unpackLogicalRound, survivorRouteKey, packLogicalSurvivors, activeLogicalRoundCount, createVolleyBodyState, updateVolleyBodyState } from './fire-packets.mjs';
+import { MAX_PACKET_VOLLEYS, MAX_LOGICAL_ROUND_WORK, MAX_LOGICAL_COLLISION_WORK, MAX_ACTIVE_LOGICAL_ROUNDS, advanceFireClock, initializePacket, packetHitDamage, rollPacketShocks, packetArcDamage, rerollRicochetPacket, unpackLogicalRound, canReuseLogicalRound, resetLogicalRound, survivorRouteKey, packLogicalSurvivors, activeLogicalRoundCount, createVolleyBodyState, updateVolleyBodyState } from './fire-packets.mjs';
 import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize } from './projectiles.mjs';
 import { createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet } from './boats.mjs';
 import { projectileRenderGeometry } from './projectile-render.mjs';
@@ -2379,8 +2379,10 @@ function collidePlayerBullets() {
     if(count===1){if(resolveProjectileContacts(bullet,hits,bossTime,bullet))return true;continue;}
     if(!cost)continue;
     const logical={},survivors=new Map();
+    const reuseLogicalState=canReuseLogicalRound(bullet);
     for(let i=0;i<count;i++){
-      unpackLogicalRound(bullet,i,logical);
+      if(i>0&&reuseLogicalState)resetLogicalRound(bullet,i,logical);
+      else unpackLogicalRound(bullet,i,logical);
       if(resolveProjectileContacts(logical,hits,bossTime,bullet))return true;
       if(logical.dead)continue;
       const key=survivorRouteKey(logical);
