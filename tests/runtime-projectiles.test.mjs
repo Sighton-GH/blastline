@@ -51,6 +51,7 @@ function exactRecord(value) {
   if(value===null||typeof value!=='object')return value;
   if(ArrayBuffer.isView(value))return {$typed:value.constructor.name,values:Array.from(value)};
   if(Array.isArray(value))return Array.from(value,exactRecord);
+  if(Object.prototype.toString.call(value)==='[object Map]')return { $map: Array.from(value,exactRecord) };
   return Object.fromEntries(Object.keys(value).sort().map(key=>[key,exactRecord(value[key])]));
 }
 
@@ -236,15 +237,48 @@ test('cached contact histories preserve actual per-round damage, effects and ord
     const snapshots = [];
     for (let sweep = 0; sweep < 3; sweep++) {
       c.collidePlayerBullets(); c.drainProjectileTrajectories();
-      snapshots.push(exactRecord({ run: c.run, events, rolls }));
+      const { arcFlashes, ...run } = c.run;
+      const flashes = reference ? arcFlashes : arcFlashes?.values();
+      snapshots.push({ gameplay: exactRecord({ run, events, rolls }), flashes: Array.from(flashes || [], exactRecord) });
     }
     return { snapshots, appends, uniqueHistories: histories.size };
   }
   for (const count of [2, 8, 128]) for (const special of [false, true]) for (const seed of [19, 0xdeadbeef]) {
     const before = play(true, count, special, seed), after = play(false, count, special, seed);
-    assert.deepEqual(after.snapshots, before.snapshots, `${count} rounds/special${special}/seed${seed}`);
+    for (let sweep = 0; sweep < before.snapshots.length; sweep += 1) {
+      const expected = before.snapshots[sweep], actual = after.snapshots[sweep];
+      assert.deepEqual(actual.gameplay, expected.gameplay, `${count} rounds/special${special}/seed${seed}`);
+      assert.equal(actual.flashes.length === 0, expected.flashes.length === 0);
+      assert.ok(actual.flashes.length <= expected.flashes.length);
+      const recordedConnections = new Set(expected.flashes.map(flash => JSON.stringify(flash)));
+      for (const flash of actual.flashes) assert.ok(recordedConnections.has(JSON.stringify(flash)), 'each rendered connection came from a real arc');
+    }
     if (!special) assert.ok(after.uniqueHistories < after.appends / 1.5, 'the common path actually reuses immutable arrays');
   }
+});
+
+test('repeated shock hits retain damage and refresh one visible connection per enemy pair', () => {
+  const c = runtime(['resolveProjectileContacts'], { rng: () => 0 });
+  const first = { id: 1, type: 'grunt', x: 0, y: .6, hp: 100 };
+  const nearby = { id: 2, type: 'grunt', x: .2, y: .6, hp: 100 };
+  c.run.enemies = [first, nearby];
+  const hit = () => {
+    const bullet = { x: 0, previousX: 0, y: .5, previousY: .7, hitsLeft: 1, shock: 3, power: 5 };
+    c.resolveProjectileContacts(bullet, [{ enemy: first, t: .5 }], Infinity);
+  };
+  for (let i = 0; i < 4; i += 1) hit();
+  assert.equal(first.hp, 80);
+  assert.equal(nearby.hp, 88);
+  assert.equal(nearby.haltUntil, .35);
+  assert.equal(c.run.arcFlashes.size, 1);
+  const visible = c.run.arcFlashes.get('1:2');
+  assert.equal(visible.until, .12);
+
+  c.simulationTime = .05;
+  hit();
+  assert.equal(nearby.hp, 85);
+  assert.equal(c.run.arcFlashes.get('1:2'), visible);
+  assert.ok(Math.abs(visible.until - .17) < 1e-12);
 });
 
 test('actual runtime drains every barrel of a saturated 960-round volley exactly once',()=>{
