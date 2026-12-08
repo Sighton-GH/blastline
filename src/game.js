@@ -1303,21 +1303,26 @@ function drainPlayerVolley() {
       run.debugVolleyDeferred = (run.debugVolleyDeferred || 0) + 1;
       break;
     }
+    // A complete fan leaves the same barrel in one simulation step. Resolve
+    // its muzzle and target once, then keep the pellet and critical roll order.
+    const launchSources = (veteran ? [-1, 1] : [0]).map(barrel => {
+      const visibleBarrel = visibleVeteran ? (barrel || -1) : 0;
+      const origin = squadMuzzle(slot, visibleVeteran, visibleBarrel);
+      let target = findAimTarget(enemyBuckets, Y_BUCKETS, origin, engageWorldY);
+      target = target?.hitGeometry?.aim || target;
+      let maxAngle = Math.PI / 5;
+      if (!target && run.boss) {
+        const pose = bossPose(run.boss);
+        // Boss centre in the same plane as the moving rounds. Aim is fixed
+        // once, within an 85 degree forward cone; steering still evades fire.
+        target = spriteMuzzle(sceneProjection, run.boss.x, run.boss.y, pose.height, 0, -.48, pose);
+        maxAngle = Math.PI * 85 / 180;
+      }
+      return { barrel, visibleBarrel, origin, target, maxAngle };
+    });
     let emittedBarrels = 0;
     for (const { offset, bonus } of volley.offsets) {
-      for (const barrel of (veteran ? [-1, 1] : [0])) {
-        const visibleBarrel=visibleVeteran?(barrel||-1):0;
-        const origin = squadMuzzle(slot, visibleVeteran, visibleBarrel);
-        let target = findAimTarget(enemyBuckets, Y_BUCKETS, origin, engageWorldY);
-        target = target?.hitGeometry?.aim || target;
-        let maxAngle = Math.PI / 5;
-        if (!target && run.boss) {
-          const pose = bossPose(run.boss);
-          // Boss centre in the same plane as the moving rounds. Aim is fixed
-          // once, within an 85 degree forward cone; steering still evades fire.
-          target = spriteMuzzle(sceneProjection, run.boss.x, run.boss.y, pose.height, 0, -.48, pose);
-          maxAngle = Math.PI * 85 / 180;
-        }
+      for (const { barrel, visibleBarrel, origin, target, maxAngle } of launchSources) {
         const velocity = launchVelocity(origin, target, speed, offset * .72 + barrel * .0048, maxAngle);
         const bullet=pools.bullets.take({
           x: origin.x, y: origin.y, previousX: origin.x, previousY: origin.y, originX: origin.x, originY: origin.y,
