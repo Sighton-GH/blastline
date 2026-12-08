@@ -87,16 +87,20 @@ try {
     await check(`${label}:a second touch neither steals nor ends active steering`,async()=>{
       const cdp=await context.newCDPSession(page);
       const y=Math.round(viewport.height*.68);
-      const touch=(id,fraction)=>({id,x:Math.round(viewport.width*fraction),y});
+      const steeringWidth=await page.evaluate(async()=>{
+        const {createProjection,roadHalfWidth}=await import('/src/projection.mjs');
+        return roadHalfWidth(createProjection(innerWidth,innerHeight),.9);
+      });
+      const touch=(id,laneX)=>({id,x:Math.round(viewport.width/2+steeringWidth*laneX),y});
       const send=(type,touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints});
       const target=()=>page.evaluate(()=>__blastlineTest.getState().targetX);
       try {
-        await send('touchStart',[touch(1,.38)]);
+        await send('touchStart',[touch(1,-.22)]);
         const initial=await target();
-        await send('touchStart',[touch(1,.38),touch(2,.91)]);
+        await send('touchStart',[touch(1,-.22),touch(2,.74)]);
         const afterExtra=await target();
-        await send('touchEnd',[touch(1,.38)]);
-        await send('touchMove',[touch(1,.62)]);
+        await send('touchEnd',[touch(1,-.22)]);
+        await send('touchMove',[touch(1,.22)]);
         const continued=await target();
         await send('touchEnd',[]);
         assert.ok(initial < -.1);
