@@ -1,6 +1,7 @@
 // Historical aggregate planning model; not used by production gameplay.
 // Real duration/dominance acceptance is tools/runtime-balance-validation.mjs.
-import { DIFFICULTIES, clamp, getWaveConfig, mulberry32 } from './core.mjs';
+import { clamp, mulberry32 } from './core.mjs';
+import { DIFFICULTIES, getWaveConfig } from './historical-balance-config.mjs';
 
 export const BUILD_ARCHETYPES = Object.freeze({
   balanced: Object.freeze({ squad: 1.08, damage: 1.08, rate: 1.08, pierce: .12, defense: 1.08, control: .82, recovery: .12 }),

@@ -55,15 +55,15 @@ export const ACTIVE_STATES = Object.freeze([
 export const DIFFICULTIES = Object.freeze({
   recruit: Object.freeze({
     id: 'recruit', label: 'Recruit', tagline: 'Room to recover',
-    density: 0.5, pressure: 0.78, cadence: 0.76, recoveryTroops: 16,
+    density: 0.5, pressure: 0.78, cadence: 0.76, recoveryTroops: 16, lateGrowth: .50,
   }),
   veteran: Object.freeze({
     id: 'veteran', label: 'Veteran', tagline: 'The intended fight',
-    density: 1, pressure: 1, cadence: 1, recoveryTroops: 13,
+    density: 1, pressure: 1, cadence: 1, recoveryTroops: 13, lateGrowth: .65,
   }),
   elite: Object.freeze({
     id: 'elite', label: 'Elite', tagline: 'No wasted movement',
-    density: 1.25, pressure: 1.25, cadence: 1.2, recoveryTroops: 10,
+    density: 1.25, pressure: 1.25, cadence: 1.2, recoveryTroops: 10, lateGrowth: .80,
   }),
 });
 
@@ -153,17 +153,19 @@ export const GENERIC_HP_GROWTH = 1.5;
 // threat deep into the run, while waves 1-3 stay one-to-two-hit readable.
 // Transport-spilled grunts inherit this automatically through spawnEnemy.
 export const GRUNT_HP_GROWTH = 1.62;
-export function enemyHitPoints(type, wave = 1, growth) {
+export function enemyHitPoints(type, wave = 1, growth, growthOffset = 0) {
   const base = (ENEMY_BASE_STATS[type] || ENEMY_BASE_STATS.grunt).hp;
   const w = clamp(Math.floor(Number.isFinite(wave) ? wave : 1), 1, 1_000_000);
   const g = Number.isFinite(growth) && growth >= 1 ? growth : (type === 'grunt' ? GRUNT_HP_GROWTH : GENERIC_HP_GROWTH);
-  return Math.min(MAX_ENEMY_STAT, Math.max(1, Math.round(base * Math.pow(g, w - 1))));
+  const offset = Number.isFinite(growthOffset) ? clamp(growthOffset, 0, 1_000_000) : 0;
+  return Math.min(MAX_ENEMY_STAT, Math.max(1, Math.round(base * Math.pow(g, w - 1 + offset))));
 }
 
-export function enemyContactDamage(type, wave = 1) {
+export function enemyContactDamage(type, wave = 1, growthOffset = 0) {
   const base = (ENEMY_BASE_STATS[type] || ENEMY_BASE_STATS.grunt).contact;
   const w = clamp(Math.floor(Number.isFinite(wave) ? wave : 1), 1, 1_000_000);
-  return Math.min(MAX_ENEMY_STAT, Math.max(1, Math.round(base * Math.pow(1.16, w - 1))));
+  const offset = Number.isFinite(growthOffset) ? clamp(growthOffset, 0, 1_000_000) : 0;
+  return Math.min(MAX_ENEMY_STAT, Math.max(1, Math.round(base * Math.pow(1.16, w - 1 + offset))));
 }
 
 // v2: multishot adds coverage, not raw multiplication - each extra projectile
@@ -184,11 +186,16 @@ export const PLATE_REGEN_SECONDS = 20;
 export const BOSS_ENRAGE_AT = 45;
 export const BOSS_ENRAGE_RAMP = 60;
 export const BOSS_ENRAGE_MIN = .25;
+export const BOSS_OPENING_HP = 6_000;
+export const BOSS_CHAPTER_HP_GROWTH = 2.4;
 export const MAX_PLATES = 40;
 
 export function getWaveConfig(waveIndex = 1, difficulty = 'veteran') {
   const wave = clamp(Math.floor(Number.isFinite(waveIndex) ? waveIndex : 1), 1, 1_000_000);
   const mode = DIFFICULTIES[normalizeDifficulty(difficulty)];
+  // Isolated matched control: preserve the initial chapter and compare the
+  // original late-pressure candidate against the newly corrected live runtime.
+  const enemyGrowthOffset = Math.max(0, wave - 4) * mode.lateGrowth;
   const logScale = Math.log2(wave + 1);
   const duration = Math.min(38, 26 + (wave - 1) * 0.65);
   const activeTarget = Math.min(
@@ -199,7 +206,7 @@ export function getWaveConfig(waveIndex = 1, difficulty = 'veteran') {
   const spawnInterval = Math.max(0.5, (2.3 - logScale * 0.28) / mode.cadence);
   const enemySpeed = Math.min(0.085, 0.048 + logScale * 0.004) * (0.97 + (mode.pressure - 1) * 0.12);
   const bossIndex = Math.max(1, Math.round(wave / 3));
-  const bossHp = Math.round(Math.min(1e12, (bossIndex === 1 ? 320 : 420) * Math.pow(1.55, Math.min(60, bossIndex - 1)) * (0.92 + mode.pressure * 0.08)));
+  const bossHp = Math.round(Math.min(MAX_ENEMY_STAT, BOSS_OPENING_HP * Math.pow(BOSS_CHAPTER_HP_GROWTH, Math.min(60, bossIndex - 1)) * (0.92 + mode.pressure * 0.08)));
   const composition = {
     grunt: Math.max(0.38, 0.82 - logScale * 0.055),
     gunner: Math.min(0.2, Math.max(0, (wave - 1) * 0.014)),
@@ -221,6 +228,7 @@ export function getWaveConfig(waveIndex = 1, difficulty = 'veteran') {
     wave,
     difficulty: mode.id,
     density: mode.density,
+    enemyGrowthOffset,
     duration,
     activeTarget,
     activeCap: MAX_ACTIVE_ENEMIES,

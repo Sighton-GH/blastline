@@ -1352,7 +1352,7 @@ function spawnEnemy(type = 'grunt', options = {}) {
   const stats = TYPE_STATS[type] || TYPE_STATS.grunt;
   const lane = clamp(Math.round(options.lane ?? Math.floor(rng() * 3)), 0, 2);
   const lineX = clamp(options.x ?? laneCenter(lane), laneBounds(lane, .018).min, laneBounds(lane, .018).max);
-  const scaledHp = Math.max(1, Math.round(enemyHitPoints(type, run.wave) * (options.hpFactor || 1)));
+  const scaledHp = Math.max(1, Math.round(enemyHitPoints(type, run.wave, undefined, config.enemyGrowthOffset) * (options.hpFactor || 1)));
   const enemy = pools.enemies.take({
     id: ++enemySerial, type, lane, x: lineX, previousX: lineX, lineX,
     y: options.y ?? (-.04 - rng() * .04), previousY: options.y ?? -.04, engagedAt: null,
@@ -1369,7 +1369,7 @@ function spawnEnemy(type = 'grunt', options = {}) {
     shield: type === 'shield' ? Math.min(3, (stats.shield || 0) + Math.floor(run.wave / 14)) : 0,
     maxShield: type === 'shield' ? Math.min(3, (stats.shield || 0) + Math.floor(run.wave / 14)) : 0,
     speed: options.speed ?? config.enemySpeed * stats.speed * (.97 + rng() * .06) * (options.speedFactor || 1),
-    scale: stats.scale, contact: enemyContactDamage(type, run.wave),
+    scale: stats.scale, contact: enemyContactDamage(type, run.wave, config.enemyGrowthOffset),
     bob: options.marchPhase ?? rng() * 1000,
     hordeId: options.hordeId ?? null, hordeRow: options.hordeRow ?? 0,
     formation: options.formation ?? 'wall', shotTimer: options.shotTimer ?? (.9 + rng() * 1.5),
@@ -1630,7 +1630,7 @@ function spawnBoss() {
   run.delayedStrikes = [];
   run.bossTime = 0;
   const audit = { wave: run.wave, archetype: archetype.id, maxHp: config.bossHp,
-    startedAt: simulationTime, duration: null, outcome: null, damageApplied: 0, hits: 0,
+    startedAt: simulationTime, duration: null, outcome: null, damageApplied: 0, hits: 0, firstHitAt: null,
     warnings: 0, shots: 0, firstWarningAt: null, firstShotAt: null,
     phases: [{ phase: 1, time: 0 }] };
   (run.bossHistory ||= []).push(audit);
@@ -2317,6 +2317,7 @@ function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet) {
       bullet.dead = true;
       const gate = boss.dmgGate ?? 1;
       if(boss.audit){
+        boss.audit.firstHitAt ??= run.bossTime;
         boss.audit.damageApplied+=Math.min(Math.max(0,boss.hp),bullet.power*gate);
         boss.audit.hits+=1;
         if(!physicalPacket._bossCountedThisSweep)boss.audit.physicalHits=(boss.audit.physicalHits||0)+1;
