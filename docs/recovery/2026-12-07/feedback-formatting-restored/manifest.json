@@ -1,0 +1,11 @@
+{
+  "baseline": "5b0e084deea9051cf8b0b7637bb35f9fdfe0bad8",
+  "scope": "Fresh actual production functions in isolated render dependencies after second rollback; not browser/frame-pacing acceptance",
+  "beforeGameBlob": "ddf0b215da63fb45200f6f145e9900365c571b09",
+  "afterGameBlob": "2a2ec3d16f1321b4736d2de44b1f8dacf5809560",
+  "files": {
+    "after.txt": "6306b3c62fc4f60dc8c27ed9adeeee83fb00e5022029de16130f1a7218204bc6",
+    "unit.txt": "c7ba40e8a7134986ca2ae32a02c1880d0ef4d1a222a2b32b03607bcbb2f0d7d5",
+    "before.txt": "072cf526b8c42914855f0d7da46569b19b7feb7ef75361778efc82f679ac5080"
+  }
+}

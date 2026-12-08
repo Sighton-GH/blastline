@@ -903,7 +903,7 @@ function updateHud(force = false) {
 
 function addFloater(x, y, text, color = '#fff', size = 22, life = 1) {
   if (run.floaters.length >= 35) return null;
-  const floater = pools.floaters.take({ x, y, text, color, size, life, feedbackKey: null, feedbackValue: 0, mergeUntil: 0, dead: false });
+  const floater = pools.floaters.take({ x, y, text, color, size, life, feedbackKey: null, feedbackValue: 0, feedbackKind: null, feedbackDirty: false, mergeUntil: 0, dead: false });
   run.floaters.push(floater);
   return floater;
 }
@@ -919,7 +919,8 @@ function addCombatFloater(kind, x, y, value = 1) {
     floater.feedbackValue = value;
     floater.mergeUntil = simulationTime + .24;
   }
-  floater.text = feedbackText(kind, floater.feedbackValue, formatCompact);
+  floater.feedbackKind = kind;
+  floater.feedbackDirty = true;
 }
 
 // Impact detonation for telegraph missiles: bigger, faster, longer-lived
@@ -4663,6 +4664,10 @@ function drawEffects() {
     // Below this, text becomes illegible sub-pixel noise near the horizon -- cull it (V7).
     let size = Math.max(0, projectedPixels(sceneProjection, floater.y, floater.size));
     if (size < 10) continue;
+    if (floater.feedbackDirty) {
+      floater.text = feedbackText(floater.feedbackKind, floater.feedbackValue, formatCompact);
+      floater.feedbackDirty = false;
+    }
     let bounds = combatText.bounds(floater.text, floater.color, size);
     if (bounds.left + bounds.right > W - 20) {
       size *= (W - 20) / (bounds.left + bounds.right);

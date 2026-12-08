@@ -1,0 +1,31 @@
+formatCalls=10000; frames=100; creditedPoints=10000; records=1
+✖ production feedback formats each displayed aggregate once and retains every credited point (16.705254ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100.875826
+
+✖ failing tests:
+
+test at tests/combat-feedback-runtime.test.mjs:8:1
+✖ production feedback formats each displayed aggregate once and retains every credited point (16.705254ms)
+  AssertionError [ERR_ASSERTION]: format only the latest visible total, not every intermediate increment
+  
+  10000 !== 100
+  
+      at TestContext.<anonymous> (file:///workspace/scratch/d24462a695cd/blastline/tests/combat-feedback-runtime.test.mjs:35:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 10000,
+    expected: 100,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
