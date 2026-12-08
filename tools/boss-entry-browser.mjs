@@ -24,7 +24,7 @@ const output = path.join(root, 'docs/visual-audit/recovery-2026-12-07', `boss-en
 fs.mkdirSync(output, { recursive: true });
 const report = { revision, runtimeSha256: snapshot.sha256,
   toolSha256: crypto.createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))).digest('hex'),
-  scope: 'Immutable actual runtime. Frozen boss entrance fixtures measure the selected rendered rig and real DOM/canvas overlays. Native keyboard pause, viewport rotation and Resume preserve the encounter. Separate native-rAF approach fixtures disable ordinary auto-fire/spawns and give the boss 1e9 HP solely to observe the unmodified initial warning/shot timing; these are not natural balanced runs or physical-device tests.',
+  scope: 'Immutable actual runtime. Frozen boss entrance fixtures measure the selected rendered rig and real DOM/canvas overlays through native keyboard pause, viewport rotation and Resume. Separate native-rAF approach fixtures exercise actual pause/countdown/rotation/resume timing, disable ordinary auto-fire/spawns, give the boss 1e9 HP and hold player protection for30s solely to observe the unmodified initial warning/shot timing; these are not natural balanced runs or physical-device tests.',
   complete: false, pass: false, checks: [], cases: [], motion: [], errors: [], failedRequests: [], httpErrors: [] };
 fs.writeFileSync(path.join(output, 'runtime-manifest.json'), JSON.stringify(snapshot.manifest, null, 2) + '\n');
 const persist = () => fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');
@@ -70,7 +70,8 @@ async function picture(page, filename) {
   return { file: filename, screenshotStartedAt: started, screenshotFinishedAt: Date.now() };
 }
 const sameEncounter = (a, b) => a.boss?.hp === b.boss?.hp && a.boss?.maxHp === b.boss?.maxHp
-  && a.boss?.phase === b.boss?.phase && a.boss?.attackSerial === b.boss?.attackSerial && a.bossTime === b.bossTime;
+  && a.boss?.phase === b.boss?.phase && a.boss?.attackSerial === b.boss?.attackSerial && a.bossTime === b.bossTime
+  && ['attackTimer', 'invulnTimer', 'stridePhase', 'dmgGate', 'archetype'].every(key => a.boss?.[key] === b.boss?.[key]);
 persist();
 try {
   const viewports = [[390, 844, 1], [1365, 768, 1], [320, 568, 1], [360, 800, 1], [390, 664, 1],
@@ -115,13 +116,13 @@ try {
     const page = await pageFor(context, label, 'qa=1');
     const initial = await page.evaluate(() => {
       const q = __blastlineTest;
-      q.combatFixture({ boss: { hp: 1e9, maxHp: 1e9, phase: 1 } });
+      q.combatFixture({ boss: { hp: 1e9, maxHp: 1e9, phase: 1 }, player: { protectedFor: 30 } });
       const state = q.getState();
       const observation = { samples: [], firstWarning: null, firstShot: null, running: true, started: performance.now() };
       function sample(now) {
         if (!observation.running) return;
         const state = q.getState(), audit = q.projectileAudit();
-        const row = { wallMs: now - observation.started, simulationTime: q.ambient(), bossTime: state.bossTime,
+        const row = { wallMs: now - observation.started, state: state.state, simulationTime: q.ambient(), bossTime: state.bossTime,
           boss: state.boss, warnings: state.telegraphs, hostiles: audit.hostile, pose: q.bossVisualAudit() };
         observation.samples.push(row);
         if (state.telegraphs.length) observation.firstWarning ??= row;
@@ -131,17 +132,44 @@ try {
       globalThis.__bossEntryNativeObserver = observation;
       q.freeze(false); requestAnimationFrame(sample); return state;
     });
+    // Unlike the frozen rotation fixtures above, this uses native advancing
+    // physics and establishes that actual Pause stops time and Resume restarts it.
+    await page.waitForFunction(() => __blastlineTest.ambient() > .15);
+    await page.keyboard.press('Escape');
+    const pauseStart = await page.evaluate(() => ({ state: __blastlineTest.getState(), time: __blastlineTest.ambient() }));
+    await page.waitForTimeout(220);
+    const pauseEnd = await page.evaluate(() => ({ state: __blastlineTest.getState(), time: __blastlineTest.ambient() }));
+    check(`${label}:nativePauseStopsPhysics`, pauseStart.state.state === 'paused' && pauseEnd.state.state === 'paused'
+      && pauseEnd.time === pauseStart.time && sameEncounter(pauseStart.state, pauseEnd.state), { pauseStart, pauseEnd });
+    await page.setViewportSize({ width: viewport.height, height: viewport.width });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const pausedRotated = await page.evaluate(() => __blastlineTest.getState());
+    await page.setViewportSize(viewport);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    const pausedReturned = await page.evaluate(() => __blastlineTest.getState());
+    check(`${label}:nativePausedRotationPreservesCountdown`, sameEncounter(pauseEnd.state, pausedRotated)
+      && sameEncounter(pauseEnd.state, pausedReturned) && pausedRotated.state === 'paused' && pausedReturned.state === 'paused',
+      { before: pauseEnd.state.boss, rotated: pausedRotated.boss, returned: pausedReturned.boss });
+    await page.locator('#resumeBtn').click();
+    await page.waitForFunction(time => __blastlineTest.ambient() >= time + .1, pauseEnd.time);
+    const resumeState = await page.evaluate(() => ({ state: __blastlineTest.getState(), time: __blastlineTest.ambient() }));
+    check(`${label}:nativeResumeRestartsPhysics`, resumeState.state.state === 'boss' && resumeState.time > pauseEnd.time, { pauseEnd, resumeState });
     const pictures = [];
     for (let index = 0; index < 9; index++) {
       await page.waitForTimeout(250);
       pictures.push(await picture(page, `${label}-${index}.webp`));
     }
-    const observations = await page.evaluate(() => { __bossEntryNativeObserver.running = false; __blastlineTest.freeze(true); return __bossEntryNativeObserver; });
+    const observations = await page.evaluate(() => {
+      __bossEntryNativeObserver.running = false; __blastlineTest.freeze(true);
+      return { ...__bossEntryNativeObserver, productionBossHistory: __blastlineTest.getState().bossHistory };
+    });
     check(`${label}:nativeClockProgresses`, observations.samples.length > 30 && observations.samples.at(-1).simulationTime > 2, { samples: observations.samples.length, last: observations.samples.at(-1)?.simulationTime });
-    check(`${label}:initialWarningTiming`, Math.abs((observations.firstWarning?.bossTime ?? -1) - 1.05) <= 2 / 60 + 1e-9,
-      { observed: observations.firstWarning?.bossTime, expected: 1.05, allowance: 'At most two fixed steps for native rAF observation; exact update boundary is separately unit tested.' });
-    check(`${label}:initialShotTiming`, Math.abs((observations.firstShot?.bossTime ?? -1) - 119 / 60) <= 2 / 60 + 1e-9,
-      { observed: observations.firstShot?.bossTime, expected: 119 / 60, allowance: 'At most two fixed steps for native rAF observation.' });
+    const history = observations.productionBossHistory.at(-1);
+    check(`${label}:initialWarningTiming`, Math.abs((history?.firstWarningAt ?? -1) - 1.05) < 1e-9,
+      { actualUpdateEvent: history?.firstWarningAt, firstRafObservation: observations.firstWarning?.bossTime, expected: 1.05,
+        scope: 'Production event time gates correctness; rAF observation can occur after several catch-up steps.' });
+    check(`${label}:initialShotTiming`, Math.abs((history?.firstShotAt ?? -1) - 119 / 60) < 1e-9,
+      { actualUpdateEvent: history?.firstShotAt, firstRafObservation: observations.firstShot?.bossTime, expected: 119 / 60 });
     report.motion.push({ label, viewport, initial, observations, pictures }); persist(); await context.close();
   }
   report.complete = true;
