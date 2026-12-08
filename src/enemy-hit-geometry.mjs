@@ -1,11 +1,12 @@
 import { projectGround, roadHalfWidth } from './projection.mjs';
+import { vehicleCollisionModel } from './vehicle-hit-geometry.mjs';
 
 // The approved source sprites are bottom-centred. Their collision hull follows
 // the solid head, torso and legs; shield troops include their broad shield.
 // Aura, muzzle glow, smoke, health bars and shadows do not enlarge the hull.
 const HULLS = Object.freeze({
-  transport: Object.freeze({ kind: 'box', x: 0, y: -.25, radiusX: .31, radiusY: .25 }),
-  technical: Object.freeze({ kind: 'box', x: 0, y: -.20, radiusX: .25, radiusY: .20 }),
+  transport: Object.freeze({ kind: 'vehicle', x: 0, y: -.25, radiusX: .31, radiusY: .25, body: vehicleCollisionModel('transport') }),
+  technical: Object.freeze({ kind: 'vehicle', x: 0, y: -.20, radiusX: .25, radiusY: .20, body: vehicleCollisionModel('technical') }),
   heavy: Object.freeze({ kind: 'ellipse', x: 0, y: -.5, radiusX: .31, radiusY: .49 }),
   shield: Object.freeze({ kind: 'ellipse', x: .015, y: -.5, radiusX: .34, radiusY: .49 }),
   grunt: Object.freeze({ kind: 'ellipse', x: 0, y: -.5, radiusX: .26, radiusY: .49 }),
@@ -49,10 +50,13 @@ export function prepareEnemyHitGeometry(projection, enemy, nearHeight, clock, pr
   current.radiusX = hull.radiusX * height; current.radiusY = hull.radiusY * height;
   previous.radiusX = hull.radiusX * previousHeight; previous.radiusY = hull.radiusY * previousHeight;
   result.kind = hull.kind;
+  result.body = hull.body || null;
+  result.currentHeight = height;
+  result.previousHeight = previousHeight;
   result.bounds ||= {};
-  // The swept narrow phase uses the larger endpoint radii throughout the
-  // motion. Enclose that same hull at BOTH centres: endpoint-sized bounds can
-  // otherwise omit a real contact just across a spatial-cell boundary.
+  // Ellipses use the larger endpoint radii throughout the motion; vehicle
+  // contours interpolate their height within this same conservative envelope.
+  // Enclose it at BOTH centres so no contact is lost across a grid boundary.
   const radiusX = Math.max(current.radiusX, previous.radiusX);
   const radiusY = Math.max(current.radiusY, previous.radiusY);
   worldBounds(projection,

@@ -2,6 +2,8 @@
 // Buckets are column-major and contain enemies at their CURRENT position.
 // Gameplay lanes are intentionally independent: narrow projectile queries need
 // spatial columns, not the entire third of the road occupied by a lane.
+import { vehicleBodyScreenHitTime } from './vehicle-hit-geometry.mjs';
+
 const GRID_MIN_X = -1.1;
 const GRID_WIDTH = 2.2;
 
@@ -96,8 +98,13 @@ export function projectedEnemyHitTime(sweep, geometry) {
   const radiusY = Math.max(current.radiusY, previous.radiusY) + radius;
   const x0 = start.x - previous.x, y0 = start.y - previous.y;
   const x1 = end.x - current.x, y1 = end.y - current.y;
-  const screenTime = geometry.kind === 'box' ? boxSegmentTime(x0,y0,x1,y1,radiusX,radiusY)
-    : segmentCircleTime(x0/radiusX,y0/radiusY,x1/radiusX,y1/radiusY,1);
+  // Spatial cells can contain a nearby vehicle without its conservative body
+  // envelope crossing this sweep. Reject those before the finer contour work.
+  if (geometry.kind === 'vehicle' && boxSegmentTime(x0,y0,x1,y1,radiusX,radiusY) === Infinity) return Infinity;
+  const screenTime = geometry.kind === 'vehicle'
+    ? vehicleBodyScreenHitTime(geometry.body, x0, y0, x1, y1, geometry.previousHeight, geometry.currentHeight, radius)
+    : geometry.kind === 'box' ? boxSegmentTime(x0,y0,x1,y1,radiusX,radiusY)
+      : segmentCircleTime(x0/radiusX,y0/radiusY,x1/radiusX,y1/radiusY,1);
   if (screenTime === Infinity) return Infinity;
   return screenTime * end.scale / ((1-screenTime)*start.scale + screenTime*end.scale);
 }

@@ -1,0 +1,75 @@
+{
+  "assets": [
+    {
+      "kind": "technical",
+      "generator": "built-in image_gen",
+      "original": "/workspace/scratch/d24462a695cd/generated_images/exec-76eac434-a812-45d0-a87a-ee75e8e2fc70.png",
+      "master": "assets/source/blastline/recovery-2026-12-07/vehicles/technical-master-v1.png",
+      "masterSha256": "636f46fac69d89751099f442aea2ec897a4ac848c4586e144afe80de7df0d8b1",
+      "masterDimensions": [
+        1363,
+        1154
+      ],
+      "alphaBounds": [
+        65,
+        25,
+        1299,
+        1154
+      ],
+      "runtime": "assets/blastline/characters/enemy-technical-v1.webp",
+      "runtimeSha256": "25bf7536df22e1ec2b3c4511524e898bea48185e24607b3ad4a7c9b140e90488",
+      "runtimeBytes": 62432,
+      "runtimeDimensions": [
+        512,
+        433
+      ],
+      "encoding": {
+        "maxDimension": 512,
+        "resample": "Lanczos",
+        "format": "WebP",
+        "quality": 94,
+        "method": 6,
+        "exact": true
+      },
+      "prompt": "assets/source/blastline/recovery-2026-12-07/vehicles/technical-prompt.txt",
+      "background": "generated transparent alpha",
+      "contentEdits": "none; only downscale and WebP encoding"
+    },
+    {
+      "kind": "transport",
+      "generator": "built-in image_gen",
+      "original": "/workspace/scratch/d24462a695cd/generated_images/exec-664fc5b2-6073-44ec-bd5e-79ca4a28b177.png",
+      "master": "assets/source/blastline/recovery-2026-12-07/vehicles/transport-master-v1.png",
+      "masterSha256": "ae53d23289ecf81b6ca06340ef334322d66557a0417adebb192f6b29c364d8d7",
+      "masterDimensions": [
+        1363,
+        1154
+      ],
+      "alphaBounds": [
+        40,
+        2,
+        1345,
+        1154
+      ],
+      "runtime": "assets/blastline/characters/enemy-transport-v1.webp",
+      "runtimeSha256": "b26df587d39a784803be6163ba08c7c23ce137503f3dbc3068d485dc823fe9ff",
+      "runtimeBytes": 56884,
+      "runtimeDimensions": [
+        512,
+        433
+      ],
+      "encoding": {
+        "maxDimension": 512,
+        "resample": "Lanczos",
+        "format": "WebP",
+        "quality": 94,
+        "method": 6,
+        "exact": true
+      },
+      "prompt": "assets/source/blastline/recovery-2026-12-07/vehicles/transport-prompt.txt",
+      "background": "generated transparent alpha",
+      "contentEdits": "none; only downscale and WebP encoding"
+    }
+  ],
+  "status": "unintegrated art candidate; runtime/browser review pending"
+}

@@ -37,10 +37,10 @@ test('visible torso, head, side and vehicle hull crossings hit above the feet; c
       const miss=screenShot(projection,shape.x+shape.radiusX+6,shape.y+shape.radiusY,
         shape.x+shape.radiusX+6,shape.y-shape.radiusY);
       assert.equal(collectProjectileHits(grid,16,miss,.04,0,[],prepareProjectileSweep(projection,miss)).length,0,`${width} ${type}: outside visible core`);
-      if(e.hitGeometry.kind==='box'){
+      if(e.hitGeometry.kind==='vehicle'){
         const corner=screenShot(projection,shape.x+shape.radiusX*.95,shape.y-shape.radiusY*.95,
           shape.x+shape.radiusX*.95,shape.y-shape.radiusY*.8);
-        assert.equal(collectProjectileHits(grid,16,corner,.04,0,[],prepareProjectileSweep(projection,corner)).length,1,'vehicle rectangular armour corners work');
+        assert.equal(collectProjectileHits(grid,16,corner,.04,0,[],prepareProjectileSweep(projection,corner)).length,0,'empty vehicle roof corners do not take damage');
       }
     }
   }
