@@ -6,6 +6,8 @@ Read the entire `docs/CODEX_BLASTLINE_RECOVERY_MANDATE.md` before resuming. Pres
 
 ## Canonical and recovery revisions
 
+[Draft PR #9](https://github.com/Sighton-GH/blastline/pull/9) makes the combined source reviewable. It remains a draft; GitHub reports a clean merge calculation, which is not release acceptance.
+
 - Last read-back main: `f213a7b865536c5a87d68ae894424de8d2d071de`. No new main deployment is claimed.
 - Combined source checkpoint before this document: `recovery/comprehensive-2026-12-07` at `5111530a071e7ede04474b4181241616d7ee9853`, tree `c25fee454b7b267a7e867610c90dc652da090a32`.
 - Its local counterpart is `25385dd`, following `bf94910322f5cdac3838ab68c736f534effdcc46`. The last pacing integration has not received complete combined validation.
@@ -25,13 +27,13 @@ The focused encounter pacing integration preserves the introductory normal chapt
 | --- | --- | --- |
 | `recovery/pacing-candidate-source-2026-12-08` | `a755b5ef95090169726dd4a8ab4157908bb5a1e3` | Source and tools for the reviewed pacing and corrected hybrid clock witness. Useful pacing source was selected into the combined branch; do not blindly merge its older renderer ancestry. |
 | `recovery/vehicle-integrated-source-2026-12-08` | `1323b336671d20861a74ea8e3b0770e89639973d` | Original optimized vehicle art and accurate silhouette contacts. Local integration recipe: `c9d8043`, then `ddcff62` and `27a8de9`. Preserve newer combined changes in game.js. Native dense cost remains unresolved. Original PNG master uploads returned no confirmed SHA; verify exact local originals before claiming durability. |
-| `recovery/veteran-equipment-source-2026-12-08` | `1d80d19a4633eb2bb0aa037e9a51b8d8b90fd6c6` | Cached twin-barrel veteran equipment and actual-art observer. Keep isolated until the native Canvas translation precision model is corrected and the unchanged physical alignment requirements are replayed, followed by a cost comparison. |
-| `recovery/contact-history-source-2026-12-08` | Read current branch head | Bounded reuse of identical immutable hit-history prefixes. Every logical round still applies damage, effects and RNG in order. Node completion and native benefit were not observed before the outage. Do not integrate without differential tests, source review and a native comparison. |
+| `recovery/veteran-equipment-source-2026-12-08` | `b151ce80fb31820ed826a7a760d0dc5c9a556e31` | Cached twin-barrel veteran equipment and actual-art observer. The narrow observer precision model and negative controls are source-reviewed; replay the unchanged physical alignment requirements in a browser, inspect actual art, and measure cost before integration. |
+| `recovery/contact-history-source-2026-12-08` | `920b65206baaee2b0c911f2f050442af509a85aa` | Bounded reuse of identical immutable hit-history prefixes. Every logical round still applies damage, effects and RNG in order. Node completion and native benefit were not observed before the outage. Do not integrate without differential tests, source review and a native comparison. |
 
 ## Concrete open defects and quality work
 
 - Dense frame pacing, including the actual legally purchased advanced build.
-- Veteran art witness precision: compare the actual native float32 translation readback model, keep raw residuals and negative controls, and do not broaden physical alignment tolerance to manufacture a pass.
+- Veteran art witness precision: the source now uses explicit native float32 translation representations, retains raw residuals and negative controls, and keeps the physical alignment tolerance unchanged. Node and browser replay remain unverified; the original failed report stays failed.
 - Swarmer/transport children can be born and killed between paints. Approved next work is a bounded, truthful birth-impact-collapse presentation with unchanged combat and separate emergence/death observations. Never retroactively count it as a live paint.
 - Near-full enemy pools can truncate promised child spawns. Investigate bounded admission/delivery separately; do not invent missing bodies in presentation.
 - Sustained boss hit masking washes out the red materials. Preserve readable impact feedback while reviewing a less intrusive treatment.
