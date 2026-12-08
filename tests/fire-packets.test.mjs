@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { advanceFireClock,initializePacket,packetHitDamage,rollPacketShocks,packetArcDamage,rerollRicochetPacket,unpackLogicalRound,MAX_PACKET_VOLLEYS } from '../src/fire-packets.mjs';
+import fs from 'node:fs';
+import { advanceFireClock,initializePacket,packetHitDamage,rollPacketShocks,packetArcDamage,rerollRicochetPacket,unpackLogicalRound,packLogicalSurvivors,MAX_PACKET_VOLLEYS } from '../src/fire-packets.mjs';
 import { groupedHitDamage } from '../src/projectiles.mjs';
 
 test('independent cadence clock preserves adjacent normal rates and accounts every due event',()=>{
@@ -57,4 +58,30 @@ test('maximum packet storage is bounded and reused by normal pooled rounds',()=>
   assert.equal(bullet.sourceCount,1);assert.equal(bullet.logicalMultiplicity,1);assert.equal(bullet.power,3);assert.equal(bullet.critical,false);
   assert.equal(bullet._criticalRolls,criticals);
   assert.equal(criticals.length,MAX_PACKET_VOLLEYS);
+});
+
+test('fixed-property survivor packing preserves the original complete record and read order',()=>{
+  const original=Function(fs.readFileSync(new URL('./fixtures/pack-before-static-copy.js.txt',import.meta.url),'utf8')+'\nreturn packLogicalSurvivors;')();
+  const full={x:.1,y:.2,previousX:.08,previousY:.3,originX:.05,originY:.85,vx:.25,vy:-1,age:2,previousAge:1.98,
+    kind:'kinetic',radius:.004,hitsLeft:4,bouncesLeft:2,lastHitId:57,hitIds:[43,57],shooter:7,barrel:-1,
+    shock:2,frost:1,taming:3,basePower:6,bodySources:1.5,criticalChance:.25,deliveryDelay:.12};
+  const cases=[full,{x:NaN,y:-0,basePower:0,bodySources:1,hitIds:null},{}];
+  for(const sourceValues of cases)for(const size of [1,4,128,1,8])for(const aliased of [false,true]){
+    const calls=[[],[]],results=[];
+    const criticals=Array.from({length:size},(_,i)=>[true,false,3,NaN,null,undefined][i%6]);
+    for(const [index,pack] of [original,packLogicalSurvivors].entries()){
+      const values={...sourceValues,hitIds:sourceValues.hitIds?.slice()??sourceValues.hitIds};
+      const rolls=new Uint8Array(128);rolls.fill(9);
+      const target=aliased?{...values,_criticalRolls:rolls,retainedMetadata:'old'}:{retainedMetadata:'old',_criticalRolls:rolls,stale:true};
+      const source=aliased?target:{...values,_criticalRolls:new Uint8Array(128)};
+      const observed=new Proxy(source,{get(object,key){calls[index].push(String(key));return object[key];}});
+      assert.equal(pack(target,observed,criticals),target,'packing preserves target identity');
+      assert.equal(target._criticalRolls,rolls,'existing sufficiently large critical storage is reused');
+      if(!aliased)assert.notEqual(target._criticalRolls,source._criticalRolls,'another live packet storage is never adopted');
+      results.push(target);
+    }
+    assert.deepEqual(calls[1],calls[0],'every source read retains its original order');
+    assert.deepEqual(Object.getOwnPropertyDescriptors(results[1]),Object.getOwnPropertyDescriptors(results[0]));
+    assert.deepEqual(Object.keys(results[1]),Object.keys(results[0]),'own-property order is unchanged');
+  }
 });

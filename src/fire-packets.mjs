@@ -142,14 +142,18 @@ export function sameSurvivorRoute(a,b) {
   return true;
 }
 
-const SHARED_FIELDS=Object.freeze(['x','y','previousX','previousY','originX','originY','vx','vy','age','previousAge',
-  'kind','radius','hitsLeft','bouncesLeft','lastHitId','hitIds','shooter','barrel','shock','frost','taming',
-  'basePower','bodySources','criticalChance','deliveryDelay']);
-
 export function packLogicalSurvivors(target,source,criticals) {
   // Never copy another pooled packet's typed-array storage: two independently
   // redirected packets must not overwrite each other's critical results.
-  for(const key of SHARED_FIELDS)target[key]=source[key];
+  // Fixed property access keeps this high-frequency record copy optimizable.
+  // Order, absent-field writes and retained target metadata match the original.
+  target.x=source.x;target.y=source.y;target.previousX=source.previousX;target.previousY=source.previousY;
+  target.originX=source.originX;target.originY=source.originY;target.vx=source.vx;target.vy=source.vy;
+  target.age=source.age;target.previousAge=source.previousAge;target.kind=source.kind;target.radius=source.radius;
+  target.hitsLeft=source.hitsLeft;target.bouncesLeft=source.bouncesLeft;target.lastHitId=source.lastHitId;target.hitIds=source.hitIds;
+  target.shooter=source.shooter;target.barrel=source.barrel;target.shock=source.shock;target.frost=source.frost;
+  target.taming=source.taming;target.basePower=source.basePower;target.bodySources=source.bodySources;target.criticalChance=source.criticalChance;
+  target.deliveryDelay=source.deliveryDelay;
   const count=criticals.length,rolls=count>1?storage(target,'_criticalRolls',count,Uint8Array):null;
   let criticalCount=0;
   for(let i=0;i<count;i++){const flag=Number(!!criticals[i]);if(rolls)rolls[i]=flag;criticalCount+=flag;}
