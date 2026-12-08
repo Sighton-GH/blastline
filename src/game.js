@@ -2373,6 +2373,58 @@ function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet,hi
   return false;
 }
 
+// Repeated rounds may share their route only when every contacted body is
+// guaranteed to survive the entire packet and no effect can redirect it. The
+// actual hit/shield arithmetic and effects still execute round-first, in the
+// original order. Nothing is aggregated into a stronger averaged hit.
+function resolveStablePacketContacts(packet, hits, bossTime) {
+  const count=packet.logicalMultiplicity||1;
+  if(count<=1 || !Number.isInteger(count) || count>MAX_PACKET_VOLLEYS || bossTime!==Infinity ||
+    packet.shock>0 || packet.taming>0 || !(packet.bodySources>0) || !(packet.basePower>=0) ||
+    !packet._criticalRolls || packet._criticalRolls.length<count || !canReuseLogicalRound(packet))return false;
+  const maximumDamage=packet.basePower*packet.bodySources*2*count*(1+count*Number.EPSILON*4);
+  if(!Number.isFinite(maximumDamage))return false;
+  let contacts=0;
+  for(const {enemy} of hits){
+    if(enemy.dead || enemy.charmed || enemy.damageEligible===false)continue;
+    if(!(enemy.hp>maximumDamage) || (enemy.type==='reflector'&&!enemy.reflectedOnce))return false;
+    contacts++;
+  }
+  if(!contacts || !(contacts<packet.hitsLeft))return false;
+  const logical={...packet};
+  resetLogicalRound(packet,0,logical);
+  const sources=logical.bodySources,base=logical.basePower;
+  for(let i=0;i<count;i++){
+    const critical=!!packet._criticalRolls[i];
+    logical.critical=critical;logical.criticalCount=Number(critical);
+    logical.power=base*sources*(1+Number(critical));
+    for(const {enemy,t} of hits){
+      if(enemy.dead || enemy.charmed || enemy.damageEligible===false)continue;
+      const hitX=lerp(packet.previousX,packet.x,t),hitY=lerp(packet.previousY,packet.y,t);
+      const hit=packetHitDamage(enemy,logical,collisionDamage);
+      let damage=hit.damage;
+      if(hit.absorbed>0){enemy.shield-=hit.absorbed;burst(hitX,hitY,'#6fe6ff',3);}
+      damage*=damage>0?wardenAuraFactor(enemy,activeWardens):1;
+      enemy.hp-=damage;enemy.hitFlash=.08;
+      if(logical.frost>0){
+        enemy.chillFactor=Math.min(enemy.chillFactor??1,1-.11*logical.frost);
+        enemy.chillUntil=simulationTime+1.6;
+      }
+      burst(hitX,hitY,critical?'#ffe75d':'#ff685e',critical?5:2);audio.hit();
+    }
+  }
+  // All logical rounds have this exact surviving route and critical ordering.
+  // Keep the original packing semantics for shared fields and pool storage.
+  for(const {enemy} of hits){
+    if(enemy.dead || enemy.charmed || enemy.damageEligible===false)continue;
+    logical.lastHitId=enemy.id;
+    logical.hitIds=(logical.hitIds||[]).concat(enemy.id);
+  }
+  logical.hitsLeft=packet.hitsLeft-contacts;
+  packLogicalSurvivors(packet,logical,packet._criticalRolls.subarray(0,count));
+  return true;
+}
+
 function collidePlayerBullets() {
   const bossShape=bossHitShape(run.boss),previousBossShape=bossHitShape(run.boss,true);
   const length=run.bullets.length,start=(run.collisionCursor||0)%Math.max(1,length);
@@ -2400,6 +2452,7 @@ function collidePlayerBullets() {
     bullet._bossCountedThisSweep=false;
     if(count===1){if(resolveProjectileContacts(bullet,hits,bossTime,bullet))return true;continue;}
     if(!cost)continue;
+    if(resolveStablePacketContacts(bullet,hits,bossTime))continue;
     const reuseLogicalState=canReuseLogicalRound(bullet);
     // Initializing the complete record at once retains a stable property
     // layout for the hot per-round resets. Sparse legacy records still use

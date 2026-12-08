@@ -1,0 +1,72 @@
+function collidePlayerBullets() {
+  const bossShape=bossHitShape(run.boss),previousBossShape=bossHitShape(run.boss,true);
+  const length=run.bullets.length,start=(run.collisionCursor||0)%Math.max(1,length);
+  let budget=MAX_LOGICAL_COLLISION_WORK,firstDeferred=-1;
+  let historyCache=null;
+  for(let offset=0;offset<length;offset++){
+    const index=(start+offset)%length,bullet=run.bullets[index];
+    if(bullet.dead)continue;
+    const sweep=prepareProjectileSweep(sceneProjection,bullet,collisionSweep);
+    const bossTime=projectedBossHitTime(bullet,sceneProjection,bossShape,previousBossShape,sweep);
+    const hits=collectProjectileHits(enemyBuckets,Y_BUCKETS,bullet,engageWorldY,collisionPadding,collisionHits,sweep);
+    const count=bullet.logicalMultiplicity||1;
+    const cost=count*Math.min(hits.length+Number(bossTime!==Infinity),Math.max(1,bullet.hitsLeft||1));
+    if(cost>budget){
+      // Hold at the last rendered position; no teleport or collision against
+      // stale target geometry. Retry a real sweep against the next live frame.
+      const delay=Math.max(0,(bullet.age||0)-(bullet.previousAge??Math.max(0,(bullet.age||0)-SIM_STEP)));
+      bullet.x=bullet.previousX;bullet.y=bullet.previousY;bullet.age=Math.max(0,(bullet.age||0)-delay);
+      bullet.deliveryDelay=(bullet.deliveryDelay||0)+delay;
+      run.maxCollisionDeliveryLag=Math.max(run.maxCollisionDeliveryLag||0,bullet.deliveryDelay);
+      if(firstDeferred<0)firstDeferred=index;
+      continue;
+    }
+    budget-=cost;
+    bullet._bossCountedThisSweep=false;
+    if(count===1){if(resolveProjectileContacts(bullet,hits,bossTime,bullet))return true;continue;}
+    if(!cost)continue;
+    const reuseLogicalState=canReuseLogicalRound(bullet);
+    // Initializing the complete record at once retains a stable property
+    // layout for the hot per-round resets. Sparse legacy records still use
+    // the original assign semantics, including properties absent on a carrier.
+    const logical=reuseLogicalState?{...bullet}:{};
+    historyCache ||= createContactHistoryCache();
+    beginContactHistory(historyCache,bullet.hitIds);
+    let firstGroup=null,survivors=null;
+    for(let i=0;i<count;i++){
+      if(reuseLogicalState)resetLogicalRound(bullet,i,logical);
+      else unpackLogicalRound(bullet,i,logical);
+      if(resolveProjectileContacts(logical,hits,bossTime,bullet,historyCache))return true;
+      if(logical.dead)continue;
+      let group=firstGroup;
+      if(!group)firstGroup=group={state:{...logical},criticals:[]};
+      else if(!sameSurvivorRoute(logical,group.state)){
+        // Most packets retain one route. Allocate the canonical grouping map
+        // only upon a possible divergence; its original keys preserve all
+        // string-equivalent edge cases and first-seen A/B/A ordering.
+        if(!survivors)survivors=new Map([[survivorRouteKey(firstGroup.state),firstGroup]]);
+        const key=survivorRouteKey(logical);
+        group=survivors.get(key);
+        if(!group){group={state:{...logical},criticals:[]};survivors.set(key,group);}
+      }
+      group.criticals.push(Number(logical.critical));
+    }
+    if(!firstGroup){bullet.dead=true;continue;}
+    packLogicalSurvivors(bullet,firstGroup.state,firstGroup.criticals);
+    if(survivors){
+      for(const group of survivors.values()){
+        if(group===firstGroup)continue;
+        const pending=packLogicalSurvivors({},group.state,group.criticals);
+        pending.queuedAt=simulationTime;
+        // A divergent route starts at its actual impact/end position. It is
+        // suspended until a physical slot is available, with its state intact.
+        pending.previousX=pending.x;pending.previousY=pending.y;
+        (run.pendingTrajectories||=[]).push(pending);
+      }
+    }
+  }
+  run.collisionCursor=firstDeferred<0?0:firstDeferred;
+  run.logicalCollisionWorkPeak=Math.max(run.logicalCollisionWorkPeak||0,MAX_LOGICAL_COLLISION_WORK-budget);
+  run.peakPendingTrajectories=Math.max(run.peakPendingTrajectories||0,run.pendingTrajectories?.length||0);
+  return false;
+}
