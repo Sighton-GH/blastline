@@ -286,7 +286,7 @@ function triggerHitStop(holdSeconds = .08) {
   hitStopHold = Math.max(hitStopHold, holdSeconds);
   hitStopEase = Math.max(hitStopEase, HIT_STOP_EASE_SECONDS);
 }
-let pointerActive = false;
+let steeringPointerId = null;
 let pointerDownAt = 0;
 let pointerDownClientX = 0;
 let pointerTypeName = 'mouse';
@@ -603,6 +603,7 @@ function renderMetaPanel() {
 }
 
 function startRun(seed = Date.now() >>> 0, difficulty = selectedDifficulty) {
+  resetInput();
   clearTransient();
   selectedDifficulty = normalizeDifficulty(difficulty);
   run = createCleanRun(seed, selectedDifficulty);
@@ -644,6 +645,7 @@ function startWave() {
 }
 
 function setState(next) {
+  if (!ACTIVE_STATES.includes(next)) resetInput();
   state = next;
   run.phase = next;
   run.state = next;
@@ -1874,14 +1876,14 @@ function update(dt) {
     }
   }
 
-  const direction = (keys.ArrowLeft || keys.a || keys.A ? -1 : 0) + (keys.ArrowRight || keys.d || keys.D ? 1 : 0);
+  const direction = (keys.ArrowLeft || keys.a ? -1 : 0) + (keys.ArrowRight || keys.d ? 1 : 0);
   if (direction) run.player.targetX = clamp(run.player.targetX + direction * dt * run.player.speed, -LANE_LIMIT, LANE_LIMIT);
   const previousX = run.player.x;
   run.player.x = lerp(run.player.x, run.player.targetX, Math.min(1, dt * 9));
   // Hold-to-compact: mouse compacts while the button is held (drag still steers);
   // touch compacts on a press-and-hold that stays roughly still, so ordinary
   // drag-steering on phones never triggers it. Release eases the formation back.
-  const compactHold = pointerActive && (pointerTypeName === 'mouse' || (!pointerMovedFar && performance.now() - pointerDownAt > 160));
+  const compactHold = steeringPointerId !== null && (pointerTypeName === 'mouse' || (!pointerMovedFar && performance.now() - pointerDownAt > 160));
   run.compact = (run.compact || 0) + ((compactHold ? 1 : 0) - (run.compact || 0)) * Math.min(1, dt * 7);
   const velocity = dt ? (run.player.x - previousX) / dt : 0;
   run.player._visualLean = lerp(run.player._visualLean || 0, clamp(velocity * .04, -.075, .075), Math.min(1, dt * 12));
@@ -2240,7 +2242,6 @@ function returnHome() {
   run = createCleanRun(0, selectedDifficulty);
   config = getWaveConfig(1, selectedDifficulty);
   resumeState = null;
-  pointerActive = false;
   roadScroll = 0;
   setState(GAME_STATE.HOME);
   updateDifficultyPicker();
@@ -4089,30 +4090,43 @@ function pointerMove(clientX) {
   run.player.targetX = clamp((clientX - W / 2) / Math.max(1, laneHalfWidth(.9)), -LANE_LIMIT, LANE_LIMIT);
 }
 
-const STEER_KEYS = ['ArrowLeft', 'ArrowRight', 'a', 'A', 'd', 'D'];
+function resetInput() {
+  steeringPointerId = null;
+  pointerMovedFar = false;
+  for (const key in keys) keys[key] = false;
+}
+
+const STEER_KEYS = ['ArrowLeft', 'ArrowRight', 'a', 'd'];
+const inputKey = key => key.length === 1 ? key.toLowerCase() : key;
 const steerKeyHeld = () => STEER_KEYS.some(key => keys[key]);
 addEventListener('keydown', event => {
   const typingTarget = event.target;
   if (typingTarget && (typingTarget.tagName === 'INPUT' || typingTarget.tagName === 'TEXTAREA' || typingTarget.isContentEditable)) return;
   if (event.key === 'Escape' && dom.upgradeInfo && !dom.upgradeInfo.classList.contains('hidden')) { closeUpgradeInfo(); event.stopPropagation(); return; }
-  keys[event.key] = true;
   const isSpace = event.code === 'Space' || event.key === ' ';
-  if (['ArrowLeft', 'ArrowRight', ' ', 'p', 'P'].includes(event.key) || isSpace) event.preventDefault();
+  if ((isSpace || event.key === 'Enter') && typingTarget?.closest?.('button, a[href], select, [role="button"]')) return;
+  const key = inputKey(event.key);
+  const steering = ACTIVE_STATES.includes(state) && STEER_KEYS.includes(key);
+  if (steering) keys[key] = true;
+  if (steering || key === 'p' || isSpace) event.preventDefault();
   if (isSpace && !event.repeat) {
     if (state === GAME_STATE.HOME) startRun();
     else if (state === GAME_STATE.PAUSED) resumeGame();
     else if (ACTIVE_STATES.includes(state)) pauseGame();
   } else if (event.key === 'Enter' && state === GAME_STATE.HOME) startRun();
-  else if (event.key.toLowerCase() === 'p' && !event.repeat) {
+  else if (key === 'p' && !event.repeat) {
     if (state === GAME_STATE.PAUSED_SHOP) closePauseShop();
     else state === GAME_STATE.PAUSED ? resumeGame() : pauseGame();
   }
 });
-addEventListener('keyup', event => { keys[event.key] = false; });
+addEventListener('keyup', event => {
+  const key = inputKey(event.key);
+  if (STEER_KEYS.includes(key)) keys[key] = false;
+});
 dom.rewardCards.addEventListener('scroll', updateRewardScrollHint, { passive: true });
 canvas.addEventListener('pointerdown', event => {
-  if (!ACTIVE_STATES.includes(state)) return;
-  pointerActive = true;
+  if (!ACTIVE_STATES.includes(state) || steeringPointerId !== null || event.button !== 0) return;
+  steeringPointerId = event.pointerId;
   pointerDownAt = performance.now();
   pointerDownClientX = event.clientX;
   pointerTypeName = event.pointerType || 'mouse';
@@ -4121,16 +4135,26 @@ canvas.addEventListener('pointerdown', event => {
   pointerMove(event.clientX);
 });
 canvas.addEventListener('pointermove', event => {
-  if (pointerActive && Math.abs(event.clientX - pointerDownClientX) > 14) pointerMovedFar = true;
-  if (pointerActive) { pointerMove(event.clientX); return; }
+  if (steeringPointerId !== null) {
+    if (event.pointerId !== steeringPointerId) return;
+    if (Math.abs(event.clientX - pointerDownClientX) > 14) pointerMovedFar = true;
+    pointerMove(event.clientX);
+    return;
+  }
   // Passive mouse-hover steering yields while A/D or an arrow key is held,
   // so a resting cursor cannot fight keyboard steering. It resumes on key release.
   if (event.pointerType === 'mouse' && ACTIVE_STATES.includes(state) && !steerKeyHeld()) pointerMove(event.clientX);
 });
-addEventListener('pointerup', () => { pointerActive = false; });
-addEventListener('pointercancel', () => { pointerActive = false; });
-addEventListener('blur', () => { for (const key in keys) keys[key] = false; });
-document.addEventListener('visibilitychange', () => { if (document.hidden && ACTIVE_STATES.includes(state)) pauseGame(); });
+function releaseSteeringPointer(event) {
+  if (event.pointerId === steeringPointerId) steeringPointerId = null;
+}
+addEventListener('pointerup', releaseSteeringPointer);
+addEventListener('pointercancel', releaseSteeringPointer);
+addEventListener('blur', resetInput);
+canvas.addEventListener('lostpointercapture', releaseSteeringPointer);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { resetInput(); if (ACTIVE_STATES.includes(state)) pauseGame(); }
+});
 
 dom.difficultyPicker.addEventListener('click', event => {
   const option = event.target.closest('[data-difficulty]');
