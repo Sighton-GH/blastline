@@ -75,7 +75,11 @@ await new Promise((resolve, reject) => {
 const baseURL = `http://127.0.0.1:${server.address().port}`;
 const engine = { chromium, firefox, webkit }[BROWSER_NAME];
 if (!engine) throw new Error(`Unsupported browser: ${BROWSER_NAME}`);
-const browser = await engine.launch({ headless: true, ...(process.env.BLASTLINE_CHROMIUM_PATH && BROWSER_NAME === 'chromium' ? { executablePath: process.env.BLASTLINE_CHROMIUM_PATH } : {}) });
+const launchOptions = {
+  headless: true,
+  ...(process.env.BLASTLINE_CHROMIUM_PATH && BROWSER_NAME === 'chromium' ? { executablePath: process.env.BLASTLINE_CHROMIUM_PATH } : {}),
+};
+const browser = await engine.launch(launchOptions);
 const browserVersion = browser.version();
 const errors = [];
 const failedRequests = [];
@@ -697,7 +701,27 @@ async function runPerformanceValidation() {
 }
 
 async function runAdvancedStress(name) {
-  const context = await browser.newContext({ viewport: { width: 1365, height: 768 }, deviceScaleFactor: 1 });
+  // A wedged throttled renderer can also block its browser's context teardown.
+  // Give each advanced workload its own browser process so the next one can run.
+  const stressServer = await engine.launchServer({ ...launchOptions, timeout: 25_000 });
+  const timeoutMs = STRESS_DURATION_MS + 60_000;
+  let timeout;
+  try {
+    const stressBrowser = await engine.connect(stressServer.wsEndpoint(), { timeout: 10_000 });
+    await Promise.race([
+      collectAdvancedStress(name, stressBrowser),
+      new Promise((_, reject) => {
+        timeout = setTimeout(() => reject(new Error(`${name} did not finish within ${timeoutMs} ms`)), timeoutMs);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timeout);
+    await stressServer.kill();
+  }
+}
+
+async function collectAdvancedStress(name, stressBrowser) {
+  const context = await stressBrowser.newContext({ viewport: { width: 1365, height: 768 }, deviceScaleFactor: 1 });
   const page = await newPage(context, `performance-${name}`);
   const cdp = await context.newCDPSession(page);
   if (name === 'syntheticCombinedMaxima4x') {
@@ -724,6 +748,7 @@ async function runAdvancedStress(name) {
     record('legalAdvancedBuildRules', legalBuild.lines.length <= CORE.MAX_BUILD_LINES && legalBuild.items <= legalBuild.itemCap && legalBuild.purchases.every(purchase => purchase.picksThisVisit <= CORE.MAX_PICKS_PER_VISIT), legalBuild);
     record('legalAdvancedBuildApplied', starting.fireRate === legalBuild.player.fireRate && starting.projectiles === legalBuild.player.projectiles && starting.pierce === legalBuild.player.pierce && starting.troops === legalBuild.player.troops, starting);
     await recordAdvancedStress(name, page, cdp, { ...legalBuild, starting, explicitQaOverrides: { formationDensity: 4, protection: 'Held for the workload sample', frenzy: 'Held for the workload sample', combatWave: 24, population: 'Same 180-enemy phase-three stress fixture' } });
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     performance.layerDiagnostics = await page.evaluate(() => ({ drawMs: __blastlineTest.benchmarkDraw(6), updateMs: __blastlineTest.benchmarkUpdate(12), layers: __blastlineTest.benchmarkLayers(3) }));
   }
   await context.close();
@@ -733,7 +758,6 @@ async function recordAdvancedStress(name, page, cdp, fixture) {
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
   checkpoint(`performance:${name}:started`, { fixture });
   performance[name] = await measureFrames(page, STRESS_DURATION_MS);
-  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
   performance[name].fixture = fixture;
   recordFrameGates(name, performance[name], 1000 / 30);
   retainPerformance(name);

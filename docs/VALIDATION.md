@@ -115,5 +115,6 @@ exercise an occupied pool and the retained due event.
 
 An independent runner watchdog fails a sample that never returns from the
 browser. It does not discard intervals from a completed sample. The synthetic
-and legally purchased advanced workloads run in separate browser contexts so
-one failed trial cannot consume the other trial's result.
+and legally purchased advanced workloads run in separate browser processes.
+A timed-out process is stopped before the next workload starts. Completed
+frame samples are saved before browser teardown.
