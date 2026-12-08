@@ -183,3 +183,47 @@ test('wave/reset and boss transitions discard the prior pending event exactly on
   assert.equal(f.c.state, core.GAME_STATE.BOSS);
   assert.equal(f.c.run.enemies.length, 0);
 });
+
+test('a full-pool surge remains due without a phantom announcement, sound or scheduling draw',()=>{
+  const f=fixture(),sounds=[];f.fill(false);f.c.run.events=[{kind:'surge',at:11}];
+  f.c.config.activeCap=core.MAX_ACTIVE_ENEMIES;f.c.audio.streak=(...args)=>sounds.push(args);
+  for(let index=0;index<12;index++)f.c.update(1/60);
+  assert.equal(f.c.run.events.length,1,'a refused surge must remain owed instead of disappearing');
+  assert.equal(f.c.run.events[0].kind,'surge');assert.equal(f.feedback.length,0);assert.equal(sounds.length,0);
+  assert.equal(f.draws(),0);assert.equal(f.c.run.enemiesSpawned,0);
+});
+
+test('an already-due surge wins the next free slot, then announces and consumes its event exactly once',()=>{
+  const f=fixture(),sounds=[];f.fill(false);f.c.run.events=[{kind:'surge',at:11}];
+  f.c.config.activeCap=f.c.config.activeTarget=core.MAX_ACTIVE_ENEMIES;f.c.run.spawnTimer=0;
+  f.c.audio.streak=(...args)=>sounds.push(args);
+  f.c.update(1/60);assert.equal(f.c.run.events.length,1);f.c.run.enemies.pop();f.c.update(1/60);
+  assert.equal(f.c.run.events.length,0);assert.equal(f.c.run.enemiesSpawned,1);assert.equal(f.c.hordeSerial,1);
+  assert.equal(f.c.run.enemies.length,core.MAX_ACTIVE_ENEMIES);
+  assert.equal(f.feedback.filter(args=>args[2]==='ENEMY SURGE').length,1);assert.equal(sounds.length,1);
+  const draws=f.draws();for(let index=0;index<8;index++)f.c.update(1/60);
+  assert.equal(f.draws(),draws);assert.equal(sounds.length,1);assert.equal(f.c.run.enemiesSpawned,1);
+});
+
+test('cleanup retains a due surge until real slots open and actual actors enter',()=>{
+  const f=fixture();f.fill(true);f.c.run.events=[{kind:'surge',at:11}];f.c.run.waveTime=f.c.config.duration+1;
+  f.c.update(1/60);assert.equal(f.opened(),0);assert.equal(f.c.run.events.length,1);assert.equal(f.c.run.enemies.length,0);
+  assert.equal(f.feedback.length,0);assert.equal(f.draws(),0);
+  f.c.update(1/60);assert.equal(f.opened(),0);assert.equal(f.c.run.events.length,0);
+  assert.ok(f.c.run.enemies.length>0&&f.c.run.enemies.length<=34);
+  assert.equal(f.c.run.enemiesSpawned,f.c.run.enemies.length);assert.equal(f.feedback.filter(args=>args[2]==='ENEMY SURGE').length,1);
+});
+
+test('future surges do not reserve normal capacity and optional delivery observation preserves outcomes',()=>{
+  const f=fixture();f.fill(false);f.c.run.enemies.pop();f.c.run.events=[{kind:'surge',at:f.c.run.waveTime+5}];
+  f.c.config.activeCap=f.c.config.activeTarget=core.MAX_ACTIVE_ENEMIES;f.c.run.spawnTimer=0;f.c.update(1/60);
+  assert.equal(f.c.run.enemiesSpawned,1);assert.equal(f.c.run.events.length,1);assert.equal(f.feedback.length,0);
+  const plain=fixture(),observed=fixture();
+  for(const current of [plain,observed]){current.fill(false);current.c.run.events=[{kind:'surge',at:11}];current.c.config.activeCap=core.MAX_ACTIVE_ENEMIES;}
+  observed.c.run.waveAudit={events:[],pulses:[],truncatedPulses:0};
+  for(let index=0;index<3;index++){plain.c.update(1/60);observed.c.update(1/60);}
+  plain.c.run.enemies.pop();observed.c.run.enemies.pop();plain.c.update(1/60);observed.c.update(1/60);
+  assert.equal(JSON.stringify(plain.c.run.enemies),JSON.stringify(observed.c.run.enemies));assert.equal(plain.draws(),observed.draws());
+  const audit=observed.c.run.waveAudit.events[0];assert.equal(audit.kind,'surge');assert.equal(audit.attempts,4);
+  assert.equal(audit.capacityDeferrals,3);assert.equal(audit.spawned,1);assert.equal(audit.deliveredAt,observed.c.run.waveTime);
+});
