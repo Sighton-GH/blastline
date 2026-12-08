@@ -8,22 +8,30 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { chromium } from 'playwright';
-import { createRuntimePolicy } from './runtime-policy.mjs';
 import { captureRuntimeSnapshot, snapshotMatchesGitTree } from './validation-snapshot.mjs';
+
+// Import the exact retained policy/contract bytes that their hashes describe.
+// These dependency-free modules must not be reread after a separate import.
+const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+const toolSources = Object.fromEntries(['human-rate-gameplay-validation.mjs', 'runtime-policy.mjs', 'human-rate-contract.mjs']
+  .map(name => [name, fs.readFileSync(new URL(`./${name}`, import.meta.url))]));
+const { createRuntimePolicy } = await import(`data:text/javascript;base64,${toolSources['runtime-policy.mjs'].toString('base64')}`);
+const { validateHumanRateOptions, assessHumanRateRuns } = await import(`data:text/javascript;base64,${toolSources['human-rate-contract.mjs'].toString('base64')}`);
 
 const ROOT = path.resolve(process.env.BLASTLINE_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
 const lock = process.env.BLASTLINE_BROWSER_LOCK || path.resolve(ROOT, '..', 'browser-validation.lock');
+const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i < 0 ? fallback : process.argv[i + 1]; };
+const difficulties = arg('--difficulties', 'recruit,veteran,elite').split(',');
+const policies = arg('--policies', 'balanced,ordnance,elemental').split(',');
+const inputs = arg('--inputs', 'keyboard,mouse,touch').split(',');
+const maxWallSeconds = Number(arg('--seconds', '1200'));
+const smoke = process.argv.includes('--smoke');
+validateHumanRateOptions({ difficulties, policies, inputs, maxWallSeconds });
 if (process.env.BLASTLINE_BROWSER_LOCK_HELD !== '1') {
   const child = spawnSync('flock', [lock, process.execPath, ...process.argv.slice(1)], { stdio: 'inherit', env: { ...process.env, BLASTLINE_BROWSER_LOCK_HELD: '1' } });
   if (child.error) throw child.error;
   process.exit(child.status ?? 1);
 }
-const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i < 0 ? fallback : process.argv[i + 1]; };
-const difficulties = arg('--difficulties', 'recruit,veteran,elite').split(',');
-const policies = arg('--policies', 'balanced,ordnance,elemental').split(',');
-const inputs = arg('--inputs', 'keyboard,mouse,touch').split(',');
-const maxWallSeconds = Math.max(30, Number(arg('--seconds', '1200')));
-const smoke = process.argv.includes('--smoke');
 const decisionMs = 500;
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
 const dirty = execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], { cwd: ROOT, encoding: 'utf8' }).trim();
@@ -33,8 +41,8 @@ const gitTree = execFileSync('git', ['ls-tree', '-r', revision], { cwd: ROOT, en
 const sourceMatchesRevision = snapshotMatchesGitTree(runtimeSnapshot, gitTree);
 if (!sourceMatchesRevision) throw new Error('Human-rate gameplay validation requires a committed runtime');
 const snapshotMetadata = { capturedAt: runtimeSnapshot.capturedAt, sha256: runtimeSnapshot.sha256, bytes: runtimeSnapshot.bytes, sourceMatchesRevision };
-const harnessHash = crypto.createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))).digest('hex');
-const policyHash = crypto.createHash('sha256').update(fs.readFileSync(new URL('./runtime-policy.mjs', import.meta.url))).digest('hex');
+const harnessHash = hash(toolSources['human-rate-gameplay-validation.mjs']);
+const policyHash = hash(toolSources['runtime-policy.mjs']);
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 const output = path.resolve(arg('--output', path.join(ROOT, 'docs', 'recovery', '2026-12-07', `human-rate-${stamp}-${revision.slice(0, 12)}`)));
 fs.mkdirSync(output, { recursive: true });
@@ -43,11 +51,14 @@ const manifest = {
   kind: 'Scripted decisions at human rate with live rAF and genuine DOM/browser input; not a human subjective review or isolated performance benchmark',
   startedAtUtc: new Date().toISOString(), complete: false, lock,
   revision, dirty, sourceHashes: hashes, runtimeSnapshot: snapshotMetadata, harnessHash, policyHash,
+  contractHash: hash(toolSources['human-rate-contract.mjs']),
   hardware: { cpus: os.cpus().length, memory: os.totalmem(), platform: process.platform },
   parameters: { difficulties, policies, inputs, maxWallSeconds, decisionMs, smoke },
   qaCalls: ['getState (read)', 'ambient (read)', 'enemyBulletList (read)', 'frameMetrics (read)', 'projectileAudit (read at run end)'],
 };
 fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+fs.mkdirSync(path.join(output, 'harness-source'));
+for (const [name, bytes] of Object.entries(toolSources)) fs.writeFileSync(path.join(output, 'harness-source', name), bytes);
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const server = http.createServer((request, response) => {
   const pathname = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
@@ -108,7 +119,7 @@ async function executeRun(difficulty, policy, input, runIndex) {
   const runErrors = [];
   page.on('pageerror', error => runErrors.push({ kind: 'pageerror', message: error.message }));
   page.on('console', message => { if (message.type() === 'error') runErrors.push({ kind: 'console', message: message.text() }); });
-  page.on('requestfailed', request => { if (request.failure()?.errorText !== 'net::ERR_ABORTED') runErrors.push({ kind: 'network', url: request.url(), message: request.failure()?.errorText }); });
+  page.on('requestfailed', request => runErrors.push({ kind: 'network', url: request.url(), message: request.failure()?.errorText }));
   page.on('response', response => { if (response.status() >= 400) runErrors.push({ kind: 'http', url: response.url(), status: response.status() }); });
   let stopMotion;
   const screenshots = [], purchases = [], invalid = [], transitions = [], sampleKeys = new Set();
@@ -238,11 +249,15 @@ finally {
   try { await browser?.close(); } catch (error) { errors.push({ closure: error.stack || error.message }); }
   await new Promise(resolve => server.close(resolve));
   manifest.endedAtUtc = new Date().toISOString();
+  manifest.toolIdentityAtClosure = Object.fromEntries(Object.entries(toolSources).map(([name, bytes]) => {
+    let currentHash = null;
+    try { currentHash = hash(fs.readFileSync(new URL(`./${name}`, import.meta.url))); } catch {}
+    return [name, { retainedHash: hash(bytes), currentHash, unchanged: hash(bytes) === currentHash }];
+  }));
   fs.writeFileSync(path.join(output, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
-  const coverage = ['recruit', 'veteran', 'elite'].every(d => results.filter(r => r.difficulty === d && !r.censored).length >= 3) && ['keyboard', 'mouse', 'touch'].every(i => results.some(r => r.input === i && !r.censored));
-  const technical = manifest.complete && sourceMatchesRevision && results.length === difficulties.length * policies.length && results.every(r => !r.invalid.length && !r.errors.length && r.motion?.video && (!r.retry || r.retry.pass)) && !errors.length;
-  const report = { ...manifest, results, errors, acceptance: { technicalPass: technical, coverageComplete: coverage, pass: technical && coverage, requiresHumanReview: true, note: 'Live browser observations and scripted input do not establish subjective enjoyment or replace visual review. A censored or smoke run is incomplete, never a passing full run.' } };
+  const acceptance = assessHumanRateRuns({ complete: manifest.complete, sourceMatchesRevision, results, errors, difficulties, policies, smoke });
+  const report = { ...manifest, results, errors, acceptance: { ...acceptance, requiresHumanReview: true, note: 'Live browser observations and scripted input do not establish subjective enjoyment or replace visual review. A censored or smoke run is incomplete, never a passing full run.' } };
   fs.writeFileSync(path.join(output, 'summary.json'), JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify({ output, completed: results.length, acceptance: report.acceptance, errors }, null, 2));
-  if (!technical || (!smoke && !coverage)) process.exitCode = 1;
+  if (!acceptance.technicalPass || (!smoke && !acceptance.pass)) process.exitCode = 1;
 }
