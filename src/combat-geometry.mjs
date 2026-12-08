@@ -98,6 +98,11 @@ export function projectedEnemyHitTime(sweep, geometry) {
   const radiusY = Math.max(current.radiusY, previous.radiusY) + radius;
   const x0 = start.x - previous.x, y0 = start.y - previous.y;
   const x1 = end.x - current.x, y1 = end.y - current.y;
+  // Grid cells are conservative, so nearby cells often produce actors the
+  // relative sweep cannot reach. Leave subpixel boundary cases to the solver.
+  const outsideX = radiusX + 1, outsideY = radiusY + 1;
+  if ((x0 > outsideX && x1 > outsideX) || (x0 < -outsideX && x1 < -outsideX)
+    || (y0 > outsideY && y1 > outsideY) || (y0 < -outsideY && y1 < -outsideY)) return Infinity;
   // Spatial cells can contain a nearby vehicle without its conservative body
   // envelope crossing this sweep. Reject those before the finer contour work.
   if (geometry.kind === 'vehicle' && boxSegmentTime(x0,y0,x1,y1,radiusX,radiusY) === Infinity) return Infinity;
