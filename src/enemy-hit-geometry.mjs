@@ -1,5 +1,19 @@
-import { projectGround, roadHalfWidth } from './projection.mjs';
+import { projectGround } from './projection.mjs';
 import { vehicleCollisionModel } from './vehicle-hit-geometry.mjs';
+
+const SCREEN_BOUND_EPSILON = 1e-7;
+
+function writeScreenBounds(projection, result, left, top, right, bottom) {
+  const bounds = result.screenBounds || (result.screenBounds = {});
+  bounds.minX = left - SCREEN_BOUND_EPSILON;
+  bounds.minY = top - SCREEN_BOUND_EPSILON;
+  bounds.maxX = right + SCREEN_BOUND_EPSILON;
+  bounds.maxY = bottom + SCREEN_BOUND_EPSILON;
+  bounds.width = projection.width;
+  bounds.height = projection.height;
+  bounds.projection = projection;
+  return bounds;
+}
 
 // The approved source sprites are bottom-centred. Their collision hull follows
 // the solid head, torso and legs; shield troops include their broad shield.
@@ -59,11 +73,12 @@ export function prepareEnemyHitGeometry(projection, enemy, nearHeight, clock, pr
   // Enclose it at BOTH centres so no contact is lost across a grid boundary.
   const radiusX = Math.max(current.radiusX, previous.radiusX);
   const radiusY = Math.max(current.radiusY, previous.radiusY);
-  worldBounds(projection,
-    Math.min(current.x, previous.x) - radiusX,
-    Math.min(current.y, previous.y) - radiusY,
-    Math.max(current.x, previous.x) + radiusX,
-    Math.max(current.y, previous.y) + radiusY, result.bounds);
+  const minX = Math.min(current.x, previous.x) - radiusX;
+  const minY = Math.min(current.y, previous.y) - radiusY;
+  const maxX = Math.max(current.x, previous.x) + radiusX;
+  const maxY = Math.max(current.y, previous.y) + radiusY;
+  writeScreenBounds(projection, result, minX, minY, maxX, maxY);
+  worldBounds(projection, minX, minY, maxX, maxY, result.bounds);
   // Aim at the same visible body that is hit. This also lets a front-row shot
   // acquire a torso whose feet are already behind that shot's elevated muzzle.
   const aim = result.aim || (result.aim = {});
@@ -80,9 +95,14 @@ export function prepareProjectileSweep(projection, bullet, result = {}) {
   const start = projectGround(projection, bullet.previousX, bullet.previousY, result.start || (result.start = {}));
   const end = projectGround(projection, bullet.x, bullet.y, result.end || (result.end = {}));
   const radius = Math.max(0, bullet.radius || 0);
-  result.radius = Math.max(.45, radius * Math.max(roadHalfWidth(projection, bullet.previousY), roadHalfWidth(projection, bullet.y)));
+  const nearHalf = projection.width * projection.profile.nearRoadHalf;
+  result.radius = Math.max(.45, radius * Math.max(nearHalf * start.scale, nearHalf * end.scale));
   result.bounds ||= {};
-  worldBounds(projection, Math.min(start.x, end.x) - result.radius, Math.min(start.y, end.y) - result.radius,
-    Math.max(start.x, end.x) + result.radius, Math.max(start.y, end.y) + result.radius, result.bounds);
+  const minX = Math.min(start.x, end.x) - result.radius;
+  const minY = Math.min(start.y, end.y) - result.radius;
+  const maxX = Math.max(start.x, end.x) + result.radius;
+  const maxY = Math.max(start.y, end.y) + result.radius;
+  writeScreenBounds(projection, result, minX, minY, maxX, maxY);
+  worldBounds(projection, minX, minY, maxX, maxY, result.bounds);
   return result;
 }

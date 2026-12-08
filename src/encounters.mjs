@@ -33,7 +33,7 @@ export function wardenAuraFactor(enemy, wardens) {
   if (!enemy || enemy.type === 'warden') return 1;
   let factor = 1;
   for (const warden of wardens || []) {
-    if (!warden || warden.dead) continue;
+    if (!warden || warden.dead || warden.charmed) continue;
     const rx = warden.auraRadiusX ?? WARDEN_AURA.radiusX;
     const ry = warden.auraRadiusY ?? WARDEN_AURA.radiusY;
     if (Math.abs(enemy.x - warden.x) <= rx && Math.abs(enemy.y - warden.y) <= ry) {

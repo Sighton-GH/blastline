@@ -6,7 +6,9 @@ export async function installFrameProbe(page) {
     const probe = { active: false, draws: [], drawWallTimes: [] };
     const drawImage = CanvasRenderingContext2D.prototype.drawImage;
     CanvasRenderingContext2D.prototype.drawImage = function (...args) {
-      if (probe.active && this.canvas.id === 'game' && args.length === 5 && args[1] === 0 && args[2] === 0 && args[3] === innerWidth && args[4] === innerHeight) {
+      if (probe.active && this.canvas.id === 'game' && args.length === 5 && args[1] === 0 && args[2] === 0 &&
+          ((args[3] === innerWidth && args[4] === innerHeight) ||
+           (args[3] === this.canvas.width && args[4] === this.canvas.height && this.getTransform().isIdentity))) {
         probe.draws.push(document.timeline.currentTime ?? performance.now());
         probe.drawWallTimes.push(performance.now());
       }

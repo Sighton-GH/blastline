@@ -13,10 +13,10 @@ const revision=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'
 const snapshot=captureRuntimeSnapshot(root);
 const original=snapshot.read('src/game.js').toString();
 const contextLine="canvas.getContext('2d', { alpha: true, desynchronized: true })";
-const clearLine='  ctx.clearRect(0, 0, W, H);\n  ctx.drawImage(environmentSnapshot.current() || environmentCanvas, 0, 0, W, H);';
-if(!original.includes(contextLine)||!original.includes(clearLine))throw new Error('Expected original surface operations are absent');
+const clearLine='  ctx.clearRect(0, 0, W, H);\n';
+if(!original.includes(contextLine)||original.split(clearLine).length!==2)throw new Error('Expected original surface operations are absent');
 const opaque=original.replace(contextLine,contextLine.replace('alpha: true','alpha: false'));
-const variants={before:original,opaque,'opaque-no-clear':opaque.replace(clearLine,clearLine.replace('  ctx.clearRect(0, 0, W, H);\n',''))};
+const variants={before:original,opaque,'opaque-no-clear':opaque.replace(clearLine,'')};
 const out=path.join(root,'docs/visual-audit/recovery-2026-12-07',`canvas-surfaces-${new Date().toISOString().replace(/[:.]/g,'-')}-${revision.slice(0,12)}`);
 fs.mkdirSync(out,{recursive:true});
 const mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};

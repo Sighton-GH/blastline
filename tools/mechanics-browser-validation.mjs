@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import { captureRuntimeSnapshot, snapshotMatchesGitTree } from './validation-snapshot.mjs';
 
-const ROOT = path.resolve(process.env.BLASTLINE_ROOT || new URL('..', import.meta.url).pathname);
+const ROOT = path.resolve(process.env.BLASTLINE_ROOT || fileURLToPath(new URL('..', import.meta.url)));
 const arg = (name, fallback) => { const at = process.argv.indexOf(name); return at < 0 ? fallback : process.argv[at + 1]; };
 const revision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim();
 const snapshot = captureRuntimeSnapshot(ROOT);
@@ -151,6 +151,33 @@ try {
         assert.ok(mid.dead && mid.deathLife > 0 && mid.deathLife < corpse.deathLife);
       }
       assert.equal(end.remaining, 0, 'the collapse returns the spent actors to the pool');
+    });
+
+    await check(`${label}:conversion immediately stops hostile breach, blast targeting and aura`, async () => page.evaluate(() => {
+      const q = __blastlineTest;
+      function collide(seed, enemies, shots) {
+        const aims = q.combatFixture({ seed, enemies }).enemies.map(enemy => enemy.aim);
+        q.combatFixture({ seed, enemies, player: { plates: 0, platesMax: 0 }, bullets: shots.map((shot, i) => ({
+          ...aims[i], vx: 0, vy: -.1, ...shot,
+        })) });
+        const before = q.getState().troops;
+        q.advance(1 / 60);
+        return { before, after: q.getState().troops, enemies: q.projectileAudit().enemies };
+      }
+      const tame = { power: 2, taming: 3 };
+      return {
+        breach: collide(9, [{ type: 'grunt', x: 0, y: .9, hp: 1000, maxHp: 1000, contact: 8 }], [tame]),
+        blast: collide(5, [{ type: 'grunt', x: 0, y: .63, hp: 4 }, { type: 'sapper', x: .2, y: .63, hp: 8, contact: 8 }], [tame, { power: 20 }]),
+        aura: collide(5, [{ type: 'warden', x: 0, y: .63, hp: 100 }, { type: 'grunt', x: .2, y: .63, hp: 100 }], [tame, { power: 10 }]),
+      };
+    }), ({ breach, blast, aura }) => {
+      for (const { enemies: [ally] } of [breach, blast, aura]) {
+        assert.ok(ally.charmed && !ally.dead);
+      }
+      assert.equal(breach.after, breach.before);
+      assert.equal(blast.enemies[0].hp, 2);
+      assert.ok(blast.enemies[1].dead);
+      assert.equal(aura.enemies[1].hp, 90);
     });
 
     await check(`${label}:a living converted ally does not block a completed wave`, async () => {
@@ -363,7 +390,7 @@ try {
 } catch (error) { report.errors.push({ kind: 'setup', message: error.stack }); }
 finally {
   report.runtimeSnapshot.changedFilesAfterCapture = snapshot.changedFiles();
-  const expectedChecks = 22; // Eleven fixtures in each reference viewport.
+  const expectedChecks = 24; // Twelve fixtures in each reference viewport.
   report.pass = matchesGitTree && report.runtimeSnapshot.changedFilesAfterCapture.length === 0
     && report.checks.length === expectedChecks && report.checks.every(check => check.pass) && report.errors.length === 0;
   fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');

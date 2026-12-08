@@ -6,15 +6,68 @@ import { vehicleBodyScreenHitTime } from './vehicle-hit-geometry.mjs';
 
 const GRID_MIN_X = -1.1;
 const GRID_WIDTH = 2.2;
+const SCREEN_CELL_SIZE = 48;
+const SCREEN_MAX_COLUMNS = 48;
+const SCREEN_MAX_ROWS = 40;
+
+function createScreenIndex() {
+  return { projection: 0, width: 0, height: 0, columns: 0, rows: 0, cellWidth: 1, cellHeight: 1,
+    cells: [], usedCells: [], cellMarks: [], usedCellCount: 0, mark: 0, complete: true, indexed: 0 };
+}
+
+function validScreenBounds(bounds) {
+  return !!bounds && !!bounds.projection && bounds.width > 0 && bounds.height > 0 &&
+    Number.isFinite(bounds.minX) && Number.isFinite(bounds.minY) &&
+    Number.isFinite(bounds.maxX) && Number.isFinite(bounds.maxY) &&
+    Number.isFinite(bounds.width) && Number.isFinite(bounds.height) &&
+    bounds.minX <= bounds.maxX && bounds.minY <= bounds.maxY;
+}
+
+function configureScreenIndex(screen, bounds) {
+  if (screen.width !== bounds.width || screen.height !== bounds.height) {
+    const columns = Math.max(1, Math.min(SCREEN_MAX_COLUMNS, Math.ceil(bounds.width / SCREEN_CELL_SIZE)));
+    const rows = Math.max(1, Math.min(SCREEN_MAX_ROWS, Math.ceil(bounds.height / SCREEN_CELL_SIZE)));
+    const total = columns * rows;
+    for (let index = 0; index < total; index++) screen.cells[index] ||= [];
+    screen.columns = columns; screen.rows = rows;
+    screen.cellWidth = bounds.width / columns; screen.cellHeight = bounds.height / rows;
+    screen.width = bounds.width; screen.height = bounds.height;
+  }
+  screen.projection = bounds.projection;
+}
+
+function screenColumnFor(x, screen) {
+  return Math.max(0, Math.min(screen.columns - 1, Math.floor(x / screen.cellWidth)));
+}
+
+function screenRowFor(y, screen) {
+  return Math.max(0, Math.min(screen.rows - 1, Math.floor(y / screen.cellHeight)));
+}
+
+function canUseScreenIndex(screen, usedRecords, bounds) {
+  return !!screen && screen.complete && screen.indexed === usedRecords && !!screen.projection &&
+    validScreenBounds(bounds) && bounds.projection === screen.projection &&
+    bounds.width === screen.width && bounds.height === screen.height;
+}
 
 export function createEnemyBuckets(depthCount, columns = 12) {
   const buckets = Array.from({ length: depthCount * columns }, () => []);
   buckets.records = []; buckets.usedRecords = 0; buckets.querySerial = 0;
+  buckets.screen = createScreenIndex();
   return buckets;
 }
 
 export function clearEnemyBuckets(buckets) {
   for (const bucket of buckets) bucket.length = 0;
+  const screen = buckets.screen;
+  if (screen) {
+    for (let index = 0; index < screen.usedCellCount; index++) screen.cells[screen.usedCells[index]].length = 0;
+    screen.usedCellCount = 0;
+    screen.mark += 1;
+    screen.projection = 0;
+    screen.complete = true;
+    screen.indexed = 0;
+  }
   buckets.usedRecords = 0;
 }
 
@@ -38,6 +91,32 @@ export function indexEnemy(buckets, depthCount, enemy) {
   const lastCell = depthCell(bounds?.maxY ?? enemy.y, depthCount);
   for (let column = firstColumn; column <= lastColumn; column++) {
     for (let cell = firstCell; cell <= lastCell; cell++) buckets[column * depthCount + cell].push(record);
+  }
+  const screen = buckets.screen;
+  const screenBounds = enemy.hitGeometry?.screenBounds;
+  if (screen) {
+    if (validScreenBounds(screenBounds)) {
+      if (!screen.projection) configureScreenIndex(screen, screenBounds);
+      if (screen.projection === screenBounds.projection &&
+          screen.width === screenBounds.width && screen.height === screenBounds.height) {
+        const firstScreenColumn = screenColumnFor(screenBounds.minX, screen);
+        const lastScreenColumn = screenColumnFor(screenBounds.maxX, screen);
+        const firstScreenRow = screenRowFor(screenBounds.minY, screen);
+        const lastScreenRow = screenRowFor(screenBounds.maxY, screen);
+        for (let column = firstScreenColumn; column <= lastScreenColumn; column++) {
+          const columnStart = column * screen.rows;
+          for (let row = firstScreenRow; row <= lastScreenRow; row++) {
+            const cellIndex = columnStart + row;
+            if (screen.cellMarks[cellIndex] !== screen.mark) {
+              screen.cellMarks[cellIndex] = screen.mark;
+              screen.usedCells[screen.usedCellCount++] = cellIndex;
+            }
+            screen.cells[cellIndex].push(record);
+          }
+        }
+        screen.indexed += 1;
+      } else screen.complete = false;
+    } else screen.complete = false;
   }
 }
 
@@ -113,21 +192,51 @@ export function collectProjectileHits(buckets, count, bullet, engagementY, paddi
   hits.length = 0;
   const radius = Math.max(0, bullet.radius || 0);
   if (!sweep) padding += radius;
-  const columns = buckets.length / count;
-  const firstColumn = columnFor((sweep?.bounds.minX ?? Math.min(bullet.previousX, bullet.x)) - padding, columns);
-  const lastColumn = columnFor((sweep?.bounds.maxX ?? Math.max(bullet.previousX, bullet.x)) + padding, columns);
-  const firstCell = depthCell((sweep?.bounds.minY ?? Math.min(bullet.previousY, bullet.y)) - padding, count);
-  const lastCell = depthCell((sweep?.bounds.maxY ?? Math.max(bullet.previousY, bullet.y)) + padding, count);
+  const screen = buckets.screen;
+  const sweepScreen = sweep?.screenBounds;
+  const screenQuery = padding === 0 && !!sweep && canUseScreenIndex(screen, buckets.usedRecords, sweepScreen);
+  let grid = buckets, gridRows = count, firstColumn, lastColumn, firstCell, lastCell;
+  if (screenQuery) {
+    const bounds = sweepScreen;
+    grid = screen.cells; gridRows = screen.rows;
+    firstColumn = screenColumnFor(bounds.minX, screen);
+    lastColumn = screenColumnFor(bounds.maxX, screen);
+    firstCell = screenRowFor(bounds.minY, screen);
+    lastCell = screenRowFor(bounds.maxY, screen);
+  } else {
+    const columns = buckets.length / count;
+    firstColumn = columnFor((sweep?.bounds.minX ?? Math.min(bullet.previousX, bullet.x)) - padding, columns);
+    lastColumn = columnFor((sweep?.bounds.maxX ?? Math.max(bullet.previousX, bullet.x)) + padding, columns);
+    firstCell = depthCell((sweep?.bounds.minY ?? Math.min(bullet.previousY, bullet.y)) - padding, count);
+    lastCell = depthCell((sweep?.bounds.maxY ?? Math.max(bullet.previousY, bullet.y)) + padding, count);
+  }
   const query = ++buckets.querySerial;
   for (let column = firstColumn; column <= lastColumn; column++) {
+    const columnStart = column * gridRows;
     for (let cell = firstCell; cell <= lastCell; cell++) {
-      for (const record of buckets[column*count + cell]) {
+      const bucket = grid[columnStart + cell];
+      for (let i = 0; i < bucket.length; i += 1) {
+        const record = bucket[i];
         if (record.seen === query) continue;
         record.seen = query;
         const enemy = record.enemy;
+        const geometry = enemy.hitGeometry;
+        if (screenQuery) {
+          const bounds = geometry?.screenBounds;
+          if (bounds &&
+              (sweepScreen.maxX < bounds.minX || sweepScreen.minX > bounds.maxX ||
+               sweepScreen.maxY < bounds.minY || sweepScreen.minY > bounds.maxY)) continue;
+        }
         if (enemy.dead || enemy.charmed || enemy.damageEligible === false || enemy.y < engagementY ||
             enemy.id === bullet.lastHitId || bullet.hitIds?.includes(enemy.id)) continue;
-        const t = sweep && enemy.hitGeometry ? projectedEnemyHitTime(sweep,enemy.hitGeometry) : segmentCircleTime(
+        if (!screenQuery) {
+          const bounds = geometry?.bounds;
+          // Coarse cells can overlap even when the swept bounds do not.
+          if (sweep && padding === 0 && bounds &&
+              (sweep.bounds.maxX < bounds.minX || sweep.bounds.minX > bounds.maxX ||
+               sweep.bounds.maxY < bounds.minY || sweep.bounds.minY > bounds.maxY)) continue;
+        }
+        const t = sweep && geometry ? projectedEnemyHitTime(sweep,geometry) : segmentCircleTime(
           bullet.previousX - (enemy.previousX ?? enemy.x),
           bullet.previousY - (enemy.previousY ?? enemy.y),
           bullet.x - enemy.x, bullet.y - enemy.y, .038 * enemy.scale + radius

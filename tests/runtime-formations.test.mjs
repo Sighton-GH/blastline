@@ -70,6 +70,22 @@ test('actual two-file column reaches positive depth within six unimpeded combat 
   }
 });
 
+test('opening swarms introduce sprinters on wave two and keep swarmers out of the opening chapter', () => {
+  for (let wave = 1; wave <= 6; wave += 1) {
+    const c = runtime({ wave, seed: 209 });
+    const next = c.rng;
+    let first = true;
+    c.rng = () => {
+      if (!first) return next();
+      first = false;
+      return .2; // Force the opening swarm branch; the rest is real seeded RNG.
+    };
+    assert.ok(c.spawnFormation(undefined, 84) > 0);
+    const types = new Set(c.run.enemies.map(e => e.type));
+    assert.deepEqual([...types].sort(), wave === 1 ? ['grunt'] : ['grunt', 'sprinter']);
+  }
+});
+
 test('actual formation positions and speed variants respect the faded-entry budget', () => {
   for (const difficulty of ['recruit', 'veteran', 'elite']) {
     for (const wave of [1, 5, 8, 14]) {

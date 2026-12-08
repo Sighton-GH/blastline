@@ -29,8 +29,9 @@ for (const [layer, functionName] of Object.entries(layers)) {
   instrumented = instrumented.replace(pattern, match => `${match}\n  if (globalThis.__blastlineSuppressedLayer === '${layer}') return; // DIAGNOSTIC ONLY`);
 }
 const backgroundCall = 'ctx.drawImage(environmentSnapshot.current() || environmentCanvas, 0, 0, W, H);';
-if (!instrumented.includes(backgroundCall)) throw new Error('Diagnostic cannot identify the static background draw');
-instrumented = instrumented.replace(backgroundCall, `if (globalThis.__blastlineSuppressedLayer !== 'background') ${backgroundCall} // DIAGNOSTIC ONLY`);
+const backdropCall = instrumented.includes('  drawEnvironmentBackdrop();') ? '  drawEnvironmentBackdrop();' : backgroundCall;
+if (!instrumented.includes(backdropCall)) throw new Error('Diagnostic cannot identify the static background draw');
+instrumented = instrumented.replace(backdropCall, `if (globalThis.__blastlineSuppressedLayer !== 'background') ${backdropCall.trim()} // DIAGNOSTIC ONLY`);
 const output = path.join(root, 'docs/visual-audit/recovery-2026-12-07', `layer-diagnostic-${new Date().toISOString().replace(/[:.]/g, '-')}-${revision.slice(0, 12)}${matchesRevision ? '' : '-dirty'}`);
 fs.mkdirSync(output, { recursive: true });
 const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml' };

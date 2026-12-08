@@ -19,7 +19,7 @@ function runtime(names, overrides={}) {
   const noop=()=>{};
   const context={...core,...geometry,...shots,...packets,...visibility,...muzzleFlashes,console,Math,Set,
     config:{pressure:1},rng:()=>.99,simulationTime:0,engageWorldY:.04,Y_BUCKETS:32,collisionPadding:.1,
-    collisionHits:[],collisionSweep:{},collisionDamage:{},activeWardens:[],visibilityOccluders:[],enemyBuckets:geometry.createEnemyBuckets(32),
+    collisionHits:[],collisionSweep:{},collisionDamage:{},stableContactScratch:[],activeWardens:[],visibilityOccluders:[],enemyBuckets:geometry.createEnemyBuckets(32),
     W:1365,H:768,SIM_STEP:1/60,state:core.GAME_STATE.PLAYING,TYPE_STATS:{},
     MAX_PLAYER_BULLETS:1000,MAX_ENEMY_BULLETS:150,MAX_WARNED_LANES:2,
     pools:{bullets:{take:v=>({...v})},enemyBullets:{take:v=>({...v})},telegraphs:{take:v=>({...v})}},
@@ -27,13 +27,14 @@ function runtime(names, overrides={}) {
     audio:{shot:noop,hit:noop,bossHit:noop},burst:noop,updateBossPhase:noop,awardPoints:noop,addCombatFloater:noop,
     cappedHitDamage,wardenAuraFactor,defeatEnemy:e=>{e.dead=true;},bossHitShape:()=>null,
     projectedBossHitTime:()=>Infinity,rebuildBuckets:noop,
+    isUpgradeInfoOpen: () => false,
     bossMuzzle:b=>({x:b.x,y:b.y}),enemyMuzzle:e=>({x:e.x,y:e.y}),enemyHeightAt:()=>40,spriteMuzzle:(p,x,y)=>({x,y}),
     sceneProjection:null,squadMuzzle:slot=>({x:slot.index*.001,y:.8}),findAimTarget:()=>null,
     prepareProjectileSweep:()=>null,prepareEnemyHitGeometry:hitGeometry.prepareEnemyHitGeometry,
     ...overrides};
   vm.createContext(context);
   const functions=new Set(names);
-  if(functions.has('collidePlayerBullets'))functions.add('resolveProjectileContacts');
+  if(functions.has('collidePlayerBullets')){functions.add('resolveProjectileContacts');functions.add('resolveStablePacketContacts');}
   if([...functions].some(name=>['advancePlayerFire','fireBurst','drainPlayerVolley','damageSquad','chooseBossReward','chooseFreeReward','buyFromShop','deliverBoatReinforcements'].includes(name)))functions.add('syncQueuedRoster');
   for(const name of functions) {
     const match=source.match(new RegExp(`function ${name}\\([^]*?\\n}`));
@@ -220,6 +221,7 @@ test('cached contact histories preserve actual per-round damage, effects and ord
       defeatEnemy: enemy => { enemy.dead = true; events.push(['defeat', enemy.id]); },
     });
     if (reference) vm.runInContext(oldResolver, c);
+    c.resolveStablePacketContacts = () => false;
     c.pools.particles = { take: value => ({ ...value }) }; c.run.particles = [];
     c.run.enemies = Array.from({ length: 24 }, (_, i) => ({
       id: i + 1, type: special && i === 3 ? 'reflector' : i % 4 === 0 ? 'bulwark' : 'grunt',
@@ -257,6 +259,79 @@ test('cached contact histories preserve actual per-round damage, effects and ord
   }
 });
 
+test('stable packet contacts retain exact round-first combat and fall back before any route-changing event',()=>{
+  const modes=['plain','frost','shield','aura','fractional','inactive','death','ricochet','reflector','special','boss','sparse','missingFlags',
+    'hpAtBound','hpAboveBound','pierceEqual','pierceAbove','spentReflector','negativeShield','fractionalShield'];
+  const expectedFast=new Set(['plain','frost','shield','aura','fractional','inactive','hpAboveBound','pierceAbove','spentReflector','negativeShield','fractionalShield']);
+  function play(mode,count,seed,reference){
+    const events=[],rolls=[],random=core.mulberry32(seed);let stable=0;
+    const c=runtime(['collidePlayerBullets','drainProjectileTrajectories','spawnEnemyProjectile','burst'],{
+      rng:()=>{const value=random();rolls.push(value);return value;},
+      audio:{hit:()=>events.push('hit'),bossHit:()=>events.push('boss-hit')},
+      awardPoints:value=>events.push(['points',value]),
+      defeatEnemy:enemy=>{enemy.dead=true;events.push(['death',enemy.id]);},
+      projectedBossHitTime:()=>mode==='boss'?.8:Infinity,
+    });
+    if(reference)c.resolveStablePacketContacts=()=>false;
+    else {
+      const resolve=c.resolveStablePacketContacts;
+      c.resolveStablePacketContacts=(...args)=>{const result=resolve(...args);stable+=Number(result);return result;};
+    }
+    c.pools.particles={take:value=>({...value})};
+    // Empty, almost full and saturated effect pools exercise the exact RNG
+    // frontier as every physical burst still runs in the original order.
+    c.run.particles=Array.from({length:seed%3===0?210:seed%3===1?209:0},(_,i)=>({existing:i}));
+    const actualBurst=c.burst;c.burst=(...args)=>{events.push(['burst',...args]);return actualBurst(...args);};
+    c.run.enemies=Array.from({length:8},(_,i)=>({id:i+1,type:i%3===0?'bulwark':'grunt',
+      x:i*.025,y:.6-i*.025,previousX:i*.025,previousY:.6-i*.025,
+      hp:mode==='death'?i*9+3:1e7,shield:mode==='shield'?i*3+.75:mode==='negativeShield'?-3.125:mode==='fractionalShield'?i*.375+.0625:0,damageEligible:true}));
+    if(mode==='inactive'){c.run.enemies[1].dead=true;c.run.enemies[3].charmed=true;c.run.enemies[5].damageEligible=false;}
+    if(mode==='reflector')c.run.enemies[0].type='reflector';
+    if(mode==='spentReflector'){c.run.enemies[0].type='reflector';c.run.enemies[0].reflectedOnce=true;}
+    if(mode==='aura'){
+      c.run.enemies[7].type='warden';
+      c.activeWardens=[c.run.enemies[7],{id:99,type:'warden',x:0,y:.5,hp:1e7,auraFactor:.45,auraRadiusY:.5,auraRadiusX:1}];
+    }
+    if(mode==='boss')c.run.boss={type:'boss',archetype:'marshal',x:0,y:.3,hp:1e9,maxHp:1e9,dmgGate:.65,reflectCount:3,
+      audit:{hits:0,damageApplied:0,phases:[]}};
+    c.collectProjectileHits=()=>c.run.enemies.map((enemy,i)=>({enemy,t:(i+1)/12}));
+    c.run.bullets=[packets.initializePacket({x:0,y:.3,previousX:0,previousY:.7,originX:0,originY:.8,
+      vx:0,vy:-1,age:.4,previousAge:.3,kind:'rifle',radius:shots.RIFLE_RADIUS,
+      hitsLeft:mode==='ricochet'?1:mode==='pierceEqual'?8:['pierceAbove','spentReflector'].includes(mode)?9:25,
+      bouncesLeft:['ricochet','spentReflector'].includes(mode)?3:0,hitIds:[91],lastHitId:91,
+      shooter:0,barrel:0,shock:mode==='special'?3:0,frost:mode==='frost'?3:0,taming:mode==='special'?1:0,
+      deliveryDelay:.02,retainedMetadata:'unchanged'},count,['fractional','fractionalShield'].includes(mode)?1.75:1,4,.37,random)];
+    if(mode==='sparse')delete c.run.bullets[0].criticalChance;
+    if(mode==='missingFlags')delete c.run.bullets[0]._criticalRolls;
+    if(mode==='hpAtBound'||mode==='hpAboveBound'){
+      const maximum=4*2*count*(1+count*Number.EPSILON*4);
+      for(const enemy of c.run.enemies)enemy.hp=maximum+(mode==='hpAboveBound'?maximum*Number.EPSILON:0);
+      c.run.bullets[0]._criticalRolls.fill(1);
+      c.run.bullets[0].critical=true;c.run.bullets[0].criticalCount=count;c.run.bullets[0].power=4*2*count;
+    }
+    // Reused storage can be larger than the current packet. No stale flags
+    // beyond logicalMultiplicity may enter the final packed state.
+    if(mode==='fractional'){
+      const flags=new Uint8Array(count+20);flags.fill(1);flags.set(c.run.bullets[0]._criticalRolls);
+      c.run.bullets[0]._criticalRolls=flags;
+    }
+    const states=[],fastBySweep=[];
+    for(let sweep=0;sweep<2;sweep++){
+      const beforeStable=stable;
+      const stopped=c.collidePlayerBullets();c.drainProjectileTrajectories();
+      states.push(exactRecord({stopped,run:c.run,events,rolls}));
+      fastBySweep.push(stable-beforeStable);
+    }
+    return {states,stable,fastBySweep};
+  }
+  for(const mode of modes)for(const count of [2,8,128])for(const seed of [19,20,21]){
+    const before=play(mode,count,seed,true),after=play(mode,count,seed,false);
+    assert.deepEqual(after.states,before.states,`${mode}/${count}/${seed}: complete state, effects, RNG and storage`);
+    if(expectedFast.has(mode))assert.ok(after.fastBySweep[0]>0,`${mode} actually exercises stable contacts`);
+    else assert.equal(after.fastBySweep[0],0,`${mode} first uses the general resolver`);
+  }
+});
+
 test('repeated shock hits retain damage and refresh one visible connection per enemy pair', () => {
   const c = runtime(['resolveProjectileContacts'], { rng: () => 0 });
   const first = { id: 1, type: 'grunt', x: 0, y: .6, hp: 100 };
@@ -279,6 +354,30 @@ test('repeated shock hits retain damage and refresh one visible connection per e
   assert.equal(nearby.hp, 85);
   assert.equal(c.run.arcFlashes.get('1:2'), visible);
   assert.ok(Math.abs(visible.until - .17) < 1e-12);
+});
+
+test('a sweep reuses Shock neighbors, then retargets after death or conversion',()=>{
+  const c=runtime(['resolveProjectileContacts'],{rng:()=>0});
+  const first={id:1,type:'grunt',x:0,y:.6,hp:100};
+  const left={id:2,type:'grunt',x:-.1,y:.6,hp:100};
+  const right={id:3,type:'grunt',x:.1,y:.6,hp:100};
+  const far={id:4,type:'grunt',x:.2,y:.6,hp:100};
+  c.run.enemies=[first,left,right,far];
+  const targets=new Map();
+  const hit=()=>c.resolveProjectileContacts({x:0,previousX:0,y:.5,previousY:.7,hitsLeft:1,shock:3,power:5},[{enemy:first,t:.5}],Infinity,undefined,null,targets);
+  hit(); hit();
+  assert.equal(left.hp,94,'ties resolve in original enemy order and hits retain individual damage');
+  assert.equal(targets.get(first),left);
+  left.dead=true;
+  hit();
+  assert.equal(right.hp,97);
+  right.charmed=true;
+  hit();
+  assert.equal(far.hp,97);
+  far.dead=true;
+  hit(); hit();
+  assert.equal(targets.get(first),null);
+  assert.equal(first.hp,70);
 });
 
 test('actual runtime drains every barrel of a saturated 960-round volley exactly once',()=>{
@@ -751,7 +850,7 @@ test('actual training, damage and boat hooks preserve owed work without resurrec
       updateHud:noop,showBossRewards:noop,addFloater:noop,addTrauma:noop,triggerHitStop:noop,
       audio:{shot:noop,purchase:noop,damage:noop,gateGood:noop},
     });
-    Object.assign(c.run,core.createCleanRun(),{points:1e6,bullets:[],enemies:[],muzzleFlashes:[]});
+    Object.assign(c.run,core.createCleanRun(),{points:1e6,armoryPicks:0,bullets:[],enemies:[],muzzleFlashes:[]});
     Object.assign(c.run.player,{troops:20,veterans:0,power:1,projectiles:1,plates:0,protectedFor:0});
     c.run.bullets=Array.from({length:1000-prefixSlots},()=>({placeholder:true,dead:false}));c.fireBurst();
     const prefix=c.run.bullets.filter(b=>!b.placeholder).map(b=>({...b}));
@@ -791,7 +890,7 @@ test('later veteran casualties retire both old veteran shares and ordinary work 
       squadLogicalSlots:()=>core.squadRepresentation(c.run.player.troops,c.run.player.veterans,c.run.player.formationDensity).map(s=>({...s,y:.85})),
       updateHud:noop,showBossRewards:noop,addFloater:noop,addTrauma:noop,triggerHitStop:noop,audio:{shot:noop,purchase:noop,damage:noop},
     });
-    Object.assign(c.run,core.createCleanRun(),{points:1e6,bullets:[],enemies:[],muzzleFlashes:[]});
+    Object.assign(c.run,core.createCleanRun(),{points:1e6,armoryPicks:0,bullets:[],enemies:[],muzzleFlashes:[]});
     Object.assign(c.run.player,{troops:6,veterans:4,power:1,projectiles:1,plates:0,protectedFor:0});
     c.run.bullets=Array.from({length:1000-prefixSlots},()=>({placeholder:true,dead:false}));c.fireBurst();
     c.state=core.GAME_STATE.PAUSED_SHOP;assert.equal(c.chooseBossReward('veteranTraining'),true);

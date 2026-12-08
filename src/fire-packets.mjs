@@ -115,12 +115,15 @@ export function unpackLogicalRound(packet,index,result={}) {
 // every field that contact resolution or a ricochet can mutate. Older/sparse
 // records retain the full-copy path: Object.assign does not overwrite absent
 // properties, whereas an unconditional assignment would introduce undefined.
-const REUSABLE_LOGICAL_FIELDS=Object.freeze(['x','y','vx','vy','hitsLeft','bouncesLeft','criticalChance','_bossCountedThisSweep']);
 export function canReuseLogicalRound(packet) {
-  for(const key of REUSABLE_LOGICAL_FIELDS) {
-    if(!Object.prototype.propertyIsEnumerable.call(packet,key))return false;
-  }
-  return true;
+  return Object.prototype.propertyIsEnumerable.call(packet, 'x') &&
+    Object.prototype.propertyIsEnumerable.call(packet, 'y') &&
+    Object.prototype.propertyIsEnumerable.call(packet, 'vx') &&
+    Object.prototype.propertyIsEnumerable.call(packet, 'vy') &&
+    Object.prototype.propertyIsEnumerable.call(packet, 'hitsLeft') &&
+    Object.prototype.propertyIsEnumerable.call(packet, 'bouncesLeft') &&
+    Object.prototype.propertyIsEnumerable.call(packet, 'criticalChance') &&
+    Object.prototype.propertyIsEnumerable.call(packet, '_bossCountedThisSweep');
 }
 
 // Internal same-carrier operation. The caller first uses unpackLogicalRound

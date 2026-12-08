@@ -3,7 +3,6 @@ import {
   addSafeCounter,
   DIFFICULTIES,
   GAME_STATE,
-  GATE_LIBRARY,
   LANE_CENTERS,
   LANE_HALF_WIDTH,
   LANE_LIMIT,
@@ -90,7 +89,7 @@ import { enemyOpacity, measureEnemyVisibility, recordEnemyExposure, recordEnemyD
 import { splitDeathPose } from './split-death-presentation.mjs';
 import { gateChoiceView, gateSignLines } from './gate-labels.mjs';
 import { MAX_PACKET_VOLLEYS, MAX_LOGICAL_ROUND_WORK, MAX_LOGICAL_COLLISION_WORK, MAX_ACTIVE_LOGICAL_ROUNDS, advanceFireClock, initializePacket, packetHitDamage, rollPacketShocks, packetArcDamage, rerollRicochetPacket, unpackLogicalRound, canReuseLogicalRound, resetLogicalRound, survivorRouteKey, sameSurvivorRoute, packLogicalSurvivors, activeLogicalRoundCount, createVolleyBodyState, updateVolleyBodyState, createContactHistoryCache, beginContactHistory, appendContactHistory } from './fire-packets.mjs';
-import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize } from './projectiles.mjs';
+import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize, groupedHitDamage } from './projectiles.mjs';
 import { createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet } from './boats.mjs';
 import { PLAYER_PROJECTILE_TINTS, playerProjectileTintIndex, projectileRenderGeometry } from './projectile-render.mjs';
 import { MUZZLE_FLASH_LIFETIME, markMuzzleFlash, advanceMuzzleFlashes, muzzleFlashPower } from './muzzle-flashes.mjs';
@@ -248,6 +247,7 @@ let collisionPadding = 0;
 const collisionHits = [];
 const collisionSweep = {};
 const collisionDamage = {};
+const stableContactScratch = [];
 let W = innerWidth;
 let H = innerHeight;
 let sceneProjection = createProjection(W, H);
@@ -358,6 +358,7 @@ function consumeHitStopTime(elapsedSeconds) {
 let steeringPointerId = null;
 let pointerDownAt = 0;
 let pointerDownClientX = 0;
+let pointerDownClientY = 0;
 let pointerTypeName = 'mouse';
 let pointerMovedFar = false;
 let compactHintShown = false;
@@ -884,7 +885,8 @@ function updateGateChoices() {
     panel.hidden = true;panel.classList.add('hidden');panel.dataset.encounter = '';return true;
   }
   const changed = panel.hidden || panel.dataset.encounter !== String(encounter.id);
-  const selected = String(nearestLane(run.player.x));
+  const lane = nearestLane(run.player.x);
+  const selected = laneContains(lane, run.player.x) ? String(lane) : '';
   if (!changed && panel.dataset.selectedLane === selected) return false;
   panel.hidden = false;panel.classList.remove('hidden');
   if (changed) {
@@ -901,10 +903,12 @@ function updateGateChoices() {
       }
       cards.append(card);
     }
-    const neutral = document.createElement('div');neutral.className = 'gate-choice-neutral';neutral.dataset.lane = String(view.neutralLane);neutral.textContent = view.neutralLabel;panel.append(neutral);
+    const neutral = document.createElement('div');neutral.className = 'gate-choice-neutral';neutral.dataset.lane = String(view.neutralLane);neutral.dataset.label = view.neutralLabel;panel.append(neutral);
     panel.dataset.encounter = String(encounter.id);
   }
   for (const choice of panel.querySelectorAll('[data-lane]')) choice.dataset.selected = String(choice.dataset.lane === selected);
+  const neutral = panel.querySelector('.gate-choice-neutral');
+  setText(neutral, selected === '' ? 'GAP - NO CHANGE' : neutral.dataset.label);
   panel.dataset.selectedLane = selected;
   return changed;
 }
@@ -1449,6 +1453,7 @@ function spawnFormation(forcedType, forcedCount) {
   // road, each dying fast, so the opening minutes are constant visible melting.
   // Later waves keep mixed, tougher formations instead of bigger ones.
   const swarmWave = !forcedType && run.wave <= 6 && rng() < .6;
+  const swarmSprinters = swarmWave && config.composition.sprinter > 0;
   const formation = forcedType || (swarmWave ? 'wall' : FORMATIONS[Math.floor(rng() * FORMATIONS.length)]);
   const baseDesired = forcedCount ?? Math.min(config.hordeSize, Math.max(0, config.activeTarget - active));
   const desired = swarmWave ? Math.round(baseDesired * 1.6) : baseDesired;
@@ -1460,7 +1465,7 @@ function spawnFormation(forcedType, forcedCount) {
   // A long two-file column could put its last soldier almost one world unit
   // behind the horizon. Limit only the next pulse's rows; never compress rows,
   // move existing actors, discard emitted actors, or clear a wave early.
-  const possibleTypes = swarmWave ? ['grunt', 'sprinter', 'swarmer']
+  const possibleTypes = swarmWave ? (swarmSprinters ? ['grunt', 'sprinter'] : ['grunt'])
     : Object.keys(config.composition).filter(type => config.composition[type] > 0);
   if (!swarmWave && formation === 'protected-core' && run.wave >= 3) possibleTypes.push('shield');
   if (!swarmWave && run.wave >= 8 && formation !== 'column' && formation !== 'split-lane') {
@@ -1492,7 +1497,7 @@ function spawnFormation(forcedType, forcedCount) {
       let type = chooseEnemyType();
       if (swarmWave) {
         const roll = rng();
-        type = roll < .78 ? 'grunt' : roll < .9 ? 'sprinter' : 'swarmer';
+        type = swarmSprinters && roll >= .78 && roll < .9 ? 'sprinter' : 'grunt';
       } else if (formation === 'protected-core' && local % columnsPerLane === Math.floor(columnsPerLane / 2) && run.wave >= 3) type = 'shield';
       else if (run.wave >= 8 && row === 0 && formation !== 'column' && formation !== 'split-lane') {
         // Later waves read tougher at a glance: an armored front row soaks the
@@ -1890,9 +1895,12 @@ function openArmory() {
 }
 
 let upgradeInfoReturnFocus = null;
+function isUpgradeInfoOpen() { return !dom.upgradeInfo.classList.contains('hidden'); }
+function setUpgradeInfoBackgroundInert(inert) { for (const child of dom.upgradeInfo.parentElement.children) if (child !== dom.upgradeInfo) child.inert = inert; }
 function closeUpgradeInfo() {
   if (!dom.upgradeInfo || dom.upgradeInfo.classList.contains('hidden')) return;
   dom.upgradeInfo.classList.add('hidden');
+  setUpgradeInfoBackgroundInert(false);
   if (upgradeInfoReturnFocus && document.contains(upgradeInfoReturnFocus)) upgradeInfoReturnFocus.focus({ preventScroll: true });
   upgradeInfoReturnFocus = null;
 }
@@ -1904,6 +1912,7 @@ function openUpgradeInfo(upgradeId, tierText, anchor) {
   setText(dom.upgradeInfoTier, tierText || '');
   setText(dom.upgradeInfoBody, item.info || item.synergy || item.short);
   dom.upgradeInfo.classList.remove('hidden');
+  setUpgradeInfoBackgroundInert(true);
   dom.upgradeInfoClose.focus({ preventScroll: true });
   audio.click?.();
 }
@@ -1927,13 +1936,16 @@ dom.upgradeInfo.addEventListener('pointerdown', event => { if (event.target === 
 
 function showBossRewards() {
   const focusedUpgrade = dom.rewardCards.contains(document.activeElement) ? document.activeElement.dataset.upgrade : null;
+  const picksLocked = state === GAME_STATE.PAUSED_SHOP && run.armoryPicks === undefined;
   setText(dom.rewardWave, run.wave);
   setText(dom.rewardKind, state === GAME_STATE.PAUSED_SHOP ? 'PAUSED' : armoryMode === 'reward' ? 'BOSS DOWN' : 'WAVE CLEARED');
-  setText(dom.rewardSub, state === GAME_STATE.PAUSED_SHOP
-    ? 'Spend Points while the run is frozen. Your build carries through the run.'
-    : armoryMode === 'reward'
-      ? 'Pick a free upgrade. Your build carries through the run.'
-      : `Build ${buildLines(run).length}/${MAX_BUILD_LINES} lines - ${buildItemCount(run)}/${itemCapFor(run)} items - ${Math.max(0, MAX_PICKS_PER_VISIT - (run.armoryPicks || 0))}/${MAX_PICKS_PER_VISIT} picks left. Your build carries through the run.`);
+  setText(dom.rewardSub, picksLocked
+    ? 'Clear a wave to unlock armory picks.'
+    : state === GAME_STATE.PAUSED_SHOP
+      ? 'Spend Points while the run is frozen. Your build carries through the run.'
+      : armoryMode === 'reward'
+        ? 'Pick a free upgrade. Your build carries through the run.'
+        : `Build ${buildLines(run).length}/${MAX_BUILD_LINES} lines - ${buildItemCount(run)}/${itemCapFor(run)} items - ${Math.max(0, MAX_PICKS_PER_VISIT - (run.armoryPicks || 0))}/${MAX_PICKS_PER_VISIT} picks left. Your build carries through the run.`);
   const shopOpen = armoryMode !== 'reward';
   dom.rewardCards.classList.toggle('free-rewards', !shopOpen);
   const nextBoss = shopOpen && (run.wave + 1) % 3 === 0 ? bossArchetypeForWave(run.wave + 1) : null;
@@ -1978,7 +1990,7 @@ function showBossRewards() {
     const lineLocked = isLineLocked(run, item.id);
     const itemCapped = isItemCapped(run, item.id);
     const supplyBreak = itemCapped && (run.ecoUnspent || 0) >= cost;
-    const visitCapped = (run.armoryPicks || 0) >= MAX_PICKS_PER_VISIT;
+    const visitCapped = picksLocked || (run.armoryPicks || 0) >= MAX_PICKS_PER_VISIT;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = `reward-card tone-${item.tone}`;
@@ -1990,7 +2002,8 @@ function showBossRewards() {
     const description = document.createElement('span'); description.className = 'description'; description.textContent = item.short;
     const synergy = document.createElement('span');
     synergy.className = 'synergy';
-    if (capped) synergy.textContent = item.id === 'veteranTraining' ? 'NEEDS 6+ SQUAD · 2 REGULARS' : item.id === 'extraLife' ? '2 RESERVES PER RUN' : 'Fully upgraded';
+    if (picksLocked) { synergy.textContent = 'CLEAR A WAVE'; synergy.classList.add('short'); }
+    else if (capped) synergy.textContent = item.id === 'veteranTraining' ? 'NEEDS 6+ SQUAD · 2 REGULARS' : item.id === 'extraLife' ? '2 RESERVES PER RUN' : 'Fully upgraded';
     else if (lineLocked && exclusiveLockFor(run, item.id)) { synergy.textContent = `PICK ONE - ${SHOP_BY_ID[exclusiveLockFor(run, item.id)].title.toUpperCase()} OWNED`; synergy.classList.add('short'); }
     else if (lineLocked) { synergy.textContent = `BUILD FULL - ${MAX_BUILD_LINES}/${MAX_BUILD_LINES} LINES`; synergy.classList.add('short'); }
     else if (itemCapped && supplyBreak) { synergy.textContent = `SUPPLY BREAKS CAP - ${format(cost)} POINTS`; synergy.classList.add('short'); }
@@ -2035,6 +2048,7 @@ function updateRewardScrollHint() {
 
 function chooseBossReward(id) {
   if (state !== GAME_STATE.BOSS_REWARD && state !== GAME_STATE.PAUSED_SHOP) return false;
+  if (isUpgradeInfoOpen() || (state === GAME_STATE.PAUSED_SHOP && run.armoryPicks === undefined)) return false;
   const result = purchaseUpgrade(run, id);
   if (!result.ok) return false;
   run = result.session;
@@ -2045,6 +2059,7 @@ function chooseBossReward(id) {
 
 function chooseFreeReward(id) {
   if (state !== GAME_STATE.BOSS_REWARD || armoryMode !== 'reward' || armoryRewardPicked) return false;
+  if (isUpgradeInfoOpen()) return false;
   const choice = (run.rewardChoices || []).find(item => item.id === id);
   if (!choice) return false;
   armoryRewardPicked = true;
@@ -2058,6 +2073,7 @@ function chooseFreeReward(id) {
 
 function continueFromArmory() {
   if (state !== GAME_STATE.BOSS_REWARD || armoryMode === 'reward') return false;
+  if (isUpgradeInfoOpen()) return false;
   run.wave += 1; startWave(); return true;
 }
 
@@ -2115,7 +2131,7 @@ function defeatEnemy(enemy, impactX, impactY) {
     const blastDamage = sapperBlastDamage(enemy);
     const chained = [];
     for (const other of run.enemies) {
-      if (other.dead || other === enemy || other.damageEligible === false || other.y < engageWorldY) continue;
+      if (other.dead || other.charmed || other === enemy || other.damageEligible === false || other.y < engageWorldY) continue;
       if (Math.abs(other.x - enemy.x) <= SAPPER_BLAST.radiusX && Math.abs(other.y - enemy.y) <= SAPPER_BLAST.radiusY) {
         other.hp -= blastDamage;
         other.hitFlash = .08;
@@ -2311,7 +2327,7 @@ function rebuildBuckets() {
   }
 }
 
-function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet,historyCache=null) {
+function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet,historyCache=null,shockTargets=null) {
   let bounced = false;
   for (const { enemy, t } of hits) {
     if (t > bossTime || bullet.dead) break;
@@ -2356,11 +2372,16 @@ function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet,hi
       // Shock rounds arc: lightning jumps to the nearest other visible enemy
       // and halts its march. The arc is drawn as a flash so the chain READS.
       if (bullet.shock > 0 && rollPacketShocks(bullet,rng)>0) {
-        let arc = null; let arcBest = .42;
-        for (const other of run.enemies) {
-          if (other.dead || other.charmed || other.damageEligible === false || other.id === enemy.id || other.y < engageWorldY) continue;
-          const d = Math.abs(other.x - enemy.x) + Math.abs(other.y - enemy.y) * .6;
-          if (d < arcBest) { arcBest = d; arc = other; }
+        let arc = shockTargets?.get(enemy);
+        if (arc === undefined || (arc && (arc.dead || arc.charmed || arc.damageEligible === false || arc.y < engageWorldY))) {
+          arc = null;
+          let arcBest = .42;
+          for (const other of run.enemies) {
+            if (other.dead || other.charmed || other.damageEligible === false || other.id === enemy.id || other.y < engageWorldY) continue;
+            const d = Math.abs(other.x - enemy.x) + Math.abs(other.y - enemy.y) * .6;
+            if (d < arcBest) { arcBest = d; arc = other; }
+          }
+          shockTargets?.set(enemy, arc);
         }
         if (arc) {
           arc.hp -= packetArcDamage(bullet,arc,auraFactor);
@@ -2463,11 +2484,82 @@ function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet,hi
   return false;
 }
 
+// Repeated rounds may share their route only when every contacted body is
+// guaranteed to survive the entire packet and no effect can redirect it. The
+// actual hit/shield arithmetic and effects still execute round-first, in the
+// original order. Nothing is aggregated into a stronger averaged hit.
+function resolveStablePacketContacts(packet, hits, bossTime) {
+  const count=packet.logicalMultiplicity||1;
+  if(count<=1 || !Number.isInteger(count) || count>MAX_PACKET_VOLLEYS || bossTime!==Infinity ||
+    packet.shock>0 || packet.taming>0 || !(packet.bodySources>0) || !(packet.basePower>=0) ||
+    !packet._criticalRolls || packet._criticalRolls.length<count || !canReuseLogicalRound(packet))return false;
+  const maximumDamage=packet.basePower*packet.bodySources*2*count*(1+count*Number.EPSILON*4);
+  if(!Number.isFinite(maximumDamage))return false;
+  let contacts=0;
+  for(const {enemy} of hits){
+    if(enemy.dead || enemy.charmed || enemy.damageEligible===false)continue;
+    if(!(enemy.hp>maximumDamage) || (enemy.type==='reflector'&&!enemy.reflectedOnce))return false;
+    contacts++;
+  }
+  if(!contacts || contacts>MAX_ACTIVE_ENEMIES || !(contacts<packet.hitsLeft))return false;
+  const logical={...packet};
+  resetLogicalRound(packet,0,logical);
+  const sources=logical.bodySources,base=logical.basePower;
+  let prepared=0;
+  for(const {enemy,t} of hits){
+    if(enemy.dead || enemy.charmed || enemy.damageEligible===false)continue;
+    const contact=stableContactScratch[prepared] || (stableContactScratch[prepared]={});
+    prepared++;
+    contact.enemy=enemy;contact.x=lerp(packet.previousX,packet.x,t);contact.y=lerp(packet.previousY,packet.y,t);
+    contact.aura=wardenAuraFactor(enemy,activeWardens);
+    let value=groupedHitDamage(enemy,base*sources,sources,0,collisionDamage).damage;
+    contact.normalDamage=value>0?value*contact.aura:value;
+    value=groupedHitDamage(enemy,base*sources*2,sources,0,collisionDamage).damage;
+    contact.criticalDamage=value>0?value*contact.aura:value;
+  }
+  for(let i=0;i<count;i++){
+    const critical=!!packet._criticalRolls[i];
+    logical.critical=critical;logical.criticalCount=Number(critical);
+    logical.power=base*sources*(1+Number(critical));
+    for(let j=0;j<contacts;j++){
+      const contact=stableContactScratch[j],enemy=contact.enemy;
+      const hitX=contact.x,hitY=contact.y;
+      let damage;
+      if(enemy.shield>0){
+        const hit=packetHitDamage(enemy,logical,collisionDamage);
+        damage=hit.damage;
+        if(hit.absorbed>0){enemy.shield-=hit.absorbed;burst(hitX,hitY,'#6fe6ff',3);}
+        damage*=damage>0?contact.aura:1;
+      }else damage=critical?contact.criticalDamage:contact.normalDamage;
+      enemy.hp-=damage;enemy.hitFlash=.08;
+      if(logical.frost>0){
+        enemy.chillFactor=Math.min(enemy.chillFactor??1,1-.11*logical.frost);
+        enemy.chillUntil=simulationTime+1.6;
+      }
+      burst(hitX,hitY,critical?'#ffe75d':'#ff685e',critical?5:2);audio.hit();
+    }
+  }
+  // All logical rounds have this exact surviving route and critical ordering.
+  // Keep the original packing semantics for shared fields and pool storage.
+  // Damage-helper scratch fields are private to this no-special-effects path
+  // and are deliberately not among the persistent fields copied by packing.
+  for(const {enemy} of hits){
+    if(enemy.dead || enemy.charmed || enemy.damageEligible===false)continue;
+    logical.lastHitId=enemy.id;
+    logical.hitIds=(logical.hitIds||[]).concat(enemy.id);
+  }
+  logical.hitsLeft=packet.hitsLeft-contacts;
+  packLogicalSurvivors(packet,logical,packet._criticalRolls.subarray(0,count));
+  return true;
+}
+
 function collidePlayerBullets() {
   const bossShape=bossHitShape(run.boss),previousBossShape=bossHitShape(run.boss,true);
   const length=run.bullets.length,start=(run.collisionCursor||0)%Math.max(1,length);
   let budget=MAX_LOGICAL_COLLISION_WORK,firstDeferred=-1;
   let historyCache=null;
+  // Positions stay fixed for this sweep; newly spawned enemies cannot be hit yet.
+  let shockTargets=null;
   for(let offset=0;offset<length;offset++){
     const index=(start+offset)%length,bullet=run.bullets[index];
     if(bullet.dead)continue;
@@ -2488,8 +2580,10 @@ function collidePlayerBullets() {
     }
     budget-=cost;
     bullet._bossCountedThisSweep=false;
-    if(count===1){if(resolveProjectileContacts(bullet,hits,bossTime,bullet))return true;continue;}
+    if(cost && bullet.shock>0)shockTargets ||= new Map();
+    if(count===1){if(resolveProjectileContacts(bullet,hits,bossTime,bullet,null,shockTargets))return true;continue;}
     if(!cost)continue;
+    if(resolveStablePacketContacts(bullet,hits,bossTime))continue;
     const reuseLogicalState=canReuseLogicalRound(bullet);
     // Initializing the complete record at once retains a stable property
     // layout for the hot per-round resets. Sparse legacy records still use
@@ -2501,7 +2595,7 @@ function collidePlayerBullets() {
     for(let i=0;i<count;i++){
       if(reuseLogicalState)resetLogicalRound(bullet,i,logical);
       else unpackLogicalRound(bullet,i,logical);
-      if(resolveProjectileContacts(logical,hits,bossTime,bullet,historyCache))return true;
+      if(resolveProjectileContacts(logical,hits,bossTime,bullet,historyCache,shockTargets))return true;
       if(logical.dead)continue;
       let group=firstGroup;
       if(!group)firstGroup=group={state:{...logical},criticals:[]};
@@ -2870,7 +2964,7 @@ function update(dt) {
   constrainSquadPosition();
   if (collidePlayerBullets()) return;
   for (const enemy of run.enemies) {
-    if (enemy.dead || enemy.y <= .895) continue;
+    if (enemy.dead || enemy.charmed || enemy.y <= .895) continue;
     enemy.dead = true;
     enemy.deathLife = .12;
     const radius = .16 + enemy.scale * .035;
@@ -3011,6 +3105,7 @@ function openPauseShop() {
 
 function closePauseShop() {
   if (state !== GAME_STATE.PAUSED_SHOP) return;
+  if (isUpgradeInfoOpen()) return;
   setState(GAME_STATE.PAUSED);
   renderPauseDashboard();
 }
@@ -3105,6 +3200,7 @@ function renderShop() {
 
 function buyFromShop(id) {
   if (state !== GAME_STATE.BOSS_REWARD) return false;
+  if (isUpgradeInfoOpen()) return false;
   const result = purchaseUpgrade(run, id);
   if (!result.ok) {
     setText(dom.shopMessage, result.reason === 'insufficient' ? `Need ${result.cost} points` : 'Upgrade is at maximum');
@@ -3219,25 +3315,20 @@ function drawRoadFinish(target) {
 }
 
 function traceWaterRegions(target) {
-  const segments = 96;
   const horizon = sceneHorizon();
+  const nearY = perspectiveY(1.04);
+  const nearHalf = bridgeHalfWidth(1.04) * 1.025;
+  // The deck edge and height share the same perspective scale, so the edge
+  // from the vanishing point to the near plane is a straight screen line.
   target.beginPath();
-  target.moveTo(0, horizon);
-  target.lineTo(W / 2, horizon);
-  for (let index = 1; index <= segments; index += 1) {
-    const y = BRIDGE_FAR + (1.04 - BRIDGE_FAR) * index / segments;
-    target.lineTo(W / 2 - bridgeHalfWidth(y) * 1.025, perspectiveY(y));
+  for (const side of [-1, 1]) {
+    const outsideX = side < 0 ? 0 : W;
+    target.moveTo(outsideX, horizon);
+    target.lineTo(W / 2, horizon);
+    target.lineTo(W / 2 + side * nearHalf, nearY);
+    target.lineTo(outsideX, H * 1.08);
+    target.closePath();
   }
-  target.lineTo(0, H * 1.08);
-  target.closePath();
-  target.moveTo(W, horizon);
-  target.lineTo(W / 2, horizon);
-  for (let index = 1; index <= segments; index += 1) {
-    const y = BRIDGE_FAR + (1.04 - BRIDGE_FAR) * index / segments;
-    target.lineTo(W / 2 + bridgeHalfWidth(y) * 1.025, perspectiveY(y));
-  }
-  target.lineTo(W, H * 1.08);
-  target.closePath();
 }
 
 function drawPerspectiveOceanTexture(target, ocean, horizon) {
@@ -3417,11 +3508,13 @@ function drawBridgeFurniture(target) {
     // are unchanged; six compound paths replace more than a thousand tiny fills.
     let postCount = 0;
     for (let y = -1.1 + postOffset; y < 1; y += postSpacing) {
+      const ground = perspectiveY(y), height = railHeight(y), width = Math.max(.9, projectedPixels(sceneProjection, y, 5.4));
+      if (ground + Math.max(1.4, width * .7) < -2 || ground - height > H + 2) continue;
       const offset = postCount++ * 4;
       bridgePostGeometry[offset] = W / 2 + side * bridgeHalfWidth(y) * 1.02;
-      bridgePostGeometry[offset + 1] = perspectiveY(y);
-      bridgePostGeometry[offset + 2] = railHeight(y);
-      bridgePostGeometry[offset + 3] = Math.max(.9, projectedPixels(sceneProjection, y, 5.4));
+      bridgePostGeometry[offset + 1] = ground;
+      bridgePostGeometry[offset + 2] = height;
+      bridgePostGeometry[offset + 3] = width;
     }
     target.fillStyle = 'rgba(16,26,33,.3)';
     target.beginPath();
@@ -3429,7 +3522,6 @@ function drawBridgeFurniture(target) {
       const x = bridgePostGeometry[i], y = bridgePostGeometry[i + 1], w = bridgePostGeometry[i + 3];
       target.moveTo(x + w * 1.9, y + w * .28);
       target.ellipse(x + w * .3, y + w * .28, w * 1.6, Math.max(.5, w * .42), 0, 0, Math.PI * 2);
-      target.closePath();
     }
     target.fill();
     target.fillStyle = '#767f85';
@@ -3454,7 +3546,6 @@ function drawBridgeFurniture(target) {
       target.lineTo(x - w * .29, y - h);
       target.lineTo(x + w * .29, y - h);
       target.lineTo(x + w / 2, y);
-      target.closePath();
     }
     target.fill();
     target.fillStyle = 'rgba(255,151,114,.5)';
@@ -3465,7 +3556,6 @@ function drawBridgeFurniture(target) {
       target.lineTo(x - w * .29, y - h);
       target.lineTo(x - w * .058, y - h);
       target.lineTo(x - w * .2, y);
-      target.closePath();
     }
     target.fill();
     target.fillStyle = 'rgba(40,14,12,.45)';
@@ -3476,7 +3566,6 @@ function drawBridgeFurniture(target) {
       target.lineTo(x + w * .29, y - h);
       target.lineTo(x + w * .174, y - h);
       target.lineTo(x + w * .25, y);
-      target.closePath();
     }
     target.fill();
     // Rounded rectangles exactly preserve the old vertical strokes and their
@@ -3487,7 +3576,9 @@ function drawBridgeFurniture(target) {
       const p = edgePoint(side, y);
       const rh = railHeight(y);
       const w = Math.max(.4, projectedPixels(sceneProjection, y, 1.1));
-      target.roundRect(p.x - w / 2, p.y - rh * .92 - w / 2, w, rh * .82 + w, w / 2);
+      const top = p.y - rh * .92 - w / 2, height = rh * .82 + w;
+      if (top + height < -2 || top > H + 2) continue;
+      target.roundRect(p.x - w / 2, top, w, height, w / 2);
     }
     target.fill();
     // Lamp posts: flanged base, tapered pole, arm reaching over the walkway,
@@ -3515,7 +3606,6 @@ function drawBridgeFurniture(target) {
       target.lineTo(p.x - pw * .28, p.y - h);
       target.lineTo(p.x + pw * .28, p.y - h);
       target.lineTo(p.x + pw / 2, p.y);
-      target.closePath();
       target.fill();
       target.fillStyle = 'rgba(148,176,190,.4)';
       target.beginPath();
@@ -3523,7 +3613,6 @@ function drawBridgeFurniture(target) {
       target.lineTo(p.x - pw * .28, p.y - h);
       target.lineTo(p.x - pw * .12, p.y - h);
       target.lineTo(p.x - pw * .3, p.y);
-      target.closePath();
       target.fill();
       // Arm + head.
       const armLen = pw * 2.7;
@@ -3755,37 +3844,10 @@ function deliverBoatReinforcements(boat) {
   updateHud(true);
 }
 
-// Boats live in the water channels: clip to the water so hulls never overdraw
-// the deck, rails, or furniture. The glint trace (96 segments per side) is
-// overkill for clipping two small hulls and cost ~1ms/frame (4ms+ under the
-// validator's 4x CPU throttle); 14 segments per side is visually identical
-// for containing boats.
-function traceBoatClip(target) {
-  const segments = 14;
-  const horizon = sceneHorizon();
-  target.beginPath();
-  target.moveTo(0, horizon);
-  target.lineTo(W / 2, horizon);
-  for (let index = 1; index <= segments; index += 1) {
-    const y = BRIDGE_FAR + (1.04 - BRIDGE_FAR) * index / segments;
-    target.lineTo(W / 2 - bridgeHalfWidth(y) * 1.025, perspectiveY(y));
-  }
-  target.lineTo(0, H * 1.08);
-  target.closePath();
-  target.moveTo(W, horizon);
-  target.lineTo(W / 2, horizon);
-  for (let index = 1; index <= segments; index += 1) {
-    const y = BRIDGE_FAR + (1.04 - BRIDGE_FAR) * index / segments;
-    target.lineTo(W / 2 + bridgeHalfWidth(y) * 1.025, perspectiveY(y));
-  }
-  target.lineTo(W, H * 1.08);
-  target.closePath();
-}
-
 function drawBoats() {
   if (!boatFleet.boats.length) return;
   ctx.save();
-  traceBoatClip(ctx);
+  traceWaterRegions(ctx);
   ctx.clip();
   drawBoatFleet(ctx, boatFleet, {
     perspectiveY,
@@ -4243,11 +4305,12 @@ function drawVehicleFallback(enemy, screen, baseline, height, clock) {
 
 function drawEnemy(enemy) {
   const y = lerp(enemy.previousY ?? enemy.y, enemy.y, renderAlpha);
+  const horizonAlpha = enemyOpacity(y);
+  if (horizonAlpha === 0) return;
   const x = lerp(enemy.previousX ?? enemy.x, enemy.x, renderAlpha);
   const screen = projectToScreen(x, y, projectionScratchA);
   const height = enemyHeightAt(y, enemy.type);
   if (!screen.visible || height < .65) return;
-  const horizonAlpha = enemyOpacity(y);
   const fade = enemy.dead ? clamp(enemy.deathLife / .28, 0, 1) : 1;
   const imageName = enemySpriteName(enemy);
   const fullImage = litAssets[imageName] || runtimeAssets[imageName];
@@ -4503,7 +4566,7 @@ function drawDecals() {
   ctx.globalAlpha = 1;
 }
 
-function drawTelegraphs() {
+function drawTelegraphs(foreground = false) {
   for (const warning of run.telegraphs) {
     const bounds = laneBounds(warning.lane, .012);
     const farLeft = worldToScreen(bounds.min, Math.max(.1, warning.source?.y || .17));
@@ -4512,26 +4575,27 @@ function drawTelegraphs() {
     const nearRight = worldToScreen(bounds.max, .99);
     const urgency = clamp(1 - warning.time / warning.maxTime, 0, 1);
     ctx.save();
-    // 'lighten' caps cumulative coverage at the brightest single telegraph instead of
-    // summing alpha across overlaps -- at density this stops the road becoming an
-    // opaque maroon wash (V6).
-    ctx.globalCompositeOperation = 'lighten';
     // Two-beat warning rhythm: a steady slow flash while the lane arms, then a
     // rapid strobe in the final stretch before the shots deploy.
     const imminent = warning.time <= Math.min(.3, warning.maxTime * .34);
-    const flash = imminent
+    const flash = REDUCED_MOTION ? 1 : imminent
       ? (Math.sin(ambientTime * 34) > 0 ? 1 : .18)
       : .55 + .45 * Math.sin(ambientTime * 7);
-    ctx.globalAlpha = (.24 + urgency * .34) * flash + (imminent ? .14 : 0);
-    ctx.fillStyle = '#ff3f38';
-    ctx.beginPath();
-    ctx.moveTo(farLeft.x, farLeft.y);
-    ctx.lineTo(farRight.x, farRight.y);
-    ctx.lineTo(nearRight.x, nearRight.y);
-    ctx.lineTo(nearLeft.x, nearLeft.y);
-    ctx.closePath();
-    ctx.fill();
-    ctx.globalCompositeOperation = 'source-over';
+    if (!foreground) {
+      // Keep the warning wash on the deck and cap overlapping brightness.
+      ctx.globalCompositeOperation = 'lighten';
+      ctx.globalAlpha = (.24 + urgency * .34) * flash + (imminent ? .14 : 0);
+      ctx.fillStyle = '#ff3f38';
+      ctx.beginPath();
+      ctx.moveTo(farLeft.x, farLeft.y);
+      ctx.lineTo(farRight.x, farRight.y);
+      ctx.lineTo(nearRight.x, nearRight.y);
+      ctx.lineTo(nearLeft.x, nearLeft.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      continue;
+    }
     // Lane edge rails: the warning owns the whole lane silhouette, not just a
     // centre stripe, so it reads at a glance even in a crowded fight.
     ctx.globalAlpha = (.55 + urgency * .35) * flash;
@@ -4553,7 +4617,7 @@ function drawTelegraphs() {
     const px = -uy;
     const py = ux;
     const chevrons = 5;
-    const march = (ambientTime * (imminent ? 2.6 : 1.15)) % 1;
+    const march = REDUCED_MOTION ? 0 : (ambientTime * (imminent ? 2.6 : 1.15)) % 1;
     ctx.strokeStyle = '#ffe16a';
     ctx.lineCap = 'round';
     for (let c = 0; c < chevrons; c += 1) {
@@ -5058,10 +5122,48 @@ function drawEffects() {
   if (run.frenzyTimer > 0) drawFrenzyOverlay(ctx, W, H, ambientTime);
 }
 
+let scaledBackdrop = null;
+let scaledBackdropSource = null;
+let scaledBackdropDpr = 0;
+
+function drawEnvironmentBackdrop() {
+  const source = environmentSnapshot.current();
+  if (!source || DPR === backgroundDpr || typeof OffscreenCanvas !== 'function') {
+    scaledBackdrop = scaledBackdropSource = null;
+    ctx.drawImage(environmentSnapshot.current() || environmentCanvas, 0, 0, W, H);
+    return;
+  }
+
+  // At adaptive DPR, resample the static scene once per size/source instead of
+  // resampling the whole backdrop on every frame. Keep it on the same canvas.
+  if (!scaledBackdrop) {
+    scaledBackdrop = new OffscreenCanvas(1, 1);
+    scaledBackdrop.addEventListener('contextrestored', () => { scaledBackdropSource = null; });
+  }
+  const target = scaledBackdrop.getContext('2d');
+  if (!target || target.isContextLost?.()) {
+    ctx.drawImage(source, 0, 0, W, H);
+    return;
+  }
+  if (scaledBackdropSource !== source || scaledBackdropDpr !== DPR ||
+      scaledBackdrop.width !== canvas.width || scaledBackdrop.height !== canvas.height) {
+    scaledBackdrop.width = canvas.width;
+    scaledBackdrop.height = canvas.height;
+    target.setTransform(DPR, 0, 0, DPR, 0, 0);
+    target.drawImage(source, 0, 0, W, H);
+    scaledBackdropSource = source;
+    scaledBackdropDpr = DPR;
+  }
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(scaledBackdrop, 0, 0, scaledBackdrop.width, scaledBackdrop.height);
+  ctx.restore();
+}
+
 function draw() {
   ensureEnvironment();
   ctx.clearRect(0, 0, W, H);
-  ctx.drawImage(environmentSnapshot.current() || environmentCanvas, 0, 0, W, H);
+  drawEnvironmentBackdrop();
   drawDynamicEnvironment();
   drawBoats();
   if (state === GAME_STATE.HOME) {
@@ -5077,7 +5179,7 @@ function draw() {
   drawPlayerBullets();
   drawPlayer();
   drawGateForeground();
-
+  drawTelegraphs(true);
   drawEffects();
   drawCombatBanner();
 }
@@ -5093,7 +5195,7 @@ const steerKeyHeld = () => STEER_KEYS.some(key => keys[key]);
 addEventListener('keydown', event => {
   const typingTarget = event.target;
   if (typingTarget && (typingTarget.tagName === 'INPUT' || typingTarget.tagName === 'TEXTAREA' || typingTarget.isContentEditable)) return;
-  const infoOpen = !dom.upgradeInfo.classList.contains('hidden');
+  const infoOpen = isUpgradeInfoOpen();
   const modal = infoOpen ? dom.upgradeInfo : state === GAME_STATE.PAUSED ? dom.pausePanel
     : [GAME_STATE.BOSS_REWARD, GAME_STATE.PAUSED_SHOP].includes(state) ? dom.rewardPanel
     : state === GAME_STATE.GAME_OVER ? dom.gameOverPanel : null;
@@ -5107,12 +5209,14 @@ addEventListener('keydown', event => {
   }
   if (event.key === 'Escape') {
     event.preventDefault();
+    if (event.repeat) return;
     if (infoOpen) closeUpgradeInfo();
     else if (state === GAME_STATE.PAUSED_SHOP) closePauseShop();
     else if (state === GAME_STATE.PAUSED) resumeGame();
     else if (ACTIVE_STATES.includes(state)) pauseGame();
     return;
   }
+  if (infoOpen) return;
   if (state === GAME_STATE.HOME && typingTarget?.matches?.('[data-difficulty]') && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
     event.preventDefault();
     const options = [...dom.difficultyPicker.querySelectorAll('[data-difficulty]')];
@@ -5147,6 +5251,7 @@ canvas.addEventListener('pointerdown', event => {
   steeringPointerId = event.pointerId;
   pointerDownAt = performance.now();
   pointerDownClientX = event.clientX;
+  pointerDownClientY = event.clientY;
   pointerTypeName = event.pointerType || 'mouse';
   pointerMovedFar = false;
   canvas.setPointerCapture?.(event.pointerId);
@@ -5155,7 +5260,8 @@ canvas.addEventListener('pointerdown', event => {
 canvas.addEventListener('pointermove', event => {
   if (steeringPointerId !== null) {
     if (event.pointerId !== steeringPointerId) return;
-    if (Math.abs(event.clientX - pointerDownClientX) > 14) pointerMovedFar = true;
+    const dx = event.clientX - pointerDownClientX, dy = event.clientY - pointerDownClientY;
+    if (dx * dx + dy * dy > 14 * 14) pointerMovedFar = true;
     pointerMove(event.clientX);
     return;
   }
@@ -5492,7 +5598,7 @@ if (qaMode) {
       return {
         foregroundClear: measure(() => ctx.clearRect(0, 0, W, H)),
         environmentMotion: measure(drawDynamicEnvironment),
-        telegraphs: measure(drawTelegraphs),
+        telegraphs: measure(() => { drawTelegraphs(); drawTelegraphs(true); }),
         enemiesAndBoss: measure(drawEnemies),
         hostileProjectiles: measure(drawEnemyBullets),
         squadProjectiles: measure(drawPlayerBullets),
@@ -5541,7 +5647,7 @@ function prepareCapture(mode) {
     fireBurst();
   } else if (mode === 'gate' || mode === 'lane') {
     run.player.troops = 20;
-    setDebugGateEncounter(GATE_LIBRARY.filter(gate => ['rapid-ranks','fortify'].includes(gate.id)).map(gate => ({ ...gate, text:gate.title })), .55, 1);
+    spawnGateEncounter(undefined, .55, 1);
     spawnFormation('split-lane', 18);
     for (const enemy of run.enemies) { enemy.y += .08; enemy.previousY = enemy.y; }
   } else if (mode === 'dense' || mode === 'large') {
@@ -5605,6 +5711,7 @@ function prepareCapture(mode) {
     run.wave = 7;
     run.points = 2400;
     run.player.troops = 38;
+    run.armoryPicks = 0;
     pauseGame();
     if (mode === 'shop') openPauseShop();
   } else if (mode === 'revive') {
