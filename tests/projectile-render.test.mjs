@@ -48,6 +48,9 @@ test('shared projectile geometry preserves the complete Canvas command stream wh
       set: (_target, key, value) => { commands.push([key, value]); return true; },
     });
     let projections = 0;
+    const activeShock = { x1: 0, y1: .65, x2: .27, y2: .43, until: 9.08 };
+    // The production simulation now clears expired connections before drawing.
+    const arcFlashes = renderer === baseline ? [activeShock, { until: 8 }] : new Map([['1:2', activeShock]]);
     const c = vm.createContext({
       ctx, clamp, lerp, sceneProjection, simulationTime: 9, projectionScratchA: {}, projectionScratchB: {},
       roadHalfWidth: y => roadHalfWidth(sceneProjection, y),
@@ -56,7 +59,7 @@ test('shared projectile geometry preserves the complete Canvas command stream wh
       bulletRenderScratch: { head: {}, tail: {} }, playerBulletDrawGeometry: [],
       PLAYER_PROJECTILE_TINTS, playerProjectileTintIndex, playerBulletGroupsPerBand: groupsPerBand,
       playerBulletDrawGroups: Array.from({ length: renderer === baseline ? 16 : 8 * groupsPerBand }, () => []),
-      run: { arcFlashes: [{ x1: 0, y1: .65, x2: .27, y2: .43, until: 9.08 }, { until: 8 }] },
+      run: { arcFlashes },
     });
     vm.runInContext(renderer, c);
     const counts = [];

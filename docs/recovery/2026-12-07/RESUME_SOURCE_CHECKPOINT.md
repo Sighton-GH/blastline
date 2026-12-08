@@ -91,3 +91,25 @@ cost. The contact-history code is already on the draft; its independent native
 pair did not show a repeatable benefit. Do not claim either as a performance
 pass. Natural full gameplay, the final 500-run balance matrix, independent
 full visual review and release acceptance are outstanding.
+
+### Joint draft checkpoint
+
+Official main at `7168944` includes the bridge cache fix. The draft advanced
+to `b023b32` with repeated Shock connections consolidated per enemy pair and
+an active-arc regression oracle. The joint integration retains that fix, the
+verified vehicle changes and the five distinct projectile palettes at
+`42b093c`. The integrated test command passed all 65 Node test files.
+
+Chromium reported 26/26 projectile and motion checks and 22/22 mechanics
+checks on `5bb9386`, immediately before integrating the Shock change. A
+30-run accelerated pilot at `ae00103` completed every run. Difficulty ordering
+and the opening boss gate passed. The Veteran duration spread missed its
+target in this one-seed pilot. The 500-run matrix is executing from a detached
+`5bb9386` checkout under the local `blastline-balance-cohort-5bb9386` user
+service. Its local status, run records and pilot evidence are in
+`/tmp/blastline-balance-full-5bb9386/` and `/tmp/blastline-balance-ae00103/`.
+The accelerated matrix does not qualify as natural gameplay or frame-cadence
+evidence. Keep performance runs isolated from its browser workers.
+
+Draft PR #9 remains gated on dense performance and the outstanding acceptance
+work. The hourly subscription-only resume timer is active on this machine.
