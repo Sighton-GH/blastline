@@ -100,6 +100,7 @@ import { createCombatTextCache } from './combat-text.mjs';
 import { mergeCombatFeedback, feedbackText, combatBannerLayout } from './combat-feedback.mjs';
 import { createImmutableSurfaceStore, createReplaceableSurfaceSnapshot } from './immutable-surfaces.mjs';
 import { visibleBossEntry } from './boss-entry.mjs';
+import { BOSS_IMPACT_MASK, bossImpactAlpha } from './boss-impact.mjs';
 import {
   bridgeHalfWidth as projectedBridgeHalfWidth,
   buildBridgeGeometry,
@@ -4268,9 +4269,11 @@ function drawBoss() {
     const phaseImage = bossPhaseSprites.get(bossImage)?.[boss.phase - 1] || bossImage;
     drawBossRig(phaseImage, height, liftL, liftR, strideAmp);
     if (boss.hitFlash > 0) {
-      const mask = actorMask(bossImage, 'hit');
+      const mask = actorMask(bossImage, BOSS_IMPACT_MASK);
       if (mask) {
-        ctx.globalAlpha = baseAlpha * clamp(boss.hitFlash / .085, 0, 1) * .36;
+        // Repeated damage keeps a warm, restrained response on the armor.
+        // A strong white mask bleached the boss throughout dense combat.
+        ctx.globalAlpha = baseAlpha * bossImpactAlpha(boss.hitFlash);
         drawBossRig(mask, height, liftL, liftR, strideAmp);
       }
     }
@@ -5159,7 +5162,7 @@ if (qaMode) {
       const phaseImage = bossPhaseSprites.get(image)?.[boss.phase - 1] || image;
       drawBossRig(phaseImage, pose.height, pose.liftL, pose.liftR, pose.strideAmp, target);
       if (boss.hitFlash > 0) {
-        const mask = actorMask(image, 'hit');
+        const mask = actorMask(image, BOSS_IMPACT_MASK);
         if (mask) { layer = 'hit-mask'; drawBossRig(mask, pose.height, pose.liftL, pose.liftR, pose.strideAmp, target); }
       }
       const points = quads.flatMap(quad => quad.points);
