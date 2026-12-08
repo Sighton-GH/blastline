@@ -97,7 +97,7 @@ import { prepareActorShadow, shareActorShadow, drawActorShadow } from './actor-s
 import { createCombatTextCache } from './combat-text.mjs';
 import { mergeCombatFeedback, feedbackText, combatBannerLayout } from './combat-feedback.mjs';
 import { createImmutableSurfaceStore, createReplaceableSurfaceSnapshot } from './immutable-surfaces.mjs';
-import { bossEntryBounds, visibleBossEntry } from './boss-entry.mjs';
+import { visibleBossEntry } from './boss-entry.mjs';
 import {
   bridgeHalfWidth as projectedBridgeHalfWidth,
   buildBridgeGeometry,
@@ -4174,16 +4174,22 @@ function drawEnemy(enemy) {
   if (horizonFaded) ctx.restore();
 }
 
-function drawBossRig(image, height, liftL, liftR, strideAmp) {
+function drawBossRig(image, height, liftL, liftR, strideAmp, target = ctx) {
   const bw = image.width, bh = image.height;
   const width = height * bw / bh;
-  ctx.drawImage(image, 0, 0, bw, bh * .8, -width / 2, -height, width, height * .8);
+  target.drawImage(image, 0, 0, bw, bh * .8, -width / 2, -height, width, height * .8);
   const bootLift = height * .016 * strideAmp;
   const bootSpread = height * .007 * strideAmp;
-  ctx.drawImage(image, 0, bh * .78, bw * .5, bh * .22,
+  target.drawImage(image, 0, bh * .78, bw * .5, bh * .22,
     -width / 2 - liftL * bootSpread, -height * .22 - liftL * bootLift, width * .5, height * .22);
-  ctx.drawImage(image, bw * .5, bh * .78, bw * .5, bh * .22,
+  target.drawImage(image, bw * .5, bh * .78, bw * .5, bh * .22,
     liftR * bootSpread, -height * .22 - liftR * bootLift, width * .5, height * .22);
+}
+
+function bossRenderImage(height) {
+  return height < 210
+    ? (height < 100 ? litMicroLodAssets.boss || microLodAssets.boss : null) || litLodAssets.boss || lodAssets.boss || litAssets.boss || runtimeAssets.boss
+    : litAssets.boss || runtimeAssets.boss;
 }
 
 function drawBoss() {
@@ -4194,9 +4200,7 @@ function drawBoss() {
   const pose = bossPose(boss, y, x);
   const { screen, height, bob, sway, lean, liftL, liftR, strideAmp } = pose;
   if (!screen.visible || height < 1) return;
-  const bossImage = height < 210
-    ? (height < 100 ? litMicroLodAssets.boss || microLodAssets.boss : null) || litLodAssets.boss || lodAssets.boss || litAssets.boss || runtimeAssets.boss
-    : litAssets.boss || runtimeAssets.boss;
+  const bossImage = bossRenderImage(height);
   if (bossImage) {
     ctx.save();
     ctx.globalAlpha *= horizonFade(sceneProjection, y);
@@ -5055,18 +5059,38 @@ if (qaMode) {
     ambient() { return simulationTime; },
     // Observation only: visual ambience and physics clocks are deliberately separate.
     clockAudit() { return { ambientTime, simulationTime, lastTimestamp, accumulator, qaFrozen }; },
-    // Read the exact interpolated pose used by drawBoss. The damage ellipse
-    // does not include boots/equipment and cannot prove full-art visibility.
+    // Observe actual selected images and rig draw rectangles. This deliberately
+    // does not reuse the staging envelope or its cached entry.clear result.
     bossVisualAudit() {
       if (!run.boss) return null;
       const boss = run.boss;
       const y = lerp(boss.previousY ?? boss.y, boss.y, renderAlpha);
       const x = lerp(boss.previousX ?? boss.x, boss.x, renderAlpha);
       const pose = bossPose(boss, y, x);
-      const image = runtimeAssets.boss;
-      const aspect = image ? image.width / image.height : .9;
-      return { pose, bounds: bossEntryBounds(pose, aspect), opacity: horizonFade(sceneProjection, y),
-        asset: image ? { width: image.width, height: image.height } : null };
+      const image = bossRenderImage(pose.height);
+      const drawn = Boolean(pose.screen.visible && pose.height >= 1 && image);
+      if (!drawn) return { pose, drawn: false, bounds: null, opacity: horizonFade(sceneProjection, y), asset: null, quads: [] };
+      const quads = [];
+      let layer = 'body';
+      const target = { drawImage(source, sx, sy, sw, sh, dx, dy, dw, dh) {
+        const lean = Math.abs(pose.lean) > .001 ? pose.lean : 0;
+        const cos = Math.cos(lean), sin = Math.sin(lean);
+        const points = [[dx, dy], [dx + dw, dy], [dx + dw, dy + dh], [dx, dy + dh]]
+          .map(([px, py]) => ({ x: pose.screen.x + pose.sway + px * cos - py * sin,
+            y: pose.screen.y + pose.bob + px * sin + py * cos }));
+        quads.push({ layer, source: { width: source.width, height: source.height }, crop: { sx, sy, sw, sh }, points });
+      } };
+      const phaseImage = bossPhaseSprites.get(image)?.[boss.phase - 1] || image;
+      drawBossRig(phaseImage, pose.height, pose.liftL, pose.liftR, pose.strideAmp, target);
+      if (boss.hitFlash > 0) {
+        const mask = actorMask(image, 'hit');
+        if (mask) { layer = 'hit-mask'; drawBossRig(mask, pose.height, pose.liftL, pose.liftR, pose.strideAmp, target); }
+      }
+      const points = quads.flatMap(quad => quad.points);
+      const bounds = { left: Math.min(...points.map(p => p.x)), right: Math.max(...points.map(p => p.x)),
+        top: Math.min(...points.map(p => p.y)), bottom: Math.max(...points.map(p => p.y)) };
+      return { pose, drawn, bounds, opacity: horizonFade(sceneProjection, y),
+        asset: { width: phaseImage.width, height: phaseImage.height }, quads };
     },
     audioAudit() { return audio.diagnostics(); },
     surfaceAudit() { return { actors: actorSurfaces.audit(), environment: environmentSnapshot.audit() }; },

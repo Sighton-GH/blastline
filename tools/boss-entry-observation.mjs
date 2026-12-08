@@ -10,7 +10,7 @@ export function assessBossEntrance(boss, visual, viewport, occluders, margin = 1
   const phaseOne = boss?.phase === 1;
   const fullHealth = Boolean(boss && Number.isFinite(boss.hp) && boss.hp > 0 && boss.hp === boss.maxHp);
   const opaque = visual?.opacity === 1;
-  const realAsset = Boolean(visual?.asset?.width > 0 && visual?.asset?.height > 0);
+  const realAsset = Boolean(visual?.drawn && visual?.asset?.width > 0 && visual?.asset?.height > 0);
   return { pass: withinViewport && clearOfHud && phaseOne && fullHealth && opaque && realAsset,
     withinViewport, clearOfHud, phaseOne, fullHealth, opaque, realAsset, margin, bounds: b ?? null,
     occluders, viewport, boss };

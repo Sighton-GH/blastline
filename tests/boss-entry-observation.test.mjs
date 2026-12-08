@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { assessBossEntrance } from '../tools/boss-entry-observation.mjs';
 
 const boss = { y: .54, phase: 1, hp: 6000, maxHp: 6000 };
-const visual = { bounds: { left: 100, right: 220, top: 202, bottom: 400 }, opacity: 1, asset: { width: 305, height: 346 } };
+const visual = { drawn: true, bounds: { left: 100, right: 220, top: 202, bottom: 400 }, opacity: 1, asset: { width: 305, height: 346 } };
 const viewport = { width: 390, height: 844 };
 const hud = [{ left: 10, right: 380, top: 105, bottom: 184 }];
 
@@ -21,7 +21,7 @@ test('entrance observer rejects body clipping, bad geometry, translucent art and
     { ...visual.bounds, right: NaN }, { ...visual.bounds, right: visual.bounds.left }]) {
     assert.equal(assessBossEntrance(boss, { ...visual, bounds }, viewport, []).pass, false);
   }
-  for (const changed of [{ ...visual, opacity: .999 }, { ...visual, asset: null }]) {
+  for (const changed of [{ ...visual, opacity: .999 }, { ...visual, asset: null }, { ...visual, drawn: false }]) {
     assert.equal(assessBossEntrance(boss, changed, viewport, hud).pass, false);
   }
   for (const changed of [{ ...boss, phase: 2 }, { ...boss, hp: 5999 }, { ...boss, hp: 0, maxHp: 0 }]) {

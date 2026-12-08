@@ -230,7 +230,11 @@ async function captureState(context, viewportName, mode) {
       .filter(element => { const style = getComputedStyle(element); return style.display !== 'none' && style.visibility !== 'hidden'; })
       .map(element => ({ ...element.getBoundingClientRect().toJSON(), source: `DOM:${element.id}` }))
       .filter(rect => rect.width > 0 && rect.height > 0)
-      .concat(__blastlineTest.visibilityAudit().bannerBounds ? [{ ...__blastlineTest.visibilityAudit().bannerBounds, source: 'actual canvas encounter banner' }] : []),
+      .concat((() => {
+        const b = __blastlineTest.visibilityAudit().bannerBounds;
+        return b ? [{ left: b.left - .75, right: b.right + .75, top: b.top - .75, bottom: b.bottom + .75,
+          source: 'actual canvas encounter banner including its 1.5px stroke' }] : [];
+      })()),
     viewport: { width: innerWidth, height: innerHeight },
   })) : null;
   const flow = await page.evaluate(() => ({
@@ -271,7 +275,7 @@ async function captureState(context, viewportName, mode) {
   if (mode === 'boss-reward') record(`${label}:freeBossReward`, flow.state === 'armory' && flow.armoryVisible && flow.kind === 'BOSS DOWN' && flow.cards.length === 3 && flow.cards.every(card => !card.disabled && card.detail === 'FREE UPGRADE') && flow.continueDisabled && !flow.balanceVisible, flow);
   if (bossEntrance) {
     const observation = assessBossEntrance(state.boss, bossEntrance.visual, bossEntrance.viewport, bossEntrance.occluders);
-    captures[label].bossEntrance = observation;
+    captures[label].bossEntrance = { ...observation, rendered: bossEntrance.visual };
     record(`${label}:bossEntrance`, observation.pass, observation);
   }
   if (mode === 'boss-death') record(`${label}:bossDeathBeat`, state.state === 'boss' && !state.boss && state.particles > 0 && !flow.armoryVisible, { state: state.state, boss: state.boss, particles: state.particles, flow });
