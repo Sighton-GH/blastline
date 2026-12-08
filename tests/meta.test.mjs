@@ -101,3 +101,22 @@ test('blocked storage access and malformed profiles cannot break startup', () =>
   assert.deepEqual(startingBonuses(loaded), { power: 0, troops: 80 });
   assert.equal(purchaseMeta({ ...profile, salvage: NaN }, 'startingTroops').ok, false);
 });
+
+test('a denied browser storage getter allows session-only profile access', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    get() { throw new Error('Storage is unavailable'); },
+  });
+  try {
+    assert.deepEqual(loadProfile(), defaultProfile());
+    const profile = { ...defaultProfile(), salvage: 20 };
+    assert.deepEqual(saveProfile(profile), profile);
+    const storage = fakeStorage();
+    saveProfile(profile, storage);
+    assert.deepEqual(loadProfile(storage), profile);
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'localStorage', descriptor);
+    else delete globalThis.localStorage;
+  }
+});
