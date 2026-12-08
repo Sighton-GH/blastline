@@ -46,3 +46,30 @@ are taken after measurements, with throttling reset, and are labelled as the
 post-profile state. Collection success means source/fixture/instrumentation
 checks succeeded; it does not imply frame-time, gameplay, balance, memory or
 release acceptance.
+
+## Paired candidate follow-up
+
+`tools/profile-legal-pair.mjs` compares two explicit committed refs through fresh
+immutable Git archives. The baseline defaults to `7d6e27a`; the candidate must
+be supplied. The runner records every runtime file's identity, both fixture
+hashes and the complete runtime diff, and rejects differing legal-build fixture
+bytes. It runs separate baseline/candidate/candidate/baseline blocks at 1× and
+4×, with six actual combat seconds of native warmup and an eight-second sample
+in every fresh context. All layers, audio, simulation and logical rounds remain
+enabled. Counterpart revisions, raw callback/draw times, actual clock progress,
+physical packet multiplicities, pending debt and delay counts are retained.
+
+```sh
+BLASTLINE_PROFILE_ROOT=/absolute/path/to/repository \
+BLASTLINE_BASELINE_REF=7d6e27a \
+BLASTLINE_CANDIDATE_REF=COMMITTED_CANDIDATE \
+BLASTLINE_CHROMIUM_PATH=/absolute/path/to/chromium-headless-shell \
+node tools/profile-legal-pair.mjs
+```
+
+This deliberately follows actual native progression; counterpart samples can
+evolve to different states as their callback timing differs. It is neither a
+frozen-state comparison nor a substitute for exact logical-outcome tests or the
+full 60-second stress/five-minute soak gate. A warmup that exceeds its wall bound
+remains an explicit collection failure. The shared flock serializes all browser
+work; allow roughly three to four minutes for the complete two-rate comparison.

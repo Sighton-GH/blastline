@@ -5,6 +5,9 @@ function replaceOnce(source, before, after) {
 }
 
 export function instrumentPacketComponents(game, packets) {
+  if (/\bresetLogicalRound\b/.test(game) || /\bresetLogicalRound\b/.test(packets)) {
+    throw Error('Original full-copy component observer refuses resetLogicalRound: add separate reset/copy categories before attributing optimized logical-round costs');
+  }
   const importMatch = game.match(/import \{[^}]+\} from '\.\/fire-packets\.mjs';/g);
   if (importMatch?.length !== 1) throw Error('Expected one fire-packets import');
   let importLine = importMatch[0];

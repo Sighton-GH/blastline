@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPacketComponentObserver } from '../tools/experiments/packet-component-observer.mjs';
+import { instrumentPacketComponents } from '../tools/experiments/packet-component-instrumentation.mjs';
+
+test('original component observer fails closed when an optimized reset path is present', () => {
+  assert.throws(() => instrumentPacketComponents('resetLogicalRound(packet,index,result)', ''), /refuses resetLogicalRound/);
+  assert.throws(() => instrumentPacketComponents('', 'export function resetLogicalRound() {}'), /refuses resetLogicalRound/);
+});
 
 test('inactive and counter-only observers avoid per-call clocks while retaining every call count', () => {
   let ticks = 0; const observer = createPacketComponentObserver(() => ++ticks);

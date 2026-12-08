@@ -170,6 +170,9 @@ try {
     const cpuAnalysis = analyzeCpuProfile(profile);
     fs.writeFileSync(path.join(output, `cpu-analysis-${rate}x.json`), JSON.stringify(cpuAnalysis, null, 2) + '\n');
     entry.phases.cpu.profileSha256 = sha(cpuBytes);
+    entry.phases.cpu.profileTiming = { startTimeMicros: profile.startTime, endTimeMicros: profile.endTime,
+      samplerDurationMs: (profile.endTime - profile.startTime) / 1000,
+      scope: 'QA boundary clocks/counters include CDP start/stop and observer scheduling; they are not exact sampler-interval counters.' };
     entry.phases.cpu.samples = cpuAnalysis.samples;
     entry.phases.cpu.warning = cpuAnalysis.warning;
     entry.phases.cpu.topFunctions = cpuAnalysis.functions.slice(0, 55);
