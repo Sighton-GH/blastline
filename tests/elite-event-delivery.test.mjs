@@ -233,6 +233,7 @@ test('a due normal refill keeps its timer while descendants occupy the next slot
   f.fill(true);
   f.c.run.events = [];
   f.c.run.spawnTimer = 0;
+  f.c.config.activeTarget = core.MAX_ACTIVE_ENEMIES;
   f.c.run.pendingDescendants.push({ lane:1, x:0, y:.45, marchPhase:13, splitParentId:30, splitSource:'swarmer', splitSide:1 });
   f.c.update(1 / 60);
   assert.equal(f.c.run.pendingDescendants.length, 0);
