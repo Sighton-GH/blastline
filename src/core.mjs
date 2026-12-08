@@ -186,7 +186,8 @@ export const PLATE_REGEN_SECONDS = 20;
 export const BOSS_ENRAGE_AT = 45;
 export const BOSS_ENRAGE_RAMP = 60;
 export const BOSS_ENRAGE_MIN = .25;
-export const BOSS_OPENING_HP = 3_000;
+// A strong opening build should still face the first telegraphed attack.
+export const BOSS_OPENING_HP = 3_600;
 // Later encounters retain their separate chapter basis. Changing the teaching
 // fight must not silently multiply every later boss's health by the same ratio.
 export const BOSS_CHAPTER_HP_BASE = 6_000;
