@@ -88,7 +88,7 @@ import { enemyHull, prepareEnemyHitGeometry, prepareProjectileSweep } from './en
 import { enemyOpacity, measureEnemyVisibility, recordEnemyExposure, recordEnemyDraw, recordEnemyDeath } from './enemy-visibility.mjs';
 import { splitDeathPose } from './split-death-presentation.mjs';
 import { gateChoiceView, gateSignLines } from './gate-labels.mjs';
-import { MAX_PACKET_VOLLEYS, MAX_LOGICAL_ROUND_WORK, MAX_LOGICAL_COLLISION_WORK, MAX_ACTIVE_LOGICAL_ROUNDS, advanceFireClock, initializePacket, packetHitDamage, rollPacketShocks, packetArcDamage, rerollRicochetPacket, unpackLogicalRound, canReuseLogicalRound, resetLogicalRound, survivorRouteKey, packLogicalSurvivors, activeLogicalRoundCount, createVolleyBodyState, updateVolleyBodyState } from './fire-packets.mjs';
+import { MAX_PACKET_VOLLEYS, MAX_LOGICAL_ROUND_WORK, MAX_LOGICAL_COLLISION_WORK, MAX_ACTIVE_LOGICAL_ROUNDS, advanceFireClock, initializePacket, packetHitDamage, rollPacketShocks, packetArcDamage, rerollRicochetPacket, unpackLogicalRound, canReuseLogicalRound, resetLogicalRound, survivorRouteKey, sameSurvivorRoute, packLogicalSurvivors, activeLogicalRoundCount, createVolleyBodyState, updateVolleyBodyState } from './fire-packets.mjs';
 import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize } from './projectiles.mjs';
 import { createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet } from './boats.mjs';
 import { projectileRenderGeometry } from './projectile-render.mjs';
@@ -2382,21 +2382,31 @@ function collidePlayerBullets() {
     // Initializing the complete record at once retains a stable property
     // layout for the hot per-round resets. Sparse legacy records still use
     // the original assign semantics, including properties absent on a carrier.
-    const logical=reuseLogicalState?{...bullet}:{},survivors=new Map();
+    const logical=reuseLogicalState?{...bullet}:{};
+    let firstGroup=null,survivors=null;
     for(let i=0;i<count;i++){
       if(reuseLogicalState)resetLogicalRound(bullet,i,logical);
       else unpackLogicalRound(bullet,i,logical);
       if(resolveProjectileContacts(logical,hits,bossTime,bullet))return true;
       if(logical.dead)continue;
-      const key=survivorRouteKey(logical);
-      let group=survivors.get(key);
-      if(!group){group={state:{...logical},criticals:[]};survivors.set(key,group);}
+      let group=firstGroup;
+      if(!group)firstGroup=group={state:{...logical},criticals:[]};
+      else if(!sameSurvivorRoute(logical,group.state)){
+        // Most packets retain one route. Allocate the canonical grouping map
+        // only upon a possible divergence; its original keys preserve all
+        // string-equivalent edge cases and first-seen A/B/A ordering.
+        if(!survivors)survivors=new Map([[survivorRouteKey(firstGroup.state),firstGroup]]);
+        const key=survivorRouteKey(logical);
+        group=survivors.get(key);
+        if(!group){group={state:{...logical},criticals:[]};survivors.set(key,group);}
+      }
       group.criticals.push(Number(logical.critical));
     }
-    let first=true;
-    for(const group of survivors.values()){
-      if(first){packLogicalSurvivors(bullet,group.state,group.criticals);first=false;}
-      else{
+    if(!firstGroup){bullet.dead=true;continue;}
+    packLogicalSurvivors(bullet,firstGroup.state,firstGroup.criticals);
+    if(survivors){
+      for(const group of survivors.values()){
+        if(group===firstGroup)continue;
         const pending=packLogicalSurvivors({},group.state,group.criticals);
         pending.queuedAt=simulationTime;
         // A divergent route starts at its actual impact/end position. It is
@@ -2405,7 +2415,6 @@ function collidePlayerBullets() {
         (run.pendingTrajectories||=[]).push(pending);
       }
     }
-    if(first)bullet.dead=true;
   }
   run.collisionCursor=firstDeferred<0?0:firstDeferred;
   run.logicalCollisionWorkPeak=Math.max(run.logicalCollisionWorkPeak||0,MAX_LOGICAL_COLLISION_WORK-budget);

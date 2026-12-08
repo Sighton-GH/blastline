@@ -127,6 +127,21 @@ export function survivorRouteKey(bullet) {
     bullet.basePower,bullet.lastHitId,(bullet.hitIds||[]).join('.')].join('/');
 }
 
+// A sufficient equality check for the common route. A false result is not
+// proof of a distinct canonical key: NaN, null/undefined and other values can
+// stringify alike. The caller retains the original key lookup for that case.
+// Contact history is immutable (contacts append a fresh array), but separately
+// allocated histories with the same entries also describe the same route.
+export function sameSurvivorRoute(a,b) {
+  if(a.x!==b.x || a.y!==b.y || a.vx!==b.vx || a.vy!==b.vy ||
+    a.hitsLeft!==b.hitsLeft || a.bouncesLeft!==b.bouncesLeft ||
+    a.basePower!==b.basePower || a.lastHitId!==b.lastHitId)return false;
+  if(a.hitIds===b.hitIds)return true;
+  if(!Array.isArray(a.hitIds) || !Array.isArray(b.hitIds) || a.hitIds.length!==b.hitIds.length)return false;
+  for(let i=0;i<a.hitIds.length;i++)if(a.hitIds[i]!==b.hitIds[i])return false;
+  return true;
+}
+
 const SHARED_FIELDS=Object.freeze(['x','y','previousX','previousY','originX','originY','vx','vy','age','previousAge',
   'kind','radius','hitsLeft','bouncesLeft','lastHitId','hitIds','shooter','barrel','shock','frost','taming',
   'basePower','bodySources','criticalChance','deliveryDelay']);

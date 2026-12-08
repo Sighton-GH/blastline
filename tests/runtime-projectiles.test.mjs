@@ -131,6 +131,51 @@ test('same-carrier logical reset matches the original contact loop, complete sta
   }
 });
 
+test('lazy route grouping matches the original canonical map including A/B/A and string-equivalent edge cases',()=>{
+  const originalLoop=fs.readFileSync(new URL('./fixtures/projectile-loop-before-reset.js.txt',import.meta.url),'utf8');
+  const cases=[
+    {name:'one route with independently allocated histories',routes:Array.from({length:8},()=>({hitIds:[7,11],lastHitId:11})),maps:0},
+    {name:'A/B/A preserves group and critical order',routes:[{x:.1},{x:.2},{x:.1},{x:.3},{x:.2},{x:.1}],maps:1},
+    {name:'NaN key equality uses canonical fallback',routes:[{vx:NaN},{vx:NaN},{vx:.2},{vx:NaN}],maps:1},
+    {name:'null/undefined and empty histories have their original canonical equality',routes:[{vx:null,hitIds:null},{vx:undefined,hitIds:[]},{vx:'',hitIds:[]},{vx:.2,hitIds:[3]},{vx:null,hitIds:undefined}],maps:1},
+    {name:'signed zero and equal independently allocated histories',routes:[{x:-0,hitIds:[3,8]},{x:0,hitIds:[3,8]},{x:-0,hitIds:[3,8]}],maps:0},
+    {name:'hit history string-equivalence is preserved on fallback',routes:[{hitIds:[null]},{hitIds:[undefined]},{hitIds:[]},{hitIds:[NaN]},{hitIds:[NaN]}],maps:1},
+  ];
+  function play(entry,reference){
+    let maps=0,keys=0,index=0;const calls=[];
+    const c=runtime(['collidePlayerBullets','drainProjectileTrajectories'],{
+      Map:class extends Map{constructor(...args){super(...args);maps++;}},
+      survivorRouteKey:round=>{keys++;return packets.survivorRouteKey(round);},
+      collectProjectileHits:()=>[{enemy:{id:91},t:.5}],
+    });
+    if(reference)vm.runInContext(originalLoop,c);
+    let roll=0;
+    c.run.bullets=[packets.initializePacket({x:0,y:.3,previousX:0,previousY:.6,originX:0,originY:.8,
+      vx:0,vy:-1,age:.5,previousAge:.4,kind:'rifle',radius:shots.RIFLE_RADIUS,
+      hitsLeft:3,bouncesLeft:2,lastHitId:-1,hitIds:null,shooter:4,barrel:-1,
+      shock:0,frost:0,taming:0,deliveryDelay:.1,unchangedMetadata:'carrier'},
+      entry.routes.length,2,6,.5,()=>[.9,.1,.1,.9][roll++%4])];
+    // Grouping-only witness: supply deliberately different valid resolver
+    // outputs. Actual damage/FX/RNG semantics are exercised by the oracle above.
+    c.resolveProjectileContacts=round=>{
+      calls.push({index,critical:round.critical,power:round.power});
+      Object.assign(round,entry.routes[index++]);return false;
+    };
+    c.collidePlayerBullets();
+    const beforeDrain=exactRecord(c.run);
+    c.drainProjectileTrajectories();
+    return {beforeDrain,afterDrain:exactRecord(c.run),calls,maps,keys};
+  }
+  for(const entry of cases){
+    const before=play(entry,true),after=play(entry,false);
+    assert.deepEqual(after.beforeDrain,before.beforeDrain,entry.name);
+    assert.deepEqual(after.afterDrain,before.afterDrain,`${entry.name}: pooled trajectory delivery`);
+    assert.deepEqual(after.calls,before.calls,`${entry.name}: every resolver call and ordered critical`);
+    assert.equal(after.maps,entry.maps,`${entry.name}: actual lazy allocation path`);
+    if(!entry.maps)assert.equal(after.keys,0,'the common route does not allocate canonical keys');
+  }
+});
+
 test('actual runtime drains every barrel of a saturated 960-round volley exactly once',()=>{
   const slots=Array.from({length:60},(_,index)=>({index,y:.85}));
   const c=runtime(['veteranSlotSet','fireBurst','drainPlayerVolley'],{squadLogicalSlots:()=>slots});
