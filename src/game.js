@@ -4625,7 +4625,7 @@ function drawPlayer() {
         ctx.ellipse(screen.x, screen.y + 2, height * .16, height * .038, 0, 0, Math.PI * 2);
         ctx.fill();
       }
-      if (Math.abs(lean) < .001) {
+      if (lean === 0) {
         drawSprite(image, screen.x, baseline, height);
       } else {
         ctx.save();

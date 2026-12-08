@@ -20,7 +20,7 @@ const functions = ['squadLogicalSlots', 'soldierHeightAt', 'squadFormationGeomet
 function runtime({ reference = false, width = 390, height = 844, player = {}, seed = 1 } = {}) {
   const run = core.createCleanRun(seed);
   Object.assign(run.player, { troops: 1, veterans: 0, protectedFor: 0, formationDensity: 0, projectiles: 1 }, player);
-  const commands = { cores: [], halos: [], bodies: [], fallback: [] }, events = [], rolls = [], stack = [];
+  const commands = { cores: [], halos: [], bodies: [], fallback: [], rotations: [] }, events = [], rolls = [], stack = [];
   const noop = () => {};
   const ctx = {
     globalAlpha: 1, globalCompositeOperation: 'source-over', fillStyle: '#000',
@@ -31,7 +31,7 @@ function runtime({ reference = false, width = 390, height = 844, player = {}, se
       if (image.width === 64 && image.height === 64 && this.globalCompositeOperation === 'lighter' && width === height)
         commands.halos.push({ x: x + width / 2, y: y + height / 2, alpha: this.globalAlpha });
     },
-    beginPath: noop, fill: noop, ellipse: noop, translate: noop, rotate: noop, strokeText: noop, fillText: noop,
+    beginPath: noop, fill: noop, ellipse: noop, translate: noop, rotate(lean) { commands.rotations.push(lean); }, strokeText: noop, fillText: noop,
   };
   const image = { width: 100, height: 180 }, sceneProjection = projection.createProjection(width, height);
   let randomState = seed >>> 0;
@@ -192,6 +192,15 @@ test('actual player image selection uses one prepared veteran sprite at each LOD
   for (const [height, expected] of [[36, micro], [64, lod], [120, full]]) {
     assert.equal(r.c.playerImageFor(name, height, true), expected);
     assert.equal(r.c.playerImageFor(name, height, false), r.c.runtimeAssets[name]);
+  }
+});
+
+test('small nonzero steering leans rotate the body and its actual muzzle together', () => {
+  for (const veterans of [0, 1]) for (const lean of [-.0005, .0005]) {
+    const r = runtime({ player: { veterans, _visualLean: lean } });
+    r.c.fireBurst();
+    r.draw();
+    assert.deepEqual(r.commands.rotations, [lean]);
   }
 });
 
