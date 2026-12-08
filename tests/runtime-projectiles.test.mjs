@@ -21,7 +21,7 @@ function runtime(names, overrides={}) {
     config:{pressure:1},rng:()=>.99,simulationTime:0,engageWorldY:.04,Y_BUCKETS:32,collisionPadding:.1,
     collisionHits:[],collisionSweep:{},collisionDamage:{},stableContactScratch:[],activeWardens:[],visibilityOccluders:[],enemyBuckets:geometry.createEnemyBuckets(32),
     W:1365,H:768,SIM_STEP:1/60,state:core.GAME_STATE.PLAYING,TYPE_STATS:{},
-    MAX_PLAYER_BULLETS:1000,MAX_ENEMY_BULLETS:150,MAX_WARNED_LANES:2,
+    MAX_PLAYER_BULLETS:1000,MAX_ENEMY_BULLETS:150,MAX_WARNED_LANES:2,WARNING_LANE_INSET:.012,
     pools:{bullets:{take:v=>({...v})},enemyBullets:{take:v=>({...v})},telegraphs:{take:v=>({...v})}},
     run:{player:core.createCleanRun().player,bullets:[],enemies:[],enemyBullets:[],telegraphs:[],muzzleFlashes:[],frenzyTimer:0,upgradeTiers:{},waveTime:0,bossTime:0},
     audio:{shot:noop,hit:noop,bossHit:noop},burst:noop,updateBossPhase:noop,awardPoints:noop,addCombatFloater:noop,
@@ -35,6 +35,7 @@ function runtime(names, overrides={}) {
   vm.createContext(context);
   const functions=new Set(names);
   if(functions.has('collidePlayerBullets')){functions.add('resolveProjectileContacts');functions.add('resolveStablePacketContacts');}
+  if(functions.has('addTelegraph') || functions.has('updateTelegraphs'))functions.add('warnedShotRadius');
   if([...functions].some(name=>['advancePlayerFire','fireBurst','drainPlayerVolley','damageSquad','chooseBossReward','chooseFreeReward','buyFromShop','deliverBoatReinforcements'].includes(name)))functions.add('syncQueuedRoster');
   for(const name of functions) {
     const match=source.match(new RegExp(`function ${name}\\([^]*?\\n}`));
@@ -558,6 +559,34 @@ test('actual telegraph fires a meaningful warned-lane shell and ignores recycled
   c.run.telegraphs=[{lane:1,time:0,fired:false,source:boss,sourceId:4}];
   c.updateTelegraphs(1/60);
   assert.equal(c.run.enemyBullets.length,1);
+});
+
+test('edge-aimed hostile shots keep their whole hit area within the painted warning',()=>{
+  for(const [kind,radius] of [['demolition',.17],['gunner',.13]]){
+    for(const [lane,targetX,safeX] of [[0,-.33,-.22],[1,.26,.37],[1,-.26,-.37],[2,.33,.22]]){
+      const c=runtime(['addTelegraph','spawnEnemyProjectile','updateTelegraphs']);
+      const enemy={id:5,type:'technical',x:core.laneCenter(lane),y:.5,lane};
+      assert.equal(core.nearestLane(targetX),lane);
+      assert.notEqual(core.nearestLane(safeX),lane);
+      const warning=c.addTelegraph(lane,.4,kind,enemy,{targetX,speed:.43,damage:2});
+      assert.ok(warning);
+      c.updateTelegraphs(.4);
+      const [shot]=c.run.enemyBullets;
+      assert.ok(shot && warning.fired);
+      assert.equal(shot.radius,radius);
+      assert.equal(shot.damage,2);
+      assert.ok(Math.abs(Math.hypot(shot.vx,shot.vy)-.43)<1e-12);
+      let crossing=null;
+      for(let i=0;i<180&&!crossing;i++){
+        shots.moveProjectile(shot,1/60);
+        crossing=shots.hostileLineCrossing(shot,safeX,safeX);
+      }
+      assert.ok(crossing && !crossing.hit,'moving into the adjacent unmarked lane is safe');
+      const painted=core.laneBounds(lane,.012);
+      assert.ok(crossing.x-radius>=painted.min-1e-10 && crossing.x+radius<=painted.max+1e-10);
+      assert.equal(shots.hostileLineCrossing(shot,warning.targetX,warning.targetX)?.hit,true);
+    }
+  }
 });
 
 test('every enemy frame and technical muzzle share the actual animated screen transform',()=>{

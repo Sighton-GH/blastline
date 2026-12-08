@@ -31,7 +31,7 @@ function fixture(difficulty = 'veteran', damageSteps = new Map()) {
   c.state = core.GAME_STATE.BOSS;
   c.run.wave = 3;
   c.run.enemies = []; c.run.bullets = []; c.run.enemyBullets = []; c.run.telegraphs = [];
-  c.run.player.x = c.run.player.targetX = .31;
+  c.run.player.x = c.run.player.targetX = .52;
   c.run.boss = {
     id: 123, type: 'boss', archetype: 'juggernaut', x: 0, previousX: 0, y: .75, previousY: .75,
     hp: 3000, maxHp: 3000, phase: 1, dmgGate: .35, invulnTimer: 0,
@@ -42,6 +42,9 @@ function fixture(difficulty = 'veteran', damageSteps = new Map()) {
   c.pools.enemyBullets.take = value => ({ ...value });
   c.pools.telegraphs.take = value => ({ ...value });
   for (const name of ['MAX_ENEMY_BULLETS', 'MAX_WARNED_LANES']) vm.runInContext(source.match(new RegExp(`const ${name} = [^;]+;`))[0], c);
+  const warningInset = source.match(/const WARNING_LANE_INSET = [^;]+;/);
+  if (warningInset) vm.runInContext(warningInset[0], c);
+  if (source.includes('function warnedShotRadius(')) vm.runInContext(definition('warnedShotRadius'), c);
   for (const name of ['updateBossPhase', 'spawnBossAttack', 'addTelegraph', 'spawnEnemyProjectile', 'updateTelegraphs']) vm.runInContext(definition(name), c);
   const add = c.addTelegraph, spawn = c.spawnEnemyProjectile;
   c.addTelegraph = (...args) => {
@@ -76,7 +79,7 @@ test('rapid real health-phase transitions do not postpone the first warning or i
     near(f.c.run.boss.audit.firstWarningAt, 63 / 60, `${difficulty} original readiness`);
     near(f.c.run.boss.audit.firstShotAt, 106 / 60, `${difficulty} full .72-second phase-two warning`);
     assert.deepEqual(f.warnings[0], { time: f.c.run.boss.audit.firstWarningAt, lane: 2,
-      kind: 'boss-aimed', targetX: .31, maxTime: .72, damage: 1, speed: .47 * f.c.config.pressure });
+      kind: 'boss-aimed', targetX: .52, maxTime: .72, damage: 1, speed: .47 * f.c.config.pressure });
     assert.equal(f.shots[0].damage, 1, 'a later phase does not increase an already-warned shot');
     assert.equal(f.c.run.boss.phase, 3);
     assert.equal(f.c.run.boss.hp, 810, 'no health or lifetime clamp is introduced');
@@ -116,7 +119,7 @@ test('a previously displayed warning keeps its reaction time, target and damage 
   near(f.c.run.boss.audit.firstShotAt, 119 / 60, 'existing .95-second reaction window');
   assert.equal(f.warnings[0].maxTime, .95);
   assert.equal(f.warnings[0].damage, 1);
-  assert.equal(f.warnings[0].targetX, .31);
+  assert.equal(f.warnings[0].targetX, .52);
   assert.equal(f.shots[0].damage, 1);
   const covered = new Set(f.c.run.telegraphs.filter(x => !x.fired && !x.dead).map(x => x.lane));
   for (const shot of f.c.run.enemyBullets) if (!shot.dead && !shot.collisionResolved) covered.add(shot.lane);

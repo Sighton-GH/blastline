@@ -188,6 +188,7 @@ const MAX_ENEMY_BULLETS = 150;
 // This matches the existing escape-lane rule. Unwarned returns cannot consume
 // the two physical slots required to fulfil a visible pair of warnings.
 const MAX_WARNED_LANES = 2;
+const WARNING_LANE_INSET = .012;
 const Y_BUCKETS = 16;
 const FORMATIONS = Object.freeze(['wall', 'wedge', 'column', 'staggered', 'protected-core', 'split-lane']);
 // Bound the initial fully faded approach, keeping the existing row spacing.
@@ -1660,6 +1661,10 @@ function spawnEnemyProjectile(enemy, options = {}) {
   return bullet;
 }
 
+function warnedShotRadius(kind) {
+  return kind === 'demolition' ? .17 : .13;
+}
+
 function addTelegraph(lane, time, kind, source = null, options = {}) {
   if (run.telegraphs.length >= 24) return null;
   // Fair-play invariant: at most two of the three lanes may be threatened at
@@ -1681,8 +1686,11 @@ function addTelegraph(lane, time, kind, source = null, options = {}) {
   // stage -- a second warning in a threatened lane reads as stacking noise.
   if (covered.has(lane)) return null;
   if (covered.size >= MAX_WARNED_LANES) return null;
+  // Fit the full shot in the painted lane at the squad line, not just its aim point.
+  const targetBounds = laneBounds(lane, WARNING_LANE_INSET + warnedShotRadius(kind));
+  const targetX = clamp(options.targetX ?? targetBounds.center, targetBounds.min, targetBounds.max);
   const warning = pools.telegraphs.take({
-    lane, x: laneCenter(lane), targetX: options.targetX ?? laneCenter(lane), time, maxTime: time, kind, source, sourceId: source?.id ?? null,
+    lane, x: laneCenter(lane), targetX, time, maxTime: time, kind, source, sourceId: source?.id ?? null,
     damage: options.damage ?? 1, speed: options.speed ?? .48,
     muzzleX: source && Number.isFinite(source.x) ? source.x : null,
     fired: false, dead: false, capacityDeferred: false,
@@ -2671,7 +2679,7 @@ function updateTelegraphs(dt) {
     const shot = spawnEnemyProjectile(source, {
       kind: warning.kind === 'demolition' ? 'hazard' : 'lane', lane: warning.lane,
       x: origin.x, y: origin.y, vx: velocity.vx, vy: velocity.vy,
-      radius: warning.kind === 'demolition' ? .17 : .13,
+      radius: warnedShotRadius(warning.kind),
       damage: warning.damage, color: '#ff543f', reservation: warning,
     });
     if (shot) {
@@ -4565,7 +4573,7 @@ function drawDecals() {
 
 function drawTelegraphs(foreground = false) {
   for (const warning of run.telegraphs) {
-    const bounds = laneBounds(warning.lane, .012);
+    const bounds = laneBounds(warning.lane, WARNING_LANE_INSET);
     const farLeft = worldToScreen(bounds.min, Math.max(.1, warning.source?.y || .17));
     const farRight = worldToScreen(bounds.max, Math.max(.1, warning.source?.y || .17));
     const nearLeft = worldToScreen(bounds.min, .99);
