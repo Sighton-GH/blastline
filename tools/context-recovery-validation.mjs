@@ -8,6 +8,7 @@ import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import { captureRuntimeSnapshot } from './validation-snapshot.mjs';
+import { installFrozenVisualClock } from './frozen-visual-clock.mjs';
 
 const root=path.resolve(new URL('..',import.meta.url).pathname);
 const revision=execFileSync('git',['rev-parse',process.env.BLASTLINE_CONTEXT_REVISION||'HEAD'],{cwd:root,encoding:'utf8'}).trim();
@@ -30,7 +31,10 @@ try {
   browser=await chromium.launch({headless:true,executablePath:process.env.BLASTLINE_CHROMIUM_PATH||undefined});report.browser=browser.version();
   for(const viewport of [{width:390,height:844,dpr:1},{width:390,height:844,dpr:2},{width:320,height:568,dpr:2},{width:1365,height:768,dpr:2}]) {
     const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:viewport.dpr});
-    await context.addInitScript(()=>{const raf=requestAnimationFrame;window.requestAnimationFrame=callback=>raf(()=>callback(1000));});
+    // Zero keeps frozen visual time stationary even when native Resume writes a real
+    // performance.now() timestamp. A positive synthetic timestamp could move the
+    // water clock if Resume occurred earlier than it; strict pixels remain required.
+    await context.addInitScript(installFrozenVisualClock);
     const page=await context.newPage();page.on('pageerror',error=>{report.errors.push(error.message);save();});page.on('requestfailed',request=>report.failedRequests.push(request.url()));
     await page.goto(`http://127.0.0.1:${server.address().port}/?qa=1&capture=horde`);
     await page.waitForFunction(()=>__blastlineTest?.getState().assetsReady==='true');
