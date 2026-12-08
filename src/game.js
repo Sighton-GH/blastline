@@ -92,7 +92,7 @@ import { gateChoiceView, gateSignLines } from './gate-labels.mjs';
 import { MAX_PACKET_VOLLEYS, MAX_LOGICAL_ROUND_WORK, MAX_LOGICAL_COLLISION_WORK, MAX_ACTIVE_LOGICAL_ROUNDS, advanceFireClock, initializePacket, packetHitDamage, rollPacketShocks, packetArcDamage, rerollRicochetPacket, unpackLogicalRound, canReuseLogicalRound, resetLogicalRound, survivorRouteKey, sameSurvivorRoute, packLogicalSurvivors, activeLogicalRoundCount, createVolleyBodyState, updateVolleyBodyState, createContactHistoryCache, beginContactHistory, appendContactHistory } from './fire-packets.mjs';
 import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize } from './projectiles.mjs';
 import { createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet } from './boats.mjs';
-import { projectileRenderGeometry } from './projectile-render.mjs';
+import { PLAYER_PROJECTILE_TINTS, playerProjectileTintIndex, projectileRenderGeometry } from './projectile-render.mjs';
 import { MUZZLE_FLASH_LIFETIME, markMuzzleFlash, advanceMuzzleFlashes, muzzleFlashPower } from './muzzle-flashes.mjs';
 import { prepareActorMasks, actorMask, tintActor, orderActors, prepareEnemyIdentities, enemyIdentity, freezeActorSurfaces } from './actor-render.mjs';
 import { prepareActorShadow, shareActorShadow, drawActorShadow } from './actor-shadow.mjs';
@@ -4577,7 +4577,8 @@ function drawEnemyBullets() {
 
 // Reuse depth groups so every projectile is visited once for grouping and
 // once for drawing, instead of scanning the entire array for each depth band.
-const playerBulletDrawGroups = Array.from({ length: 16 }, () => []);
+const playerBulletGroupsPerBand = PLAYER_PROJECTILE_TINTS.length * 2;
+const playerBulletDrawGroups = Array.from({ length: 8 * playerBulletGroupsPerBand }, () => []);
 // One reusable record per admitted physical projectile. The later core and
 // Ordnance glint passes use precisely the same projection as the trail pass.
 const playerBulletDrawGeometry = [];
@@ -4588,7 +4589,8 @@ function drawPlayerBullets() {
     const y = lerp(bullet.previousY, bullet.y, renderAlpha);
     if (y <= -.1 || y >= 1.08) continue;
     const band = clamp(Math.floor(y * 8), 0, 7);
-    playerBulletDrawGroups[band * 2 + (bullet.kind === 'ordnance' ? 1 : 0)].push(bullet);
+    const kindOffset = bullet.kind === 'ordnance' ? PLAYER_PROJECTILE_TINTS.length : 0;
+    playerBulletDrawGroups[band * playerBulletGroupsPerBand + kindOffset + playerProjectileTintIndex(bullet)].push(bullet);
   }
   ctx.save();
   ctx.lineCap = 'round';
@@ -4596,14 +4598,13 @@ function drawPlayerBullets() {
   for (let index = 0; index < playerBulletDrawGroups.length; index += 1) {
     const group = playerBulletDrawGroups[index];
     if (!group.length) continue;
-    const sample = group[0];
-    const ordnance = sample.kind === 'ordnance';
-    const tint = sample.taming ? '#9bffa9' : sample.shock && sample.frost ? '#e4ffc8'
-      : sample.shock ? '#ffe477' : sample.frost ? '#b5eaff' : ordnance ? '#ffb83e' : '#ffd366';
+    const visualGroup = index % playerBulletGroupsPerBand;
+    const ordnance = visualGroup >= PLAYER_PROJECTILE_TINTS.length;
+    const tint = PLAYER_PROJECTILE_TINTS[visualGroup % PLAYER_PROJECTILE_TINTS.length];
     // Grouped decorative streaks; the actual cores below use exact radii.
     ctx.strokeStyle = tint;
     ctx.globalAlpha = ordnance ? .4 : .65;
-    ctx.lineWidth = Math.max(.65, roadHalfWidth((Math.floor(index / 2) + .5) / 8) * (ordnance ? .009 : .004));
+    ctx.lineWidth = Math.max(.65, roadHalfWidth((Math.floor(index / playerBulletGroupsPerBand) + .5) / 8) * (ordnance ? .009 : .004));
     ctx.beginPath();
     const groupStart = geometryCount;
     for (const bullet of group) {

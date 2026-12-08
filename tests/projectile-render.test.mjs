@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { clamp, lerp, mulberry32 } from '../src/core.mjs';
 import { createProjection, projectGround, roadHalfWidth } from '../src/projection.mjs';
-import { projectileRenderGeometry } from '../src/projectile-render.mjs';
+import { PLAYER_PROJECTILE_TINTS, playerProjectileTintIndex, projectileRenderGeometry } from '../src/projectile-render.mjs';
 
 test('ordinary and Ordnance tracers retain travel length at exact fixed-step alpha zero', () => {
   for (const viewport of [[320,568],[390,844],[1365,768],[1920,1080]]) {
@@ -32,6 +32,7 @@ test('shared projectile geometry preserves the complete Canvas command stream wh
   const current = game.match(/function drawPlayerBullets\([^]*?\n}/)?.[0];
   assert.ok(current, 'test executes the running game renderer');
 
+  const groupsPerBand = PLAYER_PROJECTILE_TINTS.length * 2;
   function record(renderer, viewport) {
     const sceneProjection = createProjection(...viewport);
     const random = mulberry32(0x73a1);
@@ -39,7 +40,7 @@ test('shared projectile geometry preserves the complete Canvas command stream wh
       const x = (random() - .5) * 3.4, y = random() * 1.2 - .05;
       return { x, y, previousX: x - .015, previousY: y + .04, vx: .9, vy: -2.4, age: random() * .7,
         dead: index % 11 === 0, kind: ['rifle', 'ally', 'ordnance'][index % 3], radius: .003 + random() * .006,
-        frost: index % 5 === 0, shock: index % 7 === 0, taming: index % 13 === 0 };
+        frost: index % 3 !== 2, shock: index % 3 !== 2 };
     });
     const commands = [];
     const ctx = new Proxy({}, {
@@ -53,7 +54,8 @@ test('shared projectile geometry preserves the complete Canvas command stream wh
       projectToScreen: (x, y, out) => projectGround(sceneProjection, x, y, out),
       projectileRenderGeometry: (...args) => { projections++; return projectileRenderGeometry(...args); },
       bulletRenderScratch: { head: {}, tail: {} }, playerBulletDrawGeometry: [],
-      playerBulletDrawGroups: Array.from({ length: 16 }, () => []),
+      PLAYER_PROJECTILE_TINTS, playerProjectileTintIndex, playerBulletGroupsPerBand: groupsPerBand,
+      playerBulletDrawGroups: Array.from({ length: renderer === baseline ? 16 : 8 * groupsPerBand }, () => []),
       run: { arcFlashes: [{ x1: 0, y1: .65, x2: .27, y2: .43, until: 9.08 }, { until: 8 }] },
     });
     vm.runInContext(renderer, c);
@@ -91,4 +93,35 @@ test('shared projectile geometry preserves the complete Canvas command stream wh
       assert.ok(after.scratchSizes[index] <= 1000, 'geometry stays bounded at the physical round cap');
     }
   }
+});
+
+test('the actual renderer keeps each coexisting ammunition color and damage core', () => {
+  const game = fs.readFileSync(new URL('../src/game.js', import.meta.url), 'utf8');
+  const sceneProjection = createProjection(390, 844);
+  const bullets = [
+    { x: -.4, kind: 'rifle', tint: '#ffd366' },
+    { x: -.2, kind: 'rifle', frost: 1, tint: '#b5eaff' },
+    { x: 0, kind: 'rifle', shock: 1, tint: '#ffe477' },
+    { x: .2, kind: 'rifle', taming: 1, tint: '#9bffa9' },
+    { x: .4, kind: 'ordnance', radius: .01, shock: 1, frost: 1, tint: '#e4ffc8' },
+  ].map(bullet => ({ y: .65, previousX: bullet.x, previousY: .67, vx: 0, vy: -1.2, age: .4, radius: .004, ...bullet }));
+  const painted = [];
+  const ctx = new Proxy({ arc(x, y, radius) { painted.push({ x, y, radius, tint: this.fillStyle }); } }, {
+    get: (target, key) => target[key] ?? (() => {}),
+  });
+  const groupsPerBand = PLAYER_PROJECTILE_TINTS.length * 2;
+  const context = vm.createContext({
+    ctx, clamp, lerp, sceneProjection, projectileRenderGeometry, renderAlpha: 1,
+    roadHalfWidth: y => roadHalfWidth(sceneProjection, y),
+    run: { bullets }, playerBulletDrawGeometry: [],
+    PLAYER_PROJECTILE_TINTS, playerProjectileTintIndex, playerBulletGroupsPerBand: groupsPerBand,
+    playerBulletDrawGroups: Array.from({ length: 8 * groupsPerBand }, () => []),
+  });
+  vm.runInContext(game.match(/function drawPlayerBullets\([^]*?\n}/)[0], context);
+  context.drawPlayerBullets();
+  for (const bullet of bullets) {
+    const { head, radius } = projectileRenderGeometry(sceneProjection, bullet, 1);
+    assert.ok(painted.some(paint => paint.x === head.x && paint.y === head.y && paint.radius === radius && paint.tint === bullet.tint), bullet.tint);
+  }
+  assert.equal(painted.length, bullets.length + 1, 'only the actual Ordnance round gets an extra glint');
 });

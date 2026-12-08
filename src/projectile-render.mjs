@@ -1,6 +1,17 @@
 import { projectGround, roadHalfWidth } from './projection.mjs';
 import { RIFLE_RADIUS } from './projectiles.mjs';
 
+export const PLAYER_PROJECTILE_TINTS = Object.freeze([
+  '#ffd366', '#ffb83e', '#b5eaff', '#ffe477', '#e4ffc8', '#9bffa9',
+]);
+
+export function playerProjectileTintIndex(bullet) {
+  if (bullet.taming) return 5;
+  if (bullet.shock) return bullet.frost ? 4 : 3;
+  if (bullet.frost) return 2;
+  return Number(bullet.kind === 'ordnance');
+}
+
 // The light trail represents a fixed amount of travel time, not a fraction of
 // the current render interpolation. At exactly 60Hz alpha is often zero; using
 // previous→interpolated for both ends made live bullets disappear every frame.
