@@ -94,6 +94,7 @@ import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS,
 import { createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet } from './boats.mjs';
 import { projectileRenderGeometry } from './projectile-render.mjs';
 import { MUZZLE_FLASH_LIFETIME, markMuzzleFlash, advanceMuzzleFlashes, muzzleFlashPower } from './muzzle-flashes.mjs';
+import { createVeteranSprite, createVeteranFallbackEquipment } from './veteran-equipment.mjs';
 import { prepareActorMasks, actorMask, tintActor, orderActors, prepareEnemyIdentities, enemyIdentity, freezeActorSurfaces } from './actor-render.mjs';
 import { prepareActorShadow, shareActorShadow, drawActorShadow } from './actor-shadow.mjs';
 import { createCombatTextCache } from './combat-text.mjs';
@@ -162,6 +163,10 @@ const microLodAssets = Object.create(null);
 const litAssets = Object.create(null);
 const litLodAssets = Object.create(null);
 const litMicroLodAssets = Object.create(null);
+const veteranAssets = Object.create(null);
+const veteranLodAssets = Object.create(null);
+const veteranMicroLodAssets = Object.create(null);
+const fallbackVeteranEquipment = [];
 const bossPhaseSprites = new WeakMap();
 const actorDrawOrder = [];
 const textCache = new WeakMap();
@@ -447,7 +452,7 @@ function loadImage(path) {
 // Rim light + warm key baked once into a cached canvas per sprite frame, at load time --
 // not per draw call. Three extra composites x 72 soldiers x 60fps would blow the frame
 // budget; a cached canvas costs exactly one drawImage, same as the unlit sprite.
-function createLitVariant(image, rimTint, warmTint) {
+function createLitVariant(image, rimTint, warmTint, silhouetteWidth = image.width) {
   const width = image.width;
   const height = image.height;
   if (!width || !height) return image;
@@ -467,7 +472,7 @@ function createLitVariant(image, rimTint, warmTint) {
   rim.width = width;
   rim.height = height;
   const rg = rim.getContext('2d');
-  const offset = Math.max(1, Math.round(Math.min(width, height) * .018));
+  const offset = Math.max(1, Math.round(Math.min(silhouetteWidth, height) * .018));
   rg.drawImage(image, -offset, -offset);
   rg.globalCompositeOperation = 'source-atop';
   rg.fillStyle = rimTint;
@@ -513,6 +518,18 @@ async function loadRuntimeAssets() {
       prepareActorShadow(source);
       shareActorShadow(source, lit);
     }
+    if (name.startsWith('playerRun')) {
+      const frame = Number(name.at(-1)) - 1;
+      for (const [source, table] of [[image, veteranAssets], [lod, veteranLodAssets], [micro, veteranMicroLodAssets]]) {
+        const equipped = createVeteranSprite(source, frame);
+        prepareActorShadow(equipped);
+        const lit = createLitVariant(equipped, rimTint, '#ffe6bd', source.width);
+        shareActorShadow(equipped, lit);
+        table[name] = lit;
+        // The complete lit sprite and its separate shadow own the pixels now.
+        equipped.width = equipped.height = 1;
+      }
+    }
     if (name.startsWith('enemy') || name === 'boss') {
       for (const sprite of [litAssets[name], litLodAssets[name], litMicroLodAssets[name]]) {
         prepareActorMasks(sprite);
@@ -523,7 +540,7 @@ async function loadRuntimeAssets() {
   }
   // The raster artwork is complete. Immutable sources avoid re-snapshotting
   // hundreds of source canvases every frame, without changing a single pixel.
-  for (const table of [lodAssets, microLodAssets, litAssets, litLodAssets, litMicroLodAssets]) {
+  for (const table of [lodAssets, microLodAssets, litAssets, litLodAssets, litMicroLodAssets, veteranAssets, veteranLodAssets, veteranMicroLodAssets]) {
     for (const [name, source] of Object.entries(table)) {
       const phases = bossPhaseSprites.get(source);
       const frozen = await freezeActorSurfaces(source, actorSurfaces);
@@ -535,6 +552,10 @@ async function loadRuntimeAssets() {
       }
       actorSurfaces.releaseSources();
     }
+  }
+  for (let frame = 0; frame < 4; frame++) {
+    fallbackVeteranEquipment[frame] = await actorSurfaces.convert(createVeteranFallbackEquipment(frame));
+    actorSurfaces.releaseSources();
   }
   canvas.dataset.assetsReady = missing.length ? 'partial' : 'true';
   environmentDirty = true;
@@ -4503,6 +4524,13 @@ let muzzleGlowSprite = null;
 // visible body are retained; only the barrels that fired are drawn.
 const playerMuzzleSlots = [];
 const playerMuzzlePoints = [];
+const fallbackVeteranPose = { bob: 0, anchor: null };
+
+function playerImageFor(imageName, height, veteran) {
+  if (height < 42) return (veteran && veteranMicroLodAssets[imageName]) || litMicroLodAssets[imageName] || microLodAssets[imageName] || runtimeAssets[imageName];
+  if (height < 95) return (veteran && veteranLodAssets[imageName]) || litLodAssets[imageName] || lodAssets[imageName] || runtimeAssets[imageName];
+  return (veteran && veteranAssets[imageName]) || litAssets[imageName] || runtimeAssets[imageName];
+}
 function getMuzzleGlow() {
   if (muzzleGlowSprite) return muzzleGlowSprite;
   const c = document.createElement('canvas');
@@ -4585,15 +4613,13 @@ function drawPlayer() {
     const role = squadRoleForSlot(run, slot.index);
     let imageName = `${role === 'rifleman' ? 'playerRun' : `playerRun${role[0].toUpperCase()}${role.slice(1)}`}${frame + 1}`;
     if (!runtimeAssets[imageName]) imageName = `playerRun${frame + 1}`;
-    const image = height < 42
-      ? litMicroLodAssets[imageName] || microLodAssets[imageName] || runtimeAssets[imageName]
-      : height < 95 ? litLodAssets[imageName] || lodAssets[imageName] || runtimeAssets[imageName]
-      : litAssets[imageName] || runtimeAssets[imageName];
+    const veteran = veteranSlotsForDraw.has(slot.index);
+    const image = playerImageFor(imageName, height, veteran);
     const shooting = Boolean(playerMuzzleSlots[slot.index]);
     const bob = Math.sin((run.waveTime + run.bossTime) * 10.5 + slot.phase) * height * .016;
+    const baseline = screen.y + bob + (shooting ? height * .012 : 0);
+    const lean = run.player._visualLean || 0;
     if (image) {
-      const baseline = screen.y + bob + (shooting ? height * .012 : 0);
-      const lean = run.player._visualLean || 0;
       if (height > 24 && !drawActorShadow(ctx, image, screen.x, screen.y, height,
         sceneProjection.centerX - roadHalfWidth(slot.y), sceneProjection.centerX + roadHalfWidth(slot.y))) {
         ctx.fillStyle = 'rgba(9,22,28,.34)';
@@ -4610,7 +4636,18 @@ function drawPlayer() {
         drawSprite(image, 0, 0, height);
         ctx.restore();
       }
-    } else drawBlueSoldier(ctx, screen, height, run.waveTime + run.bossTime, slot.phase, shooting, run.player._visualLean || 0, false);
+    } else {
+      const equipment = veteran && fallbackVeteranEquipment[frame];
+      if (equipment) {
+        fallbackVeteranPose.bob = baseline - screen.y;
+        fallbackVeteranPose.anchor = SQUAD_MUZZLE_ANCHORS[frame];
+      }
+      drawBlueSoldier(ctx, screen, height, run.waveTime + run.bossTime, slot.phase, shooting, lean, false, equipment ? fallbackVeteranPose : null);
+      if (equipment) {
+        ctx.save(); ctx.translate(screen.x, baseline); ctx.rotate(lean);
+        drawSprite(equipment, 0, 0, height); ctx.restore();
+      }
+    }
     if (shooting) {
       // Draw in screen coordinates after restoring body lean. squadMuzzle has
       // already applied that lean, so moving and stationary cores agree.
@@ -5184,6 +5221,13 @@ if (qaMode) {
     muzzleFlashAudit() { return { lean:run.player._visualLean || 0,
       flashes:run.muzzleFlashes.map(flash=>({...flash})),
       cache:{slots:playerMuzzleSlots.length,points:playerMuzzlePoints.length} }; },
+    veteranEquipmentAudit() {
+      const tables = [veteranAssets, veteranLodAssets, veteranMicroLodAssets];
+      const images = tables.flatMap(table=>Object.values(table)).concat(fallbackVeteranEquipment);
+      return { full:Object.keys(veteranAssets).length,lod:Object.keys(veteranLodAssets).length,
+        micro:Object.keys(veteranMicroLodAssets).length,fallback:fallbackVeteranEquipment.length,
+        surfaces:images.length,pixels:images.reduce((sum,image)=>sum+image.width*image.height,0) };
+    },
     drawAtInterpolation(alpha = 1) { const previous = renderAlpha; renderAlpha = clamp(Number(alpha) || 0,0,1); draw(); renderAlpha = previous; },
     projectileAudit() { return {
       pending: run.pendingVolley ? { cursor:run.pendingVolley.cursor,soldiers:run.pendingVolley.order.length,emitted:run.pendingVolley.emitted,

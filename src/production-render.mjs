@@ -12,10 +12,10 @@ function panel(ctx,x,y,w,h,r,stops){
   ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
 }
 
-export function drawBlueSoldier(ctx,scr,h,t,phase=0,shooting=false,lean=0,muzzleEffect=true){
+export function drawBlueSoldier(ctx,scr,h,t,phase=0,shooting=false,lean=0,muzzleEffect=true,equipmentPose=null){
   const u=h/62;
   const run=t*10.8+phase;
-  const bob=Math.sin(run)*1.25*u;
+  const bob=equipmentPose ? equipmentPose.bob : Math.sin(run)*1.25*u;
   const stride=Math.sin(run)*5.1*u;
   const recoil=shooting?2.2*u:0;
   ctx.save();ctx.translate(scr.x,scr.y+bob);ctx.rotate(lean);
@@ -50,13 +50,19 @@ export function drawBlueSoldier(ctx,scr,h,t,phase=0,shooting=false,lean=0,muzzle
   ctx.fillStyle='rgba(153,231,255,.45)';ctx.beginPath();ctx.arc(-2.2*u,-40.8*u,5*u,3.65,5.15);ctx.lineWidth=1.2*u;ctx.strokeStyle='rgba(174,238,255,.48)';ctx.stroke();
 
   // Arms lead upward toward the horizon; rifle stays compact and dimensional.
-  capsule(ctx,-8.2*u,-27.5*u,-2.6*u,-35.2*u,3.8*u,'#bb7651');
-  capsule(ctx,8.0*u,-27.5*u,3.0*u,-35.1*u,3.8*u,'#a96648');
-  ctx.save();ctx.translate(3.6*u,-34.5*u+recoil);ctx.rotate(-.10);
-  panel(ctx,-2.7*u,-1.4*u,5.8*u,13*u,1.3*u,[[0,'#35434b'],[.4,'#1f2d34'],[1,'#101a20']]);
-  ctx.fillStyle='#0d171c';ctx.beginPath();ctx.roundRect(-1.1*u,-12.2*u,2.6*u,15.2*u,.8*u);ctx.fill();
-  ctx.fillStyle='#697a82';ctx.fillRect(-.45*u,-13.8*u,1.0*u,10*u);
-  ctx.restore();
+  if(equipmentPose){
+    const gripX=(equipmentPose.anchor.x+.094)*h,gripY=(equipmentPose.anchor.y-.029)*h;
+    capsule(ctx,-8.2*u,-27.5*u,gripX-.008*h,gripY,3.8*u,'#bb7651');
+    capsule(ctx,8.0*u,-27.5*u,gripX+.032*h,gripY+.015*h,3.8*u,'#a96648');
+  }else{
+    capsule(ctx,-8.2*u,-27.5*u,-2.6*u,-35.2*u,3.8*u,'#bb7651');
+    capsule(ctx,8.0*u,-27.5*u,3.0*u,-35.1*u,3.8*u,'#a96648');
+    ctx.save();ctx.translate(3.6*u,-34.5*u+recoil);ctx.rotate(-.10);
+    panel(ctx,-2.7*u,-1.4*u,5.8*u,13*u,1.3*u,[[0,'#35434b'],[.4,'#1f2d34'],[1,'#101a20']]);
+    ctx.fillStyle='#0d171c';ctx.beginPath();ctx.roundRect(-1.1*u,-12.2*u,2.6*u,15.2*u,.8*u);ctx.fill();
+    ctx.fillStyle='#697a82';ctx.fillRect(-.45*u,-13.8*u,1.0*u,10*u);
+    ctx.restore();
+  }
 
   if(shooting&&muzzleEffect){
     const mx=4.2*u,my=-49.4*u+recoil;
