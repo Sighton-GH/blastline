@@ -312,7 +312,7 @@ advanced stress observer now saves completed measurements before teardown
 and isolates each advanced workload in its own browser process so one
 stalled renderer cannot consume the next result.
 
-The closed-phase visual experiments, the legitimate-build performance
-result, natural play, the balance matrix and final release gate still need
+The isolated vehicle and veteran artwork, performance of legally purchased
+builds, natural play, the balance matrix and final release gate still need
 combined evidence. The older webgame checkout and its existing local
 deletion were preserved.
