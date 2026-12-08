@@ -393,3 +393,10 @@ pre-vehicle shock integration `5df6085` still missed the dense frame-time
 gates. The normal mobile and desktop samples measured 16.7 ms rendered p95.
 Absolute stress timing from overlapping continuation work on this host
 should be treated as diagnostic evidence.
+
+The Taming fixture reproduced an instant disappearance of all four converted
+allies after exactly eight combat seconds. At `ba56b8f` they still stop
+fighting at expiry and never award a second kill. Their real actor records
+run through a 0.28-second collapse before returning to the pool. Chromium
+passed 22/22 mechanics cases with no browser errors. A portrait sequence from
+the genuine canvas showed the actor fade and removal.

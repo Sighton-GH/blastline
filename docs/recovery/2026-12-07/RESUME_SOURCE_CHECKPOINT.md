@@ -113,3 +113,20 @@ evidence. Keep performance runs isolated from its browser workers.
 
 Draft PR #9 remains gated on dense performance and the outstanding acceptance
 work. The hourly subscription-only resume timer is active on this machine.
+
+The draft reached joint revision `5f08cfd`. Its runtime at `335f1ac`
+passed 329 individual Node cases, with two explicit skips for missing vehicle
+masters. The human-rate Chromium input matrix is running locally from the
+captured `335f1ac` bytes under `blastline-human-rate-335f1ac`. Its raw
+artifacts are in `/tmp/blastline-human-rate-335f1ac/`. It uses real browser
+input with scripted decisions while the separate accelerated cohort runs.
+Its evidence covers controls and pacing under shared host load.
+
+Chromium reproduced the Taming expiry defect in both layouts. All four real
+converted actors were removed before the first post-expiry paint. Runtime
+`ba56b8f` retains the dead actors for the ordinary collapse animation. It
+keeps the exact combat expiry with no additional points or kills, then
+releases the actors. The fixed Chromium mechanics suite passed 22/22 with no
+technical errors. Baseline and fixed captures are in
+`/tmp/blastline-charm-collapse-repro/` and
+`/tmp/blastline-charm-collapse-fixed/`.
