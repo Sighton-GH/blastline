@@ -4530,10 +4530,9 @@ function drawPlayerBullets() {
   // Shock arcs: jagged lightning between the hit enemy and the arc target,
   // kept to a short life so the chain reads without lingering clutter.
   if (run.arcFlashes && run.arcFlashes.length) {
-    run.arcFlashes = run.arcFlashes.filter(flash => flash.until > simulationTime);
+    compactPlain(run.arcFlashes, flash => flash.until > simulationTime);
     ctx.save();
-    ctx.globalCompositeOperation = 'screen';
-    ctx.strokeStyle = '#ffe98f';
+    ctx.strokeStyle = '#fff0ab';
     ctx.lineWidth = 2;
     for (const flash of run.arcFlashes) {
       const a = projectToScreen(flash.x1, flash.y1, projectionScratchA);
