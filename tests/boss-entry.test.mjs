@@ -5,15 +5,16 @@ import { bossEntryBounds, visibleBossEntry } from '../src/boss-entry.mjs';
 import { createProjection, projectGround, projectedPixels, horizonFade } from '../src/projection.mjs';
 import { clamp, GAME_STATE } from '../src/core.mjs';
 import { createLoopFixture } from '../tools/runtime-loop-fixture.mjs';
+import { bossRigDefinition } from '../src/boss-rig.mjs';
 
 const source = fs.readFileSync(new URL('../src/game.js', import.meta.url), 'utf8');
 const definition = name => source.match(new RegExp(`function ${name}\\([^]*?\\n}`))[0];
 const types = new Function(`return ${source.match(/const TYPE_STATS = Object\.freeze\((\{[^]*?\n\})\);/)[1]}`)();
 function actualPose(viewport) {
   const projection = createProjection(viewport.width, viewport.height);
-  const pose = new Function('TYPE_STATS', 'sceneProjection', 'W', 'H', 'clamp', 'projectToScreen', 'projectedPixels', `${definition('bossPose')}; return bossPose;`)(
+  const pose = new Function('TYPE_STATS', 'sceneProjection', 'W', 'H', 'clamp', 'projectToScreen', 'projectedPixels', 'bossRigDefinition', 'runtimeAssets', 'lerp', `${definition('bossPose')}; return bossPose;`)(
     types, projection, viewport.width, viewport.height, clamp,
-    (x, y, result) => projectGround(projection, x, y, result), projectedPixels);
+    (x, y, result) => projectGround(projection, x, y, result), projectedPixels, bossRigDefinition, {}, (a, b, t) => a + (b - a) * t);
   return { projection, pose };
 }
 // Representative responsive rectangles; the native browser runner separately
@@ -59,8 +60,8 @@ test('actual reframe moves forward on rotation and preserves encounter state', (
   const run = { boss };
   function reframe(viewport, occluders) {
     const { pose } = actualPose(viewport);
-    return new Function('run', 'runtimeAssets', 'W', 'H', 'bossPose', 'visibleBossEntry', 'bossOccluders', `${definition('reframeBoss')}; return reframeBoss;`)(
-      run, { boss: { width: 305, height: 346 } }, viewport.width, viewport.height, pose, visibleBossEntry, () => occluders)();
+    return new Function('run', 'runtimeAssets', 'W', 'H', 'bossPose', 'visibleBossEntry', 'bossOccluders', 'bossRigDefinition', `${definition('reframeBoss')}; return reframeBoss;`)(
+      run, { boss: { width: 305, height: 346 } }, viewport.width, viewport.height, pose, visibleBossEntry, () => occluders, bossRigDefinition)();
   }
   const preserved = Object.fromEntries(Object.entries(boss).filter(([key]) => !['y', 'previousY', 'entry'].includes(key)));
   reframe(portrait, portraitHud);

@@ -26,7 +26,7 @@ test('read-only boss observation matches actual selected phase/mask rig draws th
           x: tx + x * Math.cos(rotation) - y * Math.sin(rotation), y: ty + x * Math.sin(rotation) + y * Math.cos(rotation) })) });
       } };
     const dependencies = { ctx, run, renderAlpha: .25, lerp: (a, b, t) => a + (b - a) * t,
-      bossPose: (boss, y, x) => { calls.push({ y, x }); return pose; }, sceneProjection: {},
+      bossPose: (boss, y, x) => { calls.push({ y, x }); return pose; }, sceneProjection: {}, bossMuzzle: () => ({}),
       horizonFade: () => 1, litMicroLodAssets: { boss: images.micro }, microLodAssets: {},
       litLodAssets: { boss: images.lod }, lodAssets: {}, litAssets: { boss: images.full }, runtimeAssets: { boss: images.full },
       drawActorShadow: () => true, roadHalfWidth: () => 100, bossPhaseSprites: phases,

@@ -3,6 +3,7 @@
 import { segmentCircleTime } from './combat-geometry.mjs';
 import { projectGround, roadHalfWidth } from './projection.mjs';
 import { cappedHitDamage } from './encounters.mjs';
+import { bossRigScreenHitTime } from './boss-rig.mjs';
 
 export const SQUAD_INTERCEPT_Y = .885;
 export const PLAYER_SHOT_LIFETIME = 5;
@@ -128,7 +129,7 @@ export function projectedBossHitTime(bullet, projection, current, previous = cur
   const a = sweep?.start || projectGround(projection, bullet.previousX, bullet.previousY);
   const b = sweep?.end || projectGround(projection, bullet.x, bullet.y);
   const radius = sweep?.radius ?? Math.max(0, bullet.radius || 0) * roadHalfWidth(projection, bullet.y);
-  const screenTime = ellipseSegmentTime(
+  const screenTime = current.rig ? bossRigScreenHitTime(a, b, radius, previous, current) : ellipseSegmentTime(
     a.x - previous.x, a.y - previous.y,
     b.x - current.x, b.y - current.y,
     current.radiusX + radius, current.radiusY + radius);

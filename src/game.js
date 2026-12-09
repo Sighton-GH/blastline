@@ -99,6 +99,7 @@ import { prepareActorShadow, shareActorShadow, drawActorShadow } from './actor-s
 import { vehicleArtDefinition, vehicleArtLayout, vehicleWeaponGeometry } from './vehicle-art.mjs';
 import { vehicleCollisionModel } from './vehicle-hit-geometry.mjs';
 import { createCombatTextCache } from './combat-text.mjs';
+import { bossRigDefinition, drawArticulatedBoss, bossRigHitShape } from './boss-rig.mjs';
 import { mergeCombatFeedback, feedbackText, combatBannerLayout } from './combat-feedback.mjs';
 import { createImmutableSurfaceStore, createReplaceableSurfaceSnapshot } from './immutable-surfaces.mjs';
 import { visibleBossEntry } from './boss-entry.mjs';
@@ -156,6 +157,9 @@ const RUNTIME_ASSET_PATHS = Object.freeze({
   enemyTechnical: 'assets/blastline/characters/enemy-technical-v1.webp',
   enemyTransport: 'assets/blastline/characters/enemy-transport-v1.webp',
   boss: 'assets/blastline/characters/boss.webp',
+  bossReaper: 'assets/blastline/characters/boss-bridge-reaper.webp',
+  bossMarshal: 'assets/blastline/characters/boss-iron-marshal.webp',
+  bossEngine: 'assets/blastline/characters/boss-scarlet-engine.webp',
   ...Object.fromEntries(['heavy', 'gunner', 'scatter', 'bulwark', 'lancer', 'marksman', 'runner', 'trick']
     .flatMap(role => [1, 2, 3, 4].map(frame => [`playerRun${role[0].toUpperCase()}${role.slice(1)}${frame}`, `assets/blastline/characters/player-run-${role}-${frame}.webp`]))),
 });
@@ -518,7 +522,8 @@ async function loadRuntimeAssets() {
   if (missing.length) console.warn(`BLASTLINE runtime art unavailable: ${missing.join(', ')}`);
   for (const [name, image] of entries) {
     if (!image) continue;
-    const targetHeight = name.startsWith('enemy') ? 150 : name.startsWith('playerRun') ? 190 : name === 'boss' ? 420 : 0;
+    const isBossArt = name.startsWith('boss');
+    const targetHeight = name.startsWith('enemy') ? 150 : name.startsWith('playerRun') ? 190 : isBossArt ? (name === 'boss' ? 420 : Math.min(210, image.height)) : 0;
     if (!targetHeight) continue;
     const lod = document.createElement('canvas');
     lod.height = targetHeight;
@@ -540,11 +545,11 @@ async function loadRuntimeAssets() {
       prepareActorShadow(source);
       shareActorShadow(source, lit);
     }
-    if (name.startsWith('enemy') || name === 'boss') {
+    if (name.startsWith('enemy') || isBossArt) {
       for (const sprite of [litAssets[name], litLodAssets[name], litMicroLodAssets[name]]) {
         prepareActorMasks(sprite);
         if (name.startsWith('enemyGrunt')) prepareEnemyIdentities(sprite);
-        if (name === 'boss') bossPhaseSprites.set(sprite, [sprite, tintActor(sprite, '#ff9b45', .11), tintActor(sprite, '#ff4b33', .20)]);
+        if (isBossArt) bossPhaseSprites.set(sprite, [sprite, tintActor(sprite, '#ff9b45', .11), tintActor(sprite, '#ff4b33', .20)]);
         if (name === 'enemyTechnical' || name === 'enemyTransport') vehicleWreckSprites.set(sprite, tintActor(sprite, '#182129', .58));
       }
     }
@@ -1169,29 +1174,35 @@ function squadMuzzle(slot, veteran = false, barrel = 0) {
     anchor.x + barrel * .055, anchor.y, { bob, lean: run.player._visualLean || 0 });
 }
 
-function bossPose(boss, y = boss.y, x = boss.x) {
+function bossPose(boss, y = boss.y, x = boss.x, alpha = 1) {
   const screen = projectToScreen(x, y, {});
   const near = Math.min(190, H * .24, W * .5) * (TYPE_STATS.heavy.scale || 1);
   const height = Math.min(projectedPixels(sceneProjection, y, near) * 2.35, H * .28, W * .34);
-  const stride = boss.stridePhase || 0;
-  const strideAmp = y < .749 ? 1 : .32;
+  const rig = bossRigDefinition(boss.archetype);
+  const newRig = rig && runtimeAssets[rig.asset] ? rig : null;
+  const nowStride = boss.stridePhase || 0, nowVx = boss.vx || 0;
+  const stride = newRig ? lerp(boss.previousStridePhase ?? nowStride, nowStride, alpha) : nowStride;
+  const vx = newRig ? lerp(boss.previousVx ?? nowVx, nowVx, alpha) : nowVx;
+  const strideAmp = newRig ? lerp(1, .32, clamp((y - .68) / .069, 0, 1)) : y < .749 ? 1 : .32;
   const liftL = Math.max(0, Math.sin(stride));
   const liftR = Math.max(0, Math.sin(stride + Math.PI));
   const bob = Math.sin(stride * 2) * height * .011 * strideAmp - (liftL + liftR) * height * .004 * strideAmp;
   const sway = Math.sin(stride) * height * .008 * strideAmp;
-  const lean = clamp(-(boss.vx || 0) * .045, -.05, .05);
-  return { screen, height, bob, sway, lean, liftL, liftR, strideAmp };
+  const tilt = clamp(-vx * .045, -.05, .05);
+  const lean = newRig && Math.abs(tilt) <= .001 ? 0 : tilt;
+  return { screen, height, bob, sway, lean, liftL, liftR, strideAmp, rig: newRig };
 }
 
-function bossMuzzle(boss, side = 1) {
-  const pose = bossPose(boss);
-  const anchor = side < 0 ? BOSS_MUZZLE_ANCHORS.left : BOSS_MUZZLE_ANCHORS.right;
-  return spriteMuzzle(sceneProjection, boss.x, boss.y, pose.height, anchor.x, anchor.y, pose);
+function bossMuzzle(boss, side = 1, pose = bossPose(boss), x = boss.x, y = boss.y) {
+  const anchors = pose.rig?.muzzles || BOSS_MUZZLE_ANCHORS;
+  const anchor = side < 0 ? anchors.left : anchors.right;
+  return spriteMuzzle(sceneProjection, x, y, pose.height, anchor.x, anchor.y, pose);
 }
 
 function bossHitShape(boss, previous = false) {
   if (!boss) return null;
-  const pose = bossPose(boss, previous ? (boss.previousY ?? boss.y) : boss.y, previous ? (boss.previousX ?? boss.x) : boss.x);
+  const pose = bossPose(boss, previous ? (boss.previousY ?? boss.y) : boss.y, previous ? (boss.previousX ?? boss.x) : boss.x, previous ? 0 : 1);
+  if (pose.rig) return bossRigHitShape(pose);
   return { x: pose.screen.x + pose.sway, y: pose.screen.y + pose.bob - pose.height * .48,
     radiusX: pose.height * .30, radiusY: pose.height * .40 };
 }
@@ -1361,7 +1372,7 @@ function drainPlayerVolley() {
         const pose = bossPose(run.boss);
         // Boss centre in the same plane as the moving rounds. Aim is fixed
         // once, within an 85 degree forward cone; steering still evades fire.
-        target = spriteMuzzle(sceneProjection, run.boss.x, run.boss.y, pose.height, 0, -.48, pose);
+        target = spriteMuzzle(sceneProjection, run.boss.x, run.boss.y, pose.height, pose.rig?.aim.x ?? 0, pose.rig?.aim.y ?? -.48, pose);
         maxAngle = Math.PI * 85 / 180;
       }
       return { barrel, visibleBarrel, origin, target, maxAngle };
@@ -1768,7 +1779,8 @@ function bossOccluders() {
 function reframeBoss() {
   const boss = run.boss;
   if (!boss) return null;
-  const image = runtimeAssets.boss;
+  const rig = bossRigDefinition(boss.archetype);
+  const image = runtimeAssets[rig?.asset || 'boss'] || runtimeAssets.boss;
   const entry = visibleBossEntry(y => bossPose(boss, y), image ? image.width / image.height : .9,
     { width: W, height: H }, bossOccluders(), { minimum: Math.max(.16, boss.y) });
   // No HP, phase, attack timer, resistance or immunity change. Reset both
@@ -2962,6 +2974,8 @@ function update(dt) {
     const boss = run.boss;
     boss.previousX = boss.x;
     boss.previousY = boss.y;
+    boss.previousStridePhase = boss.stridePhase;
+    boss.previousVx = boss.vx;
     boss.y = Math.min(.75, boss.y + dt * .19);
     if (boss.archetype === 'reaper') boss.x = Math.sin(run.bossTime * 1.1) * .42;
     boss.vx = dt > 0 ? (boss.x - boss.previousX) / dt : 0;
@@ -4557,10 +4571,10 @@ function drawBossRig(image, height, liftL, liftR, strideAmp, target = ctx) {
     liftR * bootSpread, -height * .22 - liftR * bootLift, width * .5, height * .22);
 }
 
-function bossRenderImage(height) {
+function bossRenderImage(height, key = 'boss') {
   return height < 210
-    ? (height < 100 ? litMicroLodAssets.boss || microLodAssets.boss : null) || litLodAssets.boss || lodAssets.boss || litAssets.boss || runtimeAssets.boss
-    : litAssets.boss || runtimeAssets.boss;
+    ? (height < 100 ? litMicroLodAssets[key] || microLodAssets[key] : null) || litLodAssets[key] || lodAssets[key] || litAssets[key] || runtimeAssets[key]
+    : litAssets[key] || runtimeAssets[key];
 }
 
 function drawBoss() {
@@ -4568,10 +4582,10 @@ function drawBoss() {
   if (!boss) return;
   const y = lerp(boss.previousY ?? boss.y, boss.y, renderAlpha);
   const x = lerp(boss.previousX ?? boss.x, boss.x, renderAlpha);
-  const pose = bossPose(boss, y, x);
+  const pose = bossPose(boss, y, x, renderAlpha);
   const { screen, height, bob, sway, lean, liftL, liftR, strideAmp } = pose;
   if (!screen.visible || height < 1) return;
-  const bossImage = bossRenderImage(height);
+  const bossImage = bossRenderImage(height, pose.rig?.asset);
   if (bossImage) {
     ctx.save();
     ctx.globalAlpha *= horizonFade(sceneProjection, y);
@@ -4588,12 +4602,12 @@ function drawBoss() {
     // Phase heat is baked into the actual armor. It cannot wash over nearby
     // troops or turn the surrounding air into a large translucent ellipse.
     const phaseImage = bossPhaseSprites.get(bossImage)?.[boss.phase - 1] || bossImage;
-    drawBossRig(phaseImage, height, liftL, liftR, strideAmp);
+    if (pose.rig) drawArticulatedBoss(ctx, phaseImage, pose); else drawBossRig(phaseImage, height, liftL, liftR, strideAmp);
     if (boss.hitFlash > 0) {
       const mask = actorMask(bossImage, BOSS_IMPACT_MASK);
       if (mask) {
         ctx.globalAlpha = baseAlpha * bossImpactAlpha(boss.hitFlash);
-        drawBossRig(mask, height, liftL, liftR, strideAmp);
+        if (pose.rig) drawArticulatedBoss(ctx, mask, pose); else drawBossRig(mask, height, liftL, liftR, strideAmp);
       }
     }
     ctx.restore();
@@ -4613,8 +4627,8 @@ function drawBoss() {
     ctx.globalAlpha = firing ? clamp(boss.shotFlash / .12, 0, 1) : pulse;
     // The glow and damaging shell use the same measured, asymmetric anchors,
     // transformed by the same body lean and marching pose.
-    for (const anchor of [BOSS_MUZZLE_ANCHORS.left, BOSS_MUZZLE_ANCHORS.right]) {
-      const muzzle = spriteMuzzle(sceneProjection, x, y, height, anchor.x, anchor.y, pose);
+    for (const side of [-1, 1]) {
+      const muzzle = bossMuzzle(boss, side, pose, x, y);
       ctx.drawImage(glow, muzzle.screenX - radius, muzzle.screenY - radius, radius * 2, radius * 2);
     }
     ctx.restore();
@@ -5090,10 +5104,11 @@ const floaterRectangles = [];
 function drawBossDefeat() {
   const effect = run.bossDefeatFx;
   if (!effect) return;
-  const { screen, height } = bossPose(effect);
+  const pose = bossPose(effect);
+  const { screen, height } = pose;
   if (!screen.visible) return;
   const progress = clamp(1 - effect.life / effect.maxLife, 0, 1);
-  const image = (height < 210 ? litLodAssets.boss : litAssets.boss) || runtimeAssets.boss;
+  const image = pose.rig ? bossRenderImage(height, pose.rig.asset) : (height < 210 ? litLodAssets.boss : litAssets.boss) || runtimeAssets.boss;
   ctx.save();
   // The defeated armor remains visible as it falls. A ground shock ring and
   // outward debris communicate the payoff without imitating damaging shots.
@@ -5103,9 +5118,11 @@ function drawBossDefeat() {
   if (image) {
     ctx.save();
     ctx.globalAlpha = Math.pow(1 - progress, .7);
-    ctx.translate(screen.x, screen.y + height * progress * .04);
+    ctx.translate(screen.x + (pose.rig ? pose.sway : 0), screen.y + (pose.rig ? pose.bob : 0) + height * progress * .04);
+    if (pose.rig && pose.lean) ctx.rotate(pose.lean);
     if (!REDUCED_MOTION) { ctx.rotate(progress * .32); ctx.scale(1, 1 - progress * .28); }
-    drawSprite(image, 0, 0, height);
+    if (pose.rig) drawArticulatedBoss(ctx, bossPhaseSprites.get(image)?.[effect.phase - 1] || image, pose);
+    else drawSprite(image, 0, 0, height);
     ctx.restore();
   }
   if (!REDUCED_MOTION) {
@@ -5590,8 +5607,8 @@ if (qaMode) {
       const boss = run.boss;
       const y = lerp(boss.previousY ?? boss.y, boss.y, renderAlpha);
       const x = lerp(boss.previousX ?? boss.x, boss.x, renderAlpha);
-      const pose = bossPose(boss, y, x);
-      const image = bossRenderImage(pose.height);
+      const pose = bossPose(boss, y, x, renderAlpha);
+      const image = bossRenderImage(pose.height, pose.rig?.asset);
       const drawn = Boolean(pose.screen.visible && pose.height >= 1 && image);
       if (!drawn) return { pose, drawn: false, bounds: null, opacity: horizonFade(sceneProjection, y), asset: null, quads: [] };
       const quads = [];
@@ -5605,15 +5622,16 @@ if (qaMode) {
         quads.push({ layer, source: { width: source.width, height: source.height }, crop: { sx, sy, sw, sh }, points });
       } };
       const phaseImage = bossPhaseSprites.get(image)?.[boss.phase - 1] || image;
-      drawBossRig(phaseImage, pose.height, pose.liftL, pose.liftR, pose.strideAmp, target);
+      if (pose.rig) drawArticulatedBoss(target, phaseImage, pose); else drawBossRig(phaseImage, pose.height, pose.liftL, pose.liftR, pose.strideAmp, target);
       if (boss.hitFlash > 0) {
         const mask = actorMask(image, BOSS_IMPACT_MASK);
-        if (mask) { layer = 'hit-mask'; drawBossRig(mask, pose.height, pose.liftL, pose.liftR, pose.strideAmp, target); }
+        if (mask) { layer = 'hit-mask'; if (pose.rig) drawArticulatedBoss(target, mask, pose); else drawBossRig(mask, pose.height, pose.liftL, pose.liftR, pose.strideAmp, target); }
       }
       const points = quads.flatMap(quad => quad.points);
       const bounds = { left: Math.min(...points.map(p => p.x)), right: Math.max(...points.map(p => p.x)),
         top: Math.min(...points.map(p => p.y)), bottom: Math.max(...points.map(p => p.y)) };
       return { pose, drawn, bounds, opacity: horizonFade(sceneProjection, y),
+        muzzles: [-1, 1].map(side => bossMuzzle(boss, side, pose, x, y)),
         asset: { width: phaseImage.width, height: phaseImage.height }, quads };
     },
     // QA-only handoff from synchronous setup to real animation callbacks.
@@ -5801,7 +5819,7 @@ function prepareCapture(mode) {
     }
     fireBurst();
   } else if (mode === 'boss' || mode === 'boss-phase-1' || mode === 'boss-entrance') {
-    run.wave = 9;
+    run.wave = mode === 'boss-entrance' ? ([3, 6, 9, 12].find(wave => wave === Number(query.get('bossWave'))) || 9) : 9;
     config = getWaveConfig(run.wave, run.difficulty);
     run.player.troops = 36;
     spawnBoss();
