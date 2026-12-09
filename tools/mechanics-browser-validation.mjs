@@ -60,6 +60,46 @@ try {
     await page.locator('#playBtn').click();
     await page.evaluate(() => __blastlineTest.freeze(true));
 
+    await check(`${label}:Aimed shells hit inside the warning but spare a squad in the next lane`, async () => {
+      const warning = await page.evaluate(() => {
+        const q = __blastlineTest;
+        q.combatFixture({ player: { x: -.33, targetX: -.33, troops: 8, plates: 0, platesMax: 0, protectedFor: 0 },
+          enemies: [{ type: 'technical', lane: 0, x: -.58, y: .55, shotTimer: 0 }] });
+        q.advance(1 / 60);
+        return q.getState().telegraphs;
+      });
+      await capture(page, `${label}-aimed-shell-warning`);
+      const rows = await page.evaluate(() => {
+        const q = __blastlineTest, rows = [];
+        for (const [mode, target] of [['dodge', -.22], ['stay', -.49]]) {
+          if (mode === 'stay') {
+            q.combatFixture({ player: { x: -.33, targetX: -.33, troops: 8, plates: 0, platesMax: 0, protectedFor: 0 },
+              enemies: [{ type: 'technical', lane: 0, x: -.58, y: .55, shotTimer: 0 }] });
+            q.advance(1 / 60);
+          }
+          q.setSteeringTarget(target);
+          q.advance(.85);
+          const shot = q.enemyBulletList().find(bullet => bullet.kind === 'hazard');
+          q.advance(3);
+          const { state, playerX, troops } = q.getState();
+          rows.push({ mode, target, state, playerX, troops, shot });
+        }
+        return rows;
+      });
+      return { warning, rows };
+    }, ({ warning, rows }) => {
+      assert.equal(warning.length, 1);
+      assert.equal(warning[0].lane, 0);
+      assert.equal(warning[0].kind, 'demolition');
+      for (const row of rows) {
+        assert.equal(row.state, 'playing');
+        near(row.playerX, row.target, 1e-6);
+        assert.equal(row.shot?.damage, 1);
+      }
+      assert.equal(rows[0].troops, 8, 'a real fired shell cannot hit the unmarked lane');
+      assert.equal(rows[1].troops, 7, 'the warned lane still takes damage');
+    });
+
     await check(`${label}:Frost changes real march speed, lasts 1.6 combat seconds and freezes while paused`, async () => {
       const first = await page.evaluate(() => {
         const q = __blastlineTest, enemy = { x: 0, y: .55, hp: 100, maxHp: 100, speed: .1 };
@@ -438,7 +478,7 @@ try {
 } catch (error) { report.errors.push({ kind: 'setup', message: error.stack }); }
 finally {
   report.runtimeSnapshot.changedFilesAfterCapture = snapshot.changedFiles();
-  const expectedChecks = 28; // Fourteen fixtures in each reference viewport.
+  const expectedChecks = 30; // Fifteen fixtures in each reference viewport.
   report.pass = matchesGitTree && report.runtimeSnapshot.changedFilesAfterCapture.length === 0
     && report.checks.length === expectedChecks && report.checks.every(check => check.pass) && report.errors.length === 0;
   fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');
