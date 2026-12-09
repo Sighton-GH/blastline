@@ -1,0 +1,2125 @@
+{
+  "revision": "5a8eb4e68e0083fe03bea90b0e2ae2b279feb0a4",
+  "runtimeSha256": "f5889560c8063123fc24287f7cdd7ab7095d5c83d67585c43815fd6a52ce1525",
+  "complete": true,
+  "pass": true,
+  "scope": "Fixed-step, immutable production boss visuals and combat spot checks; not natural play or frame timing.",
+  "cases": [
+    {
+      "label": "390x844-juggernaut",
+      "checks": [
+        {
+          "name": "entry",
+          "pass": true,
+          "detail": {
+            "pass": true,
+            "withinViewport": true,
+            "clearOfHud": true,
+            "phaseOne": true,
+            "fullHealth": true,
+            "opaque": true,
+            "realAsset": true,
+            "margin": 18,
+            "bounds": {
+              "left": 136.59285714285713,
+              "right": 253.40714285714287,
+              "top": 207.80400000326313,
+              "bottom": 340.40400000326315
+            },
+            "occluders": [
+              {
+                "x": 6,
+                "y": 6,
+                "width": 378,
+                "height": 48,
+                "top": 6,
+                "right": 384,
+                "bottom": 54,
+                "left": 6
+              },
+              {
+                "x": 8,
+                "y": 60,
+                "width": 201,
+                "height": 36.390625,
+                "top": 60,
+                "right": 209,
+                "bottom": 96.390625,
+                "left": 8
+              },
+              {
+                "x": 10,
+                "y": 105,
+                "width": 370,
+                "height": 79.5,
+                "top": 105,
+                "right": 380,
+                "bottom": 184.5,
+                "left": 10
+              }
+            ],
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "boss": {
+              "x": 0,
+              "y": 0.18412865459045857,
+              "hp": 4000,
+              "maxHp": 4000,
+              "phase": 1,
+              "attackSerial": 0,
+              "attackTimer": 1.05,
+              "invulnTimer": 0,
+              "stridePhase": 0,
+              "dmgGate": 0.42,
+              "archetype": "juggernaut"
+            }
+          }
+        },
+        {
+          "name": "selected-art",
+          "pass": true
+        },
+        {
+          "name": "walk",
+          "pass": true,
+          "detail": {
+            "start": -1.2246467991473532e-16,
+            "end": 0.09168574849020342
+          }
+        },
+        {
+          "name": "warning-and-fire",
+          "pass": true,
+          "detail": {
+            "barrelDist": 0,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": -0.33675884842043163,
+              "y": 0.6974316598830455,
+              "previousX": -0.343602267937183,
+              "previousY": 0.6936200040186137,
+              "originX": -0.343602267937183,
+              "originY": 0.6936200040186137,
+              "vx": 0.4106051710050838,
+              "vy": 0.22869935186590676,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 0.8368191445229723,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.09168574849020342,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 3999.58,
+            "started": 4000,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "real-damage",
+          "pass": true,
+          "detail": {
+            "barrelDist": 0,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": -0.33675884842043163,
+              "y": 0.6974316598830455,
+              "previousX": -0.343602267937183,
+              "previousY": 0.6936200040186137,
+              "originX": -0.343602267937183,
+              "originY": 0.6936200040186137,
+              "vx": 0.4106051710050838,
+              "vy": 0.22869935186590676,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 0.8368191445229723,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.09168574849020342,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 3999.58,
+            "started": 4000,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "phase-change",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "reward-after-defeat",
+          "pass": true,
+          "detail": {
+            "state": "armory",
+            "outcome": "defeated",
+            "cards": 3
+          }
+        }
+      ]
+    },
+    {
+      "label": "390x844-reaper",
+      "checks": [
+        {
+          "name": "entry",
+          "pass": true,
+          "detail": {
+            "pass": true,
+            "withinViewport": true,
+            "clearOfHud": true,
+            "phaseOne": true,
+            "fullHealth": true,
+            "opaque": true,
+            "realAsset": true,
+            "margin": 18,
+            "bounds": {
+              "left": 120.29577464788731,
+              "right": 269.7042253521127,
+              "top": 207.80400000326313,
+              "bottom": 340.40400000326315
+            },
+            "occluders": [
+              {
+                "x": 6,
+                "y": 6,
+                "width": 378,
+                "height": 48,
+                "top": 6,
+                "right": 384,
+                "bottom": 54,
+                "left": 6
+              },
+              {
+                "x": 8,
+                "y": 60,
+                "width": 201,
+                "height": 36.390625,
+                "top": 60,
+                "right": 209,
+                "bottom": 96.390625,
+                "left": 8
+              },
+              {
+                "x": 10,
+                "y": 105,
+                "width": 370,
+                "height": 79.5,
+                "top": 105,
+                "right": 380,
+                "bottom": 184.5,
+                "left": 10
+              }
+            ],
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "boss": {
+              "x": 0,
+              "y": 0.18412865459045857,
+              "hp": 14400,
+              "maxHp": 14400,
+              "phase": 1,
+              "attackSerial": 0,
+              "attackTimer": 1.05,
+              "invulnTimer": 0,
+              "stridePhase": 0,
+              "dmgGate": 0.48698412698412696,
+              "archetype": "reaper"
+            }
+          }
+        },
+        {
+          "name": "selected-art",
+          "pass": true
+        },
+        {
+          "name": "walk",
+          "pass": true,
+          "detail": {
+            "start": -1.2246467991473532e-16,
+            "end": 0.5206697999483901
+          }
+        },
+        {
+          "name": "warning-and-fire",
+          "pass": true,
+          "detail": {
+            "barrelDist": 0,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": -0.16469412734320574,
+              "y": 0.7071084391976392,
+              "previousX": -0.17001580408408462,
+              "previousY": 0.7013603205683223,
+              "originX": -0.17001580408408462,
+              "originY": 0.7013603205683223,
+              "vx": 0.31930060445273356,
+              "vy": 0.3448871177590126,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 0.5324631451151928,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.5206697999483901,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 14399.513015873015,
+            "started": 14400,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "real-damage",
+          "pass": true,
+          "detail": {
+            "barrelDist": 0,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": -0.16469412734320574,
+              "y": 0.7071084391976392,
+              "previousX": -0.17001580408408462,
+              "previousY": 0.7013603205683223,
+              "originX": -0.17001580408408462,
+              "originY": 0.7013603205683223,
+              "vx": 0.31930060445273356,
+              "vy": 0.3448871177590126,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 0.5324631451151928,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.5206697999483901,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 14399.513015873015,
+            "started": 14400,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "phase-change",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "reward-after-defeat",
+          "pass": true,
+          "detail": {
+            "state": "armory",
+            "outcome": "defeated",
+            "cards": 3
+          }
+        }
+      ]
+    },
+    {
+      "label": "390x844-marshal",
+      "checks": [
+        {
+          "name": "entry",
+          "pass": true,
+          "detail": {
+            "pass": true,
+            "withinViewport": true,
+            "clearOfHud": true,
+            "phaseOne": true,
+            "fullHealth": true,
+            "opaque": true,
+            "realAsset": true,
+            "margin": 18,
+            "bounds": {
+              "left": 136.35,
+              "right": 253.65,
+              "top": 207.80400000326313,
+              "bottom": 340.40400000326315
+            },
+            "occluders": [
+              {
+                "x": 6,
+                "y": 6,
+                "width": 378,
+                "height": 48,
+                "top": 6,
+                "right": 384,
+                "bottom": 54,
+                "left": 6
+              },
+              {
+                "x": 8,
+                "y": 60,
+                "width": 201,
+                "height": 36.390625,
+                "top": 60,
+                "right": 209,
+                "bottom": 96.390625,
+                "left": 8
+              },
+              {
+                "x": 10,
+                "y": 105,
+                "width": 370,
+                "height": 79.5,
+                "top": 105,
+                "right": 380,
+                "bottom": 184.5,
+                "left": 10
+              }
+            ],
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "boss": {
+              "x": 0,
+              "y": 0.18412865459045857,
+              "hp": 34560,
+              "maxHp": 34560,
+              "phase": 1,
+              "attackSerial": 0,
+              "attackTimer": 1.05,
+              "invulnTimer": 0,
+              "stridePhase": 0,
+              "dmgGate": 0.59,
+              "archetype": "marshal"
+            }
+          }
+        },
+        {
+          "name": "selected-art",
+          "pass": true
+        },
+        {
+          "name": "walk",
+          "pass": true,
+          "detail": {
+            "start": -1.2246467991473532e-16,
+            "end": 0.09168574849020342
+          }
+        },
+        {
+          "name": "warning-and-fire",
+          "pass": true,
+          "detail": {
+            "barrelDist": 0,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": -0.3958477147877717,
+              "y": 0.673593054143206,
+              "previousX": -0.4027573897924622,
+              "previousY": 0.6699028641154884,
+              "originX": -0.4027573897924622,
+              "originY": 0.6699028641154884,
+              "vx": 0.4145805002814294,
+              "vy": 0.22141140166305742,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 0.9714817496699885,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.09168574849020342,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 34559.41,
+            "started": 34560,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "real-damage",
+          "pass": true,
+          "detail": {
+            "barrelDist": 0,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": -0.3958477147877717,
+              "y": 0.673593054143206,
+              "previousX": -0.4027573897924622,
+              "previousY": 0.6699028641154884,
+              "originX": -0.4027573897924622,
+              "originY": 0.6699028641154884,
+              "vx": 0.4145805002814294,
+              "vy": 0.22141140166305742,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 0.9714817496699885,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.09168574849020342,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 34559.41,
+            "started": 34560,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "phase-change",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "reward-after-defeat",
+          "pass": true,
+          "detail": {
+            "state": "armory",
+            "outcome": "defeated",
+            "cards": 3
+          }
+        }
+      ]
+    },
+    {
+      "label": "390x844-engine",
+      "checks": [
+        {
+          "name": "entry",
+          "pass": true,
+          "detail": {
+            "pass": true,
+            "withinViewport": true,
+            "clearOfHud": true,
+            "phaseOne": true,
+            "fullHealth": true,
+            "opaque": true,
+            "realAsset": true,
+            "margin": 18,
+            "bounds": {
+              "left": 130.3170731707317,
+              "right": 259.6829268292683,
+              "top": 207.80400000326313,
+              "bottom": 340.40400000326315
+            },
+            "occluders": [
+              {
+                "x": 6,
+                "y": 6,
+                "width": 378,
+                "height": 48,
+                "top": 6,
+                "right": 384,
+                "bottom": 54,
+                "left": 6
+              },
+              {
+                "x": 8,
+                "y": 60,
+                "width": 201,
+                "height": 36.390625,
+                "top": 60,
+                "right": 209,
+                "bottom": 96.390625,
+                "left": 8
+              },
+              {
+                "x": 10,
+                "y": 105,
+                "width": 370,
+                "height": 79.5,
+                "top": 105,
+                "right": 380,
+                "bottom": 184.5,
+                "left": 10
+              }
+            ],
+            "viewport": {
+              "width": 390,
+              "height": 844
+            },
+            "boss": {
+              "x": 0,
+              "y": 0.18412865459045857,
+              "hp": 82944,
+              "maxHp": 82944,
+              "phase": 1,
+              "attackSerial": 0,
+              "attackTimer": 1.05,
+              "invulnTimer": 0,
+              "stridePhase": 0,
+              "dmgGate": 0.58,
+              "archetype": "engine"
+            }
+          }
+        },
+        {
+          "name": "selected-art",
+          "pass": true
+        },
+        {
+          "name": "walk",
+          "pass": true,
+          "detail": {
+            "start": -1.2246467991473532e-16,
+            "end": 0.09168574849020342
+          }
+        },
+        {
+          "name": "warning-and-fire",
+          "pass": true,
+          "detail": {
+            "barrelDist": 0,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": -0.3157514448923772,
+              "y": 0.5584842206220368,
+              "previousX": -0.3211968501351922,
+              "previousY": 0.5528531751726878,
+              "originX": -0.3211968501351922,
+              "originY": 0.5528531751726878,
+              "vx": 0.3267243145689004,
+              "vy": 0.3378627269609393,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 0.9830821760510802,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.09168574849020342,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 82943.42,
+            "started": 82944,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "real-damage",
+          "pass": true,
+          "detail": {
+            "barrelDist": 0,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": -0.3157514448923772,
+              "y": 0.5584842206220368,
+              "previousX": -0.3211968501351922,
+              "previousY": 0.5528531751726878,
+              "originX": -0.3211968501351922,
+              "originY": 0.5528531751726878,
+              "vx": 0.3267243145689004,
+              "vy": 0.3378627269609393,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 0.9830821760510802,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.09168574849020342,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 82943.42,
+            "started": 82944,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "phase-change",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "reward-after-defeat",
+          "pass": true,
+          "detail": {
+            "state": "armory",
+            "outcome": "defeated",
+            "cards": 3
+          }
+        }
+      ]
+    },
+    {
+      "label": "1365x768-juggernaut",
+      "checks": [
+        {
+          "name": "entry",
+          "pass": true,
+          "detail": {
+            "pass": true,
+            "withinViewport": true,
+            "clearOfHud": true,
+            "phaseOne": true,
+            "fullHealth": true,
+            "opaque": true,
+            "realAsset": true,
+            "margin": 18,
+            "bounds": {
+              "left": 587.7208092485549,
+              "right": 777.2791907514451,
+              "top": 92.60160001877938,
+              "bottom": 307.6416000187794
+            },
+            "occluders": [
+              {
+                "x": 302.5,
+                "y": 10,
+                "width": 760,
+                "height": 56,
+                "top": 10,
+                "right": 1062.5,
+                "bottom": 66,
+                "left": 302.5
+              },
+              {
+                "x": 18,
+                "y": 12,
+                "width": 245,
+                "height": 40.796875,
+                "top": 12,
+                "right": 263,
+                "bottom": 52.796875,
+                "left": 18
+              },
+              {
+                "x": 18,
+                "y": 76,
+                "width": 280,
+                "height": 95,
+                "top": 76,
+                "right": 298,
+                "bottom": 171,
+                "left": 18
+              },
+              {
+                "left": 17.25,
+                "right": 338.75,
+                "top": 179.25,
+                "bottom": 249.75
+              }
+            ],
+            "viewport": {
+              "width": 1365,
+              "height": 768
+            },
+            "boss": {
+              "x": 0,
+              "y": 0.7215247736929447,
+              "hp": 4000,
+              "maxHp": 4000,
+              "phase": 1,
+              "attackSerial": 0,
+              "attackTimer": 1.05,
+              "invulnTimer": 0,
+              "stridePhase": 0,
+              "dmgGate": 0.42,
+              "archetype": "juggernaut"
+            }
+          }
+        },
+        {
+          "name": "selected-art",
+          "pass": true
+        },
+        {
+          "name": "walk",
+          "pass": true,
+          "detail": {
+            "start": -1.2246467991473532e-16,
+            "end": 0.09168574849020342
+          }
+        },
+        {
+          "name": "warning-and-fire",
+          "pass": true,
+          "detail": {
+            "barrelDist": 0,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": -0.35201613290020073,
+              "y": 0.6714501477283327,
+              "previousX": -0.35871343849381027,
+              "previousY": 0.6673872412690455,
+              "originX": -0.35871343849381027,
+              "originY": 0.6673872412690455,
+              "vx": 0.40183833561657173,
+              "vy": 0.24377438755723185,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 0.8926809781436319,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.09168574849020342,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 3999.58,
+            "started": 4000,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "real-damage",
+          "pass": true,
+          "detail": {
+            "barrelDist": 0,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": -0.35201613290020073,
+              "y": 0.6714501477283327,
+              "previousX": -0.35871343849381027,
+              "previousY": 0.6673872412690455,
+              "originX": -0.35871343849381027,
+              "originY": 0.6673872412690455,
+              "vx": 0.40183833561657173,
+              "vy": 0.24377438755723185,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 0.8926809781436319,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.09168574849020342,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 3999.58,
+            "started": 4000,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "phase-change",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "reward-after-defeat",
+          "pass": true,
+          "detail": {
+            "state": "armory",
+            "outcome": "defeated",
+            "cards": 3
+          }
+        }
+      ]
+    },
+    {
+      "label": "1365x768-reaper",
+      "checks": [
+        {
+          "name": "entry",
+          "pass": true,
+          "detail": {
+            "pass": true,
+            "withinViewport": true,
+            "clearOfHud": true,
+            "phaseOne": true,
+            "fullHealth": true,
+            "opaque": true,
+            "realAsset": true,
+            "margin": 18,
+            "bounds": {
+              "left": 561.350704225352,
+              "right": 803.649295774648,
+              "top": 92.60160001877935,
+              "bottom": 307.6416000187794
+            },
+            "occluders": [
+              {
+                "x": 302.5,
+                "y": 10,
+                "width": 760,
+                "height": 56,
+                "top": 10,
+                "right": 1062.5,
+                "bottom": 66,
+                "left": 302.5
+              },
+              {
+                "x": 18,
+                "y": 12,
+                "width": 245,
+                "height": 40.796875,
+                "top": 12,
+                "right": 263,
+                "bottom": 52.796875,
+                "left": 18
+              },
+              {
+                "x": 18,
+                "y": 76,
+                "width": 280,
+                "height": 81.5,
+                "top": 76,
+                "right": 298,
+                "bottom": 157.5,
+                "left": 18
+              },
+              {
+                "left": 17.25,
+                "right": 338.75,
+                "top": 165.75,
+                "bottom": 236.25
+              }
+            ],
+            "viewport": {
+              "width": 1365,
+              "height": 768
+            },
+            "boss": {
+              "x": 0,
+              "y": 0.7215247736929447,
+              "hp": 14400,
+              "maxHp": 14400,
+              "phase": 1,
+              "attackSerial": 0,
+              "attackTimer": 1.05,
+              "invulnTimer": 0,
+              "stridePhase": 0,
+              "dmgGate": 0.48698412698412696,
+              "archetype": "reaper"
+            }
+          }
+        },
+        {
+          "name": "selected-art",
+          "pass": true
+        },
+        {
+          "name": "walk",
+          "pass": true,
+          "detail": {
+            "start": -1.2246467991473532e-16,
+            "end": 0.5206697999483901
+          }
+        },
+        {
+          "name": "warning-and-fire",
+          "pass": true,
+          "detail": {
+            "barrelDist": 0,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": -0.154324269648509,
+              "y": 0.6857820347496977,
+              "previousX": -0.15912139488554783,
+              "previousY": 0.6795894019839609,
+              "originX": -0.15912139488554783,
+              "originY": 0.6795894019839609,
+              "vx": 0.2878275142223295,
+              "vy": 0.37155796594420454,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 0.5528359417461254,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.5206697999483901,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 14399.513015873015,
+            "started": 14400,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "real-damage",
+          "pass": true,
+          "detail": {
+            "barrelDist": 0,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": -0.154324269648509,
+              "y": 0.6857820347496977,
+              "previousX": -0.15912139488554783,
+              "previousY": 0.6795894019839609,
+              "originX": -0.15912139488554783,
+              "originY": 0.6795894019839609,
+              "vx": 0.2878275142223295,
+              "vy": 0.37155796594420454,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 0.5528359417461254,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.5206697999483901,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 14399.513015873015,
+            "started": 14400,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "phase-change",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "reward-after-defeat",
+          "pass": true,
+          "detail": {
+            "state": "armory",
+            "outcome": "defeated",
+            "cards": 3
+          }
+        }
+      ]
+    },
+    {
+      "label": "1365x768-marshal",
+      "checks": [
+        {
+          "name": "entry",
+          "pass": true,
+          "detail": {
+            "pass": true,
+            "withinViewport": true,
+            "clearOfHud": true,
+            "phaseOne": true,
+            "fullHealth": true,
+            "opaque": true,
+            "realAsset": true,
+            "margin": 18,
+            "bounds": {
+              "left": 587.3861538461538,
+              "right": 777.6138461538462,
+              "top": 92.60160001877938,
+              "bottom": 307.6416000187794
+            },
+            "occluders": [
+              {
+                "x": 302.5,
+                "y": 10,
+                "width": 760,
+                "height": 56,
+                "top": 10,
+                "right": 1062.5,
+                "bottom": 66,
+                "left": 302.5
+              },
+              {
+                "x": 18,
+                "y": 12,
+                "width": 245,
+                "height": 40.796875,
+                "top": 12,
+                "right": 263,
+                "bottom": 52.796875,
+                "left": 18
+              },
+              {
+                "x": 18,
+                "y": 76,
+                "width": 280,
+                "height": 95,
+                "top": 76,
+                "right": 298,
+                "bottom": 171,
+                "left": 18
+              },
+              {
+                "left": 17.25,
+                "right": 338.75,
+                "top": 179.25,
+                "bottom": 249.75
+              }
+            ],
+            "viewport": {
+              "width": 1365,
+              "height": 768
+            },
+            "boss": {
+              "x": 0,
+              "y": 0.7215247736929447,
+              "hp": 34560,
+              "maxHp": 34560,
+              "phase": 1,
+              "attackSerial": 0,
+              "attackTimer": 1.05,
+              "invulnTimer": 0,
+              "stridePhase": 0,
+              "dmgGate": 0.59,
+              "archetype": "marshal"
+            }
+          }
+        },
+        {
+          "name": "selected-art",
+          "pass": true
+        },
+        {
+          "name": "walk",
+          "pass": true,
+          "detail": {
+            "start": -1.2246467991473532e-16,
+            "end": 0.09168574849020342
+          }
+        },
+        {
+          "name": "warning-and-fire",
+          "pass": true,
+          "detail": {
+            "barrelDist": 8.526512829121202e-14,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": -0.4300738634345493,
+              "y": 0.6320408851409244,
+              "previousX": -0.43682585647591443,
+              "previousY": 0.628069525036317,
+              "originX": -0.43682585647591443,
+              "originY": 0.628069525036317,
+              "vx": 0.4051195824819087,
+              "vy": 0.23828160627644743,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 1.0782639876348648,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.09168574849020342,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 34559.41,
+            "started": 34560,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "real-damage",
+          "pass": true,
+          "detail": {
+            "barrelDist": 8.526512829121202e-14,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": -0.4300738634345493,
+              "y": 0.6320408851409244,
+              "previousX": -0.43682585647591443,
+              "previousY": 0.628069525036317,
+              "originX": -0.43682585647591443,
+              "originY": 0.628069525036317,
+              "vx": 0.4051195824819087,
+              "vy": 0.23828160627644743,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 1.0782639876348648,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.09168574849020342,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 34559.41,
+            "started": 34560,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "phase-change",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "reward-after-defeat",
+          "pass": true,
+          "detail": {
+            "state": "armory",
+            "outcome": "defeated",
+            "cards": 3
+          }
+        }
+      ]
+    },
+    {
+      "label": "1365x768-engine",
+      "checks": [
+        {
+          "name": "entry",
+          "pass": true,
+          "detail": {
+            "pass": true,
+            "withinViewport": true,
+            "clearOfHud": true,
+            "phaseOne": true,
+            "fullHealth": true,
+            "opaque": true,
+            "realAsset": true,
+            "margin": 18,
+            "bounds": {
+              "left": 577.6024390243903,
+              "right": 787.3975609756097,
+              "top": 92.60160001877938,
+              "bottom": 307.6416000187794
+            },
+            "occluders": [
+              {
+                "x": 302.5,
+                "y": 10,
+                "width": 760,
+                "height": 56,
+                "top": 10,
+                "right": 1062.5,
+                "bottom": 66,
+                "left": 302.5
+              },
+              {
+                "x": 18,
+                "y": 12,
+                "width": 245,
+                "height": 40.796875,
+                "top": 12,
+                "right": 263,
+                "bottom": 52.796875,
+                "left": 18
+              },
+              {
+                "x": 18,
+                "y": 76,
+                "width": 280,
+                "height": 81.5,
+                "top": 76,
+                "right": 298,
+                "bottom": 157.5,
+                "left": 18
+              },
+              {
+                "left": 17.25,
+                "right": 338.75,
+                "top": 165.75,
+                "bottom": 236.25
+              }
+            ],
+            "viewport": {
+              "width": 1365,
+              "height": 768
+            },
+            "boss": {
+              "x": 0,
+              "y": 0.7215247736929447,
+              "hp": 82944,
+              "maxHp": 82944,
+              "phase": 1,
+              "attackSerial": 0,
+              "attackTimer": 1.05,
+              "invulnTimer": 0,
+              "stridePhase": 0,
+              "dmgGate": 0.58,
+              "archetype": "engine"
+            }
+          }
+        },
+        {
+          "name": "selected-art",
+          "pass": true
+        },
+        {
+          "name": "walk",
+          "pass": true,
+          "detail": {
+            "start": -1.2246467991473532e-16,
+            "end": 0.09168574849020342
+          }
+        },
+        {
+          "name": "warning-and-fire",
+          "pass": true,
+          "detail": {
+            "barrelDist": 2.842170943040401e-14,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": -0.42605470085478797,
+              "y": 0.38454924452364586,
+              "previousX": -0.4311325919547857,
+              "previousY": 0.37858467135470286,
+              "originX": -0.4311325919547857,
+              "originY": 0.37858467135470286,
+              "vx": 0.30467346599986334,
+              "vy": 0.3578743901365814,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 1.4150644544641087,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.09168574849020342,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 82943.42,
+            "started": 82944,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "real-damage",
+          "pass": true,
+          "detail": {
+            "barrelDist": 2.842170943040401e-14,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": -0.42605470085478797,
+              "y": 0.38454924452364586,
+              "previousX": -0.4311325919547857,
+              "previousY": 0.37858467135470286,
+              "originX": -0.4311325919547857,
+              "originY": 0.37858467135470286,
+              "vx": 0.30467346599986334,
+              "vy": 0.3578743901365814,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 1.4150644544641087,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.09168574849020342,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 82943.42,
+            "started": 82944,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "phase-change",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "reward-after-defeat",
+          "pass": true,
+          "detail": {
+            "state": "armory",
+            "outcome": "defeated",
+            "cards": 3
+          }
+        }
+      ]
+    },
+    {
+      "label": "844x390-juggernaut",
+      "checks": [
+        {
+          "name": "entry",
+          "pass": true,
+          "detail": {
+            "pass": true,
+            "withinViewport": true,
+            "clearOfHud": true,
+            "phaseOne": true,
+            "fullHealth": true,
+            "opaque": true,
+            "realAsset": true,
+            "margin": 18,
+            "bounds": {
+              "left": 373.9,
+              "right": 470.1,
+              "top": 88.36800000912592,
+              "bottom": 197.56800000912594
+            },
+            "occluders": [
+              {
+                "x": 42,
+                "y": 10,
+                "width": 760,
+                "height": 56,
+                "top": 10,
+                "right": 802,
+                "bottom": 66,
+                "left": 42
+              },
+              {
+                "x": 18,
+                "y": 72,
+                "width": 245,
+                "height": 40.796875,
+                "top": 72,
+                "right": 263,
+                "bottom": 112.796875,
+                "left": 18
+              },
+              {
+                "x": 8,
+                "y": 110,
+                "width": 210,
+                "height": 86.28125,
+                "top": 110,
+                "right": 218,
+                "bottom": 196.28125,
+                "left": 8
+              },
+              {
+                "left": 571.25,
+                "right": 832.75,
+                "top": 109.25,
+                "bottom": 179.75
+              }
+            ],
+            "viewport": {
+              "width": 844,
+              "height": 390
+            },
+            "boss": {
+              "x": 0,
+              "y": 0.6352064677368618,
+              "hp": 4000,
+              "maxHp": 4000,
+              "phase": 1,
+              "attackSerial": 0,
+              "attackTimer": 1.05,
+              "invulnTimer": 0,
+              "stridePhase": 0,
+              "dmgGate": 0.42,
+              "archetype": "juggernaut"
+            }
+          }
+        },
+        {
+          "name": "selected-art",
+          "pass": true
+        },
+        {
+          "name": "walk",
+          "pass": true,
+          "detail": {
+            "start": -1.2246467991473532e-16,
+            "end": 0.09168574849020342
+          }
+        },
+        {
+          "name": "warning-and-fire",
+          "pass": true,
+          "detail": {
+            "barrelDist": 2.842170943040401e-14,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": -0.23414544243155594,
+              "y": 0.6604570088742003,
+              "previousX": -0.23979916351896616,
+              "previousY": 0.6550351504311124,
+              "originX": -0.23979916351896616,
+              "originY": 0.6550351504311124,
+              "vx": 0.3392232652446127,
+              "vy": 0.32531150658527763,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 0.706906595413047,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.09168574849020342,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 3999.58,
+            "started": 4000,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "real-damage",
+          "pass": true,
+          "detail": {
+            "barrelDist": 2.842170943040401e-14,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": -0.23414544243155594,
+              "y": 0.6604570088742003,
+              "previousX": -0.23979916351896616,
+              "previousY": 0.6550351504311124,
+              "originX": -0.23979916351896616,
+              "originY": 0.6550351504311124,
+              "vx": 0.3392232652446127,
+              "vy": 0.32531150658527763,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 0.706906595413047,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.09168574849020342,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 3999.58,
+            "started": 4000,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "phase-change",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "reward-after-defeat",
+          "pass": true,
+          "detail": {
+            "state": "armory",
+            "outcome": "defeated",
+            "cards": 3
+          }
+        }
+      ]
+    },
+    {
+      "label": "844x390-reaper",
+      "checks": [
+        {
+          "name": "entry",
+          "pass": true,
+          "detail": {
+            "pass": true,
+            "withinViewport": true,
+            "clearOfHud": true,
+            "phaseOne": true,
+            "fullHealth": true,
+            "opaque": true,
+            "realAsset": true,
+            "margin": 18,
+            "bounds": {
+              "left": 360.4788732394366,
+              "right": 483.5211267605634,
+              "top": 88.36800000912592,
+              "bottom": 197.56800000912594
+            },
+            "occluders": [
+              {
+                "x": 42,
+                "y": 10,
+                "width": 760,
+                "height": 56,
+                "top": 10,
+                "right": 802,
+                "bottom": 66,
+                "left": 42
+              },
+              {
+                "x": 18,
+                "y": 72,
+                "width": 245,
+                "height": 40.796875,
+                "top": 72,
+                "right": 263,
+                "bottom": 112.796875,
+                "left": 18
+              },
+              {
+                "x": 8,
+                "y": 110,
+                "width": 210,
+                "height": 74.140625,
+                "top": 110,
+                "right": 218,
+                "bottom": 184.140625,
+                "left": 8
+              },
+              {
+                "left": 571.25,
+                "right": 832.75,
+                "top": 109.25,
+                "bottom": 179.75
+              }
+            ],
+            "viewport": {
+              "width": 844,
+              "height": 390
+            },
+            "boss": {
+              "x": 0,
+              "y": 0.6352064677368618,
+              "hp": 14400,
+              "maxHp": 14400,
+              "phase": 1,
+              "attackSerial": 0,
+              "attackTimer": 1.05,
+              "invulnTimer": 0,
+              "stridePhase": 0,
+              "dmgGate": 0.48698412698412696,
+              "archetype": "reaper"
+            }
+          }
+        },
+        {
+          "name": "selected-art",
+          "pass": true
+        },
+        {
+          "name": "walk",
+          "pass": true,
+          "detail": {
+            "start": -1.2246467991473532e-16,
+            "end": 0.5206697999483901
+          }
+        },
+        {
+          "name": "warning-and-fire",
+          "pass": true,
+          "detail": {
+            "barrelDist": 0,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": 0.01785757228888085,
+              "y": 0.6767062539852894,
+              "previousX": 0.01852669008413575,
+              "previousY": 0.6689015507566468,
+              "originX": 0.01852669008413575,
+              "originY": 0.6689015507566468,
+              "vx": -0.04014706771529396,
+              "vy": 0.46828219371855645,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 0.461470566555924,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.5206697999483901,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 14399.513015873015,
+            "started": 14400,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "real-damage",
+          "pass": true,
+          "detail": {
+            "barrelDist": 0,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": 0.01785757228888085,
+              "y": 0.6767062539852894,
+              "previousX": 0.01852669008413575,
+              "previousY": 0.6689015507566468,
+              "originX": 0.01852669008413575,
+              "originY": 0.6689015507566468,
+              "vx": -0.04014706771529396,
+              "vy": 0.46828219371855645,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 0.461470566555924,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.5206697999483901,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 14399.513015873015,
+            "started": 14400,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "phase-change",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "reward-after-defeat",
+          "pass": true,
+          "detail": {
+            "state": "armory",
+            "outcome": "defeated",
+            "cards": 3
+          }
+        }
+      ]
+    },
+    {
+      "label": "844x390-marshal",
+      "checks": [
+        {
+          "name": "entry",
+          "pass": true,
+          "detail": {
+            "pass": true,
+            "withinViewport": true,
+            "clearOfHud": true,
+            "phaseOne": true,
+            "fullHealth": true,
+            "opaque": true,
+            "realAsset": true,
+            "margin": 18,
+            "bounds": {
+              "left": 373.7,
+              "right": 470.3,
+              "top": 88.36800000912592,
+              "bottom": 197.56800000912594
+            },
+            "occluders": [
+              {
+                "x": 42,
+                "y": 10,
+                "width": 760,
+                "height": 56,
+                "top": 10,
+                "right": 802,
+                "bottom": 66,
+                "left": 42
+              },
+              {
+                "x": 18,
+                "y": 72,
+                "width": 245,
+                "height": 40.796875,
+                "top": 72,
+                "right": 263,
+                "bottom": 112.796875,
+                "left": 18
+              },
+              {
+                "x": 8,
+                "y": 110,
+                "width": 210,
+                "height": 86.28125,
+                "top": 110,
+                "right": 218,
+                "bottom": 196.28125,
+                "left": 8
+              },
+              {
+                "left": 571.25,
+                "right": 832.75,
+                "top": 109.25,
+                "bottom": 179.75
+              }
+            ],
+            "viewport": {
+              "width": 844,
+              "height": 390
+            },
+            "boss": {
+              "x": 0,
+              "y": 0.6352064677368618,
+              "hp": 34560,
+              "maxHp": 34560,
+              "phase": 1,
+              "attackSerial": 0,
+              "attackTimer": 1.05,
+              "invulnTimer": 0,
+              "stridePhase": 0,
+              "dmgGate": 0.59,
+              "archetype": "marshal"
+            }
+          }
+        },
+        {
+          "name": "selected-art",
+          "pass": true
+        },
+        {
+          "name": "walk",
+          "pass": true,
+          "detail": {
+            "start": -1.2246467991473532e-16,
+            "end": 0.09168574849020342
+          }
+        },
+        {
+          "name": "warning-and-fire",
+          "pass": true,
+          "detail": {
+            "barrelDist": 2.842170943040401e-14,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": -0.28447744104167644,
+              "y": 0.6161061190992624,
+              "previousX": -0.29017017187180927,
+              "previousY": 0.6107252337811417,
+              "originX": -0.29017017187180927,
+              "originY": 0.6107252337811417,
+              "vx": 0.3415638498079691,
+              "vy": 0.32285311908723935,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 0.8495341999305432,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.09168574849020342,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 34559.41,
+            "started": 34560,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "real-damage",
+          "pass": true,
+          "detail": {
+            "barrelDist": 2.842170943040401e-14,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": -0.28447744104167644,
+              "y": 0.6161061190992624,
+              "previousX": -0.29017017187180927,
+              "previousY": 0.6107252337811417,
+              "originX": -0.29017017187180927,
+              "originY": 0.6107252337811417,
+              "vx": 0.3415638498079691,
+              "vy": 0.32285311908723935,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 0.8495341999305432,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.09168574849020342,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 34559.41,
+            "started": 34560,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "phase-change",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "reward-after-defeat",
+          "pass": true,
+          "detail": {
+            "state": "armory",
+            "outcome": "defeated",
+            "cards": 3
+          }
+        }
+      ]
+    },
+    {
+      "label": "844x390-engine",
+      "checks": [
+        {
+          "name": "entry",
+          "pass": true,
+          "detail": {
+            "pass": true,
+            "withinViewport": true,
+            "clearOfHud": true,
+            "phaseOne": true,
+            "fullHealth": true,
+            "opaque": true,
+            "realAsset": true,
+            "margin": 18,
+            "bounds": {
+              "left": 368.7317073170732,
+              "right": 475.2682926829268,
+              "top": 88.36800000912592,
+              "bottom": 197.56800000912594
+            },
+            "occluders": [
+              {
+                "x": 42,
+                "y": 10,
+                "width": 760,
+                "height": 56,
+                "top": 10,
+                "right": 802,
+                "bottom": 66,
+                "left": 42
+              },
+              {
+                "x": 18,
+                "y": 72,
+                "width": 245,
+                "height": 40.796875,
+                "top": 72,
+                "right": 263,
+                "bottom": 112.796875,
+                "left": 18
+              },
+              {
+                "x": 8,
+                "y": 110,
+                "width": 210,
+                "height": 74.140625,
+                "top": 110,
+                "right": 218,
+                "bottom": 184.140625,
+                "left": 8
+              },
+              {
+                "left": 571.25,
+                "right": 832.75,
+                "top": 109.25,
+                "bottom": 179.75
+              }
+            ],
+            "viewport": {
+              "width": 844,
+              "height": 390
+            },
+            "boss": {
+              "x": 0,
+              "y": 0.6352064677368618,
+              "hp": 82944,
+              "maxHp": 82944,
+              "phase": 1,
+              "attackSerial": 0,
+              "attackTimer": 1.05,
+              "invulnTimer": 0,
+              "stridePhase": 0,
+              "dmgGate": 0.58,
+              "archetype": "engine"
+            }
+          }
+        },
+        {
+          "name": "selected-art",
+          "pass": true
+        },
+        {
+          "name": "walk",
+          "pass": true,
+          "detail": {
+            "start": -1.2246467991473532e-16,
+            "end": 0.09168574849020342
+          }
+        },
+        {
+          "name": "warning-and-fire",
+          "pass": true,
+          "detail": {
+            "barrelDist": 0,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": -0.2717947375256456,
+              "y": 0.349107628701345,
+              "previousX": -0.27533799053370733,
+              "previousY": 0.34212146600412896,
+              "originX": -0.27533799053370733,
+              "originY": 0.34212146600412896,
+              "vx": 0.21259518048370302,
+              "vy": 0.4191697618329615,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 1.2951280923078783,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.09168574849020342,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 82943.42,
+            "started": 82944,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "real-damage",
+          "pass": true,
+          "detail": {
+            "barrelDist": 0,
+            "shot": {
+              "kind": "lane",
+              "lane": 1,
+              "x": -0.2717947375256456,
+              "y": 0.349107628701345,
+              "previousX": -0.27533799053370733,
+              "previousY": 0.34212146600412896,
+              "originX": -0.27533799053370733,
+              "originY": 0.34212146600412896,
+              "vx": 0.21259518048370302,
+              "vy": 0.4191697618329615,
+              "radius": 0.13,
+              "damage": 1,
+              "color": "#ff543f",
+              "age": 0.016666666666666666,
+              "collisionResolved": false,
+              "dead": false,
+              "targetX": 0,
+              "targetY": 0.885,
+              "flightTime": 1.2951280923078783,
+              "previousAge": 0
+            },
+            "startLift": -1.2246467991473532e-16,
+            "endLift": 0.09168574849020342,
+            "firstWarningAt": 1.0500000000000012,
+            "phase": 3,
+            "hp": 82943.42,
+            "started": 82944,
+            "logicalHits": 1
+          }
+        },
+        {
+          "name": "phase-change",
+          "pass": true,
+          "detail": 3
+        },
+        {
+          "name": "reward-after-defeat",
+          "pass": true,
+          "detail": {
+            "state": "armory",
+            "outcome": "defeated",
+            "cards": 3
+          }
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "failures": [],
+  "browser": "159.0.8154.6",
+  "changedOnDisk": []
+}
