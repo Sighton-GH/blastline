@@ -6,7 +6,7 @@ import { vehicleBodyScreenHitTime } from './vehicle-hit-geometry.mjs';
 
 const GRID_MIN_X = -1.1;
 const GRID_WIDTH = 2.2;
-const SCREEN_CELL_SIZE = 48;
+const SCREEN_CELL_SIZE = 28;
 const SCREEN_MAX_COLUMNS = 48;
 const SCREEN_MAX_ROWS = 40;
 
@@ -188,73 +188,89 @@ export function projectedEnemyHitTime(sweep, geometry) {
   return screenTime * end.scale / ((1-screenTime)*start.scale + screenTime*end.scale);
 }
 
-export function collectProjectileHits(buckets, count, bullet, engagementY, padding, hits, sweep = null) {
-  hits.length = 0;
-  const radius = Math.max(0, bullet.radius || 0);
-  if (!sweep) padding += radius;
-  const screen = buckets.screen;
-  const sweepScreen = sweep?.screenBounds;
-  const screenQuery = padding === 0 && !!sweep && canUseScreenIndex(screen, buckets.usedRecords, sweepScreen);
-  let grid = buckets, gridRows = count, firstColumn, lastColumn, firstCell, lastCell;
-  if (screenQuery) {
-    const bounds = sweepScreen;
-    grid = screen.cells; gridRows = screen.rows;
-    firstColumn = screenColumnFor(bounds.minX, screen);
-    lastColumn = screenColumnFor(bounds.maxX, screen);
-    firstCell = screenRowFor(bounds.minY, screen);
-    lastCell = screenRowFor(bounds.maxY, screen);
-  } else {
-    const columns = buckets.length / count;
-    firstColumn = columnFor((sweep?.bounds.minX ?? Math.min(bullet.previousX, bullet.x)) - padding, columns);
-    lastColumn = columnFor((sweep?.bounds.maxX ?? Math.max(bullet.previousX, bullet.x)) + padding, columns);
-    firstCell = depthCell((sweep?.bounds.minY ?? Math.min(bullet.previousY, bullet.y)) - padding, count);
-    lastCell = depthCell((sweep?.bounds.maxY ?? Math.max(bullet.previousY, bullet.y)) + padding, count);
-  }
+function appendProjectileHit(hits, enemy, t) {
+  const records = hits.records || (hits.records = []);
+  const record = records[hits.length] || (records[hits.length] = { enemy: null, t: 0 });
+  record.enemy = enemy; record.t = t;
+  hits.push(record);
+}
+
+function orderedProjectileHits(hits) {
+  if (hits.length > 1) hits.sort((a,b) => a.t-b.t || a.enemy.id-b.enemy.id);
+  return hits;
+}
+
+function collectScreenProjectileHits(buckets, screen, bullet, engagementY, hits, sweep, bounds) {
+  const { minX, maxX, minY, maxY } = bounds;
+  const { lastHitId, hitIds } = bullet;
+  const firstColumn = screenColumnFor(minX, screen), lastColumn = screenColumnFor(maxX, screen);
+  const firstRow = screenRowFor(minY, screen), lastRow = screenRowFor(maxY, screen);
   const query = ++buckets.querySerial;
+  const { cells, rows } = screen;
   for (let column = firstColumn; column <= lastColumn; column++) {
-    const columnStart = column * gridRows;
-    for (let cell = firstCell; cell <= lastCell; cell++) {
-      const bucket = grid[columnStart + cell];
-      for (let i = 0; i < bucket.length; i += 1) {
+    const base = column * rows;
+    for (let row = firstRow; row <= lastRow; row++) {
+      const bucket = cells[base + row];
+      for (let i = 0; i < bucket.length; i++) {
         const record = bucket[i];
         if (record.seen === query) continue;
         record.seen = query;
         const enemy = record.enemy;
-        const geometry = enemy.hitGeometry;
-        if (screenQuery) {
-          const bounds = geometry?.screenBounds;
-          if (bounds &&
-              (sweepScreen.maxX < bounds.minX || sweepScreen.minX > bounds.maxX ||
-               sweepScreen.maxY < bounds.minY || sweepScreen.minY > bounds.maxY)) continue;
-        }
+        const geometry = enemy.hitGeometry, body = geometry?.screenBounds;
+        if (body && (maxX < body.minX || minX > body.maxX || maxY < body.minY || minY > body.maxY)) continue;
         if (enemy.dead || enemy.charmed || enemy.damageEligible === false || enemy.y < engagementY ||
-            enemy.id === bullet.lastHitId || bullet.hitIds?.includes(enemy.id)) continue;
-        if (!screenQuery) {
-          const bounds = geometry?.bounds;
-          // Coarse cells can overlap even when the swept bounds do not.
-          if (sweep && padding === 0 && bounds &&
-              (sweep.bounds.maxX < bounds.minX || sweep.bounds.minX > bounds.maxX ||
-               sweep.bounds.maxY < bounds.minY || sweep.bounds.minY > bounds.maxY)) continue;
-        }
-        const t = sweep && geometry ? projectedEnemyHitTime(sweep,geometry) : segmentCircleTime(
-          bullet.previousX - (enemy.previousX ?? enemy.x),
-          bullet.previousY - (enemy.previousY ?? enemy.y),
-          bullet.x - enemy.x, bullet.y - enemy.y, .038 * enemy.scale + radius
-        );
-        if (t !== Infinity) {
-          // The caller already reuses this scratch result for every projectile.
-          // Keep contact records alongside it so dense pierce builds do not
-          // allocate a fresh object for every contact on every simulation step.
-          const records = hits.records || (hits.records = []);
-          const record = records[hits.length] || (records[hits.length] = { enemy: null, t: 0 });
-          record.enemy = enemy; record.t = t;
-          hits.push(record);
-        }
+            enemy.id === lastHitId || hitIds?.includes(enemy.id)) continue;
+        const t = geometry ? projectedEnemyHitTime(sweep, geometry) : circleProjectileHitTime(bullet, enemy, Math.max(0, bullet.radius || 0));
+        if (t !== Infinity) appendProjectileHit(hits, enemy, t);
       }
     }
   }
-  if (hits.length > 1) hits.sort((a,b) => a.t-b.t || a.enemy.id-b.enemy.id);
-  return hits;
+  return orderedProjectileHits(hits);
+}
+
+function circleProjectileHitTime(bullet, enemy, radius) {
+  return segmentCircleTime(
+    bullet.previousX - (enemy.previousX ?? enemy.x),
+    bullet.previousY - (enemy.previousY ?? enemy.y),
+    bullet.x - enemy.x, bullet.y - enemy.y, .038 * enemy.scale + radius
+  );
+}
+
+export function collectProjectileHits(buckets, count, bullet, engagementY, padding, hits, sweep = null) {
+  hits.length = 0;
+  const screen = buckets.screen, sweepScreen = sweep?.screenBounds;
+  if (padding === 0 && sweep && canUseScreenIndex(screen, buckets.usedRecords, sweepScreen)) {
+    return collectScreenProjectileHits(buckets, screen, bullet, engagementY, hits, sweep, sweepScreen);
+  }
+  const radius = Math.max(0, bullet.radius || 0);
+  if (!sweep) padding += radius;
+  const columns = buckets.length / count;
+  const firstColumn = columnFor((sweep?.bounds.minX ?? Math.min(bullet.previousX, bullet.x)) - padding, columns);
+  const lastColumn = columnFor((sweep?.bounds.maxX ?? Math.max(bullet.previousX, bullet.x)) + padding, columns);
+  const firstCell = depthCell((sweep?.bounds.minY ?? Math.min(bullet.previousY, bullet.y)) - padding, count);
+  const lastCell = depthCell((sweep?.bounds.maxY ?? Math.max(bullet.previousY, bullet.y)) + padding, count);
+  const query = ++buckets.querySerial;
+  for (let column = firstColumn; column <= lastColumn; column++) {
+    const columnStart = column * count;
+    for (let cell = firstCell; cell <= lastCell; cell++) {
+      const bucket = buckets[columnStart + cell];
+      for (let i = 0; i < bucket.length; i++) {
+        const record = bucket[i];
+        if (record.seen === query) continue;
+        record.seen = query;
+        const enemy = record.enemy, geometry = enemy.hitGeometry;
+        if (enemy.dead || enemy.charmed || enemy.damageEligible === false || enemy.y < engagementY ||
+            enemy.id === bullet.lastHitId || bullet.hitIds?.includes(enemy.id)) continue;
+        const bounds = geometry?.bounds;
+        if (sweep && padding === 0 && bounds &&
+            (sweep.bounds.maxX < bounds.minX || sweep.bounds.minX > bounds.maxX ||
+             sweep.bounds.maxY < bounds.minY || sweep.bounds.minY > bounds.maxY)) continue;
+        const t = sweep && geometry ? projectedEnemyHitTime(sweep, geometry) : circleProjectileHitTime(bullet, enemy, radius);
+        if (t !== Infinity) appendProjectileHit(hits, enemy, t);
+      }
+    }
+  }
+  return orderedProjectileHits(hits);
 }
 
 export function bossCrossingTime(bullet, boss) {
