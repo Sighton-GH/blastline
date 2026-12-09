@@ -125,17 +125,9 @@ export function shot() {
 }
 
 let lastHitAt = -Infinity;
-let hitBatchPending = false;
 const HIT_MIN_INTERVAL = .035;
-
-function endHitBatch() { hitBatchPending = false; }
-
 export function hit() {
-  // A synchronous combat update can resolve thousands of ordinary impacts.
-  // The first plays immediately if eligible; the rest share that cue attempt.
-  if (!ctx || muted || hitBatchPending) return;
-  hitBatchPending = true;
-  queueMicrotask(endHitBatch);
+  if (!ctx) return;
   const t = ctx.currentTime;
   if (t - lastHitAt < HIT_MIN_INTERVAL) return;
   lastHitAt = t;
