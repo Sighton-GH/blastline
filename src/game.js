@@ -221,13 +221,13 @@ const TYPE_STATS = Object.freeze({
   grunt: { hp: 1, speed: 1, scale: 1, contact: 1 },
   gunner: { hp: 1, speed: .9, scale: 1.04, contact: 1 },
   shield: { hp: 1, shield: 2, speed: .78, scale: 1.18, contact: 2 },
-  heavy: { hp: 4, speed: .62, scale: 1.34, contact: 3 },
+  heavy: { hp: 4, speed: .62, scale: 1.34, contact: 3, rangedFrom: 7 },
   demolition: { hp: 2, speed: .72, scale: 1.2, contact: 2 },
   sprinter: { hp: 1, speed: 1.9, scale: .9, contact: 1 },
   reflector: { hp: 3, speed: .8, scale: 1.12, contact: 2 },
   swarmer: { hp: 2, speed: .82, scale: 1.02, contact: 1 },
   warden: { hp: 2, speed: .74, scale: 1.16, contact: 1 },
-  bulwark: { hp: 6, speed: .5, scale: 1.45, contact: 3 },
+  bulwark: { hp: 6, speed: .5, scale: 1.45, contact: 3, rangedFrom: 10 },
   sapper: { hp: 1, speed: 1.55, scale: .95, contact: 4 },
   // Vehicles: armored carrier (slow, spills its squad when melted) and gun
   // truck (fast, fires from the road). Wide silhouettes, lane-centered.
@@ -1456,7 +1456,7 @@ function spawnEnemy(type = 'grunt', options = {}) {
     bob: options.marchPhase ?? rng() * 1000,
     hordeId: options.hordeId ?? null, hordeRow: options.hordeRow ?? 0,
     formation: options.formation ?? 'wall', shotTimer: options.shotTimer ?? (.9 + rng() * 1.5),
-    canShoot: type === 'gunner' || type === 'demolition' || type === 'technical',
+    canShoot: type === 'gunner' || type === 'demolition' || type === 'technical' || run.wave >= (stats.rangedFrom ?? Infinity),
     rewarded: false, dead: false, deathLife: 0, hitFlash: 0, shotFlash: 0,
   });
   enemy.previousY = enemy.y;
@@ -2155,9 +2155,8 @@ function defeatEnemy(enemy, impactX, impactY) {
     burst(enemy.x, enemy.y, '#ffa23c', 14);
   }
   // Sapper detonation: shot down, it explodes into the surrounding ranks
-  // (chains included). Breaching sappers never get here - they ram the line
-  // for full contact instead. The same horizon gate as bullets applies, so
-  // the blast never melts enemies that are not visibly on the field yet.
+  // (chains included). A sapper that breaches rams the line instead. The
+  // same exposure rule as bullets keeps the blast from hitting hidden bodies.
   if (enemy.type === 'sapper') {
     const blastDamage = sapperBlastDamage(enemy);
     const chained = [];
@@ -2718,7 +2717,7 @@ function updateTelegraphs(dt) {
     }
     const source = warning.source || run.boss || { x: warning.x, y: .18, lane: warning.lane, shotFlash: 0, type: null };
     const fromBoss = source === run.boss || source.type === 'boss';
-    if (!fromBoss && warning.source && source.damageEligible === false) {
+    if (!fromBoss && warning.source && !source.visibility?.fireEligible) {
       warning.fired = true;
       continue;
     }
@@ -2759,7 +2758,7 @@ function updateTelegraphs(dt) {
 }
 
 function updateEnemyAttacks(enemy, dt) {
-  if (enemy.damageEligible === false || !enemy.canShoot || enemy.y < .1 || enemy.y > .61 || run.enemyBullets.length >= MAX_ENEMY_BULLETS) return;
+  if (!enemy.visibility?.fireEligible || !enemy.canShoot || enemy.y < .1 || enemy.y > .61 || run.enemyBullets.length >= MAX_ENEMY_BULLETS) return;
   enemy.shotTimer -= dt;
   if (enemy.shotTimer > 0) return;
   if (enemy.elite) {
@@ -2769,15 +2768,26 @@ function updateEnemyAttacks(enemy, dt) {
     enemy.shotTimer = (enemy.volleyCadence || 3.4) / config.pressure + rng() * 1.1;
     return;
   }
-  // Anti mid-lane camping (Aston backlog): gunner and technical volleys track
-  // the squad's lane, locked when the telegraph lands. A parked squad eats
-  // every volley; switching lanes dodges. The fair-play invariant still caps
-  // concurrent threatened lanes, so an escape lane always exists. Damage and
-  // cadence are unchanged - only the aim moved.
-  if (enemy.type === 'gunner') addTelegraph(nearestLane(run.player.x), .46, 'gunner', enemy, { targetX:run.player.x, speed: .4 * config.pressure, damage: 1 });
-  else if (enemy.type === 'technical') addTelegraph(nearestLane(run.player.x), .85, 'demolition', enemy, { targetX:run.player.x, speed: .31 * config.pressure, damage: run.wave >= 10 ? 2 : 1 });
-  else addTelegraph(enemy.lane, .85, 'demolition', enemy, { speed: .31 * config.pressure, damage: run.wave >= 10 ? 2 : 1 });
-  enemy.shotTimer = (enemy.type === 'gunner' ? 3.4 : 5.0) / config.pressure + rng() * 2.1;
+  // Aimed warnings lock to the squad's lane at windup. All attackers share
+  // the same lane and projectile caps, so ranged infantry leave an escape lane.
+  const targetLane = nearestLane(run.player.x);
+  const targetX = run.player.x;
+  let cadence = 5;
+  if (enemy.type === 'gunner') {
+    addTelegraph(targetLane, .46, 'gunner', enemy, { targetX, speed: .4 * config.pressure, damage: 1 });
+    cadence = 3.4;
+  } else if (enemy.type === 'heavy') {
+    addTelegraph(targetLane, .66, 'heavy-rifle', enemy, { targetX, speed: .46 * config.pressure, damage: 1 });
+    cadence = 5.5;
+  } else if (enemy.type === 'bulwark') {
+    addTelegraph(targetLane, .86, 'demolition', enemy, { targetX, speed: .34 * config.pressure, damage: 2 });
+    cadence = 6.5;
+  } else if (enemy.type === 'technical') {
+    addTelegraph(targetLane, .85, 'demolition', enemy, { targetX, speed: .31 * config.pressure, damage: run.wave >= 10 ? 2 : 1 });
+  } else {
+    addTelegraph(enemy.lane, .85, 'demolition', enemy, { speed: .31 * config.pressure, damage: run.wave >= 10 ? 2 : 1 });
+  }
+  enemy.shotTimer = cadence / config.pressure + rng() * 2.1;
 }
 
 function updateRecovery(dt) {
@@ -4386,12 +4396,23 @@ function drawVehicleFallback(enemy, screen, baseline, height, clock) {
 
 function drawEnemy(enemy) {
   const y = lerp(enemy.previousY ?? enemy.y, enemy.y, renderAlpha);
-  const horizonAlpha = enemyOpacity(y);
+  const horizonAlpha = Math.max(enemyOpacity(y), enemy.deathAudit?.alpha ?? 0);
   if (horizonAlpha === 0) return;
   const x = lerp(enemy.previousX ?? enemy.x, enemy.x, renderAlpha);
   const screen = projectToScreen(x, y, projectionScratchA);
   const height = enemyHeightAt(y, enemy.type);
   if (!screen.visible || height < .65) return;
+  const clock = state === GAME_STATE.BOSS ? run.bossTime : run.waveTime;
+  const bob = Math.sin(clock * 8 + enemy.bob) * height * .006;
+  const baseline = screen.y + bob;
+  if (!enemy.dead) {
+    const hull = enemyHull(enemy.type), shape = enemy.drawVisibilityShape || (enemy.drawVisibilityShape = {});
+    shape.x = screen.x + hull.x * height;shape.y = baseline + hull.y * height;
+    shape.radiusX = hull.radiusX * height;shape.radiusY = hull.radiusY * height;
+    const visibility = enemy.drawVisibility = measureEnemyVisibility(sceneProjection, shape, horizonAlpha, visibilityOccluders, enemy.drawVisibility || {});
+    if (!visibility.visible) return;
+    recordEnemyDraw(enemy, visibility, simulationTime, frameCounter);
+  }
   const fade = enemy.dead ? clamp(enemy.deathLife / .28, 0, 1) : 1;
   const imageName = enemySpriteName(enemy);
   const fullImage = litAssets[imageName] || runtimeAssets[imageName];
@@ -4399,16 +4420,6 @@ function drawEnemy(enemy) {
     ? litMicroLodAssets[imageName] || microLodAssets[imageName] || fullImage
     : height < 75 ? litLodAssets[imageName] || lodAssets[imageName] || fullImage : fullImage;
   const image = enemyIdentity(baseImage, enemy.type, enemy.reflectedOnce);
-  const clock = state === GAME_STATE.BOSS ? run.bossTime : run.waveTime;
-  const bob = Math.sin(clock * 8 + enemy.bob) * height * .006;
-  const baseline = screen.y + bob;
-  if (!enemy.dead && enemy.lastVisibleRenderFrame !== frameCounter) {
-    const hull = enemyHull(enemy.type), shape = enemy.drawVisibilityShape || (enemy.drawVisibilityShape = {});
-    shape.x = screen.x + hull.x * height;shape.y = baseline + hull.y * height;
-    shape.radiusX = hull.radiusX * height;shape.radiusY = hull.radiusY * height;
-    const visibility = enemy.drawVisibility = measureEnemyVisibility(sceneProjection, shape, horizonAlpha, visibilityOccluders, enemy.drawVisibility || {});
-    recordEnemyDraw(enemy, visibility, simulationTime, frameCounter);
-  }
   const horizonFaded = horizonAlpha < .999;
   if (horizonFaded) {
     ctx.save();
@@ -5672,7 +5683,7 @@ if (qaMode) {
       hostile: run.enemyBullets.map(b => ({ ...b })),
       pendingDescendants: run.pendingDescendants.length,
       enemies: run.enemies.map(e => ({ id:e.id,type:e.type,x:e.x,y:e.y,hp:e.hp,shield:e.shield,dead:e.dead,charmed:e.charmed,
-        alpha:enemyOpacity(e.y),damageEligible:e.damageEligible,visibleAt:e.visibleAt,firstVisibleDrawAt:e.firstVisibleDrawAt,visibleDrawFrames:e.visibleDrawFrames,deathAudit:e.deathAudit,
+        alpha:enemyOpacity(e.y),damageEligible:e.damageEligible,visible:e.visibility?.visible ?? false,fireEligible:e.visibility?.fireEligible ?? false,visibleAt:e.visibleAt,firstVisibleDrawAt:e.firstVisibleDrawAt,visibleDrawFrames:e.visibleDrawFrames,deathAudit:e.deathAudit,
         spawnedAt:e.spawnedAt,splitParentId:e.splitParentId,splitSide:e.splitSide,splitSource:e.splitSource,instantSplitDeath:e.instantSplitDeath,deathLife:e.deathLife,
         deathPresentation:e.splitDeathPose ? {...e.splitDeathPose} : null,
         shape:e.hitGeometry ? {...e.hitGeometry.current,kind:e.hitGeometry.kind} : null,bounds:e.hitGeometry?.bounds,aim:e.hitGeometry?.aim,muzzle:enemyMuzzle(e) })),

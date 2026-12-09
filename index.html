@@ -130,8 +130,10 @@
           <div><p class="eyebrow"><span class="hold-dot" aria-hidden="true"></span>TACTICAL HOLD</p><h2>HOLD THE LINE</h2></div>
           <div class="pause-points"><small>POINTS BANKED</small><b id="pausePoints">0</b></div>
         </div>
-        <div id="runBrief" class="run-brief" aria-label="Run status"></div>
-        <div id="buildSummary" class="build-summary" aria-label="Current build"></div>
+        <div class="dashboard-body" role="region" aria-label="Run statistics" tabindex="0">
+          <div id="runBrief" class="run-brief" aria-label="Run status"></div>
+          <div id="buildSummary" class="build-summary" aria-label="Current build"></div>
+        </div>
         <div class="pause-footer">
           <div class="control-note"><b>STEER</b> Drag, touch, A/D or arrows <span>·</span> <b>PAUSE</b> Space or P</div>
           <div class="button-row"><button id="pauseShopBtn" class="secondary" type="button">SHOP</button><button id="resumeBtn" class="primary" type="button">RESUME</button><button id="pauseHomeBtn" class="secondary" type="button">HOME</button><button id="restartBtn" class="secondary danger-button" type="button">RESTART</button></div>

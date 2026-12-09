@@ -18,7 +18,7 @@ const source=fs.readFileSync(new URL('../src/game.js',import.meta.url),'utf8');
 function runtime(names, overrides={}) {
   const noop=()=>{};
   const context={...core,...geometry,...shots,...packets,...visibility,...muzzleFlashes,console,Math,Set,
-    config:{pressure:1},rng:()=>.99,simulationTime:0,engageWorldY:.04,Y_BUCKETS:32,collisionPadding:.1,
+    config:{pressure:1},rng:()=>.99,simulationTime:0,engageWorldY:core.ENGAGEMENT_Y,Y_BUCKETS:32,collisionPadding:.1,
     collisionHits:[],collisionSweep:{},collisionDamage:{},stableContactScratch:[],activeWardens:[],visibilityOccluders:[],enemyBuckets:geometry.createEnemyBuckets(32),
     W:1365,H:768,SIM_STEP:1/60,state:core.GAME_STATE.PLAYING,TYPE_STATS:{},
     MAX_PLAYER_BULLETS:1000,MAX_ENEMY_BULLETS:150,MAX_WARNED_LANES:2,WARNING_LANE_INSET:.012,
@@ -561,11 +561,23 @@ test('actual telegraph fires a meaningful warned-lane shell and ignores recycled
   assert.equal(c.run.enemyBullets.length,1);
 });
 
+test('a visible shooter that moves back behind the HUD margin cannot finish a queued shot',()=>{
+  const c=runtime(['addTelegraph','spawnEnemyProjectile','updateTelegraphs']);
+  const enemy={id:1,type:'heavy',x:0,y:.4,lane:1,visibility:{fireEligible:true},damageEligible:true};
+  const warning=c.addTelegraph(1,.6,'heavy-rifle',enemy);
+  assert.ok(warning);
+  enemy.visibility.fireEligible=false;
+  c.updateTelegraphs(.6);
+  assert.equal(warning.fired,true);
+  assert.equal(c.run.enemyBullets.length,0);
+  assert.equal(enemy.shotFlash,undefined);
+});
+
 test('edge-aimed hostile shots keep their whole hit area within the painted warning',()=>{
   for(const [kind,radius] of [['demolition',.17],['gunner',.13]]){
     for(const [lane,targetX,safeX] of [[0,-.33,-.22],[1,.26,.37],[1,-.26,-.37],[2,.33,.22]]){
       const c=runtime(['addTelegraph','spawnEnemyProjectile','updateTelegraphs']);
-      const enemy={id:5,type:'technical',x:core.laneCenter(lane),y:.5,lane};
+      const enemy={id:5,type:'technical',x:core.laneCenter(lane),y:.5,lane,visibility:{fireEligible:true}};
       assert.equal(core.nearestLane(targetX),lane);
       assert.notEqual(core.nearestLane(safeX),lane);
       const warning=c.addTelegraph(lane,.4,kind,enemy,{targetX,speed:.43,damage:2});
@@ -958,24 +970,30 @@ test('sideward ricochets aim at the cached visible body instead of missing benea
   }
 });
 
-test('actual runtime body visibility gates collision, bounded aim and hostile warnings together',()=>{
+test('actual runtime lets the squad hit a partly exposed enemy before it can fire',()=>{
   const warnings=[];
   const c=runtime(['rebuildBuckets','collidePlayerBullets','updateEnemyAttacks'],{W:1365,H:768,
     sceneProjection:projection.createProjection(1365,768),prepareProjectileSweep:hitGeometry.prepareProjectileSweep,
     visibilityOccluders:[{left:0,right:1365,top:0,bottom:66}],findAimTarget:geometry.findAimTarget,
     addTelegraph:(...args)=>warnings.push(args)});
-  const enemy={id:1,type:'gunner',x:0,previousX:0,lineX:0,y:.15,previousY:.15,scale:1,hp:10,shield:0,bob:0,canShoot:true,shotTimer:0};
+  const enemy={id:1,type:'gunner',x:0,previousX:0,lineX:0,y:.025,previousY:.025,scale:1,hp:10,shield:0,bob:0,canShoot:true,shotTimer:0};
   c.run.enemies=[enemy];c.rebuildBuckets();
   assert.equal(enemy.damageEligible,false);assert.equal(enemy.visibility.bodyClear,false);
-  assert.equal(c.findAimTarget(c.enemyBuckets,c.Y_BUCKETS,{x:0,y:.8},.04),null);
+  assert.equal(c.findAimTarget(c.enemyBuckets,c.Y_BUCKETS,{x:0,y:.8},core.ENGAGEMENT_Y),null);
   c.updateEnemyAttacks(enemy,1/60);assert.equal(warnings.length,0);
   const aim=enemy.hitGeometry.aim;
   c.run.bullets=[{previousX:0,x:0,previousY:aim.y+.03,y:aim.y-.03,power:5,radius:.004,hitsLeft:1,lastHitId:-1}];
   c.collidePlayerBullets();assert.equal(enemy.hp,10);
-  enemy.y=enemy.previousY=.4;c.simulationTime=2;c.rebuildBuckets();
+  enemy.y=enemy.previousY=.15;c.simulationTime=2;c.rebuildBuckets();
   assert.equal(enemy.damageEligible,true);assert.equal(enemy.engagedAt,2);
+  assert.equal(enemy.visibility.bodyClear,false);assert.equal(enemy.visibility.fireEligible,false);
+  c.run.bullets=[{previousX:0,x:0,previousY:aim.y+.03,y:aim.y-.03,power:5,radius:.004,hitsLeft:1,lastHitId:-1}];
+  c.collidePlayerBullets();assert.equal(enemy.hp,5);
+  assert.equal(c.findAimTarget(c.enemyBuckets,c.Y_BUCKETS,{x:0,y:.8},core.ENGAGEMENT_Y),enemy);
+  c.updateEnemyAttacks(enemy,1/60);assert.equal(warnings.length,0,'a visible enemy still cannot fire from cover');
+  enemy.y=enemy.previousY=.4;c.simulationTime=3;c.rebuildBuckets();
+  assert.equal(enemy.visibility.fireEligible,true);
   c.updateEnemyAttacks(enemy,1/60);assert.equal(warnings.length,1);
-  assert.equal(c.findAimTarget(c.enemyBuckets,c.Y_BUCKETS,{x:0,y:.8},.04),enemy);
 });
 
 test('actual spawn resets every visibility and death field on pooled enemies',()=>{
@@ -995,7 +1013,7 @@ test('actual grid rebuild omits ineligible bodies without delaying exposure or t
     prepareProjectileSweep:hitGeometry.prepareProjectileSweep,findAimTarget:geometry.findAimTarget,
     visibilityOccluders:[{left:0,right:1365,top:0,bottom:66}],
   });
-  const enemy={id:1,type:'warden',x:0,previousX:0,lineX:0,y:.15,previousY:.15,scale:1,hp:10,shield:0,bob:0};
+  const enemy={id:1,type:'warden',x:0,previousX:0,lineX:0,y:.025,previousY:.025,scale:1,hp:10,shield:0,bob:0};
   c.run.enemies=[enemy];c.rebuildBuckets();
   const cachedGeometry=enemy.hitGeometry,firstBodyY=cachedGeometry.current.y;
   assert.equal(enemy.damageEligible,false);

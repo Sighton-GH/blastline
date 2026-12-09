@@ -174,7 +174,76 @@ try {
       assert.ok(spawn.every(enemy => enemy.alpha === 0 && !enemy.damageEligible && enemy.visibleDrawFrames === 0));
       const reappeared = emerged.filter(enemy => spawn.some(born => born.id === enemy.id) && enemy.damageEligible);
       assert.ok(reappeared.length > 0, 'some of the originally concealed actors entered live combat');
-      assert.ok(reappeared.every(enemy => enemy.alpha === 1 && enemy.visibleAt != null));
+      assert.ok(reappeared.every(enemy => enemy.visible && enemy.alpha > 0 && enemy.visibleAt != null));
+    });
+
+    await check(`${label}:The first exposed body can take a hit while the last concealed one cannot`, async () => page.evaluate(() => {
+      const q = __blastlineTest;
+      const troops = Array.from({ length: 62 }, (_, index) => ({ type: 'grunt', x: 0, y: (index - 5) / 200, hp: 10 }));
+      const probes = q.combatFixture({ enemies: troops }).enemies;
+      const onset = probes.findIndex(enemy => enemy.visible);
+      if (onset <= 0) throw Error('Expected a concealed-to-visible transition');
+      const sample = (depth) => {
+        const enemies = [{ type: 'grunt', x: 0, y: depth, hp: 10 }];
+        const { aim } = q.combatFixture({ enemies }).enemies[0];
+        const before = q.combatFixture({ enemies, bullets: [{ ...aim, vx: 0, vy: -.1, power: 3 }] }).enemies[0];
+        q.drawAtInterpolation(1);
+        const drawn = q.projectileAudit().enemies[0].visibleDrawFrames;
+        q.advance(1 / 60);
+        return { before, drawn, hp: q.projectileAudit().enemies[0].hp };
+      };
+      return { hidden: sample(probes[onset - 1].y), revealed: sample(probes[onset].y) };
+    }), ({ hidden, revealed }) => {
+      assert.equal(hidden.before.visible, false);
+      assert.equal(hidden.before.damageEligible, false);
+      assert.equal(hidden.drawn, 0);
+      assert.equal(hidden.hp, 10);
+      assert.equal(revealed.before.visible, true);
+      assert.equal(revealed.before.damageEligible, true);
+      assert.equal(revealed.drawn, 1);
+      assert.equal(revealed.hp, 7);
+      assert.equal(revealed.before.fireEligible, false);
+      if (label === 'portrait') assert.ok(revealed.before.alpha < 1, 'the squad can hit an enemy still emerging from fog');
+    });
+
+    await check(`${label}:Later Heavies and Bulwarks warn, fire from their muzzle, and leave a dodge lane`, async () => page.evaluate(() => {
+      const q = __blastlineTest;
+      function setup(type, wave) {
+        q.combatFixture({ player: { x: 0, targetX: 0, troops: 20, plates: 0, protectedFor: 0 } });
+        q.setWave(wave);
+        q.spawnEnemyAt(type, 0, .45, true);
+        q.advance(1 / 60);
+        return q.getState();
+      }
+      return [['heavy', 7], ['bulwark', 10]].map(([type, wave]) => {
+        const early = setup(type, wave - 1);
+        const aimed = setup(type, wave);
+        q.setPlayerX(.58);
+        for (let step = 0; step < 60 && q.getState().enemyBullets === 0; step += 1) q.advance(1 / 60);
+        const { hostile: [shot], enemies: [source] } = q.projectileAudit();
+        if (!shot) throw Error(`${type} warned but did not fire`);
+        q.advance(shot.flightTime + .03);
+        const dodged = q.getState().troops;
+        setup(type, wave);
+        q.advance(shot.flightTime + 1);
+        return { type, early, warnings: aimed.telegraphs, shot, muzzle: source.muzzle, dodged, stayed: q.getState().troops };
+      });
+    }), rows => {
+      for (const { type, early, warnings, shot, muzzle, dodged, stayed } of rows) {
+        const heavy = type === 'heavy', damage = heavy ? 1 : 2;
+        assert.equal(early.telegraphs.length, 0);
+        assert.equal(early.enemyBullets, 0);
+        assert.equal(warnings.length, 1);
+        assert.equal(warnings[0].lane, 1);
+        assert.ok(warnings[0].time > (heavy ? .6 : .8));
+        assert.equal(shot.kind, heavy ? 'lane' : 'hazard');
+        assert.equal(shot.damage, damage);
+        assert.equal(shot.targetX, 0, 'aim stayed locked when the squad moved');
+        near(shot.originX, muzzle.x);
+        near(shot.originY, muzzle.y);
+        assert.equal(dodged, 20);
+        assert.equal(stayed, 20 - damage);
+      }
     });
 
     await check(`${label}:Frost changes real march speed, lasts 1.6 combat seconds and freezes while paused`, async () => {

@@ -104,7 +104,7 @@ test('earlier elite scheduling retains event choices, other event times and RNG 
   assert.ok(moved > 100, 'the test exercises genuinely rescheduled elites');
 });
 
-test('actual slow elite reaches full body eligibility before the wave ends after earlier scheduling', () => {
+test('actual slow elite clears the firing margin before the wave ends after earlier scheduling', () => {
   const wave = 13, config = core.getWaveConfig(wave, 'veteran');
   let times;
   for (let seed = 1; seed <= 200; seed++) {
@@ -140,13 +140,13 @@ test('actual slow elite reaches full body eligibility before the wave ends after
       enemy.y = enemy.previousY = -.05 + enemy.speed * elapsed;
       const geometry = prepareEnemyHitGeometry(projection, enemy, nearHeight, spawnAt + elapsed);
       const visible = measureEnemyVisibility(projection, geometry.current, enemyOpacity(enemy.y), hud);
-      if (visible.damageEligible) return spawnAt + elapsed;
+      if (visible.fireEligible) return spawnAt + elapsed;
     }
     throw Error('elite never becomes eligible');
   };
   const oldTime = eligibilityTime(times.before, before), newTime = eligibilityTime(times.after, after);
-  assert.ok(oldTime > config.duration, `old named elite only becomes eligible at ${oldTime}s`);
-  assert.ok(newTime < config.duration, `new named elite can be engaged by ${newTime}s`);
+  assert.ok(oldTime > config.duration, `old named elite only clears the firing margin at ${oldTime}s`);
+  assert.ok(newTime < config.duration, `new named elite clears the firing margin by ${newTime}s`);
   assert.ok(oldTime - newTime > 6, 'earlier real exposure is substantial, not a one-frame threshold tweak');
 });
 

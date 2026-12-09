@@ -562,6 +562,8 @@ async function runInteractionValidation() {
 
 async function runResponsiveValidation() {
   const viewports = [[320,568], [360,800], [390,664], [390,844], [430,932], [768,1024], [1024,768], [1280,720], [1365,768], [1440,900], [1920,1080]];
+  const centered = (box, width, height) => box && Math.abs(box.x + box.width / 2 - width / 2) <= 2
+    && Math.abs(box.y + box.height / 2 - height / 2) <= 2;
   const auditControls = async (page, selector) => page.locator(selector).evaluateAll(elements => elements.map(element => {
     const box = element.getBoundingClientRect();
     const style = getComputedStyle(element);
@@ -581,14 +583,25 @@ async function runResponsiveValidation() {
     record(`${label}:combatControlsReachable`, controls.every(item => item.visible && item.box.left >= 0 && item.box.right <= width && item.box.top >= 0 && item.box.bottom <= height), controls);
     record(`${label}:combatTouchTargets`, width >= 500 || controls.every(item => item.box.width >= 36 && item.box.height >= 36), controls);
     await page.click('#pauseBtn');
-    await page.locator('#pauseShopBtn').scrollIntoViewIfNeeded();
+    const pause = await page.locator('.dashboard-card').boundingBox();
+    const pauseActions = await auditControls(page, '#pausePanel .button-row button');
+    const backdrop = await page.locator('#pausePanel').evaluate(element => getComputedStyle(element).backdropFilter);
+    record(`${label}:pauseLeavesBattlefieldVisible`, centered(pause, width, height) && pause.width <= Math.min(780, width * .94)
+      && pause.height <= height * .75 && backdrop === 'none', { pause, backdrop });
+    record(`${label}:pauseActionsStayReachable`, pause && pauseActions.length === 4 && pauseActions.every(({ box, visible }) => visible &&
+      box.left >= pause.x && box.right <= pause.x + pause.width && box.top >= pause.y &&
+      box.bottom <= pause.y + pause.height && box.height >= 44), pauseActions);
+    if ((width === 390 && height === 844) || width === 1365) await page.screenshot({ path: path.join(OUTPUT, `responsive-${label}-pause.png`) });
     await page.evaluate(() => __blastlineTest.setWave(7));
     await page.click('#pauseShopBtn');
     record(`${label}:pauseShopVisible`, (await page.evaluate(() => __blastlineTest.getState())).state === 'paused-shop');
     const shell = await page.locator('.reward-shell').boundingBox();
     const grid = await page.locator('#rewardCards').evaluate(element => ({ visible: element.clientHeight, total: element.scrollHeight }));
-    record(`${label}:armoryKeepsBattlefieldVisible`, shell && shell.width < width - 12 && shell.height < height * .8 &&
+    const minArmoryWidth = width > height ? Math.min(650, width * .65) : Math.min(420, width * .82);
+    record(`${label}:armoryKeepsBattlefieldVisible`, centered(shell, width, height) && shell.width >= minArmoryWidth &&
+      shell.width <= width * .94 && shell.height < height * .8 &&
       grid.visible > 0 && (await page.locator('#rewardCards .reward-card').count()) === SHOP_CATALOG.length, { shell, grid });
+    if ((width === 390 && height === 844) || width === 1365) await page.screenshot({ path: path.join(OUTPUT, `responsive-${label}-armory.png`) });
     const last = page.locator('#rewardCards .reward-cell').last();
     await last.scrollIntoViewIfNeeded();
     const lastRect = await last.boundingBox();
@@ -608,19 +621,34 @@ async function runResponsiveValidation() {
     record(`${label}:rotationPreservesRun`, rotated.wave === beforeResize.wave && rotated.state === 'playing' && Number.isFinite(rotated.playerX), rotated);
     if (width === 320 || width === 390 || width === 1365) await page.screenshot({ path: path.join(OUTPUT, `responsive-${label}-rotated.png`) });
     if (width === 320) {
+      await page.click('#pauseBtn');
+      const compactPause = await page.locator('.dashboard-card').boundingBox();
+      const compactActions = await auditControls(page, '#pausePanel .button-row button');
+      record('compactLandscapePauseKeepsActionsInView', centered(compactPause, height, width) && compactPause.height <= width * .75 &&
+        compactActions.length === 4 && compactActions.every(({ box, visible }) => visible && box.height >= 44 && box.top >= compactPause.y &&
+          box.bottom <= compactPause.y + compactPause.height), { compactPause, compactActions });
+      await page.waitForFunction(() => document.activeElement?.id === 'resumeBtn');
+      await page.locator('#pauseShopBtn').focus();
+      await page.keyboard.press('Shift+Tab');
+      record('pauseStatisticsCanBeFocusedFromTheKeyboard', await page.getByRole('region', { name: 'Run statistics' })
+        .evaluate(region => document.activeElement === region));
+      await page.click('#resumeBtn');
       await page.evaluate(() => {
         __blastlineTest.setWave(2);
         __blastlineTest.prepareWaveClear();
         __blastlineTest.advance(1 / 60);
       });
-      const [tray, list, first, advice] = await Promise.all([
+      const [tray, list, first, second, advice] = await Promise.all([
         page.locator('.reward-shell').boundingBox(),
         page.locator('#rewardCards').boundingBox(),
         page.locator('#rewardCards .reward-cell').first().boundingBox(),
+        page.locator('#rewardCards .reward-cell').nth(1).boundingBox(),
         page.locator('#upcomingBoss').isVisible(),
       ]);
-      record('compactLandscapeArmoryLeavesRoomForAnUpgrade', advice && tray && list && first && tray.width < height / 2 &&
-        first.y + first.height <= list.y + list.height + 1, { tray, list, first });
+      record('compactLandscapeArmoryShowsTwoUpgradesWithoutScrolling', advice && centered(tray, height, width) && list && first && second &&
+        tray.width >= height * .65 && tray.width < height * .9 && tray.height < width * .8 &&
+        [first, second].every(card => card.y + card.height <= list.y + list.height + 1), { tray, list, first, second });
+      await page.screenshot({ path: path.join(OUTPUT, 'responsive-568x320-armory.png') });
     }
     await context.close();
   }

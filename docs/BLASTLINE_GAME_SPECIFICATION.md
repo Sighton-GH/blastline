@@ -60,7 +60,7 @@ Troops determine combat strength; individual visible sprites represent the squad
 
 Ordinary firing, multishot, critical rounds, Ordnance, veteran barrels, Frenzy bonus rounds, pierce, ricochet, shock, frost, taming, reflected shots and hostile shells must each have a traceable damage/effect path. Every real projectile needs a matching visible size, collision footprint, muzzle origin, lifetime and impact. Decorative bloom is visually subordinate to the real damaging core. Large art alone does not imply an undocumented explosion.
 
-Aim assistance must be bounded and deliberate; there is no arbitrary off-screen damage. Enemies become damageable only after entering the visible engagement plane. Bosses remain reachable at spawn by the current bounded assist/range behavior. Swept relative-motion collision must handle fast shots, moving targets, near misses, reverse ricochets and contact order. A projectile cannot repeatedly hit one enemy unintentionally. Piercing is consumed before ricochet; ricochet transfers 60% damage per bounce. Whole-volley capacity policy must preserve complete visible firing and avoid starvation at supported legal builds.
+Aim assistance must be bounded and deliberate; there is no arbitrary off-screen damage. Ordinary enemies can take hits as soon as their bodies are visible, even while emerging from fog or partly behind the HUD. Enemies hidden by fog, the HUD, or the screen edge cannot take hits. Ordinary ranged attacks wait until the shooter is fully visible and clear of the HUD. Bosses remain reachable at spawn by the current bounded assist/range behavior. Swept relative-motion collision must handle fast shots, moving targets, near misses, reverse ricochets and contact order. A projectile cannot repeatedly hit one enemy unintentionally. Piercing is consumed before ricochet; ricochet transfers 60% damage per bounce. Whole-volley capacity policy must preserve complete visible firing and avoid starvation at supported legal builds.
 
 Frenzy is earned from kills, temporarily increases cadence/speed/damage and adds two softer fan rounds per firing source. Every friendly/hostile projectile type needs actual motion and damage evidence under normal and dense workloads.
 
@@ -77,7 +77,7 @@ The Armory starts small and adds options as you clear waves in the current run. 
 | Wave 5 | Shock Rounds, Frost Rounds |
 | Wave 6 | Taming Rounds |
 
-The Armory leaves the bridge visible. Only the upgrade list scrolls when the panel fills; the next-unlock note and continue control stay visible. `SHOP_CATALOG`, `applyUpgrade`, `purchaseUpgrade` and the feature matrix define exact values.
+The Armory is centered and leaves the bridge visible around the panel. Only the upgrade list scrolls when the panel fills; the next-unlock note and continue control stay visible. `SHOP_CATALOG`, `applyUpgrade`, `purchaseUpgrade` and the feature matrix define exact values.
 
 Ordinary purchases respect four distinct non-utility build lines, two paid picks per visit and a six-item base limit plus two items per defeated boss. Squad/Reserve are utility exemptions. Free boss rewards can bypass breadth/item purchase limits, but never Damage/Ordnance exclusivity or a real stat limit. Price increases polynomially with paid purchase count; free rewards increase tiers without pretending they were paid purchases.
 
@@ -96,6 +96,8 @@ Two reserves can be acquired in total during a run, including free rewards, foll
 ## 9. Enemies, events and boats
 
 The 13 ordinary enemy/vehicle types are grunt, gunner, shield, heavy, demolition, sprinter, reflector, swarmer, warden, bulwark, sapper, technical and transport. Their base stats, scaling, introduction waves and behavior must agree with the matrix and runtime. Wardens protect nearby allies; bulwarks cap damage per hit; sappers explode on death and breach for full contact damage; reflectors return the first hit; swarmers split into two grunts; transports spill four; technicals fire while approaching.
+
+From Wave 7, Heavies fire warned rifle shots. From Wave 10, Bulwarks fire slower, harder-hitting shells. Both aim at the squad's lane when the warning starts. They share one warning limit with other ranged enemies, so at least one lane stays free of warned attacks.
 
 From wave 4, deterministic wave events add a surge, strafe or elite. The rotating elite roster is Warden Prime, Bulwark Prime and the Demolisher. Boss waves do not also schedule an elite. Fresh pooled enemies/particles must reset every optional field; a recycled/dead source cannot emit another object's queued attack.
 
@@ -133,6 +135,8 @@ The base offline rate is 10 salvage/hour, capped at eight hours away; the home s
 ## 12. Interface, presentation and acceptance
 
 Home, meta cards, all difficulty choices, combat HUD, pause dashboard, pause shop, complete armory, upgrade details, boss reward, boss hints/health, recovery and Run Over must fit the mandate's viewport matrix and remain keyboard/touch usable. Hidden panels cannot receive input. Stats remain accurate and legible. Mute, reduced motion, visible focus, meaningful disabled explanations and recoverable loading failures are required.
+
+The pause dashboard keeps the battlefield visible and unblurred around a centered panel. On short screens, the stats scroll without moving the action buttons.
 
 Blue/red visual identity, coherent turquoise ocean, rigid bridge geometry, convincing lighting, individual sprites, readable shadows/weapon alignment and controlled impact effects remain central. Original artwork is permitted when it solves an actual deficiency; source masters are excluded from runtime requests and screenshots must come from the real game. Audio must convey firing, impacts, warnings and reward feedback without clipping or excessive work.
 

@@ -33,7 +33,7 @@ or performance acceptance for a later candidate.
 | UI-04 | Mouse steering | Screen/world mapping matches perspective, hover/drag responsive | E-INPUT live mouse and E-COMBAT pointer checks; final corners/midpoint and mixed-input check pending |
 | UI-05 | Touch drag | No scroll/ghost taps, correct pointer capture and smooth steering | E-INPUT native touch smoke and E-UI emulated responsive rotation; full live run and physical-device coverage pending |
 | UI-06 | Hold compact | Mouse held or stationary touch hold tightens visible formation; normal touch drag remains steering | `run.compact`/`squadSlotWorldX`; motion/collision exposure pending |
-| UI-07 | Pause / Space / P | Freezes actual simulation and timers, opens run dashboard | Candidate simulation clock; browser freeze/resume pending |
+| UI-07 | Pause / Space / P | Freezes simulation and timers; opens a centered dashboard with the battlefield visible around it | Clock and responsive browser checks |
 | UI-08 | Resume | Returns to interrupted playing/boss/recovery phase without catch-up damage | Source `resumeGame`; suspension/visibility pending |
 | UI-09 | Pause Shop / Back | Frozen purchases with same remaining visit limit; Back preserves phase/build | Source; repeat-entry exploit and focus pending |
 | UI-10 | Restart / Home | Clear transients and reset state; no salvage double credit or old inputs | `createCleanRun` unit; browser pending |
@@ -113,13 +113,13 @@ Common controls: four ordinary build lines, two paid picks/visit, six base items
 | EN-01 | Grunt | Base1HP/contact1, steeper1.62^wave curve; reward13/density | Core scaling and restored density regression; visible melt pending |
 | EN-02 | Gunner | Base1HP, warned shot targeted at current lane, locks warning | Source attack path; telegraph/muzzle crossing pending |
 | EN-03 | Shield | Base3HP plus shield behavior, distinct silhouette | Source damage layers; shield/body critical/pierce evidence pending |
-| EN-04 | Heavy | Base4HP/contact3, slow approach, higher reward39/density | Core scaling; visible health feedback pending |
+| EN-04 | Heavy | Base4HP/contact3, slow approach, higher reward39/density; warned rifle fire from Wave 7 | Core scaling; rifle origin, hit and dodge browser checks |
 | EN-05 | Demolition | Base2HP, delayed larger lane hazard | Source warning; real safe escape/time pending |
 | EN-06 | Sprinter | Base1HP, faster movement; appears wave2+ | Composition/scaling units; visible motion and sweep pending |
 | EN-07 | Reflector | Base3HP, reflects first hit then behaves normally; wave6+ | Source `reflected` state; reuse/reflection tests pending |
 | EN-08 | Swarmer | Base2HP, splits into2 grunts on death; wave8+ | E-MECHANICS confirms two real children/one reward; saturated capacity/pooling pending |
 | EN-09 | Warden | Base2HP; nearby allied damage factor0.65, never protects wardens | Unit + E-MECHANICS confirms actual range/damage/nonstacking/dead-source limits; natural marking review pending |
-| EN-10 | Bulwark | Base6HP; per-hit damage cap2; counter is rate/coverage | `encounters.test`; massive round cap honesty pending |
+| EN-10 | Bulwark | Base6HP; per-hit damage cap2; counter is rate/coverage; warned shells from Wave 10 | `encounters.test`; shell origin, hit and dodge browser checks |
 | EN-11 | Sapper | Base1HP/contact4; death blast harms nearby enemies; full breach damage | `encounters.test`; chain/contact/double-kill browser pending |
 | EN-12 | Technical | Base6HP/contact3, moving warned ranged fire; wave7+; reward46/density | Core vehicle/reward regression; collision/visual scale pending |
 | EN-13 | Transport | Base14HP/contact6, spills4 grunts on destruction; wave9+; reward80/density | Core reward regression + E-MECHANICS four children/placement/no duplicate reward; saturated budget pending |
@@ -129,7 +129,7 @@ Common controls: four ordinary build lines, two paid picks/visit, six base items
 | EN-17 | Formation vocabulary | wall, wedge, column, staggered, protected-core, split-lane | Source generator and lane unit; actual silhouette/overlap pending |
 | EN-18 | Surge / strafe / elite events | Seeded schedule fromwave4; wave4 introduces elite; boss waves exclude elite | `encounters.test` deterministic schedule; motion/delayed strikes pending |
 | EN-19 | Contact / breach | Contact and leaks cause actual troop/plate loss; leaks half except sapper/elite full; min1 | Damage/breach units; input invulnerability/recovery/pause pending |
-| EN-20 | Kill visibility | Ordinary kills only after visible engagement; records visible lifetime | Source instrumentation; actual on-screen proportion pending (no artificial cleanup) |
+| EN-20 | Kill visibility | Ordinary enemies can take hits as soon as their bodies are visible, including in fog or partly behind the HUD | First-exposed-hit and concealment checks; visible-lifetime instrumentation |
 | EN-21 | Wave completion | Wait for live threats; charmed allies do not impose dead time; clear opens current armory | Source; natural full wave and no endgame softlock pending |
 
 All scaled HP/contact values remain finite through wave1,000,000; ordinary waves retain exact pre-repair curves. Unit proof is in `progression-recovery.test.mjs`. This is numeric stability, not high-wave balance acceptance.

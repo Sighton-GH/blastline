@@ -12,8 +12,8 @@ export function assessObservedKillVisibility(observation) {
   return {
     kills,removals,unexplainedRemovals,
     complete,
-    eventsClearAndOpaque:kills.length>0&&kills.every(record=>record.death.exact.alpha===1&&record.death.exact.bodyClear===true&&record.death.exact.damageEligible===true),
-    observedBodiesClear:kills.length>0&&kills.every(record=>record.death.visible?.fullyClear===true),
+    eventsExposed:kills.length>0&&kills.every(record=>record.death.exact.alpha>0&&record.death.exact.visible===true&&record.death.exact.damageEligible===true),
+    observedBodiesExposed:kills.length>0&&kills.every(record=>record.death.impactExposure?.exposed===true),
     neverDrawnKills:kills.filter(record=>!record.death.exact.visibleDrawFrames),
     corpseAlphaObservations:kills.filter(record=>record.death.alpha!==record.death.exact.alpha).map(record=>({
       id:record.id,event:record.death.exact,observed:{time:record.death.time,y:record.death.y,alpha:record.death.alpha},

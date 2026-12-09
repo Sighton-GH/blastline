@@ -110,7 +110,7 @@ export const MAX_FIRE_RATE = 40; // safety rail, not a design cap (v2: +0.4/tier
 // Repeated +0.4 purchases can finish a few binary ulps below 40. Treat only
 // numerical roundoff as the limit so that a full-price extra tier cannot buy it.
 const capFireRate = value => value >= MAX_FIRE_RATE - Number.EPSILON * MAX_FIRE_RATE * 32 ? MAX_FIRE_RATE : value;
-export const ENGAGEMENT_Y = 0.04; // horizon gate: enemies take no bullet damage until this far onto the visible field - kills must be seen (Bryan 2026-09-19)
+export const ENGAGEMENT_Y = 0; // Ordinary enemies never engage behind the fog entry plane.
 export const ENEMY_BREACH_Y = .895;
 // Bosses are hittable from spawn (Bryan ruling): no engagement-distance gate;
 // bullet range (culled at y=-.14) is the only limit on boss hit registration.

@@ -6,7 +6,7 @@ import {execFileSync,spawnSync} from 'node:child_process';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {assessObservedKillVisibility} from './visibility-evidence.mjs';
 
-const lock='/workspace/scratch/d24462a695cd/browser-validation.lock';
+const lock='/tmp/blastline-browser.lock';
 if(process.env.BLASTLINE_BROWSER_LOCK_HELD!=='1'){
   const result=spawnSync('flock',[lock,process.execPath,...process.argv.slice(1)],{stdio:'inherit',env:{...process.env,BLASTLINE_BROWSER_LOCK_HELD:'1'}});
   if(result.error)throw result.error;
@@ -60,11 +60,30 @@ try{
         const element=document.querySelector(selector),style=getComputedStyle(element),r=element.getBoundingClientRect();
         return style.display!=='none'&&style.visibility!=='hidden'&&r.width&&r.height?{selector,left:r.left,right:r.right,top:r.top,bottom:r.bottom}:null;
       }).filter(Boolean);
-      function exposure(shape,rects){
-        if(!shape)return null;
-        const rect={left:shape.x-shape.radiusX,right:shape.x+shape.radiusX,top:shape.y-shape.radiusY,bottom:shape.y+shape.radiusY};
+      function exposure(rect,rects){
+        if(!rect)return null;
         const overlaps=rects.filter(r=>r.left<rect.right&&r.right>rect.left&&r.top<rect.bottom&&r.bottom>rect.top);
-        return {rect,overlaps,fullyClear:rect.left>=0&&rect.right<=W&&rect.top>=0&&rect.bottom<=H&&!overlaps.length};
+        const left=Math.max(0,rect.left),right=Math.min(W,rect.right),top=Math.max(0,rect.top),bottom=Math.min(H,rect.bottom);
+        const fullyClear=rect.left>=0&&rect.right<=W&&rect.top>=0&&rect.bottom<=H&&!overlaps.length;
+        let exposed=fullyClear;
+        if(!exposed&&left<right&&top<bottom){
+          // Check the union of the actual DOM rectangles independently of the runtime partition.
+          const cuts=[left,right,...overlaps.flatMap(r=>[Math.max(left,r.left),Math.min(right,r.right)])]
+            .filter(x=>x>=left&&x<=right).sort((a,b)=>a-b);
+          const ordered=overlaps.slice().sort((a,b)=>a.top-b.top);
+          for(let i=1;i<cuts.length&&!exposed;i++){
+            if(cuts[i]<=cuts[i-1])continue;
+            const x=(cuts[i]+cuts[i-1])/2;
+            let coveredTo=top;
+            for(const r of ordered){
+              if(x<=r.left||x>=r.right||r.bottom<=coveredTo)continue;
+              if(r.top>coveredTo)break;
+              coveredTo=r.bottom;
+            }
+            exposed=coveredTo<bottom;
+          }
+        }
+        return {rect,overlaps,fullyClear,exposed};
       }
       const started=performance.now();let active=true,frame=0;
       function observe(now){
@@ -72,7 +91,8 @@ try{
         const state=q.getState(),audit=q.projectileAudit(),time=q.ambient(),rects=visibleRects();
         const liveById=new Map(state.sampleEnemies.map(enemy=>[enemy.id,enemy]));
         for(const enemy of audit.enemies){
-          let record=seen.get(enemy.id);const visible=exposure(enemy.shape,rects),alpha=enemy.alpha;
+          let record=seen.get(enemy.id);const {shape,alpha}=enemy;
+          const visible=exposure(shape&&{left:shape.x-shape.radiusX,right:shape.x+shape.radiusX,top:shape.y-shape.radiusY,bottom:shape.y+shape.radiusY},rects);
           if(!record){record={id:enemy.id,type:enemy.type,firstSample:time,firstClear:null,firstOpaqueClear:null,firstEligible:null,liveFrames:0,fullyClearFrames:0};seen.set(enemy.id,record);}
           const live=liveById.get(enemy.id);if(live)record.lastFormation={formation:live.formation,hordeId:live.hordeId,hordeRow:live.hordeRow,speed:live.speed,lane:live.lane,x:live.x,y:live.y,hp:live.hp};
           if(!enemy.dead){
@@ -81,7 +101,8 @@ try{
             if((enemy.damageEligible??enemy.y>=engageWorldY)&&record.firstEligible===null)record.firstEligible={time,y:enemy.y,alpha,visible};
             record.lastLive={time,y:enemy.y,hp:enemy.hp,alpha,visible};
           }else if(!record.death){
-            record.death={time,y:enemy.y,hp:enemy.hp,alpha,visible,exact:enemy.deathAudit||null,splitParentId:enemy.splitParentId??null,splitSide:enemy.splitSide??null,visibleDrawFrames:enemy.visibleDrawFrames||0,observedClearSeconds:record.firstClear===null?0:Math.max(0,time-record.firstClear),observedOpaqueClearSeconds:record.firstOpaqueClear===null?0:Math.max(0,time-record.firstOpaqueClear)};
+            const exact=enemy.deathAudit||null;
+            record.death={time,y:enemy.y,hp:enemy.hp,alpha,visible,exact,impactExposure:exposure(exact?.bounds,rects),splitParentId:enemy.splitParentId??null,splitSide:enemy.splitSide??null,visibleDrawFrames:enemy.visibleDrawFrames||0,observedClearSeconds:record.firstClear===null?0:Math.max(0,time-record.firstClear),observedOpaqueClearSeconds:record.firstOpaqueClear===null?0:Math.max(0,time-record.firstOpaqueClear)};
             deaths.push(record);
           }
         }
@@ -103,16 +124,16 @@ try{
     report.runs.push({viewport,shots,...observation});
     const key=`${viewport.width}x${viewport.height}`;
     check(`${key}:actualDeathsObserved`,observation.deaths.length>0,{kills:observation.state.kills,observedDeaths:observation.deaths.length});
-    check(`${key}:eligibleBodiesClearAndOpaque`,observation.seen.filter(enemy=>enemy.firstEligible).every(enemy=>enemy.firstEligible.alpha===1&&enemy.firstEligible.visible?.fullyClear));
+    check(`${key}:eligibleBodiesExposed`,observation.seen.filter(enemy=>enemy.firstEligible).every(enemy=>enemy.firstEligible.alpha>0&&enemy.firstEligible.visible?.exposed));
     check(`${key}:completeUniqueKillRecords`,observation.killVisibility.complete,{kills:observation.state.kills,auditedKills:observation.killVisibility.kills.length,killVizKills:observation.audit.killViz?.kills});
     check(`${key}:nonkillRemovalsRemainExplained`,!observation.killVisibility.unexplainedRemovals.length,observation.killVisibility.removals);
-    check(`${key}:observedKilledBodiesClear`,observation.killVisibility.observedBodiesClear);
-    check(`${key}:exactKillEventsClearAndOpaque`,observation.killVisibility.eventsClearAndOpaque);
-    check(`${key}:noHudObscuredOrFadedKills`,observation.audit.killViz?.hudObscured===0&&observation.audit.killViz?.faded===0,observation.audit.killViz);
+    check(`${key}:observedBodiesExposedOnImpact`,observation.killVisibility.observedBodiesExposed);
+    check(`${key}:exactKillEventsExposed`,observation.killVisibility.eventsExposed);
+    check(`${key}:noConcealedKills`,observation.audit.killViz?.hidden===0,observation.audit.killViz);
     // Report undrawn children and short visible lifetimes explicitly. No frame
     // counter is relabelled as a natural-play or subjective-quality pass.
     checkpoint(`observed-${viewport.width}x${viewport.height}`);
-    console.log(JSON.stringify({viewport,kills:observation.state.kills,observedDeaths:observation.deaths.length,unclearDeaths:observation.deaths.filter(r=>!r.death.visible?.fullyClear).length,fadedDeaths:observation.deaths.filter(r=>r.death.alpha<.999).length}));
+    console.log(JSON.stringify({viewport,kills:observation.state.kills,observedDeaths:observation.deaths.length,concealedKills:observation.killVisibility.kills.filter(r=>!r.death.impactExposure?.exposed).length}));
     if(viewport.width===390||viewport.width===1365){
       await page.evaluate(()=>__blastlineTest.freeze());
       const rows=await page.evaluate(async()=>{

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { ENGAGEMENT_Y } from '../src/core.mjs';
 import { createProjection } from '../src/projection.mjs';
 import { prepareEnemyHitGeometry, prepareProjectileSweep } from '../src/enemy-hit-geometry.mjs';
 import { enemyOpacity, measureEnemyVisibility } from '../src/enemy-visibility.mjs';
@@ -29,11 +30,11 @@ test('omitting only explicitly ineligible entries preserves exact indexed contac
       const bullet={previousX:random()*2.2-1.1,previousY:random()*1.1,x:random()*2.2-1.1,y:random()*1.1,
         radius:i%2?.004:.01,lastHitId:i%7===0?i%220:-1,hitIds:i%11===0?[i%220,(i+1)%220]:null};
       const sweep=prepareProjectileSweep(projection,bullet);
-      const original=collectProjectileHits(all,depthCount,bullet,.04,0,oldScratch,sweep).map(h=>[h.enemy.id,h.t]);
-      const filtered=collectProjectileHits(eligible,depthCount,bullet,.04,0,newScratch,sweep).map(h=>[h.enemy.id,h.t]);
+      const original=collectProjectileHits(all,depthCount,bullet,ENGAGEMENT_Y,0,oldScratch,sweep).map(h=>[h.enemy.id,h.t]);
+      const filtered=collectProjectileHits(eligible,depthCount,bullet,ENGAGEMENT_Y,0,newScratch,sweep).map(h=>[h.enemy.id,h.t]);
       assert.deepEqual(filtered,original,`${width}×${height} swept query ${i}`);
-      assert.equal(findAimTarget(eligible,depthCount,bullet,.04)?.id??null,
-        findAimTarget(all,depthCount,bullet,.04)?.id??null,`${width}×${height} aim query ${i}`);
+      assert.equal(findAimTarget(eligible,depthCount,bullet,ENGAGEMENT_Y)?.id??null,
+        findAimTarget(all,depthCount,bullet,ENGAGEMENT_Y)?.id??null,`${width}×${height} aim query ${i}`);
     }
   }
 });
