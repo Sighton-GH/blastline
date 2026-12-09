@@ -48,4 +48,8 @@ The historical aggregate balance models are regression witnesses, not duration o
 
 ## Deployment
 
-Pushing to `main` on GitHub triggers the Cloudflare Pages auto-deploy (about a minute to live at https://blastline.sighton.ca). ES module assets can sit in cache for a few minutes after deploy; verify with a fresh page load or cache-buster and a source grep before judging the live build. `npm run deploy` (wrangler) exists for a manual deploy but is not the normal path.
+Updating `main` on GitHub triggers Cloudflare Workers Builds for
+[`blastline.sighton.ca`](https://blastline.sighton.ca). Check the `Workers Builds: webgame`
+status on the commit, then reload the site. Scripts can stay in cache for a few
+minutes; use a fresh query string when checking which version is live.
+`npm run deploy` runs Wrangler manually and is not the normal deploy path.

@@ -7,6 +7,7 @@ import * as projectiles from '../src/projectiles.mjs';
 import * as packets from '../src/fire-packets.mjs';
 import * as projection from '../src/projection.mjs';
 import * as flashes from '../src/muzzle-flashes.mjs';
+import { drawBlueSoldier } from '../src/production-render.mjs';
 
 const source = fs.readFileSync(new URL('../src/game.js', import.meta.url), 'utf8');
 const before = fs.readFileSync(new URL('./fixtures/muzzle-before.js.txt', import.meta.url), 'utf8');
@@ -181,6 +182,40 @@ test('fallback soldier keeps shooting recoil and delegates flashes to the same p
   assert.equal(r.commands.fallback[0][4], true, 'shooting recoil remains active');
   assert.equal(r.commands.fallback[0][6], false, 'no second procedural muzzle effect');
   assert.equal(r.commands.cores.length, 2);
+});
+
+test('missing squad artwork still draws a bore at each real round origin', () => {
+  for (const [width, height] of [[390, 844], [1365, 768]]) for (const veterans of [0, 1]) {
+    for (const [lean, clock] of [[0, 0], [-.06, .2], [.06, .31]]) {
+      const r = runtime({ width, height, player: { veterans, _visualLean: lean } });
+      r.c.runtimeAssets = {};
+      r.run.waveTime = clock;
+      assert.equal(r.c.fireBurst(), veterans ? 2 : 1);
+      r.draw();
+      const [fallback] = r.commands.fallback;
+      const bores = [];
+      let left = 0, top = 0, tilt = 0;
+      const noop = () => {};
+      drawBlueSoldier({
+        globalAlpha: 1,
+        save: noop, restore: noop, beginPath: noop, moveTo: noop, lineTo: noop, closePath: noop,
+        stroke: noop, fill: noop, arc: noop, fillRect: noop, roundRect: noop,
+        createLinearGradient: () => ({ addColorStop: noop }),
+        translate(x, y) { left += x; top += y; },
+        rotate(angle) { tilt += angle; },
+        ellipse(x, y) {
+          if (this.fillStyle !== '#07141d') return;
+          bores.push({ x: left + x * Math.cos(tilt) - y * Math.sin(tilt),
+            y: top + x * Math.sin(tilt) + y * Math.cos(tilt) });
+        },
+      }, ...fallback);
+      assert.equal(bores.length, r.run.bullets.length);
+      for (const bullet of r.run.bullets) {
+        const origin = projection.projectGround(r.c.sceneProjection, bullet.originX, bullet.originY);
+        assert.ok(bores.some(bore => Math.hypot(bore.x - origin.x, bore.y - origin.y) < 1e-8));
+      }
+    }
+  }
 });
 
 test('actual original and repaired firing preserve complete gameplay state, RNG and audio order', () => {

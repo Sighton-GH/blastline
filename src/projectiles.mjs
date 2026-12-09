@@ -10,6 +10,7 @@ export const PLAYER_SHOT_LIFETIME = 5;
 export const PLAYER_SHOT_BOUNDS = Object.freeze({ minY: -.14, maxY: 1.08, maxX: 1.1 });
 export const RIFLE_RADIUS = .004;
 export const ORDNANCE_RADIUS = .010;
+export const SQUAD_VETERAN_BARREL_OFFSET = .055;
 // Pixel-inspected weapon tips in the approved source sprites, normalized by
 // sprite height around the bottom-centre drawing pivot. All role variants use
 // the same four source silhouettes and dimensions.

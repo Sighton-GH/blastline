@@ -90,7 +90,7 @@ import { enemyOpacity, measureEnemyVisibility, recordEnemyExposure, recordEnemyD
 import { splitDeathPose } from './split-death-presentation.mjs';
 import { gateChoiceView, gateSignLines } from './gate-labels.mjs';
 import { MAX_PACKET_VOLLEYS, MAX_LOGICAL_ROUND_WORK, MAX_LOGICAL_COLLISION_WORK, MAX_ACTIVE_LOGICAL_ROUNDS, advanceFireClock, initializePacket, packetHitDamage, rollPacketShocks, packetArcDamage, rerollRicochetPacket, unpackLogicalRound, canReuseLogicalRound, resetLogicalRound, survivorRouteKey, sameSurvivorRoute, packLogicalSurvivors, activeLogicalRoundCount, createVolleyBodyState, updateVolleyBodyState, createContactHistoryCache, beginContactHistory, appendContactHistory } from './fire-packets.mjs';
-import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize, groupedHitDamage } from './projectiles.mjs';
+import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS, SQUAD_VETERAN_BARREL_OFFSET, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize, groupedHitDamage } from './projectiles.mjs';
 import { createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet } from './boats.mjs';
 import { PLAYER_PROJECTILE_TINTS, playerProjectileTintIndex, projectileRenderGeometry, drawHostileShotCore } from './projectile-render.mjs';
 import { MUZZLE_FLASH_LIFETIME, markMuzzleFlash, advanceMuzzleFlashes, muzzleFlashPower } from './muzzle-flashes.mjs';
@@ -1171,7 +1171,7 @@ function squadMuzzle(slot, veteran = false, barrel = 0) {
   const bob = Math.sin((run.waveTime + run.bossTime) * 10.5 + slot.phase) * height * .016 + height * .012;
   const anchor = SQUAD_MUZZLE_ANCHORS[squadAnimationFrame(slot)];
   return spriteMuzzle(sceneProjection, squadSlotWorldX(slot), slot.y, height,
-    anchor.x + barrel * .055, anchor.y, { bob, lean: run.player._visualLean || 0 });
+    anchor.x + barrel * SQUAD_VETERAN_BARREL_OFFSET, anchor.y, { bob, lean: run.player._visualLean || 0 });
 }
 
 function bossPose(boss, y = boss.y, x = boss.x, alpha = 1) {
@@ -4932,7 +4932,8 @@ function drawPlayer() {
   for (const slot of slots) {
     const worldX = squadSlotWorldX(slot);
     const screen = projectToScreen(worldX, slot.y, projectionScratchA);
-    const height = soldierHeightAt(slot.y) * (veteranSlotsForDraw.has(slot.index) ? 1.38 : 1);
+    const veteran = veteranSlotsForDraw.has(slot.index);
+    const height = soldierHeightAt(slot.y) * (veteran ? 1.38 : 1);
     const frame = squadAnimationFrame(slot);
     // Squad composition renders the build: each slot fields the soldier type of an
     // owned line, weighted by tier. Falls back to the rifleman sprite if a role
@@ -4965,7 +4966,10 @@ function drawPlayer() {
         drawSprite(image, 0, 0, height);
         ctx.restore();
       }
-    } else drawBlueSoldier(ctx, screen, height, run.waveTime + run.bossTime, slot.phase, shooting, run.player._visualLean || 0, false);
+    } else {
+      const muzzlePose = { anchor: SQUAD_MUZZLE_ANCHORS[frame], bob: bob + (shooting ? height * .012 : 0), veteran };
+      drawBlueSoldier(ctx, screen, height, run.waveTime + run.bossTime, slot.phase, shooting, run.player._visualLean || 0, false, muzzlePose);
+    }
     if (shooting) {
       // Draw in screen coordinates after restoring body lean. squadMuzzle has
       // already applied that lean, so moving and stationary cores agree.

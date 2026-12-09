@@ -1,3 +1,5 @@
+import { SQUAD_VETERAN_BARREL_OFFSET } from './projectiles.mjs';
+
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 function ellipse(ctx,x,y,rx,ry,fill,alpha=1){
@@ -12,10 +14,10 @@ function panel(ctx,x,y,w,h,r,stops){
   ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
 }
 
-export function drawBlueSoldier(ctx,scr,h,t,phase=0,shooting=false,lean=0,muzzleEffect=true){
+export function drawBlueSoldier(ctx,scr,h,t,phase=0,shooting=false,lean=0,muzzleEffect=true,muzzlePose=null){
   const u=h/62;
   const run=t*10.8+phase;
-  const bob=Math.sin(run)*1.25*u;
+  const bob=muzzlePose?.bob ?? Math.sin(run)*1.25*u;
   const stride=Math.sin(run)*5.1*u;
   const recoil=shooting?2.2*u:0;
   ctx.save();ctx.translate(scr.x,scr.y+bob);ctx.rotate(lean);
@@ -49,14 +51,28 @@ export function drawBlueSoldier(ctx,scr,h,t,phase=0,shooting=false,lean=0,muzzle
   ctx.fillStyle='#06446c';ctx.beginPath();ctx.roundRect(-8.8*u,-38.5*u,17.6*u,2.3*u,1*u);ctx.fill();
   ctx.fillStyle='rgba(153,231,255,.45)';ctx.beginPath();ctx.arc(-2.2*u,-40.8*u,5*u,3.65,5.15);ctx.lineWidth=1.2*u;ctx.strokeStyle='rgba(174,238,255,.48)';ctx.stroke();
 
-  // Arms lead upward toward the horizon; rifle stays compact and dimensional.
-  capsule(ctx,-8.2*u,-27.5*u,-2.6*u,-35.2*u,3.8*u,'#bb7651');
-  capsule(ctx,8.0*u,-27.5*u,3.0*u,-35.1*u,3.8*u,'#a96648');
-  ctx.save();ctx.translate(3.6*u,-34.5*u+recoil);ctx.rotate(-.10);
-  panel(ctx,-2.7*u,-1.4*u,5.8*u,13*u,1.3*u,[[0,'#35434b'],[.4,'#1f2d34'],[1,'#101a20']]);
-  ctx.fillStyle='#0d171c';ctx.beginPath();ctx.roundRect(-1.1*u,-12.2*u,2.6*u,15.2*u,.8*u);ctx.fill();
-  ctx.fillStyle='#697a82';ctx.fillRect(-.45*u,-13.8*u,1.0*u,10*u);
-  ctx.restore();
+  // On missing art, put actual bores at the same points as the emitted rounds.
+  if(muzzlePose){
+    const ax=muzzlePose.anchor.x*h,ay=muzzlePose.anchor.y*h;
+    capsule(ctx,-8.2*u,-27.5*u,ax+2.6*u,ay+8.3*u,3.8*u,'#bb7651');
+    capsule(ctx,8.0*u,-27.5*u,ax+4.7*u,ay+9.2*u,3.8*u,'#a96648');
+    const spread=(muzzlePose.veteran?SQUAD_VETERAN_BARREL_OFFSET:0)*h;
+    panel(ctx,ax-spread-2.8*u,ay+5.4*u,2*spread+6.0*u,8.4*u,1.2*u,[[0,'#687780'],[.38,'#35444f'],[1,'#172934']]);
+    for(const x of muzzlePose.veteran?[ax-spread,ax+spread]:[ax]){
+      ctx.fillStyle='#0d171c';ctx.beginPath();ctx.roundRect(x-1.4*u,ay-.3*u,2.8*u,10.2*u,.6*u);ctx.fill();
+      ctx.fillStyle='#697a82';ctx.fillRect(x-.65*u,ay+.4*u,.8*u,7*u);
+      ellipse(ctx,x,ay,1.45*u,.72*u,'#b8c4ca');
+      ellipse(ctx,x,ay,.75*u,.40*u,'#07141d');
+    }
+  }else{
+    capsule(ctx,-8.2*u,-27.5*u,-2.6*u,-35.2*u,3.8*u,'#bb7651');
+    capsule(ctx,8.0*u,-27.5*u,3.0*u,-35.1*u,3.8*u,'#a96648');
+    ctx.save();ctx.translate(3.6*u,-34.5*u+recoil);ctx.rotate(-.10);
+    panel(ctx,-2.7*u,-1.4*u,5.8*u,13*u,1.3*u,[[0,'#35434b'],[.4,'#1f2d34'],[1,'#101a20']]);
+    ctx.fillStyle='#0d171c';ctx.beginPath();ctx.roundRect(-1.1*u,-12.2*u,2.6*u,15.2*u,.8*u);ctx.fill();
+    ctx.fillStyle='#697a82';ctx.fillRect(-.45*u,-13.8*u,1.0*u,10*u);
+    ctx.restore();
+  }
 
   if(shooting&&muzzleEffect){
     const mx=4.2*u,my=-49.4*u+recoil;
