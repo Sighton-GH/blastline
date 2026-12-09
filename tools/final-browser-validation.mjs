@@ -832,11 +832,11 @@ try {
     await runSection('responsive', runResponsiveValidation);
   } else {
     const portrait = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
-    for (const mode of ['home', 'horde', 'gate', 'dense', 'frenzy', 'pause', 'shop', 'armory', 'boss-reward', 'revive', 'boss-entrance', 'boss-phase-1', 'boss-phase-3', 'boss-death', 'chaos', 'gameover']) await captureState(portrait, 'portrait', mode);
+    for (const mode of ['home', 'horde', 'gate', 'boats', 'dense', 'frenzy', 'pause', 'shop', 'armory', 'boss-reward', 'revive', 'boss-entrance', 'boss-phase-1', 'boss-phase-3', 'boss-death', 'chaos', 'gameover']) await captureState(portrait, 'portrait', mode);
   await portrait.close();
 
   const landscape = await browser.newContext({ viewport: { width: 1365, height: 768 }, deviceScaleFactor: 1 });
-  for (const mode of ['home', 'horde', 'gate', 'dense', 'frenzy', 'pause', 'shop', 'armory', 'boss-reward', 'revive', 'boss-entrance', 'boss-phase-1', 'boss-phase-3', 'boss-death', 'chaos', 'gameover']) await captureState(landscape, 'landscape', mode);
+  for (const mode of ['home', 'horde', 'gate', 'boats', 'dense', 'frenzy', 'pause', 'shop', 'armory', 'boss-reward', 'revive', 'boss-entrance', 'boss-phase-1', 'boss-phase-3', 'boss-death', 'chaos', 'gameover']) await captureState(landscape, 'landscape', mode);
   await landscape.close();
 
   record('portraitDenseCrowd', captures['portrait-dense'].entityCounts.squad >= 48 && captures['portrait-dense'].entityCounts.enemies >= 80, captures['portrait-dense'].entityCounts);
