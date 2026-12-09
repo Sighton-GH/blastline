@@ -624,7 +624,7 @@ try {
 } catch (error) { report.errors.push({ kind: 'setup', message: error.stack }); }
 finally {
   report.runtimeSnapshot.changedFilesAfterCapture = snapshot.changedFiles();
-  const expectedChecks = 17 * viewports.length;
+  const expectedChecks = 19 * viewports.length;
   report.pass = matchesGitTree && report.runtimeSnapshot.changedFilesAfterCapture.length === 0
     && report.checks.length === expectedChecks && report.checks.every(check => check.pass) && report.errors.length === 0;
   fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');

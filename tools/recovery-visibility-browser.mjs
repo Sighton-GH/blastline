@@ -51,8 +51,8 @@ try{
     await page.evaluate(async ({functions})=>{
       const projection=await import('/src/projection.mjs'),core=await import('/src/core.mjs');
       const W=innerWidth,H=innerHeight,sceneProjection=projection.createProjection(W,H);
-      const gateVisual=new Function('sceneProjection','W','H','clamp','laneBounds','worldToScreen','projectedPixels','horizonFade',`${functions.gateVisual};return gateVisual;`)(
-        sceneProjection,W,H,core.clamp,core.laneBounds,(x,y)=>projection.projectGround(sceneProjection,x,y),projection.projectedPixels,projection.horizonFade);
+      const gateVisual=new Function('sceneProjection','W','H','clamp','laneBounds','worldToScreen','projectedPixels','entryOpacity',`${functions.gateVisual};return gateVisual;`)(
+        sceneProjection,W,H,core.clamp,core.laneBounds,(x,y)=>projection.projectGround(sceneProjection,x,y),projection.projectedPixels,projection.entryOpacity);
       const engageWorldY=__blastlineTest.visibilityAudit?.().engageWorldY??new Function('sceneProjection','ENGAGEMENT_Y','clamp',`let engageWorldY;${functions.refreshEngagementY};refreshEngagementY();return engageWorldY;`)(sceneProjection,core.ENGAGEMENT_Y,core.clamp);
       const q=__blastlineTest,seen=new Map(),deaths=[],frames=[];
       const selectors=['#hud','#floatingStats','#bossHud','#frenzyBadge','#comboBadge','#gateChoices'];
