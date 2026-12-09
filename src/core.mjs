@@ -187,7 +187,7 @@ export const PLATE_REGEN_SECONDS = 20;
 export const BOSS_ENRAGE_AT = 45;
 export const BOSS_ENRAGE_RAMP = 60;
 export const BOSS_ENRAGE_MIN = .25;
-export const BOSS_OPENING_HP = 3_000;
+export const BOSS_OPENING_HP = 4_000;
 // Later encounters retain their separate chapter basis. Changing the teaching
 // fight must not silently multiply every later boss's health by the same ratio.
 export const BOSS_CHAPTER_HP_BASE = 6_000;

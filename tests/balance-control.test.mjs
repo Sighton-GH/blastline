@@ -28,12 +28,12 @@ test('isolated control adds difficulty-specific late pressure without changing w
 });
 
 test('isolated pacing candidate changes opening health independently of later chapters', () => {
-  assert.equal(getWaveConfig(3, 'veteran').bossHp, 3000);
+  assert.equal(getWaveConfig(3, 'veteran').bossHp, 4000);
   assert.equal(getWaveConfig(6, 'veteran').bossHp, 14400);
   assert.equal(getWaveConfig(9, 'veteran').bossHp, 34560);
   assert.equal(getWaveConfig(12, 'veteran').bossHp, 82944);
-  assert.equal(getWaveConfig(3, 'recruit').bossHp, 2947);
-  assert.equal(getWaveConfig(3, 'elite').bossHp, 3060);
+  assert.equal(getWaveConfig(3, 'recruit').bossHp, 3930);
+  assert.equal(getWaveConfig(3, 'elite').bossHp, 4080);
   assert.equal(getWaveConfig(6, 'recruit').bossHp, 14147);
   assert.equal(getWaveConfig(6, 'elite').bossHp, 14688);
 });

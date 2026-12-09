@@ -1724,7 +1724,7 @@ function spawnBoss() {
   if (run.bossHistory.length > 24) run.bossHistory.shift();
   run.boss = {
     id: ++enemySerial, type: 'boss', name: archetype.name, archetype: archetype.id,
-    dmgGate: archetype.gate(run.player),
+    dmgGate: (run.wave === 3 && archetype.openingGate ? archetype.openingGate : archetype.gate)(run.player),
     lane: 1, x: 0, y: -.12, previousX: 0, previousY: -.12,
     hp: config.bossHp, maxHp: config.bossHp,
     phase: 1, attackTimer: 1.05, attackSerial: 0, hitFlash: 0, shotFlash: 0, invulnTimer: 0,
@@ -1765,6 +1765,7 @@ function reframeBoss() {
 const BOSS_ARCHETYPES = [
   { id: 'juggernaut', name: 'REDLINE JUGGERNAUT', hint: 'ARMORED HULL - PIERCE + CRIT PUNCH THROUGH',
     advice: 'Pierce and Critical reduce armored-hull resistance.',
+    openingGate: p => Math.min(1, .42 + (p.pierce || 0) * .075 + (p.criticalChance || 0) * .95),
     gate: p => Math.min(1, .35 + (p.pierce || 0) * .14 + (p.criticalChance || 0) * 1.4) },
   { id: 'reaper', name: 'BRIDGE REAPER', hint: 'FAST HULL - RATE + VELOCITY KEEP UP',
     advice: 'Fire Rate and Velocity reduce fast-hull resistance.',
