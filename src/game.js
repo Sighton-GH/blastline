@@ -4581,16 +4581,12 @@ function drawTelegraphs(foreground = false) {
     const nearRight = worldToScreen(bounds.max, .99);
     const urgency = clamp(1 - warning.time / warning.maxTime, 0, 1);
     ctx.save();
-    // Two-beat warning rhythm: a steady slow flash while the lane arms, then a
-    // rapid strobe in the final stretch before the shots deploy.
+    // Keep the warned lane visible continuously; the wash strengthens and the
+    // chevrons move faster as the shot approaches instead of strobing.
     const imminent = warning.time <= Math.min(.3, warning.maxTime * .34);
-    const flash = REDUCED_MOTION ? 1 : imminent
-      ? (Math.sin(ambientTime * 34) > 0 ? 1 : .18)
-      : .55 + .45 * Math.sin(ambientTime * 7);
     if (!foreground) {
-      // Keep the warning wash on the deck and cap overlapping brightness.
       ctx.globalCompositeOperation = 'lighten';
-      ctx.globalAlpha = (.24 + urgency * .34) * flash + (imminent ? .14 : 0);
+      ctx.globalAlpha = .24 + urgency * .34;
       ctx.fillStyle = '#ff3f38';
       ctx.beginPath();
       ctx.moveTo(farLeft.x, farLeft.y);
@@ -4604,7 +4600,7 @@ function drawTelegraphs(foreground = false) {
     }
     // Lane edge rails: the warning owns the whole lane silhouette, not just a
     // centre stripe, so it reads at a glance even in a crowded fight.
-    ctx.globalAlpha = (.55 + urgency * .35) * flash;
+    ctx.globalAlpha = .78 + urgency * .18;
     ctx.strokeStyle = '#ff5347';
     ctx.lineWidth = Math.max(1.2, projectedPixels(sceneProjection, .55, 3.4));
     ctx.beginPath();
@@ -4624,7 +4620,6 @@ function drawTelegraphs(foreground = false) {
     const py = ux;
     const chevrons = 5;
     const march = REDUCED_MOTION ? 0 : (ambientTime * (imminent ? 2.6 : 1.15)) % 1;
-    ctx.strokeStyle = '#ffe16a';
     ctx.lineCap = 'round';
     for (let c = 0; c < chevrons; c += 1) {
       const t = ((c + march) / chevrons) * .92 + .05;
@@ -4632,13 +4627,16 @@ function drawTelegraphs(foreground = false) {
       const cy = lerp(farLeft.y, nearLeft.y, t);
       const depth = lerp(.17, .99, t);
       const arm = Math.max(4, projectedPixels(sceneProjection, depth, 20));
-      const alpha = (.6 + .4 * t) * (.6 + .4 * flash);
-      ctx.globalAlpha = alpha;
-      ctx.lineWidth = Math.max(1.6, projectedPixels(sceneProjection, depth, 4.6));
+      const width = Math.max(1.6, projectedPixels(sceneProjection, depth, 4.6));
       ctx.beginPath();
       ctx.moveTo(cx - px * arm - ux * arm * .72, cy - py * arm - uy * arm * .72);
       ctx.lineTo(cx, cy);
       ctx.lineTo(cx + px * arm - ux * arm * .72, cy + py * arm - uy * arm * .72);
+      ctx.strokeStyle = '#3a1914';
+      ctx.lineWidth = width + 2;
+      ctx.stroke();
+      ctx.strokeStyle = '#ffe16a';
+      ctx.lineWidth = width;
       ctx.stroke();
     }
     ctx.restore();
