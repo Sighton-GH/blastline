@@ -11,7 +11,9 @@ const source = fs.readFileSync(new URL('../src/game.js', import.meta.url), 'utf8
 const production = source.slice(source.indexOf('function drawVehicle('), source.indexOf('\nfunction drawVehicleFallback('));
 function renderer(loaded = true) {
   const images = [], paths = [], alpha = [];
-  const ctx = { globalAlpha: .72, beginPath() {}, fill() {}, ellipse() {}, arc() {},
+  const ellipses = [];
+  const ctx = { globalAlpha: .72, beginPath() {}, fill() {},
+    ellipse(x, y, radiusX, radiusY) { ellipses.push({ x, y, radiusX, radiusY }); }, arc() {},
     moveTo(x,y) { this.from = {x,y}; }, lineTo(x,y) { this.to = {x,y}; },
     stroke() { paths.push({from:this.from,to:this.to,width:this.lineWidth}); },
     drawImage(image,...rect) { images.push({image,rect}); alpha.push(this.globalAlpha); } };
@@ -25,7 +27,7 @@ function renderer(loaded = true) {
     clamp:(v,lo,hi)=>Math.min(hi,Math.max(lo,v)),simulationTime:1,
     actorMask:(_,name)=>({width:512,height:433,mask:name}),drawVehicleFallback:()=>fallback++ };
   const draw = new Function(...Object.keys(dependencies), `${production};return drawVehicle;`)(...Object.values(dependencies));
-  return {draw,ctx,images,paths,alpha,image,wreck,fallback:()=>fallback};
+  return {draw,ctx,images,paths,alpha,image,wreck,ellipses,fallback:()=>fallback};
 }
 
 test('vehicle art uses uniform scale and the established body/tire footprint at every LOD', () => {
@@ -65,6 +67,21 @@ test('actual vehicle draw preserves wreck fade and confines live status overlays
   assert.equal(live.ctx.globalAlpha,.72);
   const missing=renderer(false);missing.draw({type:'technical',hp:10,maxHp:10,bob:0},screen,400,100,0);
   assert.equal(missing.fallback(),1,'partial asset load keeps the real procedural vehicle');
+});
+
+
+test('loaded vehicle contact shadows vanish with the actor while wreck fade still draws', () => {
+  const screen={x:120,y:400};
+  const contact=ellipse=>ellipse.x===120&&ellipse.y===402&&ellipse.radiusX===30&&ellipse.radiusY===4.8;
+  const live=renderer();
+  live.draw({type:'technical',hp:10,maxHp:10,bob:0},screen,400,100,.5);
+  assert.ok(live.ellipses.some(contact),'alive loaded vehicle keeps its ground contact');
+  const dead=renderer();
+  dead.draw({type:'technical',hp:0,maxHp:10,bob:0,dead:true,deathLife:.14},screen,400,100,.5);
+  assert.equal(dead.images[0].image,dead.wreck);
+  assert.equal(dead.alpha[0],.36,'wreck fade still draws at half remaining collapse life');
+  assert.ok(!dead.ellipses.some(contact),'dead wreck does not leave a live contact shadow behind');
+  assert.equal(dead.ctx.globalAlpha,.72);
 });
 
 const provenance = JSON.parse(fs.readFileSync(new URL('../assets/source/blastline/recovery-2026-12-07/vehicles/provenance.json',import.meta.url),'utf8'));

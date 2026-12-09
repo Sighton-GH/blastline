@@ -104,10 +104,15 @@ import { createImmutableSurfaceStore, createReplaceableSurfaceSnapshot } from '.
 import { visibleBossEntry } from './boss-entry.mjs';
 import { BOSS_IMPACT_MASK, bossImpactAlpha } from './boss-impact.mjs';
 import {
+  BRIDGE_LAMP_BASES,
+  BRIDGE_LAMP_SPAN,
   bridgeHalfWidth as projectedBridgeHalfWidth,
+  bridgeLampFirstDepth,
+  bridgeLampPose,
   buildBridgeGeometry,
   createProjection,
   depthScale as projectedDepthScale,
+  entryOpacity,
   groundY,
   horizonFade,
   isInsideRoad,
@@ -1031,13 +1036,12 @@ function debrisBurst(x, y, color, heavy = false) {
   }
 }
 
-// Scorched deck where something died. Fades over ~9s; capped so a long
-// grind never accumulates more than one screen of marks.
+// Short-lived impact marks fade within the defeated actor's collapse.
 const DECAL_CAP = 48;
-function addScorch(x, y, heavy = false) {
+function addScorch(x, y, heavy, life) {
   if (!run.decals) run.decals = [];
   if (run.decals.length >= DECAL_CAP) run.decals.shift();
-  run.decals.push({ x, y, r: (heavy ? 19 : 12) * (.85 + rng() * .3), life: 9, maxLife: 9, seed: rng() });
+  run.decals.push({ x, y, r: (heavy ? 19 : 12) * (.85 + rng() * .3), life, maxLife: life, seed: rng() });
 }
 
 const squadLayoutCache = new Map();
@@ -2161,7 +2165,7 @@ function defeatEnemy(enemy, impactX, impactY) {
   {
     burst(enemy.x, enemy.y, enemy.type === 'shield' ? '#8fd8ff' : enemy.type === 'heavy' || enemy.type === 'demolition' ? '#ffb02f' : enemy.type === 'sprinter' ? '#9fffc8' : enemy.type === 'reflector' || enemy.type === 'gunner' ? '#ffd56a' : enemy.type === 'swarmer' ? '#e59bff' : '#ff8a5c', enemy.type === 'heavy' || enemy.type === 'demolition' ? 12 : 7);
     debrisBurst(enemy.x, enemy.y, enemy.type === 'shield' ? '#8fd8ff' : enemy.type === 'heavy' || enemy.type === 'demolition' ? '#ffb02f' : enemy.type === 'sprinter' ? '#9fffc8' : enemy.type === 'reflector' || enemy.type === 'gunner' ? '#ffd56a' : enemy.type === 'swarmer' ? '#e59bff' : '#ff8a5c', heavyKill);
-    addScorch(enemy.x, enemy.y, heavyKill);
+    addScorch(enemy.x, enemy.y, heavyKill, enemy.deathLife);
   }
   if ((enemy.type === 'heavy' || enemy.type === 'demolition')) {
     addTrauma(.12);
@@ -3493,6 +3497,7 @@ function drawBridgeStructure(target, geometry) {
 // Shared scratch geometry is bounded by the fixed post spacing; no per-frame
 // arrays, gradients or sprite surfaces are created for the scrolling fence.
 const bridgePostGeometry = new Float64Array(400);
+const bridgeLampScratch = {};
 
 function drawBridgeFurniture(target) {
   // Discrete furniture scrolls with the world (same phase as the road dashes) so
@@ -3507,8 +3512,7 @@ function drawBridgeFurniture(target) {
   const postOffset = disp % postSpacing;
   const picketSpacing = .011;
   const picketOffset = disp % picketSpacing;
-  const lampSpan = 1.24;
-  const lampOffset = disp % lampSpan;
+  const alpha = target.globalAlpha;
   for (const side of [-1, 1]) {
     // Batch the identical materials across the posts. Geometry and scroll phase
     // are unchanged; six compound paths replace more than a thousand tiny fills.
@@ -3587,68 +3591,69 @@ function drawBridgeFurniture(target) {
       target.roundRect(p.x - w / 2, top, w, height, w / 2);
     }
     target.fill();
-    // Lamp posts: flanged base, tapered pole, arm reaching over the walkway,
-    // housed head with a warm glow and a pool of light on the deck. Wrapped
-    // through one full lamp span so far lamps enter at the horizon.
-    for (const base of [-.34, -.08, .2, .44, .68, .9]) {
-      let y = base + lampOffset;
-      if (y >= 1.04) y -= lampSpan;
-      const p = edgePoint(side, y, .985);
-      const h = projectedPixels(sceneProjection, y, 168);
-      const pw = Math.max(1.5, projectedPixels(sceneProjection, y, 8.5));
-      const inward = -side;
-      // Contact shadow.
-      target.fillStyle = 'rgba(16,26,33,.32)';
-      target.beginPath();
-      target.ellipse(p.x + pw * .3, p.y + pw * .3, pw * 2, Math.max(.6, pw * .5), 0, 0, Math.PI * 2);
-      target.fill();
-      // Base flange.
-      target.fillStyle = '#141d21';
-      target.fillRect(p.x - pw * .85, p.y - Math.max(1.2, h * .02), pw * 1.7, Math.max(1.6, h * .05));
-      // Tapered pole with a sky-side highlight stripe.
-      target.fillStyle = '#31434b';
-      target.beginPath();
-      target.moveTo(p.x - pw / 2, p.y);
-      target.lineTo(p.x - pw * .28, p.y - h);
-      target.lineTo(p.x + pw * .28, p.y - h);
-      target.lineTo(p.x + pw / 2, p.y);
-      target.fill();
-      target.fillStyle = 'rgba(148,176,190,.4)';
-      target.beginPath();
-      target.moveTo(p.x - pw / 2, p.y);
-      target.lineTo(p.x - pw * .28, p.y - h);
-      target.lineTo(p.x - pw * .12, p.y - h);
-      target.lineTo(p.x - pw * .3, p.y);
-      target.fill();
-      // Arm + head.
-      const armLen = pw * 2.7;
-      const lx = p.x + inward * armLen;
-      const ly = p.y - h;
-      target.strokeStyle = '#24333a';
-      target.lineWidth = Math.max(1, pw * .4);
-      target.lineCap = 'round';
-      target.beginPath(); target.moveTo(p.x, ly + h * .03); target.lineTo(lx, ly); target.stroke();
-      target.fillStyle = '#1a272d';
-      target.beginPath();
-      if (target.roundRect) target.roundRect(lx - pw * .85, ly - pw * .55, pw * 1.7, pw * .95, pw * .3);
-      else target.rect(lx - pw * .85, ly - pw * .55, pw * 1.7, pw * .95);
-      target.fill();
-      // Warm glow and lit core.
-      const glowR = Math.max(3, projectedPixels(sceneProjection, y, 24));
-      const glow = target.createRadialGradient(lx, ly + pw * .4, 0, lx, ly + pw * .4, glowR);
-      glow.addColorStop(0, 'rgba(255,216,120,.8)');
-      glow.addColorStop(.4, 'rgba(255,196,92,.26)');
-      glow.addColorStop(1, 'rgba(255,196,92,0)');
-      target.fillStyle = glow;
-      target.beginPath(); target.arc(lx, ly + pw * .4, glowR, 0, Math.PI * 2); target.fill();
-      target.fillStyle = '#ffe9ad';
-      target.beginPath(); target.arc(lx, ly + pw * .4, Math.max(1.4, pw * .48), 0, Math.PI * 2); target.fill();
-      // Pooled light on the deck below the head.
-      target.fillStyle = 'rgba(255,205,110,.1)';
-      target.beginPath();
-      target.ellipse(lx, p.y, glowR * 1.15, Math.max(1.5, glowR * .3), 0, 0, Math.PI * 2);
-      target.fill();
+    // Repeat the spacing rather than moving a visible lamp back to the horizon.
+    for (const base of BRIDGE_LAMP_BASES) {
+      for (let y = bridgeLampFirstDepth(base, disp); y < 1.6; y += BRIDGE_LAMP_SPAN) {
+        const p = bridgeLampPose(sceneProjection, side, y, bridgeLampScratch);
+        if (!p) continue;
+        target.globalAlpha = alpha * p.alpha;
+        const h = p.height;
+        const pw = p.width;
+        const inward = -side;
+        // Contact shadow.
+        target.fillStyle = 'rgba(16,26,33,.32)';
+        target.beginPath();
+        target.ellipse(p.x + pw * .3, p.y + pw * .3, pw * 2, Math.max(.6, pw * .5), 0, 0, Math.PI * 2);
+        target.fill();
+        // Base flange.
+        target.fillStyle = '#141d21';
+        target.fillRect(p.x - pw * .85, p.y - Math.max(1.2, h * .02), pw * 1.7, Math.max(1.6, h * .05));
+        // Tapered pole with a sky-side highlight stripe.
+        target.fillStyle = '#31434b';
+        target.beginPath();
+        target.moveTo(p.x - pw / 2, p.y);
+        target.lineTo(p.x - pw * .28, p.y - h);
+        target.lineTo(p.x + pw * .28, p.y - h);
+        target.lineTo(p.x + pw / 2, p.y);
+        target.fill();
+        target.fillStyle = 'rgba(148,176,190,.4)';
+        target.beginPath();
+        target.moveTo(p.x - pw / 2, p.y);
+        target.lineTo(p.x - pw * .28, p.y - h);
+        target.lineTo(p.x - pw * .12, p.y - h);
+        target.lineTo(p.x - pw * .3, p.y);
+        target.fill();
+        // Arm + head.
+        const armLen = pw * 2.7;
+        const lx = p.x + inward * armLen;
+        const ly = p.y - h;
+        target.strokeStyle = '#24333a';
+        target.lineWidth = Math.max(1, pw * .4);
+        target.lineCap = 'round';
+        target.beginPath(); target.moveTo(p.x, ly + h * .03); target.lineTo(lx, ly); target.stroke();
+        target.fillStyle = '#1a272d';
+        target.beginPath();
+        if (target.roundRect) target.roundRect(lx - pw * .85, ly - pw * .55, pw * 1.7, pw * .95, pw * .3);
+        else target.rect(lx - pw * .85, ly - pw * .55, pw * 1.7, pw * .95);
+        target.fill();
+        // Warm glow and lit core.
+        const glowR = p.glow;
+        const glow = target.createRadialGradient(lx, ly + pw * .4, 0, lx, ly + pw * .4, glowR);
+        glow.addColorStop(0, 'rgba(255,216,120,.8)');
+        glow.addColorStop(.4, 'rgba(255,196,92,.26)');
+        glow.addColorStop(1, 'rgba(255,196,92,0)');
+        target.fillStyle = glow;
+        target.beginPath(); target.arc(lx, ly + pw * .4, glowR, 0, Math.PI * 2); target.fill();
+        target.fillStyle = '#ffe9ad';
+        target.beginPath(); target.arc(lx, ly + pw * .4, Math.max(1.4, pw * .48), 0, Math.PI * 2); target.fill();
+        // Pooled light on the deck below the head.
+        target.fillStyle = 'rgba(255,205,110,.1)';
+        target.beginPath();
+        target.ellipse(lx, p.y, glowR * 1.15, Math.max(1.5, glowR * .3), 0, 0, Math.PI * 2);
+        target.fill();
+      }
     }
+    target.globalAlpha = alpha;
   }
 }
 
@@ -3747,21 +3752,30 @@ function drawStaticEnvironment(target) {
 
   cachedGeometry = buildBridgeGeometry(sceneProjection);
   drawBridgeStructure(target, cachedGeometry);
+}
 
-  // Atmospheric depth fog: reaches from the horizon down past the far tower and the
-  // worldY=0 gameplay plane (~horizon + .22H at the landscape depthRatio), so distant
-  // structure genuinely fades into haze instead of a thin cosmetic strip that sits
-  // above everything real. Colour matches the sky's horizon stop so the fade reads as
-  // one continuous sky, not a separate white band pasted over the scene.
-  const fogReach = H * .34;
-  const haze = target.createLinearGradient(0, horizon - H * .025, 0, horizon + fogReach);
-  haze.addColorStop(0, 'rgba(197,229,244,.92)');
-  haze.addColorStop(.16, 'rgba(197,229,244,.62)');
-  haze.addColorStop(.38, 'rgba(188,224,241,.34)');
-  haze.addColorStop(.64, 'rgba(180,219,238,.15)');
-  haze.addColorStop(1, 'rgba(180,219,238,0)');
-  target.fillStyle = haze;
-  target.fillRect(0, horizon - H * .025, W, fogReach + H * .025);
+let fogProjection = null;
+let fogGradient = null;
+let fogTop = 0;
+let fogBottom = 0;
+
+function drawDistanceFog() {
+  if (fogProjection !== sceneProjection) {
+    fogProjection = sceneProjection;
+    fogTop = Math.min(0, sceneHorizon());
+    fogBottom = perspectiveY(.32);
+    if (fogBottom <= fogTop) { fogGradient = null; return; }
+    const stop = worldY => (perspectiveY(worldY) - fogTop) / (fogBottom - fogTop);
+    fogGradient = ctx.createLinearGradient(0, fogTop, 0, fogBottom);
+    fogGradient.addColorStop(0, '#cadfe8');
+    fogGradient.addColorStop(stop(-.035), '#c5dfe9');
+    fogGradient.addColorStop(stop(.04), 'rgba(190,221,235,.58)');
+    fogGradient.addColorStop(stop(.16), 'rgba(179,217,233,.21)');
+    fogGradient.addColorStop(1, 'rgba(179,217,233,0)');
+  }
+  if (!fogGradient) return;
+  ctx.fillStyle = fogGradient;
+  ctx.fillRect(0, fogTop, W, fogBottom - fogTop);
 }
 
 function ensureEnvironment() {
@@ -3900,7 +3914,7 @@ function gateVisual(gate) {
   const width = right.x - left.x;
   const panelHeight = Math.min(width * .54, projectedPixels(sceneProjection, y, H * .30));
   const frameHeight = panelHeight * 1.42;
-  const horizonAlpha = horizonFade(sceneProjection, y);
+  const horizonAlpha = entryOpacity(y, 0, .16);
   const resolvedAlpha = gate.encounter.resolved ? clamp((1.04 - y) / .16, 0, 1) : 1;
   return { y, scale, center, left, right, width, panelHeight, frameHeight, deckY: center.y, topY: center.y - frameHeight, fade: horizonAlpha * resolvedAlpha };
 }
@@ -4167,10 +4181,12 @@ function drawVehicle(enemy, screen, baseline, height, clock) {
   const alpha = ctx.globalAlpha;
   if (enemy.dead) ctx.globalAlpha *= clamp(enemy.deathLife / .28, 0, 1);
   // Ground contact does not move with suspension bob.
-  ctx.fillStyle = 'rgba(14,18,22,.4)';
-  ctx.beginPath();
-  ctx.ellipse(screen.x, screen.y + 2, height * (enemy.type === 'transport' ? .372 : .3), height * .048, 0, 0, Math.PI * 2);
-  ctx.fill();
+  if (!enemy.dead) {
+    ctx.fillStyle = 'rgba(14,18,22,.4)';
+    ctx.beginPath();
+    ctx.ellipse(screen.x, screen.y + 2, height * (enemy.type === 'transport' ? .372 : .3), height * .048, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
   const sprite = enemy.dead ? vehicleWreckSprites.get(image) || image : image;
   ctx.drawImage(sprite, layout.x, layout.y, layout.width, layout.height);
   if (!enemy.dead) {
@@ -4231,10 +4247,12 @@ function drawVehicleFallback(enemy, screen, baseline, height, clock) {
     ctx.globalAlpha *= clamp(enemy.deathLife / .28, 0, 1);
   }
   // footprint shadow
-  ctx.fillStyle = 'rgba(14,18,22,.4)';
-  ctx.beginPath();
-  ctx.ellipse(x, screen.y + 2, w * .6, height * .048, 0, 0, Math.PI * 2);
-  ctx.fill();
+  if (!dead) {
+    ctx.fillStyle = 'rgba(14,18,22,.4)';
+    ctx.beginPath();
+    ctx.ellipse(x, screen.y + 2, w * .6, height * .048, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
   // wheels: four dark drums, slightly squashed, hint of rotation from the bob
   ctx.fillStyle = '#14191d';
   const roll = Math.sin(clock * 10 + enemy.bob) * h * .02;
@@ -4464,7 +4482,7 @@ function drawEnemy(enemy) {
       ctx.textAlign = 'left';
     }
   }
-  if (enemy.shotFlash > 0) {
+  if (!enemy.dead && enemy.shotFlash > 0) {
     const muzzle = enemyMuzzle(enemy,y,x);
     ctx.fillStyle = enemy.charmed ? '#a6ffb6' : '#fff0a1';
     ctx.beginPath();
@@ -4562,7 +4580,7 @@ function drawDecals() {
     const screen = projectToScreen(decal.x, decal.y, projectionScratchA);
     if (!screen.visible) continue;
     const t = decal.life / decal.maxLife;
-    ctx.globalAlpha = .38 * t * horizonFade(sceneProjection, decal.y);
+    ctx.globalAlpha = .22 * t * t * horizonFade(sceneProjection, decal.y);
     ctx.fillStyle = '#0c0a09';
     const rx = projectedPixels(sceneProjection, decal.y, decal.r);
     ctx.beginPath();
@@ -5170,6 +5188,7 @@ function draw() {
   drawEnvironmentBackdrop();
   drawDynamicEnvironment();
   drawBoats();
+  drawDistanceFog();
   if (state === GAME_STATE.HOME) {
     drawHomeHero();
     return;

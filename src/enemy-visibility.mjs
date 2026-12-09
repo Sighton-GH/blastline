@@ -1,10 +1,11 @@
 import { ENGAGEMENT_Y } from './core.mjs';
+import { entryOpacity } from './projection.mjs';
 
 export const HUD_BODY_MARGIN = 18;
 
 // The established engagement floor and the visible entry fade must agree.
 export function enemyOpacity(worldY) {
-  return Math.max(0, Math.min(1, worldY / ENGAGEMENT_Y));
+  return entryOpacity(worldY, 0, ENGAGEMENT_Y);
 }
 
 // Uses the same projected solid body as collision. Weapon glows, shadows and

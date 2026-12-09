@@ -11,6 +11,7 @@
 // pace with the marching squad.
 
 import { clamp } from './core.mjs';
+import { entryOpacity } from './projection.mjs';
 
 export const BOAT_TUNING = Object.freeze({
   firstSpawnDelay: 9,   // seconds into a run before the first boat appears
@@ -126,12 +127,13 @@ const ACCENT = '#59d6e8';   // squad cyan: friendly at a glance
 const FOAM = 'rgba(226,248,255,.55)';
 
 function drawWake(target, x, y, length, width, side) {
+  const alpha = target.globalAlpha;
   // Foam trailing toward the horizon (away from the viewer), fanning out.
   target.strokeStyle = FOAM;
   target.lineCap = 'round';
   for (const splay of [-1, 1]) {
     target.lineWidth = Math.max(.8, width * .09);
-    target.globalAlpha = .5;
+    target.globalAlpha = alpha * .5;
     target.beginPath();
     target.moveTo(x + splay * width * .3, y - width * .1);
     target.quadraticCurveTo(
@@ -141,16 +143,18 @@ function drawWake(target, x, y, length, width, side) {
     target.stroke();
   }
   // Churned center strip.
-  target.globalAlpha = .3;
+  target.globalAlpha = alpha * .3;
   target.lineWidth = Math.max(.8, width * .22);
   target.beginPath();
   target.moveTo(x, y - width * .12);
   target.lineTo(x + side * width * .06, y - length * .8);
   target.stroke();
-  target.globalAlpha = 1;
+  target.globalAlpha = alpha;
 }
 
 function drawBoat(target, boat, view) {
+  const fogAlpha = entryOpacity(boat.y, -.5, -.08);
+  if (fogAlpha === 0) return;
   const bob = Math.sin(view.ambientTime * 1.4 + boat.bobSeed);
   const deckBob = Math.sin(view.ambientTime * 1.4 + boat.bobSeed + .9);
   const y = view.perspectiveY(boat.y) + bob * view.scale(boat.y, 3);
@@ -166,6 +170,8 @@ function drawBoat(target, boat, view) {
   const hullWid = Math.min(view.scale(boat.y, 90), channel * 0.62);
   const hullLen = hullWid * 2.4;             // along-screen (bow toward viewer)
   if (hullLen < 4) return; // still effectively at the horizon
+  const alpha = target.globalAlpha;
+  target.globalAlpha = alpha * fogAlpha;
 
   drawWake(target, x, y - hullLen * .42, hullLen * 1.4, hullWid, boat.side);
 
@@ -316,6 +322,7 @@ function drawBoat(target, boat, view) {
     target.ellipse(x, bowY + hullWid * .06, hullWid * .34, Math.max(1, hullWid * .1), 0, 0, Math.PI * 2);
     target.fill();
   }
+  target.globalAlpha = alpha;
 }
 
 export function drawBoatFleet(target, fleet, view) {

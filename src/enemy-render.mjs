@@ -17,7 +17,7 @@ export function drawEnemyCombatant(ctx,e,s,h,t){
   ctx.save();ctx.translate(s.x,s.y+bob);ctx.lineCap='round';
 
   // Grounding shadow.
-  ctx.fillStyle=elite?'rgba(31,23,26,.32)':'rgba(28,28,30,.25)';ctx.beginPath();ctx.ellipse(1*u,2*u,(elite?15:10)*u,(elite?4.4:3.2)*u,0,0,Math.PI*2);ctx.fill();
+  if(!e.dead){ctx.fillStyle=elite?'rgba(31,23,26,.32)':'rgba(28,28,30,.25)';ctx.beginPath();ctx.ellipse(1*u,2*u,(elite?15:10)*u,(elite?4.4:3.2)*u,0,0,Math.PI*2);ctx.fill();}
 
   // Forward-facing legs and boots.
   limb(ctx,-bodyW*.20,-15*u,(-5+stride*.28)*u,-3*u,(elite?6.8:5.1)*u,'#2b272b');
@@ -57,8 +57,8 @@ export function drawEnemyCombatant(ctx,e,s,h,t){
   ctx.save();ctx.translate(2*u,-20*u);ctx.rotate(.66);
   panel(ctx,-2*u,-2*u,(elite?7.5:5.2)*u,(elite?22:18)*u,1.2*u,[[0,'#647077'],[.25,'#343d42'],[1,'#171b1e']]);
   ctx.fillStyle='#0e1214';ctx.fillRect((elite?1.8:1.0)*u,11*u,(elite?2.4:1.8)*u,(elite?11:8)*u);ctx.restore();
-  if(e.shotFlash>0){
-    const a=Math.min(1,e.shotFlash/.12),mx=15*u,my=-6*u;ctx.save();ctx.globalAlpha=a;ctx.shadowColor='#ffb13f';ctx.shadowBlur=8*u;ctx.fillStyle='#fff1af';ctx.beginPath();ctx.arc(mx,my,3.6*u,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ff742f';ctx.beginPath();ctx.moveTo(mx,my-6*u);ctx.lineTo(mx+8*u,my);ctx.lineTo(mx,my+5*u);ctx.closePath();ctx.fill();ctx.restore();
+  if(!e.dead&&e.shotFlash>0){
+    const a=Math.min(1,e.shotFlash/.12),mx=15*u,my=-6*u;ctx.save();ctx.globalAlpha*=a;ctx.shadowColor='#ffb13f';ctx.shadowBlur=8*u;ctx.fillStyle='#fff1af';ctx.beginPath();ctx.arc(mx,my,3.6*u,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ff742f';ctx.beginPath();ctx.moveTo(mx,my-6*u);ctx.lineTo(mx+8*u,my);ctx.lineTo(mx,my+5*u);ctx.closePath();ctx.fill();ctx.restore();
   }
 
   // Visible face / helmet establishes enemy direction toward the camera.
