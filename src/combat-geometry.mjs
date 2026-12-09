@@ -3,6 +3,7 @@
 // Gameplay lanes are intentionally independent: narrow projectile queries need
 // spatial columns, not the entire third of the road occupied by a lane.
 import { vehicleBodyScreenHitTime } from './vehicle-hit-geometry.mjs';
+import { projectileWorldBounds } from './enemy-hit-geometry.mjs';
 
 const GRID_MIN_X = -1.1;
 const GRID_WIDTH = 2.2;
@@ -242,13 +243,14 @@ export function collectProjectileHits(buckets, count, bullet, engagementY, paddi
   if (padding === 0 && sweep && canUseScreenIndex(screen, buckets.usedRecords, sweepScreen)) {
     return collectScreenProjectileHits(buckets, screen, bullet, engagementY, hits, sweep, sweepScreen);
   }
+  const sweepBounds = sweep ? projectileWorldBounds(sweep) : null;
   const radius = Math.max(0, bullet.radius || 0);
   if (!sweep) padding += radius;
   const columns = buckets.length / count;
-  const firstColumn = columnFor((sweep?.bounds.minX ?? Math.min(bullet.previousX, bullet.x)) - padding, columns);
-  const lastColumn = columnFor((sweep?.bounds.maxX ?? Math.max(bullet.previousX, bullet.x)) + padding, columns);
-  const firstCell = depthCell((sweep?.bounds.minY ?? Math.min(bullet.previousY, bullet.y)) - padding, count);
-  const lastCell = depthCell((sweep?.bounds.maxY ?? Math.max(bullet.previousY, bullet.y)) + padding, count);
+  const firstColumn = columnFor((sweepBounds?.minX ?? Math.min(bullet.previousX, bullet.x)) - padding, columns);
+  const lastColumn = columnFor((sweepBounds?.maxX ?? Math.max(bullet.previousX, bullet.x)) + padding, columns);
+  const firstCell = depthCell((sweepBounds?.minY ?? Math.min(bullet.previousY, bullet.y)) - padding, count);
+  const lastCell = depthCell((sweepBounds?.maxY ?? Math.max(bullet.previousY, bullet.y)) + padding, count);
   const query = ++buckets.querySerial;
   for (let column = firstColumn; column <= lastColumn; column++) {
     const columnStart = column * count;
@@ -262,9 +264,9 @@ export function collectProjectileHits(buckets, count, bullet, engagementY, paddi
         if (enemy.dead || enemy.charmed || enemy.damageEligible === false || enemy.y < engagementY ||
             enemy.id === bullet.lastHitId || bullet.hitIds?.includes(enemy.id)) continue;
         const bounds = geometry?.bounds;
-        if (sweep && padding === 0 && bounds &&
-            (sweep.bounds.maxX < bounds.minX || sweep.bounds.minX > bounds.maxX ||
-             sweep.bounds.maxY < bounds.minY || sweep.bounds.minY > bounds.maxY)) continue;
+        if (sweepBounds && padding === 0 && bounds &&
+            (sweepBounds.maxX < bounds.minX || sweepBounds.minX > bounds.maxX ||
+             sweepBounds.maxY < bounds.minY || sweepBounds.minY > bounds.maxY)) continue;
         const t = sweep && geometry ? projectedEnemyHitTime(sweep, geometry) : circleProjectileHitTime(bullet, enemy, radius);
         if (t !== Infinity) appendProjectileHit(hits, enemy, t);
       }

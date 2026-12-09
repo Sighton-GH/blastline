@@ -97,12 +97,20 @@ export function prepareProjectileSweep(projection, bullet, result = {}) {
   const radius = Math.max(0, bullet.radius || 0);
   const nearHalf = projection.width * projection.profile.nearRoadHalf;
   result.radius = Math.max(.45, radius * Math.max(nearHalf * start.scale, nearHalf * end.scale));
-  result.bounds ||= {};
   const minX = Math.min(start.x, end.x) - result.radius;
   const minY = Math.min(start.y, end.y) - result.radius;
   const maxX = Math.max(start.x, end.x) + result.radius;
   const maxY = Math.max(start.y, end.y) + result.radius;
   writeScreenBounds(projection, result, minX, minY, maxX, maxY);
-  worldBounds(projection, minX, minY, maxX, maxY, result.bounds);
   return result;
+}
+
+// The common projected-index route uses only screen bounds. Inverse-project
+// the same unpadded rectangle only when a query needs the world grid.
+export function projectileWorldBounds(sweep) {
+  const { start, end, radius, screenBounds } = sweep;
+  return worldBounds(screenBounds.projection,
+    Math.min(start.x, end.x) - radius, Math.min(start.y, end.y) - radius,
+    Math.max(start.x, end.x) + radius, Math.max(start.y, end.y) + radius,
+    sweep.bounds || (sweep.bounds = {}));
 }
