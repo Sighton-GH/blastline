@@ -10,7 +10,7 @@ test('free rewards preserve an owned-line choice before and after the breadth li
     { shock: 2, frost: 1, multishot: 1 },
     { damage: 1, fireRate: 1, piercing: 1, armor: 1 },
   ]) {
-    const session = { ...createCleanRun(), upgradeTiers };
+    const session = { ...createCleanRun(), wave: 7, upgradeTiers };
     for (let seed = 1; seed <= 200; seed += 1) {
       const rewards = pickBossRewards(mulberry32(seed), session);
       assert.equal(rewards.length, 3);
@@ -31,7 +31,7 @@ test('free rewards preserve an owned-line choice before and after the breadth li
 });
 
 test('capped owned rewards fall back to useful utility without resurrecting exhausted or exclusive choices', () => {
-  const session = { ...createCleanRun(), upgradeTiers: { damage: 98, shock: 3, frost: 3 } };
+  const session = { ...createCleanRun(), wave: 7, upgradeTiers: { damage: 98, shock: 3, frost: 3 } };
   session.player = { ...session.player, power: 99, shock: 3, frost: 3 };
   for (let seed = 1; seed <= 100; seed += 1) {
     const rewards = pickBossRewards(mulberry32(seed), session);

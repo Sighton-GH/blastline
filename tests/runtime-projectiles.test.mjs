@@ -883,7 +883,7 @@ test('actual training, damage and boat hooks preserve owed work without resurrec
       updateHud:noop,showBossRewards:noop,addFloater:noop,addTrauma:noop,triggerHitStop:noop,
       audio:{shot:noop,purchase:noop,damage:noop,gateGood:noop},
     });
-    Object.assign(c.run,core.createCleanRun(),{points:1e6,armoryPicks:0,bullets:[],enemies:[],muzzleFlashes:[]});
+    Object.assign(c.run,core.createCleanRun(),{wave:5,points:1e6,armoryPicks:0,bullets:[],enemies:[],muzzleFlashes:[]});
     Object.assign(c.run.player,{troops:20,veterans:0,power:1,projectiles:1,plates:0,protectedFor:0});
     c.run.bullets=Array.from({length:1000-prefixSlots},()=>({placeholder:true,dead:false}));c.fireBurst();
     const prefix=c.run.bullets.filter(b=>!b.placeholder).map(b=>({...b}));
@@ -923,7 +923,7 @@ test('later veteran casualties retire both old veteran shares and ordinary work 
       squadLogicalSlots:()=>core.squadRepresentation(c.run.player.troops,c.run.player.veterans,c.run.player.formationDensity).map(s=>({...s,y:.85})),
       updateHud:noop,showBossRewards:noop,addFloater:noop,addTrauma:noop,triggerHitStop:noop,audio:{shot:noop,purchase:noop,damage:noop},
     });
-    Object.assign(c.run,core.createCleanRun(),{points:1e6,armoryPicks:0,bullets:[],enemies:[],muzzleFlashes:[]});
+    Object.assign(c.run,core.createCleanRun(),{wave:5,points:1e6,armoryPicks:0,bullets:[],enemies:[],muzzleFlashes:[]});
     Object.assign(c.run.player,{troops:6,veterans:4,power:1,projectiles:1,plates:0,protectedFor:0});
     c.run.bullets=Array.from({length:1000-prefixSlots},()=>({placeholder:true,dead:false}));c.fireBurst();
     c.state=core.GAME_STATE.PAUSED_SHOP;assert.equal(c.chooseBossReward('veteranTraining'),true);

@@ -66,7 +66,18 @@ Frenzy is earned from kills, temporarily increases cadence/speed/damage and adds
 
 ## 7. Armory, build structure and currency
 
-The catalog contains 16 lines: Squad, Damage, Ordnance, Fire Rate, Multishot, Plating, Reserve, Pierce, Critical, Velocity, Taming Rounds, Logistics, Veteranize, Ricochet, Shock Rounds and Frost Rounds. `SHOP_CATALOG`, `applyUpgrade`, `purchaseUpgrade` and the feature matrix define exact values.
+The Armory starts small and adds options as you clear waves in the current run. The paid shop and free boss rewards use the same unlocks. Pausing does not unlock the options for the wave still in progress. The Armory shows the next unlock without displaying a grid of locked upgrades.
+
+| After clearing | New options |
+| --- | --- |
+| Wave 1 | Squad, Damage, Ordnance, Fire Rate, Plating (available in the first shop) |
+| Wave 2 | Pierce, Critical, Reserve |
+| Wave 3 | Multishot, Velocity, Logistics |
+| Wave 4 | Veteranize, Ricochet |
+| Wave 5 | Shock Rounds, Frost Rounds |
+| Wave 6 | Taming Rounds |
+
+The Armory leaves the bridge visible. Only the upgrade list scrolls when the panel fills; the next-unlock note and continue control stay visible. `SHOP_CATALOG`, `applyUpgrade`, `purchaseUpgrade` and the feature matrix define exact values.
 
 Ordinary purchases respect four distinct non-utility build lines, two paid picks per visit and a six-item base limit plus two items per defeated boss. Squad/Reserve are utility exemptions. Free boss rewards can bypass breadth/item purchase limits, but never Damage/Ordnance exclusivity or a real stat limit. Price increases polynomially with paid purchase count; free rewards increase tiers without pretending they were paid purchases.
 

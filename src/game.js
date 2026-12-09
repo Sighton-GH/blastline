@@ -12,6 +12,8 @@ import {
   MAX_TROOPS,
   SHOP_BY_ID,
   SHOP_CATALOG,
+  armoryOptions,
+  nextArmoryUnlock,
   applyBossReward,
   applyGate,
   applyTroopDamage,
@@ -20,7 +22,6 @@ import {
   isItemCapped,
   itemCapFor,
   buildItemCount,
-  ITEM_CAP_PER_BOSS,
   buildLines,
   createSquadRoleSelector,
   MAX_BUILD_LINES,
@@ -170,7 +171,7 @@ const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
 const dom = Object.fromEntries([
   'menu', 'hud', 'floatingStats', 'frenzyBadge', 'frenzyTimeLabel', 'bossHud', 'bossName', 'bossHint', 'gateChoices',
   'bossPhaseText', 'bossHealthText', 'bossHealthFill', 'pausePanel', 'rewardPanel', 'rewardKind', 'rewardCards', 'upgradeInfo', 'upgradeInfoTitle', 'upgradeInfoTier', 'upgradeInfoBody', 'upgradeInfoClose',
-  'rewardWave', 'rewardFooter', 'rewardBalance', 'rewardBalanceValue', 'recoveryPanel', 'recoveryCount', 'recoveryReserves', 'gameOverPanel', 'playBtn', 'playLabel', 'playDifficulty', 'assetStatus',
+  'rewardWave', 'rewardFooter', 'rewardUnlock', 'rewardBalance', 'rewardBalanceValue', 'recoveryPanel', 'recoveryCount', 'recoveryReserves', 'gameOverPanel', 'playBtn', 'playLabel', 'playDifficulty', 'assetStatus',
   'upcomingBoss', 'upcomingBossName', 'upcomingBossAdvice',
   'pauseBtn', 'resumeBtn', 'restartBtn', 'pauseShopBtn', 'pauseHomeBtn', 'rewardSub', 'retryBtn', 'gameOverHomeBtn', 'difficultyPicker', 'muteBtn', 'metaPanel', 'cacheBanner',
   'waveLabel', 'difficultyLabel', 'phaseLabel', 'waveProgress', 'troopsLabel', 'powerLabel',
@@ -1792,17 +1793,17 @@ function reframeBoss() {
 
 const BOSS_ARCHETYPES = [
   { id: 'juggernaut', name: 'REDLINE JUGGERNAUT', hint: 'ARMORED HULL - PIERCE + CRIT PUNCH THROUGH',
-    advice: 'Pierce and Critical reduce armored-hull resistance.',
+    advice: 'Pierce and Critical cut resistance.',
     openingGate: p => Math.min(1, .42 + (p.pierce || 0) * .075 + (p.criticalChance || 0) * .95),
     gate: p => Math.min(1, .35 + (p.pierce || 0) * .14 + (p.criticalChance || 0) * 1.4) },
   { id: 'reaper', name: 'BRIDGE REAPER', hint: 'FAST HULL - RATE + VELOCITY KEEP UP',
-    advice: 'Fire Rate and Velocity reduce fast-hull resistance.',
+    advice: 'Fire Rate and Velocity cut resistance.',
     gate: p => Math.min(1, .3 + (p.fireRate || 0) / 45 + (p.bulletSpeed || 1) / 14) },
   { id: 'marshal', name: 'IRON MARSHAL', hint: 'MULTISHOT WEAKENS SHIELD - WATCH RETURN FIRE',
-    advice: 'Multishot reduces shield resistance. Watch reflected rounds.',
+    advice: 'Use Multishot. Watch return fire.',
     gate: p => Math.min(1, .5 + (p.projectiles || 1) * .09) },
   { id: 'engine', name: 'SCARLET ENGINE', hint: 'INTACT PLATES WEAKEN THE SIEGE HULL',
-    advice: 'Arrive with intact Plates to reduce siege-hull resistance and absorb its barrage.',
+    advice: 'Intact Plates cut hull resistance.',
     gate: p => Math.min(1, .5 + (p.plates || 0) * .04) },
 ];
 
@@ -1896,10 +1897,10 @@ function openBossRewards() {
   armoryMode = 'reward';
   armoryRewardPicked = false;
   run.armoryPicks = 0;
+  setState(stateAfterBossDefeat());
   run.rewardChoices = pickBossRewards(rng, run);
   if (!run.rewardChoices.length) armoryMode = 'shop';
-  setState(stateAfterBossDefeat());
-  showBossRewards();
+  showBossRewards(true);
   updateHud(true);
 }
 
@@ -1929,7 +1930,7 @@ function openArmory() {
   run.armoryPicks = 0;
   run.rewardChoices = null;
   setState(GAME_STATE.BOSS_REWARD);
-  showBossRewards();
+  showBossRewards(true);
 }
 
 let upgradeInfoReturnFocus = null;
@@ -1950,6 +1951,7 @@ function openUpgradeInfo(upgradeId, tierText, anchor) {
   setText(dom.upgradeInfoTier, tierText || '');
   setText(dom.upgradeInfoBody, item.info || item.synergy || item.short);
   dom.upgradeInfo.classList.remove('hidden');
+  dom.upgradeInfoBody.scrollTop = 0;
   setUpgradeInfoBackgroundInert(true);
   dom.upgradeInfoClose.focus({ preventScroll: true });
   audio.click?.();
@@ -1972,20 +1974,45 @@ function attachInfoControl(cell, upgradeId, tierText) {
 dom.upgradeInfoClose.addEventListener('click', () => closeUpgradeInfo());
 dom.upgradeInfo.addEventListener('pointerdown', event => { if (event.target === dom.upgradeInfo) closeUpgradeInfo(); });
 
-function showBossRewards() {
+function appendArmoryCard(item, rank, detail, select, disabled = false, status = '') {
+  const cell = document.createElement('div');
+  cell.className = 'reward-cell';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = `reward-card tone-${item.tone}`;
+  button.dataset.upgrade = item.id;
+  button.disabled = disabled;
+  const image = document.createElement('img');
+  image.src = item.asset; image.alt = '';
+  const copy = document.createElement('span'); copy.className = 'reward-copy';
+  const title = document.createElement('b'); title.textContent = item.title;
+  const description = document.createElement('span');
+  description.className = 'description'; description.textContent = status || item.short;
+  copy.append(title, description);
+  const meta = document.createElement('span'); meta.className = 'reward-meta';
+  const tier = document.createElement('span'); tier.className = 'tier'; tier.textContent = rank;
+  const price = document.createElement('span'); price.className = 'synergy'; price.textContent = detail;
+  meta.append(price, tier);
+  button.append(image, copy, meta);
+  button.onclick = () => select(item.id);
+  cell.append(button);
+  attachInfoControl(cell, item.id, rank);
+  dom.rewardCards.append(cell);
+}
+
+function showBossRewards(resetScroll = false) {
   const focusedUpgrade = dom.rewardCards.contains(document.activeElement) ? document.activeElement.dataset.upgrade : null;
   const picksLocked = state === GAME_STATE.PAUSED_SHOP && run.armoryPicks === undefined;
+  const shopOpen = armoryMode !== 'reward';
+  const picksLeft = picksLocked ? 0 : Math.max(0, MAX_PICKS_PER_VISIT - (run.armoryPicks || 0));
   setText(dom.rewardWave, run.wave);
   setText(dom.rewardKind, state === GAME_STATE.PAUSED_SHOP ? 'PAUSED' : armoryMode === 'reward' ? 'BOSS DOWN' : 'WAVE CLEARED');
-  setText(dom.rewardSub, picksLocked
-    ? 'Clear a wave to unlock armory picks.'
-    : state === GAME_STATE.PAUSED_SHOP
-      ? 'Spend Points while the run is frozen. Your build carries through the run.'
-      : armoryMode === 'reward'
-        ? 'Pick a free upgrade. Your build carries through the run.'
-        : `Build ${buildLines(run).length}/${MAX_BUILD_LINES} lines - ${buildItemCount(run)}/${itemCapFor(run)} items - ${Math.max(0, MAX_PICKS_PER_VISIT - (run.armoryPicks || 0))}/${MAX_PICKS_PER_VISIT} picks left. Your build carries through the run.`);
-  const shopOpen = armoryMode !== 'reward';
-  dom.rewardCards.classList.toggle('free-rewards', !shopOpen);
+  setText(dom.rewardSub, !shopOpen ? 'Pick a free upgrade.' : picksLocked
+    ? 'Clear a wave to earn two picks.'
+    : `${picksLeft} ${picksLeft === 1 ? 'pick' : 'picks'} left · ${buildLines(run).length}/${MAX_BUILD_LINES} lines · ${buildItemCount(run)}/${itemCapFor(run)} items`);
+  const unlock = shopOpen ? nextArmoryUnlock(run) : null;
+  dom.rewardUnlock.hidden = !unlock;
+  if (unlock) setText(dom.rewardUnlock, `Clear Wave ${unlock.wave} for ${unlock.items.map(item => item.title).join(', ')}.`);
   const nextBoss = shopOpen && (run.wave + 1) % 3 === 0 ? bossArchetypeForWave(run.wave + 1) : null;
   dom.upcomingBoss.hidden = !nextBoss;
   if (nextBoss) {
@@ -1995,24 +2022,11 @@ function showBossRewards() {
   dom.rewardBalance.hidden = !shopOpen;
   if (shopOpen) setText(dom.rewardBalanceValue, format(run.points));
   dom.rewardCards.replaceChildren();
+  if (resetScroll) dom.rewardCards.scrollTop = 0;
   if (armoryMode === 'reward' && Array.isArray(run.rewardChoices) && run.rewardChoices.length) {
     for (const item of run.rewardChoices) {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = `reward-card tone-${item.tone}`;
-      button.dataset.upgrade = item.id;
-      const image = document.createElement('img'); image.src = item.asset; image.alt = '';
-      const title = document.createElement('b'); title.textContent = item.title;
-      const rank = document.createElement('span'); rank.className = 'tier'; rank.textContent = UNCAPPED_UPGRADES.includes(item.id) ? `TIER ${item.tier}` : `TIER ${item.tier}/${item.maxTier}`;
-      const description = document.createElement('span'); description.className = 'description'; description.textContent = item.short;
-      const synergy = document.createElement('span'); synergy.className = 'synergy'; synergy.textContent = 'FREE UPGRADE';
-      button.append(image, title, rank, description, synergy);
-      button.onclick = () => chooseFreeReward(item.id);
-      const cell = document.createElement('div');
-      cell.className = 'reward-cell';
-      cell.append(button);
-      attachInfoControl(cell, item.id, rank.textContent);
-      dom.rewardCards.append(cell);
+      const rank = UNCAPPED_UPGRADES.includes(item.id) ? `Tier ${item.tier}` : `Tier ${item.tier}/${item.maxTier}`;
+      appendArmoryCard(item, rank, 'FREE UPGRADE', chooseFreeReward);
     }
     const continueButton = document.createElement('button');
     continueButton.type = 'button'; continueButton.className = 'primary armory-continue';
@@ -2021,7 +2035,7 @@ function showBossRewards() {
     dom.rewardFooter.replaceChildren(continueButton);
     return;
   }
-  for (const item of SHOP_CATALOG) {
+  for (const item of armoryOptions(run)) {
     const tier = upgradeTier(run, item.id);
     const cost = shopPrice(item.id, run.purchaseCounts[item.id] || 0);
     const capped = isUpgradeCapped(run, item.id);
@@ -2029,33 +2043,19 @@ function showBossRewards() {
     const itemCapped = isItemCapped(run, item.id);
     const supplyBreak = itemCapped && (run.ecoUnspent || 0) >= cost;
     const visitCapped = picksLocked || (run.armoryPicks || 0) >= MAX_PICKS_PER_VISIT;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = `reward-card tone-${item.tone}`;
-    button.dataset.upgrade = item.id;
-    button.disabled = capped || lineLocked || (itemCapped && !supplyBreak) || visitCapped || run.points < cost;
-    const image = document.createElement('img'); image.src = item.asset; image.alt = '';
-    const title = document.createElement('b'); title.textContent = item.title;
-    const rank = document.createElement('span'); rank.className = 'tier'; rank.textContent = capped ? 'MAXIMUM' : (UNCAPPED_UPGRADES.includes(item.id) ? `TIER ${tier}` : `TIER ${tier}/${item.maxTier}`);
-    const description = document.createElement('span'); description.className = 'description'; description.textContent = item.short;
-    const synergy = document.createElement('span');
-    synergy.className = 'synergy';
-    if (picksLocked) { synergy.textContent = 'CLEAR A WAVE'; synergy.classList.add('short'); }
-    else if (capped) synergy.textContent = item.id === 'veteranTraining' ? 'NEEDS 6+ SQUAD · 2 REGULARS' : item.id === 'extraLife' ? '2 RESERVES PER RUN' : 'Fully upgraded';
-    else if (lineLocked && exclusiveLockFor(run, item.id)) { synergy.textContent = `PICK ONE - ${SHOP_BY_ID[exclusiveLockFor(run, item.id)].title.toUpperCase()} OWNED`; synergy.classList.add('short'); }
-    else if (lineLocked) { synergy.textContent = `BUILD FULL - ${MAX_BUILD_LINES}/${MAX_BUILD_LINES} LINES`; synergy.classList.add('short'); }
-    else if (itemCapped && supplyBreak) { synergy.textContent = `SUPPLY BREAKS CAP - ${format(cost)} POINTS`; synergy.classList.add('short'); }
-    else if (itemCapped) { synergy.textContent = `ITEM CAP ${buildItemCount(run)}/${itemCapFor(run)} - BOSS +${ITEM_CAP_PER_BOSS}`; synergy.classList.add('short'); }
-    else if (visitCapped) { synergy.textContent = 'PICKS USED - NEXT WAVE'; synergy.classList.add('short'); }
-    else if (run.points < cost) { synergy.textContent = `${format(cost)} POINTS · NEED ${format(cost - run.points)} MORE`; synergy.classList.add('short'); }
-    else synergy.textContent = `${format(cost)} POINTS · ${format(run.points - cost)} LEFT`;
-    button.append(image, title, rank, description, synergy);
-    button.onclick = () => chooseBossReward(item.id);
-    const cell = document.createElement('div');
-    cell.className = 'reward-cell';
-    cell.append(button);
-    attachInfoControl(cell, item.id, rank.textContent);
-    dom.rewardCards.append(cell);
+    const disabled = capped || lineLocked || (itemCapped && !supplyBreak) || visitCapped || run.points < cost;
+    const rank = capped ? 'Maximum' : (UNCAPPED_UPGRADES.includes(item.id) ? `Tier ${tier}` : `Tier ${tier}/${item.maxTier}`);
+    const exclusive = lineLocked && exclusiveLockFor(run, item.id);
+    let status = '';
+    if (picksLocked) status = 'Clear a wave';
+    else if (capped) status = item.id === 'veteranTraining' ? 'Needs eligible recruits' : item.id === 'extraLife' ? 'Run limit reached' : 'Fully upgraded';
+    else if (exclusive) status = `${SHOP_BY_ID[exclusive].title} already owned`;
+    else if (lineLocked) status = 'Build lines full';
+    else if (itemCapped && !supplyBreak) status = 'Item limit reached';
+    else if (visitCapped) status = 'Picks used';
+    else if (run.points < cost) status = `Need ${formatCompact(cost - run.points)} more`;
+    else if (supplyBreak) status = 'Supply breaks item cap';
+    appendArmoryCard(item, rank, `${formatCompact(cost)} pts`, chooseBossReward, disabled, status);
   }
   const continueButton = document.createElement('button');
   continueButton.type = 'button'; continueButton.className = 'primary armory-continue';
@@ -2067,21 +2067,11 @@ function showBossRewards() {
     continueButton.onclick = continueFromArmory;
   }
   dom.rewardFooter.replaceChildren(continueButton);
-  updateRewardScrollHint();
   if (focusedUpgrade) {
     const nextFocus = [...dom.rewardCards.querySelectorAll('[data-upgrade]')].find(button => button.dataset.upgrade === focusedUpgrade && !button.disabled)
       || dom.rewardCards.querySelector('.reward-card:not([disabled])') || continueButton;
-    nextFocus.focus({ preventScroll: true });
+    nextFocus.focus();
   }
-}
-
-// The armory grid scrolls when the catalog outgrows the shell; fade the
-// grid's bottom edge until the player has scrolled to the end so hidden
-// cards are discoverable (A1).
-function updateRewardScrollHint() {
-  const grid = dom.rewardCards;
-  if (!grid) return;
-  grid.classList.toggle('at-end', grid.scrollTop + grid.clientHeight >= grid.scrollHeight - 6);
 }
 
 function chooseBossReward(id) {
@@ -2105,7 +2095,7 @@ function chooseFreeReward(id) {
   syncQueuedRoster();
   run.rewardChoices = null;
   armoryMode = 'shop';
-  audio.purchase(); updateHud(true); showBossRewards();
+  audio.purchase(); updateHud(true); showBossRewards(true);
   return true;
 }
 
@@ -3175,7 +3165,7 @@ function openPauseShop() {
   armoryRewardPicked = false;
   run.rewardChoices = null;
   setState(GAME_STATE.PAUSED_SHOP);
-  showBossRewards();
+  showBossRewards(true);
 }
 
 function closePauseShop() {
@@ -5398,7 +5388,6 @@ addEventListener('keyup', event => {
   const key = inputKey(event.key);
   if (STEER_KEYS.includes(key)) keys[key] = false;
 });
-dom.rewardCards.addEventListener('scroll', updateRewardScrollHint, { passive: true });
 canvas.addEventListener('pointerdown', event => {
   if (!ACTIVE_STATES.includes(state) || steeringPointerId !== null || event.button !== 0) return;
   steeringPointerId = event.pointerId;
@@ -5725,7 +5714,7 @@ if (qaMode) {
     setBossHp(value) { if (run.boss) { run.boss.hp = clamp(Number(value) || 0, 0, run.boss.maxHp); updateBossPhase(); updateHud(true); } return run.boss?.hp ?? null; },
     defeatBoss() { if (!run.boss) this.forceBoss(); run.boss.hp = 0; finishBoss(); return state; },
     chooseReward(id) { const pick = id || dom.rewardCards.firstElementChild?.dataset.upgrade; return armoryMode === 'reward' ? chooseFreeReward(pick) : chooseBossReward(pick); },
-    forceReward() { armoryMode = 'shop'; armoryRewardPicked = false; run.rewardChoices = null; setState(GAME_STATE.BOSS_REWARD); showBossRewards(); return state; },
+    forceReward() { armoryMode = 'shop'; armoryRewardPicked = false; run.rewardChoices = null; setState(GAME_STATE.BOSS_REWARD); showBossRewards(true); return state; },
     purchase(id) { if (state !== GAME_STATE.BOSS_REWARD) openArmory(); return buyFromShop(id); },
     damageTroops(value) { damageSquad(value, run.player.x); return run.player.troops; },
     forceRevival() { run.lives = Math.max(1, run.lives); run.player.troops = 1; damageSquad(99, run.player.x); return this.getState(); },

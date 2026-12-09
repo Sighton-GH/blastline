@@ -139,23 +139,28 @@
       </div>
     </section>
 
-    <section id="rewardPanel" class="overlay reward-overlay" role="dialog" aria-modal="true" aria-label="Between-wave armory">
+    <section id="rewardPanel" class="overlay reward-overlay" role="dialog" aria-modal="true" aria-labelledby="armoryTitle">
       <div class="card reward-shell">
-        <p class="eyebrow"><span id="rewardKind">WAVE CLEARED</span> · <span id="rewardWave">1</span></p>
-        <h2>ARMORY</h2>
-        <p id="rewardSub" class="reward-sub">Spend Points or continue. Your build carries through the run.</p>
-        <p id="rewardBalance" class="reward-balance" hidden>POINTS <b id="rewardBalanceValue">0</b></p>
+        <header class="reward-heading">
+          <div>
+            <p class="eyebrow"><span id="rewardKind">WAVE CLEARED</span> · <span id="rewardWave">1</span></p>
+            <h2 id="armoryTitle">Armory</h2>
+          </div>
+          <p id="rewardBalance" class="reward-balance" hidden>POINTS <b id="rewardBalanceValue">0</b></p>
+        </header>
+        <p id="rewardSub" class="reward-sub">Spend points or continue.</p>
         <aside id="upcomingBoss" class="upcoming-boss" hidden aria-label="Upcoming boss counter">
           <strong id="upcomingBossName"></strong><span id="upcomingBossAdvice"></span>
         </aside>
         <div id="rewardCards" class="reward-grid"></div>
+        <p id="rewardUnlock" class="reward-unlock" hidden></p>
         <div id="rewardFooter" class="reward-footer"></div>
         <div id="upgradeInfo" class="upgrade-info hidden" role="dialog" aria-modal="true" aria-labelledby="upgradeInfoTitle">
           <div class="upgrade-info-card">
             <button id="upgradeInfoClose" class="info-close" type="button" aria-label="Close upgrade info">&times;</button>
             <b id="upgradeInfoTitle"></b>
             <span id="upgradeInfoTier" class="upgrade-info-tier"></span>
-            <p id="upgradeInfoBody"></p>
+            <p id="upgradeInfoBody" tabindex="0"></p>
           </div>
         </div>
       </div>

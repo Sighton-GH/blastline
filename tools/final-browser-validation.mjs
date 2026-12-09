@@ -19,6 +19,9 @@ const DIRTY = !RUNTIME_MATCHES_REVISION || Boolean(execFileSync('git', ['status'
 // The catalog assertions and browser must use the same captured implementation.
 const CORE = await import(`data:text/javascript;base64,${SNAPSHOT.read('src/core.mjs').toString('base64')}`);
 const { SHOP_CATALOG } = CORE;
+const FIRST_ARMORY_IDS = ['reinforcements', 'damage', 'heavyOrdnance', 'fireRate', 'armor'];
+const WAVE_TWO_ARMORY_IDS = [...FIRST_ARMORY_IDS, 'piercing', 'criticalChance', 'extraLife'];
+const WAVE_THREE_ARMORY_IDS = [...WAVE_TWO_ARMORY_IDS, 'multishot', 'projectileSpeed', 'logistics'];
 const RUN_ID = `${new Date().toISOString().replace(/[:.]/g, '-')}-${REVISION.slice(0, 12)}${DIRTY ? '-dirty' : ''}`;
 const OUTPUT_NAME = `recovery-2026-12-07/${process.env.BLASTLINE_RUN_LABEL ? `${process.env.BLASTLINE_RUN_LABEL}-` : ''}${RUN_ID}`;
 const OUTPUT = path.join(ROOT, 'docs', 'visual-audit', OUTPUT_NAME);
@@ -248,6 +251,7 @@ async function captureState(context, viewportName, mode) {
     kind: document.querySelector('#rewardKind').textContent,
     balanceVisible: document.querySelector('#rewardBalance').getClientRects().length > 0,
     balance: Number(document.querySelector('#rewardBalanceValue').textContent.replace(/\D/g, '')),
+    nextUnlock: document.getElementById('rewardUnlock').hidden ? '' : document.getElementById('rewardUnlock').textContent,
     cards: [...document.querySelectorAll('#rewardCards .reward-card')].map(card => ({ id: card.dataset.upgrade, disabled: card.disabled, detail: card.querySelector('.synergy')?.textContent || '' })),
     continueDisabled: document.querySelector('.armory-continue')?.disabled ?? null,
   }));
@@ -275,7 +279,10 @@ async function captureState(context, viewportName, mode) {
   record(`${label}:hudOverlap`, audit.overlaps.length === 0, audit.overlaps);
   if (mode === 'pause') record(`${label}:pauseDashboard`, flow.state === 'paused' && flow.pauseVisible && !flow.armoryVisible, flow);
   if (mode === 'shop') record(`${label}:pausedPaidShop`, flow.state === 'paused-shop' && flow.armoryVisible && !flow.pauseVisible && flow.kind === 'PAUSED' && flow.cards.length === SHOP_CATALOG.length, flow);
-  if (mode === 'armory') record(`${label}:paidArmory`, flow.state === 'armory' && flow.armoryVisible && flow.kind === 'WAVE CLEARED' && flow.cards.length === SHOP_CATALOG.length && flow.cards.some(card => !card.disabled) && flow.balanceVisible && flow.balance === state.skillPoints, flow);
+  if (mode === 'armory') record(`${label}:paidArmory`, flow.state === 'armory' && flow.armoryVisible && flow.kind === 'WAVE CLEARED' &&
+    flow.cards.length === SHOP_CATALOG.length - 1 && !flow.cards.some(card => card.id === 'taming') &&
+    flow.nextUnlock === 'Clear Wave 6 for Taming Rounds.' &&
+    flow.cards.some(card => !card.disabled) && flow.balanceVisible && flow.balance === state.skillPoints, flow);
   if (mode === 'boss-reward') record(`${label}:freeBossReward`, flow.state === 'armory' && flow.armoryVisible && flow.kind === 'BOSS DOWN' && flow.cards.length === 3 && flow.cards.every(card => !card.disabled && card.detail === 'FREE UPGRADE') && flow.continueDisabled && !flow.balanceVisible, flow);
   if (bossEntrance) {
     const observation = assessBossEntrance(state.boss, bossEntrance.visual, bossEntrance.viewport, bossEntrance.occluders);
@@ -376,7 +383,7 @@ async function runInteractionValidation() {
   const pauseShopBefore = await page.evaluate(() => __blastlineTest.getState());
   record('pauseShopOpensWithoutAdvancingWave', pauseShopBefore.state === 'paused-shop' && pauseShopBefore.wave === paused.wave, pauseShopBefore);
   const lockedCards = await page.locator('#rewardCards .reward-card:disabled').count();
-  record('freshPauseShopHasNoEarnedPicks', lockedCards === SHOP_CATALOG.length &&
+  record('freshPauseShopHasNoEarnedPicks', lockedCards === FIRST_ARMORY_IDS.length &&
     (await page.locator('#rewardSub').textContent()).includes('Clear a wave'), lockedCards);
   await page.waitForTimeout(200);
   const pauseShopAfter = await page.evaluate(() => __blastlineTest.getState());
@@ -388,10 +395,15 @@ async function runInteractionValidation() {
   await page.evaluate(() => { __blastlineTest.prepareWaveClear(); __blastlineTest.advance(1 / 60); });
   await page.waitForFunction(() => __blastlineTest.getState().state === 'armory');
   const purchaseBefore = await page.evaluate(() => __blastlineTest.getState());
+  const firstOptions = await page.locator('#rewardCards .reward-card').evaluateAll(cards => cards.map(card => card.dataset.upgrade));
+  record('firstArmoryOffersEssentialsOnly', firstOptions.join() === FIRST_ARMORY_IDS.join() &&
+    (await page.locator('#rewardUnlock').textContent()).includes('Clear Wave 2'), firstOptions);
   const damage = page.locator('.reward-card[data-upgrade="damage"]');
   const info = damage.locator('..').locator('.info-btn');
   const details = page.locator('#upgradeInfo');
   await info.click();
+  await page.keyboard.press('Tab');
+  const bodyCanBeFocused = await page.locator('#upgradeInfoBody').evaluate(body => document.activeElement === body);
   await page.keyboard.press('Tab');
   const modalState = await page.evaluate(() => ({
     active: document.activeElement.id,
@@ -400,7 +412,7 @@ async function runInteractionValidation() {
   await damage.evaluate(button => button.click());
   const whileInspecting = await page.evaluate(() => __blastlineTest.getState());
   record('upgradeDetailsIsolateArmoryTransactions', await details.getAttribute('aria-modal') === 'true' &&
-    modalState.inert && modalState.active === 'upgradeInfoClose' &&
+    bodyCanBeFocused && modalState.inert && modalState.active === 'upgradeInfoClose' &&
     whileInspecting.skillPoints === purchaseBefore.skillPoints && whileInspecting.power === purchaseBefore.power, modalState);
   await page.keyboard.press('Escape');
   record('upgradeDetailsRestoreFocus', !(await details.isVisible()) && await info.evaluate(button => document.activeElement === button));
@@ -411,15 +423,23 @@ async function runInteractionValidation() {
   record('armoryContinuesRun', (await page.evaluate(() => __blastlineTest.getState())).state === 'playing');
   await page.click('#pauseBtn');
   await page.click('#pauseShopBtn');
+  record('pausingWaveTwoCannotUnlockPierceBeforeClear', await page.locator('[data-upgrade="piercing"]').count() === 0 &&
+    !(await page.evaluate(() => __blastlineTest.chooseReward('piercing'))));
   await page.locator('.reward-card[data-upgrade="fireRate"]').click();
   const afterSecondPick = await page.evaluate(() => __blastlineTest.getState());
   await page.locator('.armory-continue').click();
   await page.click('#pauseShopBtn');
   record('pauseShopUsesRemainingPickWithoutRefresh', afterSecondPick.skillPoints < afterPurchase.skillPoints &&
     afterSecondPick.purchaseCounts.fireRate === 1 &&
-    await page.locator('#rewardCards .reward-card:disabled').count() === SHOP_CATALOG.length);
+    await page.locator('#rewardCards .reward-card:disabled').count() === FIRST_ARMORY_IDS.length);
   await page.locator('.armory-continue').click();
   await page.click('#resumeBtn');
+
+  await page.evaluate(() => { __blastlineTest.prepareWaveClear(); __blastlineTest.advance(1 / 60); });
+  const waveTwoOptions = await page.locator('#rewardCards .reward-card').evaluateAll(cards => cards.map(card => card.dataset.upgrade));
+  record('waveTwoClearUnlocksFirstBossCounters', waveTwoOptions.join() === WAVE_TWO_ARMORY_IDS.join() &&
+    (await page.locator('#upcomingBossAdvice').textContent()).includes('Pierce and Critical') &&
+    await page.locator('.reward-card[data-upgrade="piercing"]').isEnabled(), waveTwoOptions);
 
   await page.evaluate(() => { __blastlineTest.reset(207, 'veteran'); __blastlineTest.setWave(3); __blastlineTest.forceBoss(); __blastlineTest.resumeRealtime(); });
   await page.evaluate(() => __blastlineTest.defeatBoss());
@@ -431,9 +451,9 @@ async function runInteractionValidation() {
   record('bossRewardOffersThreeFreeUniqueCards', freeCards.length === 3 && freeTexts.every(text => text.includes('FREE UPGRADE')) && new Set(freeTexts).size === 3 && continueDisabled, { freeTexts, continueDisabled });
   await freeCards[0].click();
   await page.waitForTimeout(250);
-  const shopCount = await page.locator('#rewardCards .reward-card').count();
+  const bossShopCards = await page.locator('#rewardCards .reward-card').evaluateAll(cards => cards.map(card => card.dataset.upgrade));
   const continueEnabled = await page.locator('.armory-continue').isEnabled();
-  record('bossRewardPickUnlocksArmoryShop', shopCount === SHOP_CATALOG.length && continueEnabled, { shopCount, continueEnabled });
+  record('bossRewardPickUnlocksArmoryShop', bossShopCards.join() === WAVE_THREE_ARMORY_IDS.join() && continueEnabled, { bossShopCards, continueEnabled });
   const waveBeforeRewardContinue = (await page.evaluate(() => __blastlineTest.getState())).wave;
   await page.locator('.armory-continue').click();
   const afterRewardContinue = await page.evaluate(() => __blastlineTest.getState());
@@ -562,8 +582,13 @@ async function runResponsiveValidation() {
     record(`${label}:combatTouchTargets`, width >= 500 || controls.every(item => item.box.width >= 36 && item.box.height >= 36), controls);
     await page.click('#pauseBtn');
     await page.locator('#pauseShopBtn').scrollIntoViewIfNeeded();
+    await page.evaluate(() => __blastlineTest.setWave(7));
     await page.click('#pauseShopBtn');
     record(`${label}:pauseShopVisible`, (await page.evaluate(() => __blastlineTest.getState())).state === 'paused-shop');
+    const shell = await page.locator('.reward-shell').boundingBox();
+    const grid = await page.locator('#rewardCards').evaluate(element => ({ visible: element.clientHeight, total: element.scrollHeight }));
+    record(`${label}:armoryKeepsBattlefieldVisible`, shell && shell.width < width - 12 && shell.height < height * .8 &&
+      grid.visible > 0 && (await page.locator('#rewardCards .reward-card').count()) === SHOP_CATALOG.length, { shell, grid });
     const last = page.locator('#rewardCards .reward-cell').last();
     await last.scrollIntoViewIfNeeded();
     const lastRect = await last.boundingBox();
@@ -582,6 +607,21 @@ async function runResponsiveValidation() {
     const rotated = await page.evaluate(() => __blastlineTest.getState());
     record(`${label}:rotationPreservesRun`, rotated.wave === beforeResize.wave && rotated.state === 'playing' && Number.isFinite(rotated.playerX), rotated);
     if (width === 320 || width === 390 || width === 1365) await page.screenshot({ path: path.join(OUTPUT, `responsive-${label}-rotated.png`) });
+    if (width === 320) {
+      await page.evaluate(() => {
+        __blastlineTest.setWave(2);
+        __blastlineTest.prepareWaveClear();
+        __blastlineTest.advance(1 / 60);
+      });
+      const [tray, list, first, advice] = await Promise.all([
+        page.locator('.reward-shell').boundingBox(),
+        page.locator('#rewardCards').boundingBox(),
+        page.locator('#rewardCards .reward-cell').first().boundingBox(),
+        page.locator('#upcomingBoss').isVisible(),
+      ]);
+      record('compactLandscapeArmoryLeavesRoomForAnUpgrade', advice && tray && list && first && tray.width < height / 2 &&
+        first.y + first.height <= list.y + list.height + 1, { tray, list, first });
+    }
     await context.close();
   }
 }

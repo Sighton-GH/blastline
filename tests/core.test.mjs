@@ -173,7 +173,7 @@ test('shop prices rise, spending is atomic, and insufficient points do nothing',
 test('v2 shop: polynomial stats are uncapped, design caps hold for multishot/crit/lives', () => {
   // bossesDefeated simulates a long run: each boss raises the item cap by
   // ITEM_CAP_PER_BOSS, so a veteran run can hold this many items at all.
-  let session = { ...createCleanRun(3), points: 100_000_000, bossesDefeated: 30 };
+  let session = { ...createCleanRun(3), wave: 91, points: 100_000_000, bossesDefeated: 30 };
   // Build caps allow at most MAX_BUILD_LINES distinct build lines; utility lines
   // (reinforcements, extraLife) are exempt. Each armory visit grants
   // MAX_PICKS_PER_VISIT purchases, so the loop resets armoryPicks to simulate
@@ -255,8 +255,8 @@ test('item cap: base six items, bosses raise it, utility and free boss tiers exe
   const afterBoss = { ...full, bossesDefeated: 1 };
   assert.equal(purchaseUpgrade(afterBoss, 'damage').ok, true);
   // The free boss-reward tier is exempt from the item cap.
-  const rewarded = applyBossReward(full, 'piercing');
-  assert.equal(rewarded.upgradeTiers.piercing, 1);
+  const rewarded = applyBossReward(full, 'armor');
+  assert.equal(rewarded.upgradeTiers.armor, 1);
 });
 
 test('vehicles join the wave table on schedule and scale like enemies', () => {
@@ -303,7 +303,7 @@ test('heavy ordnance sidegrade: burst form of the damage line, mutually exclusiv
 test('supply break: banked interest buys past the item cap at full price', () => {
   // Fill the item cap: 6 non-utility tiers at 0 bosses.
   // 6 tiers concentrated in 2 lines: item-capped but not line-locked.
-  let session = { ...createCleanRun(5), points: 1e9, armoryPicks: 0, upgradeTiers: { damage: 3, fireRate: 3 }, purchaseCounts: { damage: 3, fireRate: 3 } };
+  let session = { ...createCleanRun(5), wave: 6, points: 1e9, armoryPicks: 0, upgradeTiers: { damage: 3, fireRate: 3 }, purchaseCounts: { damage: 3, fireRate: 3 } };
   assert.equal(isItemCapped(session, 'shock'), true);
   // No supply: capped.
   assert.equal(purchaseUpgrade(session, 'shock').ok, false);
@@ -323,7 +323,7 @@ test('supply break: banked interest buys past the item cap at full price', () =>
 });
 
 test('boss rewards bypass the four-line build cap', () => {
-  const session = { ...createCleanRun(5), upgradeTiers: { damage: 1, fireRate: 1, multishot: 1, piercing: 1 }, purchaseCounts: { damage: 1, fireRate: 1, multishot: 1, piercing: 1 } };
+  const session = { ...createCleanRun(5), wave: 7, upgradeTiers: { damage: 1, fireRate: 1, multishot: 1, piercing: 1 }, purchaseCounts: { damage: 1, fireRate: 1, multishot: 1, piercing: 1 } };
   assert.equal(buildLines(session).length, 4);
   const rewarded = applyBossReward(session, 'shock');
   assert.equal(upgradeTier(rewarded, 'shock'), 1);
@@ -331,7 +331,7 @@ test('boss rewards bypass the four-line build cap', () => {
 });
 
 test('taming line: tiers to 3, softer rounds, build-line identity', () => {
-  let session = { ...createCleanRun(5), points: 100_000, armoryPicks: 0 };
+  let session = { ...createCleanRun(5), wave: 7, points: 100_000, armoryPicks: 0 };
   const buy = purchaseUpgrade(session, 'taming');
   assert.equal(buy.ok, true);
   session = buy.session;
@@ -339,12 +339,12 @@ test('taming line: tiers to 3, softer rounds, build-line identity', () => {
   assert.ok(buildLines(session).includes('taming'));
   assert.equal(isUpgradeCapped({ ...session, upgradeTiers: { taming: 3 } }, 'taming'), true);
   // Reward pools can offer it.
-  const pools = Array.from({ length: 40 }, (_, i) => pickBossRewards(mulberry32(i + 1), { ...createCleanRun(5), points: 0 }).map(p => p.id));
+  const pools = Array.from({ length: 40 }, (_, i) => pickBossRewards(mulberry32(i + 1), { ...createCleanRun(5), wave: 6, state: GAME_STATE.ARMORY }).map(p => p.id));
   assert.ok(pools.some(ids => ids.includes('taming')), 'taming appears in seeded reward pools');
 });
 
 test('logistics eco line: tiers to 5, takes a build line, no combat stats', () => {
-  let session = { ...createCleanRun(5), points: 100_000, armoryPicks: 0 };
+  let session = { ...createCleanRun(5), wave: 4, points: 100_000, armoryPicks: 0 };
   const before = session.player;
   const buy = purchaseUpgrade(session, 'logistics');
   assert.equal(buy.ok, true);
@@ -358,7 +358,7 @@ test('logistics eco line: tiers to 5, takes a build line, no combat stats', () =
   assert.equal(session.player.troops, before.troops);
   assert.equal(isUpgradeCapped({ ...session, upgradeTiers: { logistics: 5 } }, 'logistics'), true);
   // Free boss rewards can offer it (it is a real pick, not a hidden modifier).
-  const pools = Array.from({ length: 40 }, (_, i) => pickBossRewards(mulberry32(i + 1), { ...createCleanRun(5), points: 0 }).map(p => p.id));
+  const pools = Array.from({ length: 40 }, (_, i) => pickBossRewards(mulberry32(i + 1), { ...createCleanRun(5), wave: 3, state: GAME_STATE.ARMORY }).map(p => p.id));
   assert.ok(pools.some(ids => ids.includes('logistics')), 'logistics appears in seeded reward pools');
 });
 
@@ -381,7 +381,7 @@ test('grunt curve: early waves stay readable, late grunts outgrow the generic sl
 });
 
 test('elemental lines: shock and frost tier to three with real tradeoffs', () => {
-  let session = { ...createCleanRun(5), points: 100_000, armoryPicks: 0 };
+  let session = { ...createCleanRun(5), wave: 6, points: 100_000, armoryPicks: 0 };
   for (const id of ['shock', 'frost']) {
     assert.equal(isUpgradeCapped(session, id), false);
     for (let i = 0; i < 3; i += 1) { session.armoryPicks = 0; session = purchaseUpgrade(session, id).session; }
@@ -394,12 +394,12 @@ test('elemental lines: shock and frost tier to three with real tradeoffs', () =>
   assert.ok(buildLines(session).includes('shock') && buildLines(session).includes('frost'));
   assert.equal(buildItemCount(session), 6);
   // Boss reward pool can offer them while uncapped.
-  const offers = pickBossRewards(mulberry32(7), { ...createCleanRun(5), upgradeTiers: {} });
+  const offers = pickBossRewards(mulberry32(7), { ...createCleanRun(5), wave: 6, upgradeTiers: {} });
   assert.equal(offers.length, 3);
 });
 
 test('veteranize converts two bodies into one double-fire veteran', () => {
-  let session = { ...createCleanRun(2), points: 100_000 };
+  let session = { ...createCleanRun(2), wave: 5, points: 100_000 };
   const startTroops = session.player.troops;
   session.armoryPicks = 0;
   const result = purchaseUpgrade(session, 'veteranTraining');
@@ -411,7 +411,7 @@ test('veteranize converts two bodies into one double-fire veteran', () => {
   assert.equal(damaged.player.troops, 1);
   assert.equal(damaged.player.veterans, 1);
   // Never merge below viability.
-  const thin = { ...createCleanRun(2), points: 100_000, armoryPicks: 0 };
+  const thin = { ...createCleanRun(2), wave: 5, points: 100_000, armoryPicks: 0 };
   thin.player = { ...thin.player, troops: 5 };
   const blocked = purchaseUpgrade(thin, 'veteranTraining');
   assert.equal(blocked.ok, false);
@@ -419,7 +419,7 @@ test('veteranize converts two bodies into one double-fire veteran', () => {
 });
 
 test('boss reward choices are unique, tiered, and contain synergy information', () => {
-  const session = createCleanRun(4);
+  const session = { ...createCleanRun(4), wave: 3, state: GAME_STATE.ARMORY };
   for (let seed = 1; seed <= 100; seed += 1) {
     const choices = pickBossRewards(mulberry32(seed), session);
     assert.equal(choices.length, 3);

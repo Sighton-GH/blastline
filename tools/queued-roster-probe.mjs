@@ -37,7 +37,7 @@ for (const definition of definitions) for (const mode of ['fully-blocked', 'part
   if (definition.action === 'formation') c.run.player.formationDensity = 0;
   else if (definition.action === 'casualties') c.run.player = core.applyTroopDamage(c.run.player, 8).player;
   else {
-    const purchase = core.purchaseUpgrade({ ...core.createCleanRun(), points: 1e6, player: { ...c.run.player } }, definition.action);
+    const purchase = core.purchaseUpgrade({ ...core.createCleanRun(), wave: 5, points: 1e6, player: { ...c.run.player } }, definition.action);
     if (!purchase.ok) throw new Error(`Fixture purchase is illegal: ${definition.action}/${purchase.reason}`);
     c.run.player = purchase.session.player;
   }

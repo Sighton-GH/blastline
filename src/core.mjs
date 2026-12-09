@@ -348,6 +348,33 @@ export function isLineLocked(session, id) {
 
 export const SHOP_BY_ID = Object.freeze(Object.fromEntries(SHOP_CATALOG.map(item => [item.id, item])));
 
+const ARMORY_UNLOCKS = [
+  [1, ['reinforcements', 'damage', 'heavyOrdnance', 'fireRate', 'armor']],
+  [2, ['piercing', 'criticalChance', 'extraLife']],
+  [3, ['multishot', 'projectileSpeed', 'logistics']],
+  [4, ['veteranTraining', 'ricochet']],
+  [5, ['shock', 'frost']],
+  [6, ['taming']],
+].map(([wave, ids]) => ({ wave, items: ids.map(id => SHOP_BY_ID[id]) }));
+const ARMORY_UNLOCK_WAVE = new Map(ARMORY_UNLOCKS.flatMap(({ wave, items }) => items.map(item => [item.id, wave])));
+
+function armoryClearedWave(session) {
+  // The between-wave Armory opens before the wave number advances. A pause
+  // shop in active combat may only use unlocks earned in earlier waves.
+  return Math.max(1, nonnegativeInteger(session.wave) - (session.state === GAME_STATE.ARMORY ? 0 : 1));
+}
+
+export function armoryOptions(session) {
+  const cleared = armoryClearedWave(session);
+  return ARMORY_UNLOCKS.filter(({ wave }) => wave <= cleared).flatMap(({ items }) => items);
+}
+
+export function nextArmoryUnlock(session) {
+  const cleared = armoryClearedWave(session);
+  const next = ARMORY_UNLOCKS.find(({ wave }) => wave > cleared);
+  return next ? { wave: next.wave, items: [...next.items] } : null;
+}
+
 export function initialPlayer() {
   return {
     x: 0,
@@ -481,8 +508,9 @@ export function squadRoleForSlot(session, slotIndex) {
 }
 
 export function purchaseUpgrade(session, id) {
-  const item = SHOP_BY_ID[id];
-  if (!item) return { session, ok: false, reason: 'unknown' };
+  const unlockWave = ARMORY_UNLOCK_WAVE.get(id);
+  if (unlockWave === undefined) return { session, ok: false, reason: 'unknown' };
+  if (unlockWave > armoryClearedWave(session)) return { session, ok: false, reason: 'wave-locked' };
   if (isUpgradeCapped(session, id)) return { session, ok: false, reason: 'capped' };
   if (isLineLocked(session, id)) return { session, ok: false, reason: 'line-capped' };
   if ((session.armoryPicks || 0) >= MAX_PICKS_PER_VISIT) return { session, ok: false, reason: 'visit-capped' };
@@ -620,7 +648,9 @@ export function gateText(gate) {
 export function pickBossRewards(rng, session) {
   // Free boss rewards bypass build breadth/item limits, but never grant a
   // capped stat or the mutually exclusive Damage/Ordnance weapon form.
-  const source = SHOP_CATALOG.filter(item => item.id !== 'veteranTraining' && !isUpgradeCapped(session, item.id) && !exclusiveLockFor(session, item.id));
+  const cleared = armoryClearedWave(session);
+  const source = SHOP_CATALOG.filter(item => ARMORY_UNLOCK_WAVE.get(item.id) <= cleared
+    && item.id !== 'veteranTraining' && !isUpgradeCapped(session, item.id) && !exclusiveLockFor(session, item.id));
   const choices = [];
   const pool = [...source];
   // A free reward should not force a new fourth line and lock out the player's
@@ -641,8 +671,9 @@ export function pickBossRewards(rng, session) {
 export const pickUpgradeSet = (rng, session = createCleanRun(0)) => pickBossRewards(rng, session);
 
 export function applyBossReward(session, id) {
-  const item = SHOP_BY_ID[id];
-  if (!item || isUpgradeCapped(session, id) || exclusiveLockFor(session, id)) return session;
+  const unlockWave = ARMORY_UNLOCK_WAVE.get(id);
+  if (unlockWave === undefined || unlockWave > armoryClearedWave(session)
+    || isUpgradeCapped(session, id) || exclusiveLockFor(session, id)) return session;
   const next = {
     ...session,
     upgradeTiers: { ...(session.upgradeTiers || {}), [id]: upgradeTier(session, id) + 1 },

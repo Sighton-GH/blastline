@@ -10,11 +10,11 @@ Every deployment is a fresh run. Reloading or retrying resets the run's score, p
 - Drag, touch, use A/D, or use Left/Right to steer freely.
 - Shooting and forward travel are automatic.
 - Use the top-right control, Space, or P to pause and open the run dashboard.
-- Spend points in the armory offered after each cleared wave. Boss victories also grant one free three-card reward before the shop. The pause dashboard shows the current build and records, and its Armory button lets you use any remaining picks from the current visit.
+- Spend points in the Armory after each wave clear. You start with five upgrade options and unlock the full catalog by clearing Wave 6. Boss victories also grant one free upgrade before the shop. Open Shop from the pause dashboard to use any paid picks left from the previous clear.
 - Up to two reserve lives can restore a protected, difficulty-scaled squad after defeat.
 - Reinforcement boats sail in beside the bridge during play, tie up mid-deck, and offload a small wave-scaled squad top-up.
 
-There is no final wave or Victory state. Each boss reward advances directly into the next, harder wave.
+There is no final wave. Continue from the Armory to start the next wave.
 
 ## Architecture
 

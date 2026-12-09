@@ -58,7 +58,7 @@ test('gate generation never offers a saturated benefit or unpaid cost', () => {
 
 test('supported stat limits cannot consume points, picks or free rewards for no effect', () => {
   for (const [id, field, maximum] of [['reinforcements', 'troops', MAX_TROOPS], ['damage', 'power', 99], ['fireRate', 'fireRate', 40], ['projectileSpeed', 'bulletSpeed', 2.4], ['piercing', 'pierce', 24]]) {
-    const session = { ...createCleanRun(), points: 1e9, bossesDefeated: 100 };
+    const session = { ...createCleanRun(), wave: 301, points: 1e9, bossesDefeated: 100 };
     session.player[field] = maximum;
     assert.ok(isUpgradeCapped(session, id));
     const result = purchaseUpgrade(session, id);
@@ -66,7 +66,7 @@ test('supported stat limits cannot consume points, picks or free rewards for no 
     assert.equal(result.session, session, `${id} transaction must leave state intact`);
     assert.equal(applyBossReward(session, id), session, `${id} is not a dead free reward`);
   }
-  const near = { ...createCleanRun(), points: 1e9 };
+  const near = { ...createCleanRun(), wave: 4, points: 1e9 };
   near.player.bulletSpeed = 2.3;
   const final = purchaseUpgrade(near, 'projectileSpeed');
   assert.equal(final.ok, true);
@@ -75,7 +75,7 @@ test('supported stat limits cannot consume points, picks or free rewards for no 
 });
 
 test('two reserves are a finite run resource, including free acquisitions', () => {
-  let session = { ...createCleanRun(), points: 100_000, armoryPicks: 0 };
+  let session = { ...createCleanRun(), wave: 3, points: 100_000, armoryPicks: 0 };
   session = purchaseUpgrade(session, 'extraLife').session;
   session = applyBossReward(session, 'extraLife');
   session = reviveSession(session).session;
@@ -87,7 +87,7 @@ test('two reserves are a finite run resource, including free acquisitions', () =
 });
 
 test('Veteranize requires two ordinary soldiers and cannot manufacture extra veterans', () => {
-  const full = { ...createCleanRun(), points: 1e9, armoryPicks: 0 };
+  const full = { ...createCleanRun(), wave: 5, points: 1e9, armoryPicks: 0 };
   full.player = { ...full.player, troops: 8, veterans: 7 };
   assert.equal(purchaseUpgrade(full, 'veteranTraining').ok, false);
   const valid = { ...full, player: { ...full.player, veterans: 6 } };
@@ -99,7 +99,7 @@ test('Veteranize requires two ordinary soldiers and cannot manufacture extra vet
 });
 
 test('boss rewards bypass breadth but preserve exclusivity and every offered stat effect', () => {
-  let session = { ...createCleanRun(), points: 1e9, bossesDefeated: 100 };
+  let session = { ...createCleanRun(), wave: 301, points: 1e9, bossesDefeated: 100 };
   session = purchaseUpgrade(session, 'damage').session;
   session.upgradeTiers = { ...session.upgradeTiers, fireRate: 1, multishot: 1, piercing: 1 };
   const seen = new Set();

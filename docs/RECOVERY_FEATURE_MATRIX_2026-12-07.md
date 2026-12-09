@@ -49,7 +49,7 @@ or performance acceptance for a later candidate.
 | UI-20 | Squad / Power / Rate / Plates | Actual stats including permanent/gate bonuses; armor alias equals plates | New plating alias/cap regressions; browser labels/extreme digits pending |
 | UI-21 | Frenzy / Combo | Only show active time/multiplier; timer freezes correctly | Source clock path; browser real-time badge behavior pending |
 | UI-22 | Boss HUD | Actual health/phase/name/counter hint, hides after death | Source; phase-one/three/death screenshots pending |
-| UI-23 | Armory cards | All 16 cards reachable, enabled states match atomic transaction; 2 paid picks per visit | Unit limits; browser full grid, final card, scroll discovery pending |
+| UI-23 | Armory options | Five starting options expand to all 16 after Wave 6; only earned options appear, with two paid picks per visit | Unlock and purchase unit checks; browser progression, final option, and scroll checks |
 | UI-24 | Upgrade `?` / close / Escape / backdrop | Correct item explanation, no accidental purchase, restored focus | Source info dialog; keyboard/touch/modal browser pending |
 | UI-25 | Free reward / Continue | Normally 3 unique meaningful choices including an eligible owned line when possible; one free claim, then paid armory; next wave once | E-REWARD regressions, E-UI earlier normal flow; final owned-choice/exhausted-pool flow pending |
 | UI-26 | Recovery | Three protected seconds, meaningful countdown, no combat progression except protected recovery effects | `reviveSession` unit; threat clearing/browser pending |
