@@ -92,7 +92,7 @@ import { gateChoiceView, gateSignLines } from './gate-labels.mjs';
 import { MAX_PACKET_VOLLEYS, MAX_LOGICAL_ROUND_WORK, MAX_LOGICAL_COLLISION_WORK, MAX_ACTIVE_LOGICAL_ROUNDS, advanceFireClock, initializePacket, packetHitDamage, rollPacketShocks, packetArcDamage, rerollRicochetPacket, unpackLogicalRound, canReuseLogicalRound, resetLogicalRound, survivorRouteKey, sameSurvivorRoute, packLogicalSurvivors, activeLogicalRoundCount, createVolleyBodyState, updateVolleyBodyState, createContactHistoryCache, beginContactHistory, appendContactHistory } from './fire-packets.mjs';
 import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize, groupedHitDamage } from './projectiles.mjs';
 import { createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet } from './boats.mjs';
-import { PLAYER_PROJECTILE_TINTS, playerProjectileTintIndex, projectileRenderGeometry } from './projectile-render.mjs';
+import { PLAYER_PROJECTILE_TINTS, playerProjectileTintIndex, projectileRenderGeometry, drawHostileShotCore } from './projectile-render.mjs';
 import { MUZZLE_FLASH_LIFETIME, markMuzzleFlash, advanceMuzzleFlashes, muzzleFlashPower } from './muzzle-flashes.mjs';
 import { prepareActorMasks, actorMask, tintActor, orderActors, prepareEnemyIdentities, enemyIdentity, freezeActorSurfaces } from './actor-render.mjs';
 import { prepareActorShadow, shareActorShadow, drawActorShadow } from './actor-shadow.mjs';
@@ -135,6 +135,8 @@ const RUNTIME_ASSET_PATHS = Object.freeze({
   boatFoam: 'assets/blastline/environment/boat-foam.webp',
   squadHitFx: 'assets/blastline/characters/fx-squad-hit.webp',
   plateBlockFx: 'assets/blastline/characters/fx-plate-block.webp',
+  hostileShell: 'assets/blastline/characters/shot-hostile-shell-core.webp',
+  reflectedShot: 'assets/blastline/characters/shot-reflected-shot-core.webp',
   playerRun1: 'assets/blastline/characters/player-run-1.webp',
   playerRun2: 'assets/blastline/characters/player-run-2.webp',
   playerRun3: 'assets/blastline/characters/player-run-3.webp',
@@ -4722,7 +4724,8 @@ function drawEnemyBullets() {
     const { head, tail, radius } = geometry;
     // A near miss has no further collision. Let it dissipate instead of
     // showing an intact damaging core reappear behind the formation.
-    const opacity = bullet.collisionResolved ? 1 - entryOpacity(geometry.y, SQUAD_INTERCEPT_Y, .965) : 1;
+    const missed = bullet.collisionResolved && geometry.y >= SQUAD_INTERCEPT_Y;
+    const opacity = missed ? .85 * (1 - entryOpacity(geometry.y, SQUAD_INTERCEPT_Y, .965)) : 1;
     if (!head.visible || opacity <= 0) continue;
     // Only the opaque core is a gameplay object. Its transverse size is the
     // same radius used at the squad's interception line. Exhaust is faint.
@@ -4730,12 +4733,17 @@ function drawEnemyBullets() {
     ctx.strokeStyle = bullet.color || '#ff6b3b';
     ctx.lineWidth = Math.max(.7, radius * 1.3);
     ctx.beginPath(); ctx.moveTo(tail.x, tail.y); ctx.lineTo(head.x, head.y); ctx.stroke();
+    if (missed) continue; // Only a fading trail passes the squad line after a miss.
     ctx.globalAlpha = opacity;
     ctx.fillStyle = bullet.kind === 'hazard' ? '#ff6049' : '#ff8663';
     ctx.beginPath(); ctx.arc(head.x, head.y, radius, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#6d251a'; ctx.lineWidth = Math.max(.6, radius * .13); ctx.stroke();
-    ctx.fillStyle = '#fff4ca';
-    ctx.beginPath(); ctx.arc(head.x - radius * .16, head.y - radius * .19, radius * .38, 0, Math.PI * 2); ctx.fill();
+    const sprite = bullet.kind === 'reflect' ? runtimeAssets.reflectedShot
+      : bullet.kind === 'hazard' || bullet.kind === 'lane' ? runtimeAssets.hostileShell : null;
+    if (!drawHostileShotCore(ctx, geometry, sprite)) {
+      ctx.fillStyle = '#fff4ca';
+      ctx.beginPath(); ctx.arc(head.x - radius * .16, head.y - radius * .19, radius * .38, 0, Math.PI * 2); ctx.fill();
+    }
     // Hazard shells have a distinct ring, independent of colour perception.
     if (bullet.kind === 'hazard') {
       ctx.strokeStyle = '#ffed9d'; ctx.lineWidth = Math.max(.6, radius * .12);

@@ -27,3 +27,21 @@ export function projectileRenderGeometry(projection, bullet, alpha = 1, result =
   result.y = y;
   return result;
 }
+
+// The illustration rotates within the circular damage marker, never outside it.
+export function drawHostileShotCore(target, geometry, sprite) {
+  const { head, tail, radius } = geometry;
+  if (!sprite || radius < 2) return false;
+  const scale = 1.92 * radius / Math.hypot(sprite.width, sprite.height);
+  const width = sprite.width * scale;
+  const height = sprite.height * scale;
+  const dx = head.x - tail.x, dy = head.y - tail.y;
+  const length = Math.hypot(dx, dy);
+  const ux = length > 0 ? dx / length : 0;
+  const uy = length > 0 ? dy / length : 1;
+  target.save();
+  target.transform(-uy, ux, -ux, -uy, head.x, head.y);
+  target.drawImage(sprite, -width * .5, -height * .5, width, height);
+  target.restore();
+  return true;
+}

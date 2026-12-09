@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { clamp, lerp, mulberry32 } from '../src/core.mjs';
 import { createProjection, projectGround, roadHalfWidth } from '../src/projection.mjs';
-import { PLAYER_PROJECTILE_TINTS, playerProjectileTintIndex, projectileRenderGeometry } from '../src/projectile-render.mjs';
+import { PLAYER_PROJECTILE_TINTS, playerProjectileTintIndex, projectileRenderGeometry, drawHostileShotCore } from '../src/projectile-render.mjs';
 
 test('ordinary and Ordnance tracers retain travel length at exact fixed-step alpha zero', () => {
   for (const viewport of [[320,568],[390,844],[1365,768],[1920,1080]]) {
@@ -127,4 +127,34 @@ test('the actual renderer keeps each coexisting ammunition color and damage core
     assert.ok(painted.some(paint => paint.x === head.x && paint.y === head.y && paint.radius === radius && paint.tint === bullet.tint), bullet.tint);
   }
   assert.equal(painted.length, bullets.length + 1, 'only the actual Ordnance round gets an extra glint');
+});
+
+test('hostile sprite follows travel without extending past the damage marker', () => {
+  const sprite = { width: 38, height: 70 };
+  for (const tail of [{ x: 2, y: 3 }, { x: 10, y: 20 }]) {
+    const geometry = { head: { x: 10, y: 20 }, tail, radius: 12 };
+    const commands = [];
+    const target = {
+      save: () => commands.push(['save']), restore: () => commands.push(['restore']),
+      transform: (...args) => commands.push(['transform', ...args]),
+      drawImage: (...args) => commands.push(['drawImage', ...args]),
+    };
+    assert.equal(drawHostileShotCore(target, geometry, sprite), true);
+    assert.deepEqual(commands.map(([name]) => name), ['save', 'transform', 'drawImage', 'restore']);
+    const [, a, b, c, d, x, y] = commands[1];
+    const [, used, left, top, width, height] = commands[2];
+    assert.equal(used, sprite);
+    assert.deepEqual([x, y], [10, 20]);
+    const dx = 10 - tail.x, dy = 20 - tail.y;
+    const length = Math.hypot(dx, dy);
+    assert.ok(Math.abs(-c - (length ? dx / length : 0)) < 1e-10);
+    assert.ok(Math.abs(-d - (length ? dy / length : 1)) < 1e-10);
+    for (const sx of [left, left + width]) for (const sy of [top, top + height]) {
+      assert.ok(Math.hypot(a * sx + c * sy, b * sx + d * sy) <= geometry.radius);
+    }
+    commands.length = 0;
+    assert.equal(drawHostileShotCore(target, { ...geometry, radius: 1 }, sprite), false);
+    assert.equal(drawHostileShotCore(target, geometry, null), false);
+    assert.deepEqual(commands, []);
+  }
 });

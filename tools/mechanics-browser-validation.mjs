@@ -23,6 +23,11 @@ fs.writeFileSync(path.join(output, 'runtime-manifest.json'), JSON.stringify(snap
 const report = { revision, harnessHash: crypto.createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))).digest('hex'),
   scope: 'Actual Chromium production update and DOM actions, explicit deterministic mechanic fixtures; no natural-play, balance, subjective-quality or performance claim',
   runtimeSnapshot: { sha256: snapshot.sha256, capturedAt: snapshot.capturedAt, matchesGitTree }, checks: [], errors: [], captures: [] };
+const viewports = [
+  ['portrait', { width: 390, height: 844 }],
+  ['landscape', { width: 1365, height: 768 }],
+  ['compact', { width: 844, height: 390 }],
+];
 const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png' };
 const server = http.createServer((request, response) => {
   const relative = decodeURIComponent(new URL(request.url, 'http://local').pathname.slice(1) || 'index.html');
@@ -48,7 +53,7 @@ async function check(name, observe, verify) {
 try {
   browser = await chromium.launch({ headless: true, ...(process.env.BLASTLINE_CHROMIUM_PATH ? { executablePath: process.env.BLASTLINE_CHROMIUM_PATH } : {}) });
   report.browser = browser.version();
-  for (const [label, viewport] of [['portrait', { width: 390, height: 844 }], ['landscape', { width: 1365, height: 768 }]]) {
+  for (const [label, viewport] of viewports) {
     const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
     const page = await context.newPage();
     page.on('pageerror', error => report.errors.push({ label, kind: 'pageerror', message: error.message }));
@@ -101,6 +106,17 @@ try {
     });
 
     await check(`${label}:Hostile hits, plate blocks, protection and misses show different consequences`, async () => {
+      const flight = await page.evaluate(() => {
+        const q = __blastlineTest;
+        q.combatFixture({ player: { troops: 8 }, hostile: [
+          { kind: 'lane', x: -.55, y: .73, vx: .09, vy: .48, radius: .13 },
+          { kind: 'hazard', x: 0, y: .68, vx: -.07, vy: .48, radius: .17 },
+          { kind: 'reflect', x: .56, y: .74, vy: .5, radius: .06, color: '#ffd56a' },
+        ] });
+        q.advance(.1);
+        return q.projectileAudit().hostile;
+      });
+      await capture(page, `${label}-hostile-in-flight`);
       const rows = [];
       for (const [kind, x, plates, protectedFor] of [['loss', 0, 0, 0], ['plates', 0, 1, 0], ['protected', 0, 1, 10], ['miss', .28, 0, 0]]) {
         const row = await page.evaluate(({ x, plates, protectedFor }) => {
@@ -119,8 +135,10 @@ try {
         });
         rows.push({ kind, x, ...row, after });
       }
-      return rows;
-    }, rows => {
+      return { flight, rows };
+    }, ({ flight, rows }) => {
+      assert.deepEqual(flight.map(shot => [shot.kind, shot.radius]), [['lane', .13], ['hazard', .17], ['reflect', .06]]);
+      assert.ok(flight.every(shot => shot.y > shot.originY && !shot.collisionResolved && !shot.dead));
       for (const { kind, x, troops, plates, impacts, shots, after } of rows) {
         assert.equal(troops, kind === 'loss' ? 7 : 8);
         assert.equal(plates, kind === 'protected' ? 1 : 0);
@@ -537,7 +555,7 @@ try {
 } catch (error) { report.errors.push({ kind: 'setup', message: error.stack }); }
 finally {
   report.runtimeSnapshot.changedFilesAfterCapture = snapshot.changedFiles();
-  const expectedChecks = 34; // Seventeen fixtures in each reference viewport.
+  const expectedChecks = 17 * viewports.length;
   report.pass = matchesGitTree && report.runtimeSnapshot.changedFilesAfterCapture.length === 0
     && report.checks.length === expectedChecks && report.checks.every(check => check.pass) && report.errors.length === 0;
   fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');
