@@ -12,8 +12,9 @@ test('real hostile crossing stops the shot and queues the matching visual conseq
   for (const [expected, x, plates, protectedFor] of [['loss', 0, 0, 0], ['plates', 0, 1, 0], ['protected', 0, 1, 10], [null, .28, 0, 0]]) {
     const c = createLoopFixture(source);
     const noop = () => {};
+    const blocks = [];
     Object.assign(c, { applyTroopDamage, stateAfterTroopDamage, clamp, SQUAD_INTERCEPT_Y, hostileLineCrossing,
-      addCombatFloater: noop, addTrauma: noop, burst: noop, audio: { damage: noop },
+      addCombatFloater: noop, addTrauma: noop, burst: noop, audio: { damage: noop, squadBlock: protectedHit => blocks.push(protectedHit) },
       squadFormationGeometry: () => ({ slots: [{ index: 0, y: .955 }], offsets: [0] }),
       projectToScreen: (sx, sy) => ({ x: sx * 100, y: sy * 100, scale: 1 }),
       projectionScratchA: {}, projectionScratchB: {}, soldierHeightAt: () => 20,
@@ -38,6 +39,7 @@ test('real hostile crossing stops the shot and queues the matching visual conseq
     }
     c.update(1 / 60);
     assert.equal(c.run.squadImpacts?.length || 0, Number(!!expected), 'no duplicate hit after the crossing');
+    assert.deepEqual(blocks, expected === 'plates' ? [false] : expected === 'protected' ? [true] : []);
     if (!expected) assert.equal(c.run.enemyBullets[0].collisionResolved, true);
   }
 });

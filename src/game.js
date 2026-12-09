@@ -127,6 +127,14 @@ const RUNTIME_ASSET_PATHS = Object.freeze({
   oceanSurface: 'assets/blastline/environment/ocean-surface-v2.webp',
   oceanWhitecaps: 'assets/blastline/environment/ocean-whitecaps.webp',
   asphalt: 'assets/blastline/environment/asphalt-fine-v2.webp',
+  boatHull: 'assets/blastline/environment/boat-hull.webp',
+  boatRampClosed: 'assets/blastline/environment/boat-ramp-closed.webp',
+  boatRampDown: 'assets/blastline/environment/boat-ramp-down.webp',
+  boatWake: 'assets/blastline/environment/boat-wake.webp',
+  boatShadow: 'assets/blastline/environment/boat-shadow.webp',
+  boatFoam: 'assets/blastline/environment/boat-foam.webp',
+  squadHitFx: 'assets/blastline/characters/fx-squad-hit.webp',
+  plateBlockFx: 'assets/blastline/characters/fx-plate-block.webp',
   playerRun1: 'assets/blastline/characters/player-run-1.webp',
   playerRun2: 'assets/blastline/characters/player-run-2.webp',
   playerRun3: 'assets/blastline/characters/player-run-3.webp',
@@ -2252,7 +2260,10 @@ function addSquadImpact(x, y, result) {
 
 function damageSquad(amount, x, y = SQUAD_INTERCEPT_Y, projectile = false) {
   const result = applyTroopDamage(run.player, amount);
-  if (projectile) addSquadImpact(x, y, result);
+  if (projectile) {
+    addSquadImpact(x, y, result);
+    if (!result.lost && (result.protected || result.absorbed)) audio.squadBlock(result.protected);
+  }
   run.player = result.player;
   syncQueuedRoster();
   if (result.protected) {
@@ -3908,6 +3919,8 @@ function drawBoats() {
   traceWaterRegions(ctx);
   ctx.clip();
   drawBoatFleet(ctx, boatFleet, {
+    sprites: runtimeAssets,
+    passenger: litMicroLodAssets.playerRun1 || runtimeAssets.playerRun1,
     perspectiveY,
     bridgeHalfWidth,
     scale: (y, nearPixels) => projectedPixels(sceneProjection, y, nearPixels),
@@ -5116,19 +5129,27 @@ function drawSquadImpacts() {
     const radius = size * (.76 + (REDUCED_MOTION ? 0 : progress * .55));
     const bright = loss ? '#ff956e' : impact.kind === 'plates' ? '#85edff' : '#d4fbff';
     ctx.globalAlpha = 1 - progress;
-    ctx.beginPath();
-    if (loss) {
-      for (let ray = 0; ray < 6; ray++) {
-        const angle = ray * Math.PI / 3 + .24;
-        const dx = Math.cos(angle), dy = Math.sin(angle);
-        ctx.moveTo(hit.x + radius * .36 * dx, hit.y + radius * .36 * dy);
-        ctx.lineTo(hit.x + radius * dx, hit.y + radius * dy);
-      }
-    } else {
-      ctx.arc(hit.x, hit.y, radius, Math.PI * 1.05, Math.PI * 1.95);
+    const atlas = loss ? runtimeAssets.squadHitFx : impact.kind === 'plates' ? runtimeAssets.plateBlockFx : null;
+    if (atlas) {
+      const frame = REDUCED_MOTION ? 1 : progress < .15 ? 0 : progress < .62 ? 1 : 2;
+      const diameter = size * (loss ? 2.5 : 2.8);
+      ctx.drawImage(atlas, frame * 64, 0, 64, 64, hit.x - diameter * .5, hit.y - diameter * .5, diameter, diameter);
     }
-    ctx.strokeStyle = '#111e2c'; ctx.lineWidth = 5; ctx.stroke();
-    ctx.strokeStyle = bright; ctx.lineWidth = 2.5; ctx.stroke();
+    if (!atlas) {
+      ctx.beginPath();
+      if (loss) {
+        for (let ray = 0; ray < 6; ray++) {
+          const angle = ray * Math.PI / 3 + .24;
+          const dx = Math.cos(angle), dy = Math.sin(angle);
+          ctx.moveTo(hit.x + radius * .36 * dx, hit.y + radius * .36 * dy);
+          ctx.lineTo(hit.x + radius * dx, hit.y + radius * dy);
+        }
+      } else {
+        ctx.arc(hit.x, hit.y, radius, Math.PI * 1.05, Math.PI * 1.95);
+      }
+      ctx.strokeStyle = '#111e2c'; ctx.lineWidth = 5; ctx.stroke();
+      ctx.strokeStyle = bright; ctx.lineWidth = 2.5; ctx.stroke();
+    }
     ctx.fillStyle = loss ? '#fff1da' : '#eaffff';
     ctx.beginPath(); ctx.arc(hit.x, hit.y, Math.max(1.5, size * .17 * (1 - progress)), 0, Math.PI * 2); ctx.fill();
     if (loss && impact.bodyLift) {
@@ -5741,7 +5762,7 @@ function prepareCapture(mode) {
     spawnBoat(boatFleet, run.wave, { side: 1, y: -.35 });
     const docked = spawnBoat(boatFleet, run.wave, { side: -1, y: .62 });
     docked.phase = 'unloading';
-    docked.unloadTimer = 60; // fixture: stay tied up for the capture
+    docked.unloadTimer = 1.1; // Capture the fully deployed ramp.
     fireBurst();
   } else if (mode === 'gameplay' || mode === 'horde' || mode === 'frenzy') {
     run.player.troops = 24;

@@ -177,6 +177,14 @@ export function bossPhase() {
   playNoiseBurst({ duration: .4, gain: .06, freqStart: 1200, freqEnd: 150 });
 }
 
+let lastSquadBlockAt = -Infinity;
+export function squadBlock(protectedHit) {
+  if (!ctx || muted || ctx.currentTime - lastSquadBlockAt < .08) return;
+  lastSquadBlockAt = ctx.currentTime;
+  if (protectedHit) playTone({ type: 'sine', freqStart: 740, freqEnd: 520, duration: .09, gain: .035 });
+  else playNoiseBurst({ duration: .055, gain: .048, filterType: 'bandpass', freqStart: 2450, freqEnd: 1100 });
+}
+
 export function damage() {
   playTone({ type: 'square', freqStart: 300, freqEnd: 90, duration: .18, gain: .045 });
 }
