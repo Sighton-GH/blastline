@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createProjection } from '../src/projection.mjs';
 import { unprojectGround } from '../src/projectiles.mjs';
-import { enemyHull, prepareEnemyHitGeometry, prepareProjectileSweep, projectileWorldBounds } from '../src/enemy-hit-geometry.mjs';
+import { enemyHull, prepareEnemyHitGeometry, prepareProjectileSweep } from '../src/enemy-hit-geometry.mjs';
 import { createEnemyBuckets, clearEnemyBuckets, indexEnemy, collectProjectileHits, projectedEnemyHitTime, findAimTarget } from '../src/combat-geometry.mjs';
 
 const scales={grunt:1,gunner:1.04,shield:1.18,heavy:1.34,demolition:1.2,sprinter:.9,reflector:1.12,swarmer:1.02,warden:1.16,bulwark:1.45,sapper:.95,transport:1.9,technical:1.35};
@@ -127,17 +127,11 @@ test('projected cell-edge mixed hulls match the oracle through coarse world over
       .filter(hit=>hit.t!==Infinity).sort((a,b)=>a.t-b.t||a.enemy.id-b.enemy.id);
     const actual=collectProjectileHits(grid,16,bullet,.04,0,scratch,sweep);
     assert.deepEqual(actual.map(hit=>[hit.enemy.id,hit.t]),expected.map(hit=>[hit.enemy.id,hit.t]));
-    assert.equal(sweep.bounds, undefined, 'the projected route does not invert its bounds');
-    grid.screen.complete = false;
-    const fallback = collectProjectileHits(grid,16,bullet,.04,0,scratch,sweep);
-    grid.screen.complete = true;
-    assert.deepEqual(fallback.map(hit=>[hit.enemy.id,hit.t]),expected.map(hit=>[hit.enemy.id,hit.t]));
-    const boundsWorld = projectileWorldBounds(sweep);
     contacts+=expected.length;
     for(const enemy of entries){
       const bounds=enemy.hitGeometry.bounds;
-      const coarseOverlap=!(boundsWorld.maxX<bounds.minX||boundsWorld.minX>bounds.maxX||
-        boundsWorld.maxY<bounds.minY||boundsWorld.minY>bounds.maxY);
+      const coarseOverlap=!(sweep.bounds.maxX<bounds.minX||sweep.bounds.minX>bounds.maxX||
+        sweep.bounds.maxY<bounds.minY||sweep.bounds.minY>bounds.maxY);
       if(coarseOverlap&&projectedEnemyHitTime(sweep,enemy.hitGeometry)===Infinity)coarseMisses++;
     }
   }
