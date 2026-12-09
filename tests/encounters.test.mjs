@@ -63,6 +63,7 @@ test('warden aura reduces damage to nearby allies, never to wardens', () => {
   assert.equal(wardenAuraFactor(far, [warden]), 1);
   assert.equal(wardenAuraFactor({ type: 'warden', x: 0, y: .3 }, [warden]), 1, 'wardens never shield each other');
   assert.equal(wardenAuraFactor(near, [{ ...warden, dead: true }]), 1, 'dead wardens project nothing');
+  assert.equal(wardenAuraFactor(near, [{ ...warden, charmed: true }]), 1, 'converted wardens stop shielding hostiles immediately');
   const eliteWarden = { ...warden, auraRadiusX: .42, auraRadiusY: .16, auraFactor: .5 };
   assert.equal(wardenAuraFactor(near, [eliteWarden]), .5, 'elite aura overrides defaults');
   assert.equal(wardenAuraFactor(near, [warden, eliteWarden]), .5, 'strongest aura wins');

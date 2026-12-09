@@ -1,0 +1,58 @@
+{
+  "revision": "7dfe1ed133f5d9790c91a2c895647446180412e3",
+  "dirty": "",
+  "sourceHashes": {
+    "index.html": "fd97f7d813b890cb340c94fd0e7a9191bf9fba7f20c9665fcbb1657b14af2a6e",
+    "styles.css": "9f86a4a82567937cdd1a8d31645b1c5d1d609ad2163aadb39cb3b6bee15a5ad3",
+    "src/actor-render.mjs": "afff6eb42f0eea2550760cd2971474db7a440bde889b6e0edba9bd54210529bc",
+    "src/audio.mjs": "6c17843168d201d46b15cea49cafbca8badf43e5ecffff3013ef0486f4da2db8",
+    "src/balance.mjs": "981e0f08a2421023bba5ad423beb53f813abd579aa1c603d84eb296cd22a8f5b",
+    "src/balance2.mjs": "4d16b793ca3f4e0fd0929acc887a3a3e0fdfe2826a1ccf52a1538e870b4b5ceb",
+    "src/boats.mjs": "9ac66a796d63c6f7c23898b649215b979a76287c8deffe459a87caa7e361cd6c",
+    "src/combat-geometry.mjs": "49eff590a6e9c9682d0147ed9a5c5aa13e36ddc041341c256229d1d3c46e05e0",
+    "src/core.mjs": "0d592ee6a908d78276c18d58ce55f64973eccb62aaa28672909a15c02dee9d9b",
+    "src/encounters.mjs": "484db9392cdc1692717ecc1d66ade343792099322906794144b9946f31a7335d",
+    "src/enemy-render.mjs": "932937dfb1b91cf44a206fceb74343616a510744aee5f7321257d588e20f77c0",
+    "src/game.js": "3dc4749c6829c7d93f305ed35e6a4e314a39ad712e9ab244b5ff592869b1ee78",
+    "src/meta.mjs": "f4816a8fc41cef4abafbfec56c7a6110ba979ea349eab1705f443e67b8f89cab",
+    "src/production-render.mjs": "95e54e8dd8cfeecc3c39980be74ecf2667d09e39b5ab275d370ae18c55b6f21e",
+    "src/projectile-render.mjs": "a005a0ce4d684614a883d12bf0331c323d2fc819bed9707a8c6e81d3115992f8",
+    "src/projectiles.mjs": "433498928881eaa62ee1163782b4416f49f0bc91c1349f01fd8c5405506697f6",
+    "src/projection.mjs": "b3700754473a51f69050fcb92e503c7e684d8bad70aa3dff106db035d35f96de"
+  },
+  "harnessHash": "814d8bf4292a142354a5deef4798016feb5f9d93bbba6d211889641f0ed02eb0",
+  "policyHash": "7440deb6e6870894205551b350f58239a26273f089a3401be3e80a1b57236efb",
+  "hardware": {
+    "cpus": 9,
+    "memory": 10451402752,
+    "platform": "linux"
+  },
+  "parameters": {
+    "seedCount": 20,
+    "searchCount": 0,
+    "searchOrders": 20,
+    "searchSeeds": 0,
+    "secondsLimit": 900,
+    "workers": 2,
+    "decisionSeconds": 0.5,
+    "pilot": true,
+    "difficulties": [
+      "recruit",
+      "veteran",
+      "elite"
+    ],
+    "policies": [
+      "balanced",
+      "power",
+      "ordnance",
+      "spread",
+      "critPierce",
+      "defense",
+      "elemental",
+      "economy",
+      "random",
+      "weak"
+    ]
+  },
+  "expected": 60
+}

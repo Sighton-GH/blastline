@@ -1,0 +1,352 @@
+{
+  "revision": "5b0e084deea9051cf8b0b7637bb35f9fdfe0bad8",
+  "scope": "Exact archived production geometry; fixed visible-body boundary fixtures. No browser, frame pacing or natural-play claim.",
+  "fixtureSha256": "246edd07d2fa812251173ba8171f9b105b433bab4213afe3bf165ee0d64ded1c",
+  "moduleSha256": {
+    "projection.mjs": "b3700754473a51f69050fcb92e503c7e684d8bad70aa3dff106db035d35f96de",
+    "enemy-hit-geometry.mjs": "9c94afe27b45b506cfa759a5b29b48b569909c846baf333a972e3e0a52540065",
+    "combat-geometry.mjs": "50cb2a95e28c41f448813e64853abe2fecbb373911b51f5abbddfac0559c2c18",
+    "enemy-visibility.mjs": "93bacd3f9ff38aeb59be99bb08bc7940a6c42e391645ac2bf2a0b3aee98b6d36",
+    "projectiles.mjs": "7243d4372fa2358e422852b85dd7caec358da3c7d8560b7249fe0061803ee222",
+    "core.mjs": "1ccc4d978233ce07ebc838a1cf096de0619ec83a85dac6e956ca29472a6a9b3f"
+  },
+  "cases": [
+    {
+      "width": 1365,
+      "height": 768,
+      "enemy": {
+        "id": 1,
+        "type": "grunt",
+        "x": 0,
+        "previousX": 0,
+        "y": 0.5738041785333527,
+        "previousY": 0.5718041785333527,
+        "bob": 0
+      },
+      "bullet": {
+        "previousX": 0,
+        "x": 0,
+        "previousY": 0.46725628384259654,
+        "y": 0.4472562838425965,
+        "radius": 0.004,
+        "lastHitId": -1
+      },
+      "geometry": {
+        "current": {
+          "scale": 0.3697153872642365,
+          "x": 682.5,
+          "y": 191.3056926863767,
+          "visible": true,
+          "radiusX": 11.727372084021582,
+          "radiusY": 22.101585850656058
+        },
+        "previous": {
+          "scale": 0.3686250963023585,
+          "x": 682.5,
+          "y": 190.3820086297237,
+          "visible": true,
+          "radiusX": 11.692788054710812,
+          "radiusY": 22.036408256954992
+        },
+        "kind": "ellipse",
+        "bounds": {
+          "minX": -0.08949459759623422,
+          "maxX": 0.08949459759623422,
+          "minY": 0.46875000099999997,
+          "maxY": 0.5734356024712218
+        },
+        "aim": {
+          "x": 0,
+          "y": 0.5258422636796746
+        }
+      },
+      "sweep": {
+        "start": {
+          "scale": 0.31938934141468983,
+          "x": 682.5,
+          "y": 167.78985183468092,
+          "visible": true
+        },
+        "end": {
+          "scale": 0.31143189908319324,
+          "x": 682.5,
+          "y": 160.5479427176325,
+          "visible": true
+        },
+        "radius": 0.5231597412372619,
+        "bounds": {
+          "minX": -0.004109790563122709,
+          "maxX": 0.004109790563122709,
+          "minY": 0.4457718154981367,
+          "maxY": 0.4686625675915911
+        }
+      },
+      "exposure": {
+        "alpha": 1,
+        "left": 670.7726279159784,
+        "right": 694.2273720840216,
+        "top": 169.20410683572064,
+        "bottom": 213.40727853703274,
+        "bodyClear": true,
+        "visible": true,
+        "damageEligible": true
+      },
+      "narrowTime": 0,
+      "indexed": [],
+      "pass": false
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "enemy": {
+        "id": 1,
+        "type": "grunt",
+        "x": 0,
+        "previousX": 0,
+        "y": 0.24640104024876103,
+        "previousY": 0.24440104024876103,
+        "bob": 0
+      },
+      "bullet": {
+        "previousX": 0,
+        "x": 0,
+        "previousY": 0.06037089533928786,
+        "y": 0.040370895339287866,
+        "radius": 0.004,
+        "lastHitId": -1
+      },
+      "geometry": {
+        "current": {
+          "scale": 0.42436209710918926,
+          "x": 195,
+          "y": 334.5037950973448,
+          "visible": true,
+          "radiusX": 12.048488661124104,
+          "radiusY": 22.706767092118504
+        },
+        "previous": {
+          "scale": 0.4237147865257988,
+          "x": 195,
+          "y": 333.9707356683886,
+          "visible": true,
+          "radiusX": 12.030110219040482,
+          "radiusY": 22.672130797422447
+        },
+        "kind": "ellipse",
+        "bounds": {
+          "minX": -0.18450320943067672,
+          "maxX": 0.18450320943067672,
+          "minY": 0.06250000100000024,
+          "maxY": 0.2457420012624449
+        },
+        "aim": {
+          "x": 0,
+          "y": 0.1611005586962211
+        }
+      },
+      "sweep": {
+        "start": {
+          "scale": 0.3715631723209349,
+          "x": 195,
+          "y": 310.8312867236181,
+          "visible": true
+        },
+        "end": {
+          "scale": 0.3666586457364604,
+          "x": 195,
+          "y": 306.5055923666433,
+          "visible": true
+        },
+        "radius": 0.45,
+        "bounds": {
+          "minX": -0.007002904705900469,
+          "maxX": 0.007002904705900469,
+          "minY": 0.03825953594374888,
+          "maxY": 0.062421207561716374
+        }
+      },
+      "exposure": {
+        "alpha": 1,
+        "left": 182.9515113388759,
+        "right": 207.0484886611241,
+        "top": 311.79702800522625,
+        "bottom": 357.2105621894633,
+        "bodyClear": true,
+        "visible": true,
+        "damageEligible": true
+      },
+      "narrowTime": 0,
+      "indexed": [],
+      "pass": false
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "enemy": {
+        "id": 1,
+        "type": "grunt",
+        "x": 0,
+        "previousX": 0,
+        "y": 0.28627606040910714,
+        "previousY": 0.28427606040910713,
+        "bob": 0
+      },
+      "bullet": {
+        "previousX": 0,
+        "x": 0,
+        "previousY": 0.05934908709471283,
+        "y": 0.039349087094712826,
+        "radius": 0.004,
+        "lastHitId": -1
+      },
+      "geometry": {
+        "current": {
+          "scale": 0.4376936346013028,
+          "x": 160,
+          "y": 229.0615589735935,
+          "visible": true,
+          "radiusX": 10.19651091167195,
+          "radiusY": 19.216501333535597
+        },
+        "previous": {
+          "scale": 0.43700504702276893,
+          "x": 160,
+          "y": 228.68580461613317,
+          "visible": true,
+          "radiusX": 10.180469575442427,
+          "radiusY": 19.18626958448765
+        },
+        "kind": "ellipse",
+        "bounds": {
+          "minX": -0.19029946567197692,
+          "maxX": 0.19029946567197692,
+          "minY": 0.06250000100000049,
+          "maxY": 0.2854969394748332
+        },
+        "aim": {
+          "x": 0,
+          "y": 0.18398323498935382
+        }
+      },
+      "sweep": {
+        "start": {
+          "scale": 0.37130941969998243,
+          "x": 160,
+          "y": 209.03441915712153,
+          "visible": true
+        },
+        "end": {
+          "scale": 0.3664115455987472,
+          "x": 160,
+          "y": 206.1272370055924,
+          "visible": true
+        },
+        "radius": 0.45,
+        "bounds": {
+          "minX": -0.008546344514845433,
+          "maxX": 0.008546344514845433,
+          "minY": 0.03620541958299578,
+          "maxY": 0.0623978076074478
+        }
+      },
+      "exposure": {
+        "alpha": 1,
+        "left": 149.80348908832804,
+        "right": 170.19651091167196,
+        "top": 209.8450576400579,
+        "bottom": 248.2780603071291,
+        "bodyClear": true,
+        "visible": true,
+        "damageEligible": true
+      },
+      "narrowTime": 0,
+      "indexed": [],
+      "pass": false
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "enemy": {
+        "id": 1,
+        "type": "grunt",
+        "x": 0,
+        "previousX": 0,
+        "y": 0.614605434361378,
+        "previousY": 0.612605434361378,
+        "bob": 0
+      },
+      "bullet": {
+        "previousX": 0,
+        "x": 0,
+        "previousY": 0.4662700938019695,
+        "y": 0.44627009380196947,
+        "radius": 0.004,
+        "lastHitId": -1
+      },
+      "geometry": {
+        "current": {
+          "scale": 0.49949404483475807,
+          "x": 422,
+          "y": 175.5032081639879,
+          "visible": true,
+          "radiusX": 8.61027834486156,
+          "radiusY": 16.227063034546788
+        },
+        "previous": {
+          "scale": 0.49820003549026604,
+          "x": 422,
+          "y": 175.0102215938145,
+          "visible": true,
+          "radiusX": 8.587972211781208,
+          "radiusY": 16.185024552972276
+        },
+        "kind": "ellipse",
+        "bounds": {
+          "minX": -0.08097640318449797,
+          "maxX": 0.08097640318449797,
+          "minY": 0.46875000100000025,
+          "maxY": 0.6141056125665791
+        },
+        "aim": {
+          "x": 0,
+          "y": 0.5486796536834546
+        }
+      },
+      "sweep": {
+        "start": {
+          "scale": 0.41881347730842655,
+          "x": 422,
+          "y": 158.35417780005497,
+          "visible": true
+        },
+        "end": {
+          "scale": 0.4098868384387334,
+          "x": 422,
+          "y": 154.6464983455279,
+          "visible": true
+        },
+        "radius": 0.45,
+        "bounds": {
+          "minX": -0.004347447013416438,
+          "maxX": 0.004347447013416438,
+          "minY": 0.44378326171190613,
+          "maxY": 0.4686396206451844
+        }
+      },
+      "exposure": {
+        "alpha": 1,
+        "left": 413.38972165513843,
+        "right": 430.61027834486157,
+        "top": 159.2761451294411,
+        "bottom": 191.7302711985347,
+        "bodyClear": true,
+        "visible": true,
+        "damageEligible": true
+      },
+      "narrowTime": 0,
+      "indexed": [],
+      "pass": false
+    }
+  ],
+  "pass": false
+}

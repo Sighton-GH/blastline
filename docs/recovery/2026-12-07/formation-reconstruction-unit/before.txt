@@ -1,0 +1,48 @@
+✖ actual two-file column reaches positive depth within six unimpeded combat seconds (6.401788ms)
+✖ actual formation positions and speed variants respect the faded-entry budget (6.319196ms)
+﹣ optional actual pulse telemetry leaves actor output and RNG state unchanged (0.303927ms) # SKIP
+✔ full runtime actor pool rejects a pulse without deleting or moving actors (1.325251ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 129.048912
+
+✖ failing tests:
+
+test at tests/runtime-formations.test.mjs:46:1
+✖ actual two-file column reaches positive depth within six unimpeded combat seconds (6.401788ms)
+  AssertionError [ERR_ASSERTION]: actual slowest column actor starts 24.106050180666998s fully faded
+      at TestContext.<anonymous> (file:///workspace/scratch/d24462a695cd/blastline-formation/tests/runtime-formations.test.mjs:60:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/runtime-formations.test.mjs:73:1
+✖ actual formation positions and speed variants respect the faded-entry budget (6.319196ms)
+  AssertionError [ERR_ASSERTION]: recruit/wave1/wedge/grunt/row9: 6.1812086332789224s
+      at TestContext.<anonymous> (file:///workspace/scratch/d24462a695cd/blastline-formation/tests/runtime-formations.test.mjs:83:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

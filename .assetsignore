@@ -3,6 +3,7 @@ node_modules/
 .github/
 docs/
 tests/
+art-staging/
 assets/source/
 README.md
 package.json

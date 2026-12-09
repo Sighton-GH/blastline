@@ -1,0 +1,3928 @@
+{
+  "revision": "3bd2055136d548c4da62bd2f299ca59931f94755",
+  "scope": "Synthetic maximum-safe counters and malformed saved records; actual production load, damage awards and DOM navigation. No natural-play or performance claim.",
+  "browser": "156.0.8078.114",
+  "harnessHash": "701953f8bb634277b6c0e05fe17565f60f89aeb43cc29e04aff908063c1a6da3",
+  "snapshot": {
+    "capturedAt": "2026-12-07T23:38:27.942Z",
+    "sha256": "a14b6a22f465b9c985a556089fd95b9c9a238445abb587edbc749e93920a8e68",
+    "matchesGitTree": true,
+    "changedOnDisk": []
+  },
+  "checks": [
+    {
+      "name": "320-home",
+      "pass": true,
+      "details": {
+        "values": [
+          {
+            "selector": "#homeBestScore",
+            "text": "9.0Q",
+            "title": "9,007,199,254,740,991",
+            "ariaLabel": "9,007,199,254,740,991",
+            "bounds": {
+              "left": 52.421875,
+              "right": 76.90625,
+              "width": 24.484375
+            },
+            "parent": {
+              "left": 20,
+              "right": 109.328125,
+              "width": 89.328125
+            },
+            "fits": true
+          },
+          {
+            "selector": "#homeBestWave",
+            "text": "1.0M",
+            "title": "1,000,000",
+            "ariaLabel": "1,000,000",
+            "bounds": {
+              "left": 146.9375,
+              "right": 173.03125,
+              "width": 26.09375
+            },
+            "parent": {
+              "left": 115.328125,
+              "right": 204.65625,
+              "width": 89.328125
+            },
+            "fits": true
+          },
+          {
+            "selector": "#homeBestCombo",
+            "text": "×9.0Q",
+            "title": "×9,007,199,254,740,991",
+            "ariaLabel": "×9,007,199,254,740,991",
+            "bounds": {
+              "left": 239.9375,
+              "right": 270.71875,
+              "width": 30.78125
+            },
+            "parent": {
+              "left": 210.65625,
+              "right": 300,
+              "width": 89.34375
+            },
+            "fits": true
+          },
+          {
+            "selector": ".meta-head b",
+            "text": "9.0Q",
+            "title": "9,007,199,254,740,991",
+            "ariaLabel": "9,007,199,254,740,991",
+            "bounds": {
+              "left": 267.546875,
+              "right": 300,
+              "width": 32.453125
+            },
+            "parent": {
+              "left": 211.9375,
+              "right": 300,
+              "width": 88.0625
+            },
+            "fits": true
+          }
+        ],
+        "containers": [
+          {
+            "selector": "#menu .home-actions",
+            "clientWidth": 300,
+            "scrollWidth": 300,
+            "bounds": {
+              "left": 9,
+              "right": 311,
+              "width": 302
+            },
+            "fits": true
+          }
+        ],
+        "state": {
+          "state": "home",
+          "phase": "home",
+          "paused": false,
+          "resumeState": null,
+          "bossArchetype": null,
+          "bossDmgGate": null,
+          "bossX": null,
+          "bossHp": null,
+          "volleyDrops": 0,
+          "bulletsInFlight": 0,
+          "seed": 0,
+          "difficulty": "veteran",
+          "wave": 1,
+          "waveTime": 0,
+          "waveDuration": 26,
+          "bossTime": 0,
+          "score": 0,
+          "skillPoints": 0,
+          "ecoUnspent": 0,
+          "lives": 0,
+          "kills": 0,
+          "killViz": null,
+          "combo": 0,
+          "comboTimer": 0,
+          "bestCombo": 0,
+          "records": {
+            "bestScore": 9007199254740991,
+            "bestWave": 1000000,
+            "bestCombo": 9007199254740991,
+            "runs": 3
+          },
+          "troops": 14,
+          "armor": 2,
+          "plates": 2,
+          "platesMax": 2,
+          "power": 1,
+          "fireRate": 5.2,
+          "bulletSpeed": 1,
+          "projectiles": 1,
+          "pierce": 0,
+          "criticalChance": 0,
+          "formationDensity": 0,
+          "compact": 0,
+          "recovery": 0,
+          "protectedFor": 0,
+          "frenzyTimer": 0,
+          "visibleSquad": 14,
+          "playerX": 0,
+          "assetsReady": "true",
+          "renderScale": 1,
+          "bullets": 0,
+          "enemyBullets": 0,
+          "enemies": 0,
+          "activeEnemies": 0,
+          "hordes": 0,
+          "formations": [],
+          "sampleBullet": null,
+          "sampleBullets": [],
+          "sampleEnemies": [],
+          "gates": [],
+          "telegraphs": [],
+          "particles": 0,
+          "floaters": 0,
+          "muzzleFlashes": 0,
+          "boats": [],
+          "boatsDelivered": 0,
+          "boatsDeliveredTroops": 0,
+          "boss": null,
+          "bossHistory": [],
+          "purchaseCounts": {},
+          "upgradeTiers": {},
+          "pool": {
+            "enemies": {
+              "created": 0,
+              "free": 0
+            },
+            "bullets": {
+              "created": 0,
+              "free": 0
+            },
+            "enemyBullets": {
+              "created": 0,
+              "free": 0
+            },
+            "particles": {
+              "created": 0,
+              "free": 0
+            },
+            "floaters": {
+              "created": 0,
+              "free": 0
+            },
+            "telegraphs": {
+              "created": 0,
+              "free": 0
+            }
+          }
+        },
+        "profile": {
+          "salvage": 9007199254740991,
+          "earned": 9007199254740991,
+          "tiers": {},
+          "best": {
+            "wave": 1000000,
+            "score": 9007199254740991
+          },
+          "lastSeen": 1796686708774,
+          "runs": 3
+        }
+      }
+    },
+    {
+      "name": "320-hud",
+      "pass": true,
+      "details": {
+        "values": [
+          {
+            "selector": "#scoreLabel",
+            "text": "9.0Q",
+            "title": "9,007,199,254,740,991",
+            "ariaLabel": "9,007,199,254,740,991",
+            "bounds": {
+              "left": 23.140625,
+              "right": 49.84375,
+              "width": 26.703125
+            },
+            "parent": {
+              "left": 7,
+              "right": 65,
+              "width": 58
+            },
+            "fits": true
+          },
+          {
+            "selector": "#pointsLabel",
+            "text": "9.0Q",
+            "title": "9,007,199,254,740,991",
+            "ariaLabel": "9,007,199,254,740,991",
+            "bounds": {
+              "left": 81.140625,
+              "right": 107.84375,
+              "width": 26.703125
+            },
+            "parent": {
+              "left": 65,
+              "right": 123,
+              "width": 58
+            },
+            "fits": true
+          },
+          {
+            "selector": "#waveLabel",
+            "text": "WAVE 1.0M",
+            "title": "WAVE 1,000,000",
+            "ariaLabel": "WAVE 1,000,000",
+            "bounds": {
+              "left": 142.203125,
+              "right": 180.78125,
+              "width": 38.578125
+            },
+            "parent": {
+              "left": 123,
+              "right": 199,
+              "width": 76
+            },
+            "fits": true
+          }
+        ],
+        "containers": [
+          {
+            "selector": "#hud",
+            "clientWidth": 306,
+            "scrollWidth": 306,
+            "bounds": {
+              "left": 6,
+              "right": 314,
+              "width": 308
+            },
+            "fits": true
+          }
+        ],
+        "state": {
+          "state": "playing",
+          "phase": "playing",
+          "paused": false,
+          "resumeState": null,
+          "bossArchetype": null,
+          "bossDmgGate": null,
+          "bossX": null,
+          "bossHp": null,
+          "volleyDrops": 0,
+          "bulletsInFlight": 0,
+          "seed": 703,
+          "difficulty": "veteran",
+          "wave": 1000000,
+          "waveTime": 0.15,
+          "waveDuration": 38,
+          "bossTime": 0,
+          "score": 9007199254740991,
+          "skillPoints": 9007199254740991,
+          "ecoUnspent": 0,
+          "lives": 0,
+          "kills": 1,
+          "killViz": {
+            "kills": 1,
+            "onScreen": 1,
+            "visibleSum": 0.03333333333333334,
+            "visibleMin": 0.03333333333333334,
+            "visibleMax": 0.03333333333333334,
+            "samples": [
+              0.033
+            ]
+          },
+          "combo": 1,
+          "comboTimer": 2.5000000000000004,
+          "bestCombo": 1,
+          "records": {
+            "bestScore": 9007199254740991,
+            "bestWave": 1000000,
+            "bestCombo": 9007199254740991,
+            "runs": 3
+          },
+          "troops": 14,
+          "armor": 2,
+          "plates": 2,
+          "platesMax": 2,
+          "power": 1,
+          "fireRate": 5.2,
+          "bulletSpeed": 1,
+          "projectiles": 1,
+          "pierce": 0,
+          "criticalChance": 0,
+          "formationDensity": 0,
+          "compact": 0,
+          "recovery": 0,
+          "protectedFor": 0,
+          "frenzyTimer": 0,
+          "visibleSquad": 14,
+          "playerX": 0,
+          "assetsReady": "true",
+          "renderScale": 1,
+          "bullets": 0,
+          "enemyBullets": 0,
+          "enemies": 1,
+          "activeEnemies": 0,
+          "hordes": 0,
+          "formations": [],
+          "sampleBullet": null,
+          "sampleBullets": [],
+          "sampleEnemies": [],
+          "gates": [],
+          "telegraphs": [],
+          "particles": 15,
+          "floaters": 1,
+          "muzzleFlashes": 0,
+          "boats": [],
+          "boatsDelivered": 0,
+          "boatsDeliveredTroops": 0,
+          "boss": null,
+          "bossHistory": [],
+          "purchaseCounts": {},
+          "upgradeTiers": {},
+          "pool": {
+            "enemies": {
+              "created": 1,
+              "free": 0
+            },
+            "bullets": {
+              "created": 1,
+              "free": 1
+            },
+            "enemyBullets": {
+              "created": 0,
+              "free": 0
+            },
+            "particles": {
+              "created": 15,
+              "free": 0
+            },
+            "floaters": {
+              "created": 1,
+              "free": 0
+            },
+            "telegraphs": {
+              "created": 0,
+              "free": 0
+            }
+          }
+        },
+        "profile": {
+          "salvage": 9007199254740991,
+          "earned": 9007199254740991,
+          "tiers": {},
+          "best": {
+            "wave": 1000000,
+            "score": 9007199254740991
+          },
+          "lastSeen": 1796686708774,
+          "runs": 3
+        }
+      }
+    },
+    {
+      "name": "320-pause",
+      "pass": true,
+      "details": {
+        "values": [
+          {
+            "selector": "#pausePoints",
+            "text": "9.0Q",
+            "title": "9,007,199,254,740,991",
+            "ariaLabel": "9,007,199,254,740,991",
+            "bounds": {
+              "left": 222.75,
+              "right": 267.25,
+              "width": 44.5
+            },
+            "parent": {
+              "left": 193,
+              "right": 297,
+              "width": 104
+            },
+            "fits": true
+          },
+          {
+            "selector": ".brief-item b",
+            "text": "1.0M",
+            "title": "1,000,000",
+            "ariaLabel": "1,000,000",
+            "bounds": {
+              "left": 33,
+              "right": 61.46875,
+              "width": 28.46875
+            },
+            "parent": {
+              "left": 23,
+              "right": 111,
+              "width": 88
+            },
+            "fits": true
+          },
+          {
+            "selector": ".brief-item b",
+            "text": "9.0Q",
+            "title": "9,007,199,254,740,991",
+            "ariaLabel": "9,007,199,254,740,991",
+            "bounds": {
+              "left": 126,
+              "right": 152.703125,
+              "width": 26.703125
+            },
+            "parent": {
+              "left": 116,
+              "right": 204,
+              "width": 88
+            },
+            "fits": true
+          },
+          {
+            "selector": ".brief-item b",
+            "text": "1",
+            "title": "1",
+            "ariaLabel": "1",
+            "bounds": {
+              "left": 219,
+              "right": 225.875,
+              "width": 6.875
+            },
+            "parent": {
+              "left": 209,
+              "right": 297,
+              "width": 88
+            },
+            "fits": true
+          }
+        ],
+        "containers": [
+          {
+            "selector": "#pausePanel .dashboard-card",
+            "clientWidth": 300,
+            "scrollWidth": 300,
+            "bounds": {
+              "left": 9,
+              "right": 311,
+              "width": 302
+            },
+            "fits": true
+          }
+        ],
+        "state": {
+          "state": "paused",
+          "phase": "paused",
+          "paused": true,
+          "resumeState": "playing",
+          "bossArchetype": null,
+          "bossDmgGate": null,
+          "bossX": null,
+          "bossHp": null,
+          "volleyDrops": 0,
+          "bulletsInFlight": 0,
+          "seed": 703,
+          "difficulty": "veteran",
+          "wave": 1000000,
+          "waveTime": 0.15,
+          "waveDuration": 38,
+          "bossTime": 0,
+          "score": 9007199254740991,
+          "skillPoints": 9007199254740991,
+          "ecoUnspent": 0,
+          "lives": 0,
+          "kills": 1,
+          "killViz": {
+            "kills": 1,
+            "onScreen": 1,
+            "visibleSum": 0.03333333333333334,
+            "visibleMin": 0.03333333333333334,
+            "visibleMax": 0.03333333333333334,
+            "samples": [
+              0.033
+            ]
+          },
+          "combo": 1,
+          "comboTimer": 2.5000000000000004,
+          "bestCombo": 1,
+          "records": {
+            "bestScore": 9007199254740991,
+            "bestWave": 1000000,
+            "bestCombo": 9007199254740991,
+            "runs": 3
+          },
+          "troops": 14,
+          "armor": 2,
+          "plates": 2,
+          "platesMax": 2,
+          "power": 1,
+          "fireRate": 5.2,
+          "bulletSpeed": 1,
+          "projectiles": 1,
+          "pierce": 0,
+          "criticalChance": 0,
+          "formationDensity": 0,
+          "compact": 0,
+          "recovery": 0,
+          "protectedFor": 0,
+          "frenzyTimer": 0,
+          "visibleSquad": 14,
+          "playerX": 0,
+          "assetsReady": "true",
+          "renderScale": 1,
+          "bullets": 0,
+          "enemyBullets": 0,
+          "enemies": 1,
+          "activeEnemies": 0,
+          "hordes": 0,
+          "formations": [],
+          "sampleBullet": null,
+          "sampleBullets": [],
+          "sampleEnemies": [],
+          "gates": [],
+          "telegraphs": [],
+          "particles": 15,
+          "floaters": 1,
+          "muzzleFlashes": 0,
+          "boats": [],
+          "boatsDelivered": 0,
+          "boatsDeliveredTroops": 0,
+          "boss": null,
+          "bossHistory": [],
+          "purchaseCounts": {},
+          "upgradeTiers": {},
+          "pool": {
+            "enemies": {
+              "created": 1,
+              "free": 0
+            },
+            "bullets": {
+              "created": 1,
+              "free": 1
+            },
+            "enemyBullets": {
+              "created": 0,
+              "free": 0
+            },
+            "particles": {
+              "created": 15,
+              "free": 0
+            },
+            "floaters": {
+              "created": 1,
+              "free": 0
+            },
+            "telegraphs": {
+              "created": 0,
+              "free": 0
+            }
+          }
+        },
+        "profile": {
+          "salvage": 9007199254740991,
+          "earned": 9007199254740991,
+          "tiers": {},
+          "best": {
+            "wave": 1000000,
+            "score": 9007199254740991
+          },
+          "lastSeen": 1796686708774,
+          "runs": 3
+        }
+      }
+    },
+    {
+      "name": "320-armory",
+      "pass": true,
+      "details": {
+        "values": [
+          {
+            "selector": "#rewardBalanceValue",
+            "text": "9,007,199,254,740,991",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 107.21875,
+              "right": 272.1875,
+              "width": 164.96875
+            },
+            "parent": {
+              "left": 35.796875,
+              "right": 284.1875,
+              "width": 248.390625
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "240 POINTS · 9,007,199,254,740,751 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 37.359375,
+              "right": 143.140625,
+              "width": 105.78125
+            },
+            "parent": {
+              "left": 25,
+              "right": 155.5,
+              "width": 130.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "320 POINTS · 9,007,199,254,740,671 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 176.859375,
+              "right": 282.640625,
+              "width": 105.78125
+            },
+            "parent": {
+              "left": 164.5,
+              "right": 295,
+              "width": 130.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "520 POINTS · 9,007,199,254,740,471 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 37.359375,
+              "right": 143.140625,
+              "width": 105.78125
+            },
+            "parent": {
+              "left": 25,
+              "right": 155.5,
+              "width": 130.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "300 POINTS · 9,007,199,254,740,691 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 176.859375,
+              "right": 282.640625,
+              "width": 105.78125
+            },
+            "parent": {
+              "left": 164.5,
+              "right": 295,
+              "width": 130.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "720 POINTS · 9,007,199,254,740,271 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 37.359375,
+              "right": 143.140625,
+              "width": 105.78125
+            },
+            "parent": {
+              "left": 25,
+              "right": 155.5,
+              "width": 130.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "260 POINTS · 9,007,199,254,740,731 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 176.859375,
+              "right": 282.640625,
+              "width": 105.78125
+            },
+            "parent": {
+              "left": 164.5,
+              "right": 295,
+              "width": 130.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "950 POINTS · 9,007,199,254,740,041 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 37.359375,
+              "right": 143.140625,
+              "width": 105.78125
+            },
+            "parent": {
+              "left": 25,
+              "right": 155.5,
+              "width": 130.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "540 POINTS · 9,007,199,254,740,451 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 176.859375,
+              "right": 282.640625,
+              "width": 105.78125
+            },
+            "parent": {
+              "left": 164.5,
+              "right": 295,
+              "width": 130.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "380 POINTS · 9,007,199,254,740,611 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 37.359375,
+              "right": 143.140625,
+              "width": 105.78125
+            },
+            "parent": {
+              "left": 25,
+              "right": 155.5,
+              "width": 130.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "300 POINTS · 9,007,199,254,740,691 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 176.859375,
+              "right": 282.640625,
+              "width": 105.78125
+            },
+            "parent": {
+              "left": 164.5,
+              "right": 295,
+              "width": 130.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "640 POINTS · 9,007,199,254,740,351 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 37.359375,
+              "right": 143.140625,
+              "width": 105.78125
+            },
+            "parent": {
+              "left": 25,
+              "right": 155.5,
+              "width": 130.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "300 POINTS · 9,007,199,254,740,691 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 176.859375,
+              "right": 282.640625,
+              "width": 105.78125
+            },
+            "parent": {
+              "left": 164.5,
+              "right": 295,
+              "width": 130.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "340 POINTS · 9,007,199,254,740,651 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 37.359375,
+              "right": 143.140625,
+              "width": 105.78125
+            },
+            "parent": {
+              "left": 25,
+              "right": 155.5,
+              "width": 130.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "460 POINTS · 9,007,199,254,740,531 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 176.859375,
+              "right": 282.640625,
+              "width": 105.78125
+            },
+            "parent": {
+              "left": 164.5,
+              "right": 295,
+              "width": 130.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "520 POINTS · 9,007,199,254,740,471 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 37.359375,
+              "right": 143.140625,
+              "width": 105.78125
+            },
+            "parent": {
+              "left": 25,
+              "right": 155.5,
+              "width": 130.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "480 POINTS · 9,007,199,254,740,511 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 176.859375,
+              "right": 282.640625,
+              "width": 105.78125
+            },
+            "parent": {
+              "left": 164.5,
+              "right": 295,
+              "width": 130.5
+            },
+            "fits": true
+          }
+        ],
+        "containers": [
+          {
+            "selector": "#rewardPanel .reward-shell",
+            "clientWidth": 298,
+            "scrollWidth": 298,
+            "bounds": {
+              "left": 9,
+              "right": 311,
+              "width": 302
+            },
+            "fits": true
+          }
+        ],
+        "state": {
+          "state": "paused-shop",
+          "phase": "paused-shop",
+          "paused": false,
+          "resumeState": "playing",
+          "bossArchetype": null,
+          "bossDmgGate": null,
+          "bossX": null,
+          "bossHp": null,
+          "volleyDrops": 0,
+          "bulletsInFlight": 0,
+          "seed": 703,
+          "difficulty": "veteran",
+          "wave": 1000000,
+          "waveTime": 0.15,
+          "waveDuration": 38,
+          "bossTime": 0,
+          "score": 9007199254740991,
+          "skillPoints": 9007199254740991,
+          "ecoUnspent": 0,
+          "lives": 0,
+          "kills": 1,
+          "killViz": {
+            "kills": 1,
+            "onScreen": 1,
+            "visibleSum": 0.03333333333333334,
+            "visibleMin": 0.03333333333333334,
+            "visibleMax": 0.03333333333333334,
+            "samples": [
+              0.033
+            ]
+          },
+          "combo": 1,
+          "comboTimer": 2.5000000000000004,
+          "bestCombo": 1,
+          "records": {
+            "bestScore": 9007199254740991,
+            "bestWave": 1000000,
+            "bestCombo": 9007199254740991,
+            "runs": 3
+          },
+          "troops": 14,
+          "armor": 2,
+          "plates": 2,
+          "platesMax": 2,
+          "power": 1,
+          "fireRate": 5.2,
+          "bulletSpeed": 1,
+          "projectiles": 1,
+          "pierce": 0,
+          "criticalChance": 0,
+          "formationDensity": 0,
+          "compact": 0,
+          "recovery": 0,
+          "protectedFor": 0,
+          "frenzyTimer": 0,
+          "visibleSquad": 14,
+          "playerX": 0,
+          "assetsReady": "true",
+          "renderScale": 1,
+          "bullets": 0,
+          "enemyBullets": 0,
+          "enemies": 1,
+          "activeEnemies": 0,
+          "hordes": 0,
+          "formations": [],
+          "sampleBullet": null,
+          "sampleBullets": [],
+          "sampleEnemies": [],
+          "gates": [],
+          "telegraphs": [],
+          "particles": 15,
+          "floaters": 1,
+          "muzzleFlashes": 0,
+          "boats": [],
+          "boatsDelivered": 0,
+          "boatsDeliveredTroops": 0,
+          "boss": null,
+          "bossHistory": [],
+          "purchaseCounts": {},
+          "upgradeTiers": {},
+          "pool": {
+            "enemies": {
+              "created": 1,
+              "free": 0
+            },
+            "bullets": {
+              "created": 1,
+              "free": 1
+            },
+            "enemyBullets": {
+              "created": 0,
+              "free": 0
+            },
+            "particles": {
+              "created": 15,
+              "free": 0
+            },
+            "floaters": {
+              "created": 1,
+              "free": 0
+            },
+            "telegraphs": {
+              "created": 0,
+              "free": 0
+            }
+          }
+        },
+        "profile": {
+          "salvage": 9007199254740991,
+          "earned": 9007199254740991,
+          "tiers": {},
+          "best": {
+            "wave": 1000000,
+            "score": 9007199254740991
+          },
+          "lastSeen": 1796686708774,
+          "runs": 3
+        }
+      }
+    },
+    {
+      "name": "320-gameover",
+      "pass": true,
+      "details": {
+        "values": [
+          {
+            "selector": "#finalScore",
+            "text": "9.0Q",
+            "title": "9,007,199,254,740,991",
+            "ariaLabel": "9,007,199,254,740,991",
+            "bounds": {
+              "left": 42.484375,
+              "right": 73.640625,
+              "width": 31.15625
+            },
+            "parent": {
+              "left": 26.59375,
+              "right": 89.53125,
+              "width": 62.9375
+            },
+            "fits": true
+          },
+          {
+            "selector": "#finalWave",
+            "text": "1.0M",
+            "title": "1,000,000",
+            "ariaLabel": "1,000,000",
+            "bounds": {
+              "left": 109.390625,
+              "right": 142.609375,
+              "width": 33.21875
+            },
+            "parent": {
+              "left": 94.53125,
+              "right": 157.484375,
+              "width": 62.953125
+            },
+            "fits": true
+          },
+          {
+            "selector": "#finalKills",
+            "text": "1",
+            "title": "1",
+            "ariaLabel": "1",
+            "bounds": {
+              "left": 189.9375,
+              "right": 197.953125,
+              "width": 8.015625
+            },
+            "parent": {
+              "left": 162.484375,
+              "right": 225.4375,
+              "width": 62.953125
+            },
+            "fits": true
+          },
+          {
+            "selector": "#finalSalvage",
+            "text": "SALVAGE BANK FULL",
+            "title": "9,007,199,254,740,991 SALVAGE",
+            "ariaLabel": "Salvage bank full: 9,007,199,254,740,991",
+            "bounds": {
+              "left": 76.25,
+              "right": 243.71875,
+              "width": 167.46875
+            },
+            "parent": {
+              "left": 9.59375,
+              "right": 310.390625,
+              "width": 300.796875
+            },
+            "fits": true
+          }
+        ],
+        "containers": [
+          {
+            "selector": "#gameOverPanel .end-card",
+            "clientWidth": 295,
+            "scrollWidth": 295,
+            "bounds": {
+              "left": 9.59375,
+              "right": 310.390625,
+              "width": 300.796875
+            },
+            "fits": true
+          }
+        ],
+        "state": {
+          "state": "game-over",
+          "phase": "game-over",
+          "paused": false,
+          "resumeState": null,
+          "bossArchetype": null,
+          "bossDmgGate": null,
+          "bossX": null,
+          "bossHp": null,
+          "volleyDrops": 0,
+          "bulletsInFlight": 0,
+          "seed": 703,
+          "difficulty": "veteran",
+          "wave": 1000000,
+          "waveTime": 0.15,
+          "waveDuration": 38,
+          "bossTime": 0,
+          "score": 9007199254740991,
+          "skillPoints": 9007199254740991,
+          "ecoUnspent": 0,
+          "lives": 0,
+          "kills": 1,
+          "killViz": {
+            "kills": 1,
+            "onScreen": 1,
+            "visibleSum": 0.03333333333333334,
+            "visibleMin": 0.03333333333333334,
+            "visibleMax": 0.03333333333333334,
+            "samples": [
+              0.033
+            ]
+          },
+          "combo": 1,
+          "comboTimer": 2.5000000000000004,
+          "bestCombo": 1,
+          "records": {
+            "bestScore": 9007199254740991,
+            "bestWave": 1000000,
+            "bestCombo": 9007199254740991,
+            "runs": 4
+          },
+          "troops": 0,
+          "armor": 0,
+          "plates": 0,
+          "platesMax": 2,
+          "power": 1,
+          "fireRate": 5.2,
+          "bulletSpeed": 1,
+          "projectiles": 1,
+          "pierce": 0,
+          "criticalChance": 0,
+          "formationDensity": 0,
+          "compact": 0,
+          "recovery": 0,
+          "protectedFor": 0,
+          "frenzyTimer": 0,
+          "visibleSquad": 1,
+          "playerX": 0,
+          "assetsReady": "true",
+          "renderScale": 1,
+          "bullets": 0,
+          "enemyBullets": 0,
+          "enemies": 1,
+          "activeEnemies": 0,
+          "hordes": 0,
+          "formations": [],
+          "sampleBullet": null,
+          "sampleBullets": [],
+          "sampleEnemies": [],
+          "gates": [],
+          "telegraphs": [],
+          "particles": 24,
+          "floaters": 3,
+          "muzzleFlashes": 0,
+          "boats": [],
+          "boatsDelivered": 0,
+          "boatsDeliveredTroops": 0,
+          "boss": null,
+          "bossHistory": [],
+          "purchaseCounts": {},
+          "upgradeTiers": {},
+          "pool": {
+            "enemies": {
+              "created": 1,
+              "free": 0
+            },
+            "bullets": {
+              "created": 1,
+              "free": 1
+            },
+            "enemyBullets": {
+              "created": 0,
+              "free": 0
+            },
+            "particles": {
+              "created": 24,
+              "free": 0
+            },
+            "floaters": {
+              "created": 3,
+              "free": 0
+            },
+            "telegraphs": {
+              "created": 0,
+              "free": 0
+            }
+          }
+        },
+        "profile": {
+          "salvage": 9007199254740991,
+          "earned": 9007199254740991,
+          "tiers": {},
+          "best": {
+            "wave": 1000000,
+            "score": 9007199254740991
+          },
+          "lastSeen": 1796686709546,
+          "runs": 4
+        }
+      }
+    },
+    {
+      "name": "320-full-bank-does-not-claim-uncredited-salvage",
+      "pass": true,
+      "savedSalvage": 9007199254740991
+    },
+    {
+      "name": "390-home",
+      "pass": true,
+      "details": {
+        "values": [
+          {
+            "selector": "#homeBestScore",
+            "text": "9.0Q",
+            "title": "9,007,199,254,740,991",
+            "ariaLabel": "9,007,199,254,740,991",
+            "bounds": {
+              "left": 64.078125,
+              "right": 88.5625,
+              "width": 24.484375
+            },
+            "parent": {
+              "left": 20,
+              "right": 132.65625,
+              "width": 112.65625
+            },
+            "fits": true
+          },
+          {
+            "selector": "#homeBestWave",
+            "text": "1.0M",
+            "title": "1,000,000",
+            "ariaLabel": "1,000,000",
+            "bounds": {
+              "left": 181.9375,
+              "right": 208.03125,
+              "width": 26.09375
+            },
+            "parent": {
+              "left": 138.65625,
+              "right": 251.328125,
+              "width": 112.671875
+            },
+            "fits": true
+          },
+          {
+            "selector": "#homeBestCombo",
+            "text": "×9.0Q",
+            "title": "×9,007,199,254,740,991",
+            "ariaLabel": "×9,007,199,254,740,991",
+            "bounds": {
+              "left": 298.265625,
+              "right": 329.046875,
+              "width": 30.78125
+            },
+            "parent": {
+              "left": 257.328125,
+              "right": 369.984375,
+              "width": 112.65625
+            },
+            "fits": true
+          },
+          {
+            "selector": ".meta-head b",
+            "text": "9.0Q",
+            "title": "9,007,199,254,740,991",
+            "ariaLabel": "9,007,199,254,740,991",
+            "bounds": {
+              "left": 337.546875,
+              "right": 370,
+              "width": 32.453125
+            },
+            "parent": {
+              "left": 281.9375,
+              "right": 370,
+              "width": 88.0625
+            },
+            "fits": true
+          }
+        ],
+        "containers": [
+          {
+            "selector": "#menu .home-actions",
+            "clientWidth": 370,
+            "scrollWidth": 370,
+            "bounds": {
+              "left": 9,
+              "right": 381,
+              "width": 372
+            },
+            "fits": true
+          }
+        ],
+        "state": {
+          "state": "home",
+          "phase": "home",
+          "paused": false,
+          "resumeState": null,
+          "bossArchetype": null,
+          "bossDmgGate": null,
+          "bossX": null,
+          "bossHp": null,
+          "volleyDrops": 0,
+          "bulletsInFlight": 0,
+          "seed": 0,
+          "difficulty": "veteran",
+          "wave": 1,
+          "waveTime": 0,
+          "waveDuration": 26,
+          "bossTime": 0,
+          "score": 0,
+          "skillPoints": 0,
+          "ecoUnspent": 0,
+          "lives": 0,
+          "kills": 0,
+          "killViz": null,
+          "combo": 0,
+          "comboTimer": 0,
+          "bestCombo": 0,
+          "records": {
+            "bestScore": 9007199254740991,
+            "bestWave": 1000000,
+            "bestCombo": 9007199254740991,
+            "runs": 3
+          },
+          "troops": 14,
+          "armor": 2,
+          "plates": 2,
+          "platesMax": 2,
+          "power": 1,
+          "fireRate": 5.2,
+          "bulletSpeed": 1,
+          "projectiles": 1,
+          "pierce": 0,
+          "criticalChance": 0,
+          "formationDensity": 0,
+          "compact": 0,
+          "recovery": 0,
+          "protectedFor": 0,
+          "frenzyTimer": 0,
+          "visibleSquad": 14,
+          "playerX": 0,
+          "assetsReady": "true",
+          "renderScale": 1,
+          "bullets": 0,
+          "enemyBullets": 0,
+          "enemies": 0,
+          "activeEnemies": 0,
+          "hordes": 0,
+          "formations": [],
+          "sampleBullet": null,
+          "sampleBullets": [],
+          "sampleEnemies": [],
+          "gates": [],
+          "telegraphs": [],
+          "particles": 0,
+          "floaters": 0,
+          "muzzleFlashes": 0,
+          "boats": [],
+          "boatsDelivered": 0,
+          "boatsDeliveredTroops": 0,
+          "boss": null,
+          "bossHistory": [],
+          "purchaseCounts": {},
+          "upgradeTiers": {},
+          "pool": {
+            "enemies": {
+              "created": 0,
+              "free": 0
+            },
+            "bullets": {
+              "created": 0,
+              "free": 0
+            },
+            "enemyBullets": {
+              "created": 0,
+              "free": 0
+            },
+            "particles": {
+              "created": 0,
+              "free": 0
+            },
+            "floaters": {
+              "created": 0,
+              "free": 0
+            },
+            "telegraphs": {
+              "created": 0,
+              "free": 0
+            }
+          }
+        },
+        "profile": {
+          "salvage": 9007199254740991,
+          "earned": 9007199254740991,
+          "tiers": {},
+          "best": {
+            "wave": 1000000,
+            "score": 9007199254740991
+          },
+          "lastSeen": 1796686709675,
+          "runs": 3
+        }
+      }
+    },
+    {
+      "name": "390-hud",
+      "pass": true,
+      "details": {
+        "values": [
+          {
+            "selector": "#scoreLabel",
+            "text": "9.0Q",
+            "title": "9,007,199,254,740,991",
+            "ariaLabel": "9,007,199,254,740,991",
+            "bounds": {
+              "left": 32.1875,
+              "right": 63.421875,
+              "width": 31.234375
+            },
+            "parent": {
+              "left": 7,
+              "right": 87.609375,
+              "width": 80.609375
+            },
+            "fits": true
+          },
+          {
+            "selector": "#pointsLabel",
+            "text": "9.0Q",
+            "title": "9,007,199,254,740,991",
+            "ariaLabel": "9,007,199,254,740,991",
+            "bounds": {
+              "left": 112.796875,
+              "right": 144.03125,
+              "width": 31.234375
+            },
+            "parent": {
+              "left": 87.609375,
+              "right": 168.21875,
+              "width": 80.609375
+            },
+            "fits": true
+          },
+          {
+            "selector": "#waveLabel",
+            "text": "WAVE 1.0M",
+            "title": "WAVE 1,000,000",
+            "ariaLabel": "WAVE 1,000,000",
+            "bounds": {
+              "left": 181.25,
+              "right": 256.96875,
+              "width": 75.71875
+            },
+            "parent": {
+              "left": 168.21875,
+              "right": 269,
+              "width": 100.78125
+            },
+            "fits": true
+          }
+        ],
+        "containers": [
+          {
+            "selector": "#hud",
+            "clientWidth": 376,
+            "scrollWidth": 376,
+            "bounds": {
+              "left": 6,
+              "right": 384,
+              "width": 378
+            },
+            "fits": true
+          }
+        ],
+        "state": {
+          "state": "playing",
+          "phase": "playing",
+          "paused": false,
+          "resumeState": null,
+          "bossArchetype": null,
+          "bossDmgGate": null,
+          "bossX": null,
+          "bossHp": null,
+          "volleyDrops": 0,
+          "bulletsInFlight": 0,
+          "seed": 703,
+          "difficulty": "veteran",
+          "wave": 1000000,
+          "waveTime": 0.15,
+          "waveDuration": 38,
+          "bossTime": 0,
+          "score": 9007199254740991,
+          "skillPoints": 9007199254740991,
+          "ecoUnspent": 0,
+          "lives": 0,
+          "kills": 1,
+          "killViz": {
+            "kills": 1,
+            "onScreen": 1,
+            "visibleSum": 0.03333333333333334,
+            "visibleMin": 0.03333333333333334,
+            "visibleMax": 0.03333333333333334,
+            "samples": [
+              0.033
+            ]
+          },
+          "combo": 1,
+          "comboTimer": 2.5000000000000004,
+          "bestCombo": 1,
+          "records": {
+            "bestScore": 9007199254740991,
+            "bestWave": 1000000,
+            "bestCombo": 9007199254740991,
+            "runs": 3
+          },
+          "troops": 14,
+          "armor": 2,
+          "plates": 2,
+          "platesMax": 2,
+          "power": 1,
+          "fireRate": 5.2,
+          "bulletSpeed": 1,
+          "projectiles": 1,
+          "pierce": 0,
+          "criticalChance": 0,
+          "formationDensity": 0,
+          "compact": 0,
+          "recovery": 0,
+          "protectedFor": 0,
+          "frenzyTimer": 0,
+          "visibleSquad": 14,
+          "playerX": 0,
+          "assetsReady": "true",
+          "renderScale": 1,
+          "bullets": 0,
+          "enemyBullets": 0,
+          "enemies": 1,
+          "activeEnemies": 0,
+          "hordes": 0,
+          "formations": [],
+          "sampleBullet": null,
+          "sampleBullets": [],
+          "sampleEnemies": [],
+          "gates": [],
+          "telegraphs": [],
+          "particles": 15,
+          "floaters": 1,
+          "muzzleFlashes": 0,
+          "boats": [],
+          "boatsDelivered": 0,
+          "boatsDeliveredTroops": 0,
+          "boss": null,
+          "bossHistory": [],
+          "purchaseCounts": {},
+          "upgradeTiers": {},
+          "pool": {
+            "enemies": {
+              "created": 1,
+              "free": 0
+            },
+            "bullets": {
+              "created": 1,
+              "free": 1
+            },
+            "enemyBullets": {
+              "created": 0,
+              "free": 0
+            },
+            "particles": {
+              "created": 15,
+              "free": 0
+            },
+            "floaters": {
+              "created": 1,
+              "free": 0
+            },
+            "telegraphs": {
+              "created": 0,
+              "free": 0
+            }
+          }
+        },
+        "profile": {
+          "salvage": 9007199254740991,
+          "earned": 9007199254740991,
+          "tiers": {},
+          "best": {
+            "wave": 1000000,
+            "score": 9007199254740991
+          },
+          "lastSeen": 1796686709675,
+          "runs": 3
+        }
+      }
+    },
+    {
+      "name": "390-pause",
+      "pass": true,
+      "details": {
+        "values": [
+          {
+            "selector": "#pausePoints",
+            "text": "9.0Q",
+            "title": "9,007,199,254,740,991",
+            "ariaLabel": "9,007,199,254,740,991",
+            "bounds": {
+              "left": 292.75,
+              "right": 337.25,
+              "width": 44.5
+            },
+            "parent": {
+              "left": 263,
+              "right": 367,
+              "width": 104
+            },
+            "fits": true
+          },
+          {
+            "selector": ".brief-item b",
+            "text": "1.0M",
+            "title": "1,000,000",
+            "ariaLabel": "1,000,000",
+            "bounds": {
+              "left": 33,
+              "right": 61.46875,
+              "width": 28.46875
+            },
+            "parent": {
+              "left": 23,
+              "right": 134.328125,
+              "width": 111.328125
+            },
+            "fits": true
+          },
+          {
+            "selector": ".brief-item b",
+            "text": "9.0Q",
+            "title": "9,007,199,254,740,991",
+            "ariaLabel": "9,007,199,254,740,991",
+            "bounds": {
+              "left": 149.328125,
+              "right": 176.03125,
+              "width": 26.703125
+            },
+            "parent": {
+              "left": 139.328125,
+              "right": 250.65625,
+              "width": 111.328125
+            },
+            "fits": true
+          },
+          {
+            "selector": ".brief-item b",
+            "text": "1",
+            "title": "1",
+            "ariaLabel": "1",
+            "bounds": {
+              "left": 265.65625,
+              "right": 272.53125,
+              "width": 6.875
+            },
+            "parent": {
+              "left": 255.65625,
+              "right": 367,
+              "width": 111.34375
+            },
+            "fits": true
+          }
+        ],
+        "containers": [
+          {
+            "selector": "#pausePanel .dashboard-card",
+            "clientWidth": 370,
+            "scrollWidth": 370,
+            "bounds": {
+              "left": 9,
+              "right": 381,
+              "width": 372
+            },
+            "fits": true
+          }
+        ],
+        "state": {
+          "state": "paused",
+          "phase": "paused",
+          "paused": true,
+          "resumeState": "playing",
+          "bossArchetype": null,
+          "bossDmgGate": null,
+          "bossX": null,
+          "bossHp": null,
+          "volleyDrops": 0,
+          "bulletsInFlight": 0,
+          "seed": 703,
+          "difficulty": "veteran",
+          "wave": 1000000,
+          "waveTime": 0.15,
+          "waveDuration": 38,
+          "bossTime": 0,
+          "score": 9007199254740991,
+          "skillPoints": 9007199254740991,
+          "ecoUnspent": 0,
+          "lives": 0,
+          "kills": 1,
+          "killViz": {
+            "kills": 1,
+            "onScreen": 1,
+            "visibleSum": 0.03333333333333334,
+            "visibleMin": 0.03333333333333334,
+            "visibleMax": 0.03333333333333334,
+            "samples": [
+              0.033
+            ]
+          },
+          "combo": 1,
+          "comboTimer": 2.5000000000000004,
+          "bestCombo": 1,
+          "records": {
+            "bestScore": 9007199254740991,
+            "bestWave": 1000000,
+            "bestCombo": 9007199254740991,
+            "runs": 3
+          },
+          "troops": 14,
+          "armor": 2,
+          "plates": 2,
+          "platesMax": 2,
+          "power": 1,
+          "fireRate": 5.2,
+          "bulletSpeed": 1,
+          "projectiles": 1,
+          "pierce": 0,
+          "criticalChance": 0,
+          "formationDensity": 0,
+          "compact": 0,
+          "recovery": 0,
+          "protectedFor": 0,
+          "frenzyTimer": 0,
+          "visibleSquad": 14,
+          "playerX": 0,
+          "assetsReady": "true",
+          "renderScale": 1,
+          "bullets": 0,
+          "enemyBullets": 0,
+          "enemies": 1,
+          "activeEnemies": 0,
+          "hordes": 0,
+          "formations": [],
+          "sampleBullet": null,
+          "sampleBullets": [],
+          "sampleEnemies": [],
+          "gates": [],
+          "telegraphs": [],
+          "particles": 15,
+          "floaters": 1,
+          "muzzleFlashes": 0,
+          "boats": [],
+          "boatsDelivered": 0,
+          "boatsDeliveredTroops": 0,
+          "boss": null,
+          "bossHistory": [],
+          "purchaseCounts": {},
+          "upgradeTiers": {},
+          "pool": {
+            "enemies": {
+              "created": 1,
+              "free": 0
+            },
+            "bullets": {
+              "created": 1,
+              "free": 1
+            },
+            "enemyBullets": {
+              "created": 0,
+              "free": 0
+            },
+            "particles": {
+              "created": 15,
+              "free": 0
+            },
+            "floaters": {
+              "created": 1,
+              "free": 0
+            },
+            "telegraphs": {
+              "created": 0,
+              "free": 0
+            }
+          }
+        },
+        "profile": {
+          "salvage": 9007199254740991,
+          "earned": 9007199254740991,
+          "tiers": {},
+          "best": {
+            "wave": 1000000,
+            "score": 9007199254740991
+          },
+          "lastSeen": 1796686709675,
+          "runs": 3
+        }
+      }
+    },
+    {
+      "name": "390-armory",
+      "pass": true,
+      "details": {
+        "values": [
+          {
+            "selector": "#rewardBalanceValue",
+            "text": "9,007,199,254,740,991",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 142.21875,
+              "right": 307.1875,
+              "width": 164.96875
+            },
+            "parent": {
+              "left": 70.796875,
+              "right": 319.1875,
+              "width": 248.390625
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "240 POINTS · 9,007,199,254,740,751 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 42.296875,
+              "right": 173.203125,
+              "width": 130.90625
+            },
+            "parent": {
+              "left": 25,
+              "right": 190.5,
+              "width": 165.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "320 POINTS · 9,007,199,254,740,671 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 216.796875,
+              "right": 347.703125,
+              "width": 130.90625
+            },
+            "parent": {
+              "left": 199.5,
+              "right": 365,
+              "width": 165.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "520 POINTS · 9,007,199,254,740,471 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 42.296875,
+              "right": 173.203125,
+              "width": 130.90625
+            },
+            "parent": {
+              "left": 25,
+              "right": 190.5,
+              "width": 165.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "300 POINTS · 9,007,199,254,740,691 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 216.796875,
+              "right": 347.703125,
+              "width": 130.90625
+            },
+            "parent": {
+              "left": 199.5,
+              "right": 365,
+              "width": 165.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "720 POINTS · 9,007,199,254,740,271 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 42.296875,
+              "right": 173.203125,
+              "width": 130.90625
+            },
+            "parent": {
+              "left": 25,
+              "right": 190.5,
+              "width": 165.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "260 POINTS · 9,007,199,254,740,731 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 216.796875,
+              "right": 347.703125,
+              "width": 130.90625
+            },
+            "parent": {
+              "left": 199.5,
+              "right": 365,
+              "width": 165.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "950 POINTS · 9,007,199,254,740,041 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 42.296875,
+              "right": 173.203125,
+              "width": 130.90625
+            },
+            "parent": {
+              "left": 25,
+              "right": 190.5,
+              "width": 165.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "540 POINTS · 9,007,199,254,740,451 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 216.796875,
+              "right": 347.703125,
+              "width": 130.90625
+            },
+            "parent": {
+              "left": 199.5,
+              "right": 365,
+              "width": 165.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "380 POINTS · 9,007,199,254,740,611 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 42.296875,
+              "right": 173.203125,
+              "width": 130.90625
+            },
+            "parent": {
+              "left": 25,
+              "right": 190.5,
+              "width": 165.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "300 POINTS · 9,007,199,254,740,691 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 216.796875,
+              "right": 347.703125,
+              "width": 130.90625
+            },
+            "parent": {
+              "left": 199.5,
+              "right": 365,
+              "width": 165.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "640 POINTS · 9,007,199,254,740,351 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 42.296875,
+              "right": 173.203125,
+              "width": 130.90625
+            },
+            "parent": {
+              "left": 25,
+              "right": 190.5,
+              "width": 165.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "300 POINTS · 9,007,199,254,740,691 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 216.796875,
+              "right": 347.703125,
+              "width": 130.90625
+            },
+            "parent": {
+              "left": 199.5,
+              "right": 365,
+              "width": 165.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "340 POINTS · 9,007,199,254,740,651 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 42.296875,
+              "right": 173.203125,
+              "width": 130.90625
+            },
+            "parent": {
+              "left": 25,
+              "right": 190.5,
+              "width": 165.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "460 POINTS · 9,007,199,254,740,531 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 216.796875,
+              "right": 347.703125,
+              "width": 130.90625
+            },
+            "parent": {
+              "left": 199.5,
+              "right": 365,
+              "width": 165.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "520 POINTS · 9,007,199,254,740,471 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 42.296875,
+              "right": 173.203125,
+              "width": 130.90625
+            },
+            "parent": {
+              "left": 25,
+              "right": 190.5,
+              "width": 165.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "480 POINTS · 9,007,199,254,740,511 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 216.796875,
+              "right": 347.703125,
+              "width": 130.90625
+            },
+            "parent": {
+              "left": 199.5,
+              "right": 365,
+              "width": 165.5
+            },
+            "fits": true
+          }
+        ],
+        "containers": [
+          {
+            "selector": "#rewardPanel .reward-shell",
+            "clientWidth": 368,
+            "scrollWidth": 368,
+            "bounds": {
+              "left": 9,
+              "right": 381,
+              "width": 372
+            },
+            "fits": true
+          }
+        ],
+        "state": {
+          "state": "paused-shop",
+          "phase": "paused-shop",
+          "paused": false,
+          "resumeState": "playing",
+          "bossArchetype": null,
+          "bossDmgGate": null,
+          "bossX": null,
+          "bossHp": null,
+          "volleyDrops": 0,
+          "bulletsInFlight": 0,
+          "seed": 703,
+          "difficulty": "veteran",
+          "wave": 1000000,
+          "waveTime": 0.15,
+          "waveDuration": 38,
+          "bossTime": 0,
+          "score": 9007199254740991,
+          "skillPoints": 9007199254740991,
+          "ecoUnspent": 0,
+          "lives": 0,
+          "kills": 1,
+          "killViz": {
+            "kills": 1,
+            "onScreen": 1,
+            "visibleSum": 0.03333333333333334,
+            "visibleMin": 0.03333333333333334,
+            "visibleMax": 0.03333333333333334,
+            "samples": [
+              0.033
+            ]
+          },
+          "combo": 1,
+          "comboTimer": 2.5000000000000004,
+          "bestCombo": 1,
+          "records": {
+            "bestScore": 9007199254740991,
+            "bestWave": 1000000,
+            "bestCombo": 9007199254740991,
+            "runs": 3
+          },
+          "troops": 14,
+          "armor": 2,
+          "plates": 2,
+          "platesMax": 2,
+          "power": 1,
+          "fireRate": 5.2,
+          "bulletSpeed": 1,
+          "projectiles": 1,
+          "pierce": 0,
+          "criticalChance": 0,
+          "formationDensity": 0,
+          "compact": 0,
+          "recovery": 0,
+          "protectedFor": 0,
+          "frenzyTimer": 0,
+          "visibleSquad": 14,
+          "playerX": 0,
+          "assetsReady": "true",
+          "renderScale": 1,
+          "bullets": 0,
+          "enemyBullets": 0,
+          "enemies": 1,
+          "activeEnemies": 0,
+          "hordes": 0,
+          "formations": [],
+          "sampleBullet": null,
+          "sampleBullets": [],
+          "sampleEnemies": [],
+          "gates": [],
+          "telegraphs": [],
+          "particles": 15,
+          "floaters": 1,
+          "muzzleFlashes": 0,
+          "boats": [],
+          "boatsDelivered": 0,
+          "boatsDeliveredTroops": 0,
+          "boss": null,
+          "bossHistory": [],
+          "purchaseCounts": {},
+          "upgradeTiers": {},
+          "pool": {
+            "enemies": {
+              "created": 1,
+              "free": 0
+            },
+            "bullets": {
+              "created": 1,
+              "free": 1
+            },
+            "enemyBullets": {
+              "created": 0,
+              "free": 0
+            },
+            "particles": {
+              "created": 15,
+              "free": 0
+            },
+            "floaters": {
+              "created": 1,
+              "free": 0
+            },
+            "telegraphs": {
+              "created": 0,
+              "free": 0
+            }
+          }
+        },
+        "profile": {
+          "salvage": 9007199254740991,
+          "earned": 9007199254740991,
+          "tiers": {},
+          "best": {
+            "wave": 1000000,
+            "score": 9007199254740991
+          },
+          "lastSeen": 1796686709675,
+          "runs": 3
+        }
+      }
+    },
+    {
+      "name": "390-gameover",
+      "pass": true,
+      "details": {
+        "values": [
+          {
+            "selector": "#finalScore",
+            "text": "9.0Q",
+            "title": "9,007,199,254,740,991",
+            "ariaLabel": "9,007,199,254,740,991",
+            "bounds": {
+              "left": 52.8125,
+              "right": 83.96875,
+              "width": 31.15625
+            },
+            "parent": {
+              "left": 28.703125,
+              "right": 108.09375,
+              "width": 79.390625
+            },
+            "fits": true
+          },
+          {
+            "selector": "#finalWave",
+            "text": "1.0M",
+            "title": "1,000,000",
+            "ariaLabel": "1,000,000",
+            "bounds": {
+              "left": 136.1875,
+              "right": 169.40625,
+              "width": 33.21875
+            },
+            "parent": {
+              "left": 113.09375,
+              "right": 192.5,
+              "width": 79.40625
+            },
+            "fits": true
+          },
+          {
+            "selector": "#finalKills",
+            "text": "1",
+            "title": "1",
+            "ariaLabel": "1",
+            "bounds": {
+              "left": 233.171875,
+              "right": 241.1875,
+              "width": 8.015625
+            },
+            "parent": {
+              "left": 197.5,
+              "right": 276.890625,
+              "width": 79.390625
+            },
+            "fits": true
+          },
+          {
+            "selector": "#finalSalvage",
+            "text": "SALVAGE BANK FULL",
+            "title": "9,007,199,254,740,991 SALVAGE",
+            "ariaLabel": "Salvage bank full: 9,007,199,254,740,991",
+            "bounds": {
+              "left": 111.265625,
+              "right": 278.734375,
+              "width": 167.46875
+            },
+            "parent": {
+              "left": 11.703125,
+              "right": 378.296875,
+              "width": 366.59375
+            },
+            "fits": true
+          }
+        ],
+        "containers": [
+          {
+            "selector": "#gameOverPanel .end-card",
+            "clientWidth": 361,
+            "scrollWidth": 361,
+            "bounds": {
+              "left": 11.703125,
+              "right": 378.296875,
+              "width": 366.59375
+            },
+            "fits": true
+          }
+        ],
+        "state": {
+          "state": "game-over",
+          "phase": "game-over",
+          "paused": false,
+          "resumeState": null,
+          "bossArchetype": null,
+          "bossDmgGate": null,
+          "bossX": null,
+          "bossHp": null,
+          "volleyDrops": 0,
+          "bulletsInFlight": 0,
+          "seed": 703,
+          "difficulty": "veteran",
+          "wave": 1000000,
+          "waveTime": 0.15,
+          "waveDuration": 38,
+          "bossTime": 0,
+          "score": 9007199254740991,
+          "skillPoints": 9007199254740991,
+          "ecoUnspent": 0,
+          "lives": 0,
+          "kills": 1,
+          "killViz": {
+            "kills": 1,
+            "onScreen": 1,
+            "visibleSum": 0.03333333333333334,
+            "visibleMin": 0.03333333333333334,
+            "visibleMax": 0.03333333333333334,
+            "samples": [
+              0.033
+            ]
+          },
+          "combo": 1,
+          "comboTimer": 2.5000000000000004,
+          "bestCombo": 1,
+          "records": {
+            "bestScore": 9007199254740991,
+            "bestWave": 1000000,
+            "bestCombo": 9007199254740991,
+            "runs": 4
+          },
+          "troops": 0,
+          "armor": 0,
+          "plates": 0,
+          "platesMax": 2,
+          "power": 1,
+          "fireRate": 5.2,
+          "bulletSpeed": 1,
+          "projectiles": 1,
+          "pierce": 0,
+          "criticalChance": 0,
+          "formationDensity": 0,
+          "compact": 0,
+          "recovery": 0,
+          "protectedFor": 0,
+          "frenzyTimer": 0,
+          "visibleSquad": 1,
+          "playerX": 0,
+          "assetsReady": "true",
+          "renderScale": 1,
+          "bullets": 0,
+          "enemyBullets": 0,
+          "enemies": 1,
+          "activeEnemies": 0,
+          "hordes": 0,
+          "formations": [],
+          "sampleBullet": null,
+          "sampleBullets": [],
+          "sampleEnemies": [],
+          "gates": [],
+          "telegraphs": [],
+          "particles": 24,
+          "floaters": 3,
+          "muzzleFlashes": 0,
+          "boats": [],
+          "boatsDelivered": 0,
+          "boatsDeliveredTroops": 0,
+          "boss": null,
+          "bossHistory": [],
+          "purchaseCounts": {},
+          "upgradeTiers": {},
+          "pool": {
+            "enemies": {
+              "created": 1,
+              "free": 0
+            },
+            "bullets": {
+              "created": 1,
+              "free": 1
+            },
+            "enemyBullets": {
+              "created": 0,
+              "free": 0
+            },
+            "particles": {
+              "created": 24,
+              "free": 0
+            },
+            "floaters": {
+              "created": 3,
+              "free": 0
+            },
+            "telegraphs": {
+              "created": 0,
+              "free": 0
+            }
+          }
+        },
+        "profile": {
+          "salvage": 9007199254740991,
+          "earned": 9007199254740991,
+          "tiers": {},
+          "best": {
+            "wave": 1000000,
+            "score": 9007199254740991
+          },
+          "lastSeen": 1796686710399,
+          "runs": 4
+        }
+      }
+    },
+    {
+      "name": "390-full-bank-does-not-claim-uncredited-salvage",
+      "pass": true,
+      "savedSalvage": 9007199254740991
+    },
+    {
+      "name": "1365-home",
+      "pass": true,
+      "details": {
+        "values": [
+          {
+            "selector": "#homeBestScore",
+            "text": "9.0Q",
+            "title": "9,007,199,254,740,991",
+            "ariaLabel": "9,007,199,254,740,991",
+            "bounds": {
+              "left": 791.3125,
+              "right": 820.25,
+              "width": 28.9375
+            },
+            "parent": {
+              "left": 729.453125,
+              "right": 882.109375,
+              "width": 152.65625
+            },
+            "fits": true
+          },
+          {
+            "selector": "#homeBestWave",
+            "text": "1.0M",
+            "title": "1,000,000",
+            "ariaLabel": "1,000,000",
+            "bounds": {
+              "left": 949.015625,
+              "right": 979.859375,
+              "width": 30.84375
+            },
+            "parent": {
+              "left": 888.109375,
+              "right": 1040.78125,
+              "width": 152.671875
+            },
+            "fits": true
+          },
+          {
+            "selector": "#homeBestCombo",
+            "text": "×9.0Q",
+            "title": "×9,007,199,254,740,991",
+            "ariaLabel": "×9,007,199,254,740,991",
+            "bounds": {
+              "left": 1104.921875,
+              "right": 1141.296875,
+              "width": 36.375
+            },
+            "parent": {
+              "left": 1046.78125,
+              "right": 1199.453125,
+              "width": 152.671875
+            },
+            "fits": true
+          },
+          {
+            "selector": ".meta-head b",
+            "text": "9.0Q",
+            "title": "9,007,199,254,740,991",
+            "ariaLabel": "9,007,199,254,740,991",
+            "bounds": {
+              "left": 1167,
+              "right": 1199.453125,
+              "width": 32.453125
+            },
+            "parent": {
+              "left": 1111.390625,
+              "right": 1199.453125,
+              "width": 88.0625
+            },
+            "fits": true
+          }
+        ],
+        "containers": [
+          {
+            "selector": "#menu .home-actions",
+            "clientWidth": 508,
+            "scrollWidth": 508,
+            "bounds": {
+              "left": 709.453125,
+              "right": 1219.453125,
+              "width": 510
+            },
+            "fits": true
+          }
+        ],
+        "state": {
+          "state": "home",
+          "phase": "home",
+          "paused": false,
+          "resumeState": null,
+          "bossArchetype": null,
+          "bossDmgGate": null,
+          "bossX": null,
+          "bossHp": null,
+          "volleyDrops": 0,
+          "bulletsInFlight": 0,
+          "seed": 0,
+          "difficulty": "veteran",
+          "wave": 1,
+          "waveTime": 0,
+          "waveDuration": 26,
+          "bossTime": 0,
+          "score": 0,
+          "skillPoints": 0,
+          "ecoUnspent": 0,
+          "lives": 0,
+          "kills": 0,
+          "killViz": null,
+          "combo": 0,
+          "comboTimer": 0,
+          "bestCombo": 0,
+          "records": {
+            "bestScore": 9007199254740991,
+            "bestWave": 1000000,
+            "bestCombo": 9007199254740991,
+            "runs": 3
+          },
+          "troops": 14,
+          "armor": 2,
+          "plates": 2,
+          "platesMax": 2,
+          "power": 1,
+          "fireRate": 5.2,
+          "bulletSpeed": 1,
+          "projectiles": 1,
+          "pierce": 0,
+          "criticalChance": 0,
+          "formationDensity": 0,
+          "compact": 0,
+          "recovery": 0,
+          "protectedFor": 0,
+          "frenzyTimer": 0,
+          "visibleSquad": 14,
+          "playerX": 0,
+          "assetsReady": "true",
+          "renderScale": 1,
+          "bullets": 0,
+          "enemyBullets": 0,
+          "enemies": 0,
+          "activeEnemies": 0,
+          "hordes": 0,
+          "formations": [],
+          "sampleBullet": null,
+          "sampleBullets": [],
+          "sampleEnemies": [],
+          "gates": [],
+          "telegraphs": [],
+          "particles": 0,
+          "floaters": 0,
+          "muzzleFlashes": 0,
+          "boats": [],
+          "boatsDelivered": 0,
+          "boatsDeliveredTroops": 0,
+          "boss": null,
+          "bossHistory": [],
+          "purchaseCounts": {},
+          "upgradeTiers": {},
+          "pool": {
+            "enemies": {
+              "created": 0,
+              "free": 0
+            },
+            "bullets": {
+              "created": 0,
+              "free": 0
+            },
+            "enemyBullets": {
+              "created": 0,
+              "free": 0
+            },
+            "particles": {
+              "created": 0,
+              "free": 0
+            },
+            "floaters": {
+              "created": 0,
+              "free": 0
+            },
+            "telegraphs": {
+              "created": 0,
+              "free": 0
+            }
+          }
+        },
+        "profile": {
+          "salvage": 9007199254740991,
+          "earned": 9007199254740991,
+          "tiers": {},
+          "best": {
+            "wave": 1000000,
+            "score": 9007199254740991
+          },
+          "lastSeen": 1796686710561,
+          "runs": 3
+        }
+      }
+    },
+    {
+      "name": "1365-hud",
+      "pass": true,
+      "details": {
+        "values": [
+          {
+            "selector": "#scoreLabel",
+            "text": "9.0Q",
+            "title": "9,007,199,254,740,991",
+            "ariaLabel": "9,007,199,254,740,991",
+            "bounds": {
+              "left": 404.5,
+              "right": 444.5625,
+              "width": 40.0625
+            },
+            "parent": {
+              "left": 361.5,
+              "right": 479.5,
+              "width": 118
+            },
+            "fits": true
+          },
+          {
+            "selector": "#pointsLabel",
+            "text": "9.0Q",
+            "title": "9,007,199,254,740,991",
+            "ariaLabel": "9,007,199,254,740,991",
+            "bounds": {
+              "left": 522.5,
+              "right": 562.5625,
+              "width": 40.0625
+            },
+            "parent": {
+              "left": 479.5,
+              "right": 597.5,
+              "width": 118
+            },
+            "fits": true
+          },
+          {
+            "selector": "#waveLabel",
+            "text": "WAVE 1.0M",
+            "title": "WAVE 1,000,000",
+            "ariaLabel": "WAVE 1,000,000",
+            "bounds": {
+              "left": 775.484375,
+              "right": 874.5,
+              "width": 99.015625
+            },
+            "parent": {
+              "left": 753.5,
+              "right": 895.5,
+              "width": 142
+            },
+            "fits": true
+          }
+        ],
+        "containers": [
+          {
+            "selector": "#hud",
+            "clientWidth": 758,
+            "scrollWidth": 758,
+            "bounds": {
+              "left": 302.5,
+              "right": 1062.5,
+              "width": 760
+            },
+            "fits": true
+          }
+        ],
+        "state": {
+          "state": "playing",
+          "phase": "playing",
+          "paused": false,
+          "resumeState": null,
+          "bossArchetype": null,
+          "bossDmgGate": null,
+          "bossX": null,
+          "bossHp": null,
+          "volleyDrops": 0,
+          "bulletsInFlight": 0,
+          "seed": 703,
+          "difficulty": "veteran",
+          "wave": 1000000,
+          "waveTime": 0.15,
+          "waveDuration": 38,
+          "bossTime": 0,
+          "score": 9007199254740991,
+          "skillPoints": 9007199254740991,
+          "ecoUnspent": 0,
+          "lives": 0,
+          "kills": 1,
+          "killViz": {
+            "kills": 1,
+            "onScreen": 1,
+            "visibleSum": 0.03333333333333334,
+            "visibleMin": 0.03333333333333334,
+            "visibleMax": 0.03333333333333334,
+            "samples": [
+              0.033
+            ]
+          },
+          "combo": 1,
+          "comboTimer": 2.5000000000000004,
+          "bestCombo": 1,
+          "records": {
+            "bestScore": 9007199254740991,
+            "bestWave": 1000000,
+            "bestCombo": 9007199254740991,
+            "runs": 3
+          },
+          "troops": 14,
+          "armor": 2,
+          "plates": 2,
+          "platesMax": 2,
+          "power": 1,
+          "fireRate": 5.2,
+          "bulletSpeed": 1,
+          "projectiles": 1,
+          "pierce": 0,
+          "criticalChance": 0,
+          "formationDensity": 0,
+          "compact": 0,
+          "recovery": 0,
+          "protectedFor": 0,
+          "frenzyTimer": 0,
+          "visibleSquad": 14,
+          "playerX": 0,
+          "assetsReady": "true",
+          "renderScale": 1,
+          "bullets": 0,
+          "enemyBullets": 0,
+          "enemies": 1,
+          "activeEnemies": 0,
+          "hordes": 0,
+          "formations": [],
+          "sampleBullet": null,
+          "sampleBullets": [],
+          "sampleEnemies": [],
+          "gates": [],
+          "telegraphs": [],
+          "particles": 15,
+          "floaters": 1,
+          "muzzleFlashes": 0,
+          "boats": [],
+          "boatsDelivered": 0,
+          "boatsDeliveredTroops": 0,
+          "boss": null,
+          "bossHistory": [],
+          "purchaseCounts": {},
+          "upgradeTiers": {},
+          "pool": {
+            "enemies": {
+              "created": 1,
+              "free": 0
+            },
+            "bullets": {
+              "created": 1,
+              "free": 1
+            },
+            "enemyBullets": {
+              "created": 0,
+              "free": 0
+            },
+            "particles": {
+              "created": 15,
+              "free": 0
+            },
+            "floaters": {
+              "created": 1,
+              "free": 0
+            },
+            "telegraphs": {
+              "created": 0,
+              "free": 0
+            }
+          }
+        },
+        "profile": {
+          "salvage": 9007199254740991,
+          "earned": 9007199254740991,
+          "tiers": {},
+          "best": {
+            "wave": 1000000,
+            "score": 9007199254740991
+          },
+          "lastSeen": 1796686710561,
+          "runs": 3
+        }
+      }
+    },
+    {
+      "name": "1365-pause",
+      "pass": true,
+      "details": {
+        "values": [
+          {
+            "selector": "#pausePoints",
+            "text": "9.0Q",
+            "title": "9,007,199,254,740,991",
+            "ariaLabel": "9,007,199,254,740,991",
+            "bounds": {
+              "left": 1086.671875,
+              "right": 1142.3125,
+              "width": 55.640625
+            },
+            "parent": {
+              "left": 1049.5,
+              "right": 1179.5,
+              "width": 130
+            },
+            "fits": true
+          },
+          {
+            "selector": ".brief-item b",
+            "text": "1.0M",
+            "title": "1,000,000",
+            "ariaLabel": "1,000,000",
+            "bounds": {
+              "left": 199.5,
+              "right": 237.453125,
+              "width": 37.953125
+            },
+            "parent": {
+              "left": 185.5,
+              "right": 512.15625,
+              "width": 326.65625
+            },
+            "fits": true
+          },
+          {
+            "selector": ".brief-item b",
+            "text": "9.0Q",
+            "title": "9,007,199,254,740,991",
+            "ariaLabel": "9,007,199,254,740,991",
+            "bounds": {
+              "left": 533.15625,
+              "right": 568.765625,
+              "width": 35.609375
+            },
+            "parent": {
+              "left": 519.15625,
+              "right": 845.828125,
+              "width": 326.671875
+            },
+            "fits": true
+          },
+          {
+            "selector": ".brief-item b",
+            "text": "1",
+            "title": "1",
+            "ariaLabel": "1",
+            "bounds": {
+              "left": 866.828125,
+              "right": 875.984375,
+              "width": 9.15625
+            },
+            "parent": {
+              "left": 852.828125,
+              "right": 1179.484375,
+              "width": 326.65625
+            },
+            "fits": true
+          }
+        ],
+        "containers": [
+          {
+            "selector": "#pausePanel .dashboard-card",
+            "clientWidth": 1038,
+            "scrollWidth": 1038,
+            "bounds": {
+              "left": 162.5,
+              "right": 1202.5,
+              "width": 1040
+            },
+            "fits": true
+          }
+        ],
+        "state": {
+          "state": "paused",
+          "phase": "paused",
+          "paused": true,
+          "resumeState": "playing",
+          "bossArchetype": null,
+          "bossDmgGate": null,
+          "bossX": null,
+          "bossHp": null,
+          "volleyDrops": 0,
+          "bulletsInFlight": 0,
+          "seed": 703,
+          "difficulty": "veteran",
+          "wave": 1000000,
+          "waveTime": 0.15,
+          "waveDuration": 38,
+          "bossTime": 0,
+          "score": 9007199254740991,
+          "skillPoints": 9007199254740991,
+          "ecoUnspent": 0,
+          "lives": 0,
+          "kills": 1,
+          "killViz": {
+            "kills": 1,
+            "onScreen": 1,
+            "visibleSum": 0.03333333333333334,
+            "visibleMin": 0.03333333333333334,
+            "visibleMax": 0.03333333333333334,
+            "samples": [
+              0.033
+            ]
+          },
+          "combo": 1,
+          "comboTimer": 2.5000000000000004,
+          "bestCombo": 1,
+          "records": {
+            "bestScore": 9007199254740991,
+            "bestWave": 1000000,
+            "bestCombo": 9007199254740991,
+            "runs": 3
+          },
+          "troops": 14,
+          "armor": 2,
+          "plates": 2,
+          "platesMax": 2,
+          "power": 1,
+          "fireRate": 5.2,
+          "bulletSpeed": 1,
+          "projectiles": 1,
+          "pierce": 0,
+          "criticalChance": 0,
+          "formationDensity": 0,
+          "compact": 0,
+          "recovery": 0,
+          "protectedFor": 0,
+          "frenzyTimer": 0,
+          "visibleSquad": 14,
+          "playerX": 0,
+          "assetsReady": "true",
+          "renderScale": 1,
+          "bullets": 0,
+          "enemyBullets": 0,
+          "enemies": 1,
+          "activeEnemies": 0,
+          "hordes": 0,
+          "formations": [],
+          "sampleBullet": null,
+          "sampleBullets": [],
+          "sampleEnemies": [],
+          "gates": [],
+          "telegraphs": [],
+          "particles": 15,
+          "floaters": 1,
+          "muzzleFlashes": 0,
+          "boats": [],
+          "boatsDelivered": 0,
+          "boatsDeliveredTroops": 0,
+          "boss": null,
+          "bossHistory": [],
+          "purchaseCounts": {},
+          "upgradeTiers": {},
+          "pool": {
+            "enemies": {
+              "created": 1,
+              "free": 0
+            },
+            "bullets": {
+              "created": 1,
+              "free": 1
+            },
+            "enemyBullets": {
+              "created": 0,
+              "free": 0
+            },
+            "particles": {
+              "created": 15,
+              "free": 0
+            },
+            "floaters": {
+              "created": 1,
+              "free": 0
+            },
+            "telegraphs": {
+              "created": 0,
+              "free": 0
+            }
+          }
+        },
+        "profile": {
+          "salvage": 9007199254740991,
+          "earned": 9007199254740991,
+          "tiers": {},
+          "best": {
+            "wave": 1000000,
+            "score": 9007199254740991
+          },
+          "lastSeen": 1796686710561,
+          "runs": 3
+        }
+      }
+    },
+    {
+      "name": "1365-armory",
+      "pass": true,
+      "details": {
+        "values": [
+          {
+            "selector": "#rewardBalanceValue",
+            "text": "9,007,199,254,740,991",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 635.21875,
+              "right": 789.1875,
+              "width": 153.96875
+            },
+            "parent": {
+              "left": 560.796875,
+              "right": 804.1875,
+              "width": 243.390625
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "240 POINTS · 9,007,199,254,740,751 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 195.109375,
+              "right": 391.390625,
+              "width": 196.28125
+            },
+            "parent": {
+              "left": 169.5,
+              "right": 417,
+              "width": 247.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "320 POINTS · 9,007,199,254,740,671 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 454.609375,
+              "right": 650.890625,
+              "width": 196.28125
+            },
+            "parent": {
+              "left": 429,
+              "right": 676.5,
+              "width": 247.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "520 POINTS · 9,007,199,254,740,471 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 714.109375,
+              "right": 910.390625,
+              "width": 196.28125
+            },
+            "parent": {
+              "left": 688.5,
+              "right": 936,
+              "width": 247.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "300 POINTS · 9,007,199,254,740,691 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 973.609375,
+              "right": 1169.890625,
+              "width": 196.28125
+            },
+            "parent": {
+              "left": 948,
+              "right": 1195.5,
+              "width": 247.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "720 POINTS · 9,007,199,254,740,271 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 195.109375,
+              "right": 391.390625,
+              "width": 196.28125
+            },
+            "parent": {
+              "left": 169.5,
+              "right": 417,
+              "width": 247.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "260 POINTS · 9,007,199,254,740,731 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 454.609375,
+              "right": 650.890625,
+              "width": 196.28125
+            },
+            "parent": {
+              "left": 429,
+              "right": 676.5,
+              "width": 247.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "950 POINTS · 9,007,199,254,740,041 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 714.109375,
+              "right": 910.390625,
+              "width": 196.28125
+            },
+            "parent": {
+              "left": 688.5,
+              "right": 936,
+              "width": 247.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "540 POINTS · 9,007,199,254,740,451 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 973.609375,
+              "right": 1169.890625,
+              "width": 196.28125
+            },
+            "parent": {
+              "left": 948,
+              "right": 1195.5,
+              "width": 247.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "380 POINTS · 9,007,199,254,740,611 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 195.109375,
+              "right": 391.390625,
+              "width": 196.28125
+            },
+            "parent": {
+              "left": 169.5,
+              "right": 417,
+              "width": 247.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "300 POINTS · 9,007,199,254,740,691 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 454.609375,
+              "right": 650.890625,
+              "width": 196.28125
+            },
+            "parent": {
+              "left": 429,
+              "right": 676.5,
+              "width": 247.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "640 POINTS · 9,007,199,254,740,351 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 714.109375,
+              "right": 910.390625,
+              "width": 196.28125
+            },
+            "parent": {
+              "left": 688.5,
+              "right": 936,
+              "width": 247.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "300 POINTS · 9,007,199,254,740,691 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 973.609375,
+              "right": 1169.890625,
+              "width": 196.28125
+            },
+            "parent": {
+              "left": 948,
+              "right": 1195.5,
+              "width": 247.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "340 POINTS · 9,007,199,254,740,651 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 195.109375,
+              "right": 391.390625,
+              "width": 196.28125
+            },
+            "parent": {
+              "left": 169.5,
+              "right": 417,
+              "width": 247.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "460 POINTS · 9,007,199,254,740,531 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 454.609375,
+              "right": 650.890625,
+              "width": 196.28125
+            },
+            "parent": {
+              "left": 429,
+              "right": 676.5,
+              "width": 247.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "520 POINTS · 9,007,199,254,740,471 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 714.109375,
+              "right": 910.390625,
+              "width": 196.28125
+            },
+            "parent": {
+              "left": 688.5,
+              "right": 936,
+              "width": 247.5
+            },
+            "fits": true
+          },
+          {
+            "selector": ".reward-card .synergy",
+            "text": "480 POINTS · 9,007,199,254,740,511 LEFT",
+            "title": "",
+            "ariaLabel": null,
+            "bounds": {
+              "left": 973.609375,
+              "right": 1169.890625,
+              "width": 196.28125
+            },
+            "parent": {
+              "left": 948,
+              "right": 1195.5,
+              "width": 247.5
+            },
+            "fits": true
+          }
+        ],
+        "containers": [
+          {
+            "selector": "#rewardPanel .reward-shell",
+            "clientWidth": 1076,
+            "scrollWidth": 1076,
+            "bounds": {
+              "left": 142.5,
+              "right": 1222.5,
+              "width": 1080
+            },
+            "fits": true
+          }
+        ],
+        "state": {
+          "state": "paused-shop",
+          "phase": "paused-shop",
+          "paused": false,
+          "resumeState": "playing",
+          "bossArchetype": null,
+          "bossDmgGate": null,
+          "bossX": null,
+          "bossHp": null,
+          "volleyDrops": 0,
+          "bulletsInFlight": 0,
+          "seed": 703,
+          "difficulty": "veteran",
+          "wave": 1000000,
+          "waveTime": 0.15,
+          "waveDuration": 38,
+          "bossTime": 0,
+          "score": 9007199254740991,
+          "skillPoints": 9007199254740991,
+          "ecoUnspent": 0,
+          "lives": 0,
+          "kills": 1,
+          "killViz": {
+            "kills": 1,
+            "onScreen": 1,
+            "visibleSum": 0.03333333333333334,
+            "visibleMin": 0.03333333333333334,
+            "visibleMax": 0.03333333333333334,
+            "samples": [
+              0.033
+            ]
+          },
+          "combo": 1,
+          "comboTimer": 2.5000000000000004,
+          "bestCombo": 1,
+          "records": {
+            "bestScore": 9007199254740991,
+            "bestWave": 1000000,
+            "bestCombo": 9007199254740991,
+            "runs": 3
+          },
+          "troops": 14,
+          "armor": 2,
+          "plates": 2,
+          "platesMax": 2,
+          "power": 1,
+          "fireRate": 5.2,
+          "bulletSpeed": 1,
+          "projectiles": 1,
+          "pierce": 0,
+          "criticalChance": 0,
+          "formationDensity": 0,
+          "compact": 0,
+          "recovery": 0,
+          "protectedFor": 0,
+          "frenzyTimer": 0,
+          "visibleSquad": 14,
+          "playerX": 0,
+          "assetsReady": "true",
+          "renderScale": 1,
+          "bullets": 0,
+          "enemyBullets": 0,
+          "enemies": 1,
+          "activeEnemies": 0,
+          "hordes": 0,
+          "formations": [],
+          "sampleBullet": null,
+          "sampleBullets": [],
+          "sampleEnemies": [],
+          "gates": [],
+          "telegraphs": [],
+          "particles": 15,
+          "floaters": 1,
+          "muzzleFlashes": 0,
+          "boats": [],
+          "boatsDelivered": 0,
+          "boatsDeliveredTroops": 0,
+          "boss": null,
+          "bossHistory": [],
+          "purchaseCounts": {},
+          "upgradeTiers": {},
+          "pool": {
+            "enemies": {
+              "created": 1,
+              "free": 0
+            },
+            "bullets": {
+              "created": 1,
+              "free": 1
+            },
+            "enemyBullets": {
+              "created": 0,
+              "free": 0
+            },
+            "particles": {
+              "created": 15,
+              "free": 0
+            },
+            "floaters": {
+              "created": 1,
+              "free": 0
+            },
+            "telegraphs": {
+              "created": 0,
+              "free": 0
+            }
+          }
+        },
+        "profile": {
+          "salvage": 9007199254740991,
+          "earned": 9007199254740991,
+          "tiers": {},
+          "best": {
+            "wave": 1000000,
+            "score": 9007199254740991
+          },
+          "lastSeen": 1796686710561,
+          "runs": 3
+        }
+      }
+    },
+    {
+      "name": "1365-gameover",
+      "pass": true,
+      "details": {
+        "values": [
+          {
+            "selector": "#finalScore",
+            "text": "9.0Q",
+            "title": "9,007,199,254,740,991",
+            "ariaLabel": "9,007,199,254,740,991",
+            "bounds": {
+              "left": 453.25,
+              "right": 497.75,
+              "width": 44.5
+            },
+            "parent": {
+              "left": 410.5,
+              "right": 540.5,
+              "width": 130
+            },
+            "fits": true
+          },
+          {
+            "selector": "#finalWave",
+            "text": "1.0M",
+            "title": "1,000,000",
+            "ariaLabel": "1,000,000",
+            "bounds": {
+              "left": 589.765625,
+              "right": 637.21875,
+              "width": 47.453125
+            },
+            "parent": {
+              "left": 548.5,
+              "right": 678.5,
+              "width": 130
+            },
+            "fits": true
+          },
+          {
+            "selector": "#finalKills",
+            "text": "1",
+            "title": "1",
+            "ariaLabel": "1",
+            "bounds": {
+              "left": 745.765625,
+              "right": 757.21875,
+              "width": 11.453125
+            },
+            "parent": {
+              "left": 686.5,
+              "right": 816.5,
+              "width": 130
+            },
+            "fits": true
+          },
+          {
+            "selector": "#finalSalvage",
+            "text": "SALVAGE BANK FULL",
+            "title": "9,007,199,254,740,991 SALVAGE",
+            "ariaLabel": "Salvage bank full: 9,007,199,254,740,991",
+            "bounds": {
+              "left": 598.765625,
+              "right": 766.234375,
+              "width": 167.46875
+            },
+            "parent": {
+              "left": 382.5,
+              "right": 982.5,
+              "width": 600
+            },
+            "fits": true
+          }
+        ],
+        "containers": [
+          {
+            "selector": "#gameOverPanel .end-card",
+            "clientWidth": 594,
+            "scrollWidth": 594,
+            "bounds": {
+              "left": 382.5,
+              "right": 982.5,
+              "width": 600
+            },
+            "fits": true
+          }
+        ],
+        "state": {
+          "state": "game-over",
+          "phase": "game-over",
+          "paused": false,
+          "resumeState": null,
+          "bossArchetype": null,
+          "bossDmgGate": null,
+          "bossX": null,
+          "bossHp": null,
+          "volleyDrops": 0,
+          "bulletsInFlight": 0,
+          "seed": 703,
+          "difficulty": "veteran",
+          "wave": 1000000,
+          "waveTime": 0.15,
+          "waveDuration": 38,
+          "bossTime": 0,
+          "score": 9007199254740991,
+          "skillPoints": 9007199254740991,
+          "ecoUnspent": 0,
+          "lives": 0,
+          "kills": 1,
+          "killViz": {
+            "kills": 1,
+            "onScreen": 1,
+            "visibleSum": 0.03333333333333334,
+            "visibleMin": 0.03333333333333334,
+            "visibleMax": 0.03333333333333334,
+            "samples": [
+              0.033
+            ]
+          },
+          "combo": 1,
+          "comboTimer": 2.5000000000000004,
+          "bestCombo": 1,
+          "records": {
+            "bestScore": 9007199254740991,
+            "bestWave": 1000000,
+            "bestCombo": 9007199254740991,
+            "runs": 4
+          },
+          "troops": 0,
+          "armor": 0,
+          "plates": 0,
+          "platesMax": 2,
+          "power": 1,
+          "fireRate": 5.2,
+          "bulletSpeed": 1,
+          "projectiles": 1,
+          "pierce": 0,
+          "criticalChance": 0,
+          "formationDensity": 0,
+          "compact": 0,
+          "recovery": 0,
+          "protectedFor": 0,
+          "frenzyTimer": 0,
+          "visibleSquad": 1,
+          "playerX": 0,
+          "assetsReady": "true",
+          "renderScale": 1,
+          "bullets": 0,
+          "enemyBullets": 0,
+          "enemies": 1,
+          "activeEnemies": 0,
+          "hordes": 0,
+          "formations": [],
+          "sampleBullet": null,
+          "sampleBullets": [],
+          "sampleEnemies": [],
+          "gates": [],
+          "telegraphs": [],
+          "particles": 24,
+          "floaters": 3,
+          "muzzleFlashes": 0,
+          "boats": [],
+          "boatsDelivered": 0,
+          "boatsDeliveredTroops": 0,
+          "boss": null,
+          "bossHistory": [],
+          "purchaseCounts": {},
+          "upgradeTiers": {},
+          "pool": {
+            "enemies": {
+              "created": 1,
+              "free": 0
+            },
+            "bullets": {
+              "created": 1,
+              "free": 1
+            },
+            "enemyBullets": {
+              "created": 0,
+              "free": 0
+            },
+            "particles": {
+              "created": 24,
+              "free": 0
+            },
+            "floaters": {
+              "created": 3,
+              "free": 0
+            },
+            "telegraphs": {
+              "created": 0,
+              "free": 0
+            }
+          }
+        },
+        "profile": {
+          "salvage": 9007199254740991,
+          "earned": 9007199254740991,
+          "tiers": {},
+          "best": {
+            "wave": 1000000,
+            "score": 9007199254740991
+          },
+          "lastSeen": 1796686711711,
+          "runs": 4
+        }
+      }
+    },
+    {
+      "name": "1365-full-bank-does-not-claim-uncredited-salvage",
+      "pass": true,
+      "savedSalvage": 9007199254740991
+    },
+    {
+      "name": "malformed-records",
+      "pass": true,
+      "details": {
+        "values": [
+          {
+            "selector": "#homeBestScore",
+            "text": "0",
+            "title": "0",
+            "ariaLabel": "0",
+            "bounds": {
+              "left": 73.171875,
+              "right": 79.46875,
+              "width": 6.296875
+            },
+            "parent": {
+              "left": 20,
+              "right": 132.65625,
+              "width": 112.65625
+            },
+            "fits": true
+          },
+          {
+            "selector": "#homeBestWave",
+            "text": "1",
+            "title": "1",
+            "ariaLabel": "1",
+            "bounds": {
+              "left": 191.84375,
+              "right": 198.140625,
+              "width": 6.296875
+            },
+            "parent": {
+              "left": 138.65625,
+              "right": 251.328125,
+              "width": 112.671875
+            },
+            "fits": true
+          },
+          {
+            "selector": "#homeBestCombo",
+            "text": "×0",
+            "title": "×0",
+            "ariaLabel": "×0",
+            "bounds": {
+              "left": 307.359375,
+              "right": 319.953125,
+              "width": 12.59375
+            },
+            "parent": {
+              "left": 257.328125,
+              "right": 369.984375,
+              "width": 112.65625
+            },
+            "fits": true
+          }
+        ],
+        "containers": [
+          {
+            "selector": "#menu .home-actions",
+            "clientWidth": 370,
+            "scrollWidth": 370,
+            "bounds": {
+              "left": 9,
+              "right": 381,
+              "width": 372
+            },
+            "fits": true
+          }
+        ],
+        "state": {
+          "state": "home",
+          "phase": "home",
+          "paused": false,
+          "resumeState": null,
+          "bossArchetype": null,
+          "bossDmgGate": null,
+          "bossX": null,
+          "bossHp": null,
+          "volleyDrops": 0,
+          "bulletsInFlight": 0,
+          "seed": 0,
+          "difficulty": "veteran",
+          "wave": 1,
+          "waveTime": 0,
+          "waveDuration": 26,
+          "bossTime": 0,
+          "score": 0,
+          "skillPoints": 0,
+          "ecoUnspent": 0,
+          "lives": 0,
+          "kills": 0,
+          "killViz": null,
+          "combo": 0,
+          "comboTimer": 0,
+          "bestCombo": 0,
+          "records": {
+            "bestScore": 0,
+            "bestWave": 1,
+            "bestCombo": 0,
+            "runs": 0
+          },
+          "troops": 14,
+          "armor": 2,
+          "plates": 2,
+          "platesMax": 2,
+          "power": 1,
+          "fireRate": 5.2,
+          "bulletSpeed": 1,
+          "projectiles": 1,
+          "pierce": 0,
+          "criticalChance": 0,
+          "formationDensity": 0,
+          "compact": 0,
+          "recovery": 0,
+          "protectedFor": 0,
+          "frenzyTimer": 0,
+          "visibleSquad": 14,
+          "playerX": 0,
+          "assetsReady": "true",
+          "renderScale": 1,
+          "bullets": 0,
+          "enemyBullets": 0,
+          "enemies": 0,
+          "activeEnemies": 0,
+          "hordes": 0,
+          "formations": [],
+          "sampleBullet": null,
+          "sampleBullets": [],
+          "sampleEnemies": [],
+          "gates": [],
+          "telegraphs": [],
+          "particles": 0,
+          "floaters": 0,
+          "muzzleFlashes": 0,
+          "boats": [],
+          "boatsDelivered": 0,
+          "boatsDeliveredTroops": 0,
+          "boss": null,
+          "bossHistory": [],
+          "purchaseCounts": {},
+          "upgradeTiers": {},
+          "pool": {
+            "enemies": {
+              "created": 0,
+              "free": 0
+            },
+            "bullets": {
+              "created": 0,
+              "free": 0
+            },
+            "enemyBullets": {
+              "created": 0,
+              "free": 0
+            },
+            "particles": {
+              "created": 0,
+              "free": 0
+            },
+            "floaters": {
+              "created": 0,
+              "free": 0
+            },
+            "telegraphs": {
+              "created": 0,
+              "free": 0
+            }
+          }
+        },
+        "profile": {
+          "salvage": 0,
+          "earned": 0,
+          "tiers": {},
+          "best": {
+            "wave": 0,
+            "score": 0
+          },
+          "lastSeen": 1796686711936,
+          "runs": 0
+        }
+      }
+    },
+    {
+      "name": "records-remain-finite-in-memory",
+      "pass": true,
+      "records": {
+        "bestScore": 0,
+        "bestWave": 1,
+        "bestCombo": 0,
+        "runs": 0
+      }
+    }
+  ],
+  "errors": [],
+  "pass": true
+}

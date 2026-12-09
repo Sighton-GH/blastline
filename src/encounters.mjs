@@ -33,7 +33,7 @@ export function wardenAuraFactor(enemy, wardens) {
   if (!enemy || enemy.type === 'warden') return 1;
   let factor = 1;
   for (const warden of wardens || []) {
-    if (!warden || warden.dead) continue;
+    if (!warden || warden.dead || warden.charmed) continue;
     const rx = warden.auraRadiusX ?? WARDEN_AURA.radiusX;
     const ry = warden.auraRadiusY ?? WARDEN_AURA.radiusY;
     if (Math.abs(enemy.x - warden.x) <= rx && Math.abs(enemy.y - warden.y) <= ry) {
@@ -105,6 +105,10 @@ export function planWaveEvents(rng, wave, duration = 30) {
   for (let i = 0; i < events.length; i += 1) {
     const slot = (i + .5 + rng() * .45) / events.length;
     events[i].at = clamp(+(5 + (late - 5) * slot).toFixed(2), 5, Math.max(6, duration - 6));
+    // Slow named elites need time to march clear of the HUD and become a real
+    // mid-wave opponent. Move only their existing event into the first third;
+    // retain every RNG draw, event choice/count and all actor stats/positions.
+    if (events[i].kind === 'elite') events[i].at = Math.min(events[i].at, Math.max(5, Math.floor(duration / 3 * 100) / 100));
   }
   events.sort((a, b) => a.at - b.at);
   return events;

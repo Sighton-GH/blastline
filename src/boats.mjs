@@ -11,6 +11,7 @@
 // pace with the marching squad.
 
 import { clamp } from './core.mjs';
+import { entryOpacity } from './projection.mjs';
 
 export const BOAT_TUNING = Object.freeze({
   firstSpawnDelay: 9,   // seconds into a run before the first boat appears
@@ -126,12 +127,13 @@ const ACCENT = '#59d6e8';   // squad cyan: friendly at a glance
 const FOAM = 'rgba(226,248,255,.55)';
 
 function drawWake(target, x, y, length, width, side) {
+  const alpha = target.globalAlpha;
   // Foam trailing toward the horizon (away from the viewer), fanning out.
   target.strokeStyle = FOAM;
   target.lineCap = 'round';
   for (const splay of [-1, 1]) {
     target.lineWidth = Math.max(.8, width * .09);
-    target.globalAlpha = .5;
+    target.globalAlpha = alpha * .5;
     target.beginPath();
     target.moveTo(x + splay * width * .3, y - width * .1);
     target.quadraticCurveTo(
@@ -141,16 +143,71 @@ function drawWake(target, x, y, length, width, side) {
     target.stroke();
   }
   // Churned center strip.
-  target.globalAlpha = .3;
+  target.globalAlpha = alpha * .3;
   target.lineWidth = Math.max(.8, width * .22);
   target.beginPath();
   target.moveTo(x, y - width * .12);
   target.lineTo(x + side * width * .06, y - length * .8);
   target.stroke();
-  target.globalAlpha = 1;
+  target.globalAlpha = alpha;
+}
+
+function drawBoatSprite(target, boat, view, x, y, hullWid, hullLen) {
+  const { boatHull, boatRampClosed, boatRampDown, boatWake, boatShadow, boatFoam } = view.sprites ?? {};
+  if (!boatHull || !boatRampClosed || !boatRampDown || !boatWake || !boatShadow || !boatFoam) return false;
+  const alpha = target.globalAlpha;
+  const unloading = boat.phase === 'unloading';
+  const progress = unloading ? entryOpacity(Math.min(BOAT_TUNING.unloadSeconds - boat.unloadTimer, boat.unloadTimer), 0, .24) : 0;
+  const top = y - hullLen * .5;
+  const wakeWidth = hullWid * 1.58;
+  const wakeHeight = hullLen * (unloading ? .44 : 1.16);
+  const wakeEnd = top + hullLen * (25 / 248);
+  target.globalAlpha = alpha * (unloading ? .24 : .65);
+  target.drawImage(boatWake, x - wakeWidth * .5, wakeEnd - wakeHeight * (101 / 107), wakeWidth, wakeHeight);
+  target.globalAlpha = alpha * .65;
+  target.drawImage(boatShadow, x - hullWid * .65, top + hullLen * .08, hullWid * 1.3, hullLen * 1.05);
+  target.globalAlpha = alpha;
+  target.drawImage(boatHull, x - hullWid * .5, top, hullWid, hullLen);
+  const rampSize = hullWid * .65;
+  const hinge = top + hullLen * (221 / 248);
+  if (progress < 1) {
+    target.globalAlpha = alpha * (1 - progress);
+    target.drawImage(boatRampClosed, x - rampSize * .5, hinge - rampSize / 24, rampSize, rampSize);
+  }
+  if (progress > 0) {
+    target.globalAlpha = alpha * progress;
+    target.drawImage(boatRampDown, x - rampSize * .5, hinge - rampSize / 24, rampSize, rampSize);
+  }
+  target.globalAlpha = alpha * (unloading ? .42 : .75);
+  target.drawImage(boatFoam, x - hullWid * .43, y + hullLen * .5 - hullWid * .04 + progress * rampSize * .60,
+    hullWid * .86, hullWid * .86 * (33 / 112));
+  if (view.passenger) {
+    const h = hullLen * .14;
+    const w = h * view.passenger.width / view.passenger.height;
+    target.globalAlpha = alpha * (1 - progress * .65);
+    for (let index = 0; index < 3; index += 1) {
+      const offset = (index - 1) * hullWid * .22;
+      target.drawImage(view.passenger, x + offset - w * .5, top + hullLen * (.53 + index * .07) - h, w, h);
+    }
+  }
+  target.globalAlpha = alpha;
+  return true;
+}
+
+function drawOffloadLine(target, boat, view, x, y, hullWid, hullLen) {
+  const edgeX = view.width / 2 + boat.side * view.bridgeHalfWidth(boat.y) * 1.02;
+  const pulse = .5 + .5 * Math.sin(view.ambientTime * 6);
+  target.strokeStyle = `rgba(89,214,232,${.35 + .35 * pulse})`;
+  target.lineWidth = Math.max(.8, hullWid * .03);
+  target.beginPath();
+  target.moveTo(x - boat.side * hullWid * .46, y + hullLen * .05);
+  target.lineTo(edgeX, y + hullLen * .07);
+  target.stroke();
 }
 
 function drawBoat(target, boat, view) {
+  const fogAlpha = entryOpacity(boat.y, -.5, -.08);
+  if (fogAlpha === 0) return;
   const bob = Math.sin(view.ambientTime * 1.4 + boat.bobSeed);
   const deckBob = Math.sin(view.ambientTime * 1.4 + boat.bobSeed + .9);
   const y = view.perspectiveY(boat.y) + bob * view.scale(boat.y, 3);
@@ -166,6 +223,13 @@ function drawBoat(target, boat, view) {
   const hullWid = Math.min(view.scale(boat.y, 90), channel * 0.62);
   const hullLen = hullWid * 2.4;             // along-screen (bow toward viewer)
   if (hullLen < 4) return; // still effectively at the horizon
+  const alpha = target.globalAlpha;
+  target.globalAlpha = alpha * fogAlpha;
+  if (drawBoatSprite(target, boat, view, x, y, hullWid, hullLen)) {
+    if (boat.phase === 'unloading') drawOffloadLine(target, boat, view, x, y, hullWid, hullLen);
+    target.globalAlpha = alpha;
+    return;
+  }
 
   drawWake(target, x, y - hullLen * .42, hullLen * 1.4, hullWid, boat.side);
 
@@ -303,19 +367,14 @@ function drawBoat(target, boat, view) {
   // While tied up: a taut offload line to the bridge edge reads as the
   // transfer actually happening; the floater announces the troop count.
   if (boat.phase === 'unloading') {
-    const edgeX = view.width / 2 + boat.side * view.bridgeHalfWidth(boat.y) * 1.02;
+    drawOffloadLine(target, boat, view, x, y, hullWid, hullLen);
     const pulse = .5 + .5 * Math.sin(view.ambientTime * 6);
-    target.strokeStyle = `rgba(89,214,232,${.35 + .35 * pulse})`;
-    target.lineWidth = Math.max(.8, hullWid * .03);
-    target.beginPath();
-    target.moveTo(x - boat.side * hullWid * .5, y + hullLen * .05);
-    target.lineTo(edgeX, y + hullLen * .07);
-    target.stroke();
     target.fillStyle = `rgba(226,248,255,${.25 + .2 * pulse})`;
     target.beginPath();
     target.ellipse(x, bowY + hullWid * .06, hullWid * .34, Math.max(1, hullWid * .1), 0, 0, Math.PI * 2);
     target.fill();
   }
+  target.globalAlpha = alpha;
 }
 
 export function drawBoatFleet(target, fleet, view) {

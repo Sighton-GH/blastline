@@ -56,6 +56,38 @@ export function depthScale(profile, worldY) {
   return Math.max(.02, 1 / (r - (r - 1) * y));
 }
 
+export function entryOpacity(worldY, hiddenY, clearY) {
+  const t = clamp((worldY - hiddenY) / (clearY - hiddenY), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
+export const BRIDGE_LAMP_BASES = Object.freeze([-.34, -.08, .2, .44, .68]);
+export const BRIDGE_LAMP_SPAN = 1.24;
+const LAMP_ENTRY_Y = -.60;
+
+export function bridgeLampFirstDepth(base, scroll) {
+  return LAMP_ENTRY_Y + (base - LAMP_ENTRY_Y + scroll % BRIDGE_LAMP_SPAN) % BRIDGE_LAMP_SPAN;
+}
+
+export function bridgeLampPose(projection, side, worldY, out) {
+  const { profile, width, height, horizon, deckBottom, centerX } = projection;
+  const denominator = profile.depthRatio - (profile.depthRatio - 1) * worldY;
+  // Unlike gameplay depth, a fixed bridge prop must pass the near clip plane.
+  if (denominator <= 0) return null;
+  const alpha = entryOpacity(worldY, -.50, .08);
+  if (alpha === 0) return null;
+  const scale = Math.max(.02, 1 / denominator);
+  const x = centerX + side * (width * profile.nearRoadHalf * scale * profile.shoulderRatio) * .985;
+  const y = horizon + (deckBottom - horizon) * scale;
+  const poleHeight = 168 * scale;
+  const poleWidth = Math.max(1.5, 8.5 * scale);
+  const glow = Math.max(3, 24 * scale);
+  const extent = poleWidth * 2.7 + Math.max(glow * 1.15, poleWidth * 2.3);
+  if (y - poleHeight - glow - poleWidth >= height + 2 || x + extent < -2 || x - extent > width + 2) return null;
+  out.x = x; out.y = y; out.height = poleHeight; out.width = poleWidth; out.glow = glow; out.alpha = alpha;
+  return out;
+}
+
 export function createProjection(width, height, requestedProfile = null) {
   const profile = typeof requestedProfile === 'string'
     ? CAMERA_PROFILES[requestedProfile]

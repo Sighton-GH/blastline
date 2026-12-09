@@ -1,0 +1,107 @@
+{
+  "kind": "accelerated deterministic policies using actual game update(); not natural play, rendering, or human-rated fun",
+  "revision": "71200e93e85640c8c184c60fa38243dd2b341495",
+  "dirty": "",
+  "sourceHashes": {
+    "src/game.js": "58bf7f2d559ee489be512529bdc0477e3f8e72f464a7931b09bca54dc6621126",
+    "src/core.mjs": "7972ab9b005111e5c59738c18dcb7eb9b3d41b244629535d7cfea49d5956bfee",
+    "src/meta.mjs": "f4816a8fc41cef4abafbfec56c7a6110ba979ea349eab1705f443e67b8f89cab",
+    "src/combat-geometry.mjs": "d53e88966ecc5df5df595177e3dccd766f4d79000af767960e5b7c6f5910c1bc",
+    "src/encounters.mjs": "484db9392cdc1692717ecc1d66ade343792099322906794144b9946f31a7335d",
+    "src/boats.mjs": "9ac66a796d63c6f7c23898b649215b979a76287c8deffe459a87caa7e361cd6c"
+  },
+  "browser": "156.0.8078.114",
+  "hardware": {
+    "cpus": 9,
+    "memory": 10451402752,
+    "platform": "linux"
+  },
+  "parameters": {
+    "seedCount": 3,
+    "searchCount": 0,
+    "secondsLimit": 900,
+    "workers": 1,
+    "difficulties": [
+      "veteran"
+    ],
+    "policies": [
+      "balanced",
+      "power",
+      "ordnance",
+      "spread",
+      "critPierce",
+      "defense",
+      "elemental",
+      "economy",
+      "random",
+      "weak"
+    ]
+  },
+  "completed": 3,
+  "expected": 3,
+  "matrix": {
+    "veteran": {
+      "overall": {
+        "runs": 3,
+        "medianSeconds": 706.6,
+        "medianWave": 17,
+        "minSeconds": 606.783,
+        "maxSeconds": 729.25,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1.6666666666666667
+      },
+      "policies": {
+        "balanced": {
+          "runs": 1,
+          "medianSeconds": 706.6,
+          "medianWave": 17,
+          "minSeconds": 706.6,
+          "maxSeconds": 706.6,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "power": {
+          "runs": 1,
+          "medianSeconds": 729.25,
+          "medianWave": 18,
+          "minSeconds": 729.25,
+          "maxSeconds": 729.25,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 2
+        },
+        "ordnance": {
+          "runs": 1,
+          "medianSeconds": 606.783,
+          "medianWave": 16,
+          "minSeconds": 606.783,
+          "maxSeconds": 606.783,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 2
+        },
+        "spread": null,
+        "critPierce": null,
+        "defense": null,
+        "elemental": null,
+        "economy": null,
+        "random": null,
+        "weak": null
+      }
+    }
+  },
+  "randomSearch": null,
+  "elapsedWallSeconds": 26.996,
+  "errors": [],
+  "failures": [],
+  "acceptance": {
+    "technicalPass": true,
+    "designTargetSeconds": [
+      300,
+      600
+    ],
+    "note": "Timing target and policy dominance need explicit review; censored runs and target misses are not accepted automatically."
+  }
+}

@@ -32,9 +32,10 @@ test('boss phase changes preserve nearby attacks and accelerate distant attacks'
 test('a queued animation callback from before resume cannot rewind the frame clock', () => {
   const runtime = new Function(`
     let lastTimestamp = 100, ambientTime = 0, accumulator = 0, renderAlpha = 0, updates = 0;
-    let hitStopHold = 0, hitStopEase = 0, frameCounter = 0, stressRenderPhase = 0;
-    let environmentDirty = false;
-    const SIM_STEP = 1 / 60, ACTIVE_STATES = ['playing'], state = 'playing';
+    let frameCounter = 0;
+    const consumeHitStopTime = elapsed => elapsed;
+    const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+    const SIM_STEP = 1 / 60, MAX_CATCHUP_STEPS = 6, ACTIVE_STATES = ['playing'], state = 'playing';
     const qaFrozen = false, stressMode = false, frameSamples = [];
     const adaptRenderQuality = () => {}, applyScreenShake = () => {}, draw = () => {};
     const requestAnimationFrame = () => {}, update = () => { updates += 1; };

@@ -2,14 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BUILD_ARCHETYPES, runBalanceMatrix, simulateRun } from '../src/balance.mjs';
 
-test('balance simulation is deterministic', () => {
+// Historical aggregate model only. These assertions preserve its behavior;
+// they are not evidence for the production game's duration or difficulty.
+// Acceptance uses tools/runtime-balance-validation.mjs and native gameplay.
+
+test('historical aggregate balance proxy is deterministic', () => {
   assert.deepEqual(
     simulateRun({ seed: 77, difficulty: 'elite', build: 'piercing' }),
     simulateRun({ seed: 77, difficulty: 'elite', build: 'piercing' }),
   );
 });
 
-test('100-seed difficulty matrix separates approachable, intended, and punishing modes', () => {
+test('historical 100-seed aggregate proxy preserves its difficulty ordering', () => {
   const matrix = runBalanceMatrix({ seeds: 100, maxWaves: 30 });
   assert.equal(matrix.recruit.balanced.seeds, 100);
   assert.ok(matrix.recruit.balanced.meanWaves > matrix.veteran.balanced.meanWaves);
@@ -30,7 +34,7 @@ test('100-seed difficulty matrix separates approachable, intended, and punishing
   }
 });
 
-test('specialized Veteran archetypes remain viable without one mandatory build', () => {
+test('historical aggregate proxy preserves its specialization guardrails', () => {
   const matrix = runBalanceMatrix({ seeds: 100, maxWaves: 20 });
   for (const build of Object.keys(BUILD_ARCHETYPES).filter(name => !['weak', 'balanced'].includes(name))) {
     // 2026-09-19 2x pressure curve: the sim pilot saturates on veteran (builds die

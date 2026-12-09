@@ -1,0 +1,676 @@
+{
+  "revision": "6ea6a8b6fb03052582bd6b4cff1c2773ee0ae30c",
+  "baselineRevision": "12d2622f089fff4b1699adbfd581eeb73e1d6e2e",
+  "runtimeSnapshot": {
+    "assets/blastline/branding/logo-primary.webp": {
+      "bytes": 114902,
+      "sha256": "c946ff08d08e2a20aab562a4dd2487700a49b921de269a416d5310608e35c72d",
+      "gitBlobSha1": "7cfe5731dc09c9ec194fbe57c758e241cf3aaf46"
+    },
+    "assets/blastline/characters/boss.webp": {
+      "bytes": 38518,
+      "sha256": "91b388a019890d3d8fa1ca7d07f45a6f5aa75ccd538eaee37aa98ba7301dd175",
+      "gitBlobSha1": "ee7d901cda145e2cb1b8a71dda768f67248f1599"
+    },
+    "assets/blastline/characters/enemy-elite-1.webp": {
+      "bytes": 10354,
+      "sha256": "4a8946d2019f23a57f0818635f1f32ca4401f829cc33184d149757ef4be9840a",
+      "gitBlobSha1": "f73360b3850ae4d2b75b310ebef1d3de33d0a72e"
+    },
+    "assets/blastline/characters/enemy-elite-2.webp": {
+      "bytes": 10414,
+      "sha256": "240d891bcfcc19e66acd7d99451b632cc5e1dcadc5f9d44393fab80e555e320a",
+      "gitBlobSha1": "a68f1920a8a30e4bcf8b97d65eda741f5aaca46d"
+    },
+    "assets/blastline/characters/enemy-elite-3.webp": {
+      "bytes": 10288,
+      "sha256": "5dc55f283284030ac2b14a7940e5d75d479fa2a0745409a32990075db5e72603",
+      "gitBlobSha1": "b6188b402c3bc9f4eed527f8c725cf7670675420"
+    },
+    "assets/blastline/characters/enemy-elite-4.webp": {
+      "bytes": 22500,
+      "sha256": "f5cce4e31a23f0b6cddd50694b0e1b1980a0ebcd2b268de57d8e5275a93e3f2d",
+      "gitBlobSha1": "05063559405faaea917c98da5416f210521638e7"
+    },
+    "assets/blastline/characters/enemy-elite.webp": {
+      "bytes": 10354,
+      "sha256": "4a8946d2019f23a57f0818635f1f32ca4401f829cc33184d149757ef4be9840a",
+      "gitBlobSha1": "f73360b3850ae4d2b75b310ebef1d3de33d0a72e"
+    },
+    "assets/blastline/characters/enemy-grunt-1.webp": {
+      "bytes": 5644,
+      "sha256": "c04bb86cf23953e326595d9e895f8c39862fcfb86080ee52b7f7a24e0fe24d4a",
+      "gitBlobSha1": "ea719d37523df58dcd085354657fa418d2969144"
+    },
+    "assets/blastline/characters/enemy-grunt-2.webp": {
+      "bytes": 5436,
+      "sha256": "17fcca468de075493fcfad1b78ca8b925f6f4843139a1e156d6b5a2a9b22f101",
+      "gitBlobSha1": "9c53c52603da90a865d44c4f334c2eab8be8f247"
+    },
+    "assets/blastline/characters/enemy-grunt-3.webp": {
+      "bytes": 6552,
+      "sha256": "bb89fca60f08b3c9216b21dfa61e5959404408efb226d39fb0fef45d580315eb",
+      "gitBlobSha1": "704684a7e82abfc2e2109570f39f4c418f1a20ba"
+    },
+    "assets/blastline/characters/enemy-grunt-4.webp": {
+      "bytes": 13528,
+      "sha256": "657eea1adaafaf6750b5a7fbf466f95119b1d0349d9015b916b4d7f3aca3bc41",
+      "gitBlobSha1": "30d394bb1713bc84a9b8620114b8da39d8e1cf00"
+    },
+    "assets/blastline/characters/enemy-grunt.webp": {
+      "bytes": 5644,
+      "sha256": "c04bb86cf23953e326595d9e895f8c39862fcfb86080ee52b7f7a24e0fe24d4a",
+      "gitBlobSha1": "ea719d37523df58dcd085354657fa418d2969144"
+    },
+    "assets/blastline/characters/enemy-special-1.webp": {
+      "bytes": 8808,
+      "sha256": "05a3790147ae6af5c212b41c363c74d2c59a9a1dc537e4718fc6775812473d22",
+      "gitBlobSha1": "4a55b9993c99467a9444afdba6369468f042aef4"
+    },
+    "assets/blastline/characters/enemy-special-2.webp": {
+      "bytes": 8610,
+      "sha256": "dbd60702964568f5c0aa9d5478a114e45a6180536c60e37cfbfb195b7ba4811b",
+      "gitBlobSha1": "8b8a9eccebde0eace925ed585108e0325f9e6d02"
+    },
+    "assets/blastline/characters/enemy-special-3.webp": {
+      "bytes": 23726,
+      "sha256": "8a6bdac83879e361d09f0a62a3f616ab7c6455b56722f77279422083afc831f8",
+      "gitBlobSha1": "353125562fd9c6c30e86568cfba0b8048a48be31"
+    },
+    "assets/blastline/characters/enemy-special-4.webp": {
+      "bytes": 23184,
+      "sha256": "586f3be37860f46e484b2dd09be943e4971942959abe453c11abf5f9dd1d39a7",
+      "gitBlobSha1": "5a46fb9ad4625b390ee43857f9786a4b50d7d450"
+    },
+    "assets/blastline/characters/enemy-special.webp": {
+      "bytes": 8808,
+      "sha256": "05a3790147ae6af5c212b41c363c74d2c59a9a1dc537e4718fc6775812473d22",
+      "gitBlobSha1": "4a55b9993c99467a9444afdba6369468f042aef4"
+    },
+    "assets/blastline/characters/home-hero.webp": {
+      "bytes": 23970,
+      "sha256": "eafe77d1a239b0d6522bd4e34f48122b4c2d50e843e9278ed740b4b7c503854c",
+      "gitBlobSha1": "0e4d272bf7f163763cf77866ab87d7fc3f095f9c"
+    },
+    "assets/blastline/characters/player-run-1.webp": {
+      "bytes": 11608,
+      "sha256": "4e5cf906326943ff50d099022cbf0a86fcaa55515e5f3bc2f9758bd2d5982797",
+      "gitBlobSha1": "457008866b47221c545f7624f8eae1ac2a66577c"
+    },
+    "assets/blastline/characters/player-run-2.webp": {
+      "bytes": 10334,
+      "sha256": "bdca033c4024093f0d5c0225bd12d12cabefb171a96e1fb275bd991a4626b0bc",
+      "gitBlobSha1": "cad266d60920ba363eb6933945d0f5de3c1bb3a1"
+    },
+    "assets/blastline/characters/player-run-3.webp": {
+      "bytes": 10918,
+      "sha256": "f6a3cf6957f22d2c75f62a836297fb400b1a0a7e3be2e5cdd28c1d82c3e074af",
+      "gitBlobSha1": "d3c6c79103e70e74864e55f82fdd605a4cc960e4"
+    },
+    "assets/blastline/characters/player-run-4.webp": {
+      "bytes": 11332,
+      "sha256": "433d3b881b3306de97314af0097d0fa40a271555306afe7edb08f4bb69935bf2",
+      "gitBlobSha1": "29382f19c90f1d1f43218c30e3149c7ab1435f04"
+    },
+    "assets/blastline/characters/player-run-bulwark-1.webp": {
+      "bytes": 11438,
+      "sha256": "2697398f5661839611267a3ddc53e0f01a7c7bd2c64c805a562992109ac95299",
+      "gitBlobSha1": "3aff47aaa4e83382fc2abb4f1a315c54677966dd"
+    },
+    "assets/blastline/characters/player-run-bulwark-2.webp": {
+      "bytes": 10586,
+      "sha256": "a86117b2bcb5e42c7f953ba1aa46facde96abb68cc7d8f6be8e1d6c8911ab029",
+      "gitBlobSha1": "e4e71d2c27e816a946942546c81b7984684359dc"
+    },
+    "assets/blastline/characters/player-run-bulwark-3.webp": {
+      "bytes": 10972,
+      "sha256": "bca73106f0b2c71ef848ec987fa7ace993bf3dfa7faa375d48cc4ebbd2810c61",
+      "gitBlobSha1": "3d0af20d0fd8f9672379531d2929fe2726b81433"
+    },
+    "assets/blastline/characters/player-run-bulwark-4.webp": {
+      "bytes": 11462,
+      "sha256": "37cb9cf7fb6961dbe3775218f4f146ef13974c05ccb2ae0050fa08b045e07faf",
+      "gitBlobSha1": "916956268ae68f216a7c4631bdaf94bf8f274a7f"
+    },
+    "assets/blastline/characters/player-run-gunner-1.webp": {
+      "bytes": 11344,
+      "sha256": "de20160cb8383f7742271600f8ce49bd8076763471272d3d4fe4b782ead31db6",
+      "gitBlobSha1": "96ec05da35a1174d43441b49126e0c697b906029"
+    },
+    "assets/blastline/characters/player-run-gunner-2.webp": {
+      "bytes": 10236,
+      "sha256": "118c268eb48798dc88f950f42755752d81da3fcbdd1757a01b7b7dcde4d68725",
+      "gitBlobSha1": "afc64315a8d847eac541e19211746f079b3cedf4"
+    },
+    "assets/blastline/characters/player-run-gunner-3.webp": {
+      "bytes": 10806,
+      "sha256": "b94d9961c242f18b95f6d419be2bd364f5ebce5971e08570a968ff33ede09fc1",
+      "gitBlobSha1": "5c3c4853e29a5328d8a9d6dfd3287c1318d9907f"
+    },
+    "assets/blastline/characters/player-run-gunner-4.webp": {
+      "bytes": 11196,
+      "sha256": "13294733079f890002a0664e16292dc2b955f8db4a6f9dc06848a7bb740e69fc",
+      "gitBlobSha1": "64a91812b0f14bff24f07d1fb98d3dd1539ab7cd"
+    },
+    "assets/blastline/characters/player-run-heavy-1.webp": {
+      "bytes": 10724,
+      "sha256": "fca243dac53ffe65629f8a77635b8a092f5e9b5f7d10f3d45226326f31fdbb61",
+      "gitBlobSha1": "90bb39cb077094d5ae673b7ec2f6adb77075048e"
+    },
+    "assets/blastline/characters/player-run-heavy-2.webp": {
+      "bytes": 9760,
+      "sha256": "e13a5ff7856d1c809c257f6637d9b6872ea62dff13af007dd40779f0023c2704",
+      "gitBlobSha1": "53f77a8cf55aa730d0293df41a964589420b03a0"
+    },
+    "assets/blastline/characters/player-run-heavy-3.webp": {
+      "bytes": 10234,
+      "sha256": "4704e172eae6a5f3b901062830298aee8ea5348b468cb150f8dcb51d61d83d60",
+      "gitBlobSha1": "d7be7ebb4b4f42a39bcef7ac542ea470d7a5b884"
+    },
+    "assets/blastline/characters/player-run-heavy-4.webp": {
+      "bytes": 10654,
+      "sha256": "3ddbf69003ac645806f9e94207f72440ce1a4a2dcad26dc809afc780eed64e6f",
+      "gitBlobSha1": "b6d10b72d1fe8e7a765658cad0c19072867539d0"
+    },
+    "assets/blastline/characters/player-run-lancer-1.webp": {
+      "bytes": 11678,
+      "sha256": "1f4072b6470a5cb8d16052c2d59b850f0072fa3c74afea177d57c3e68cf4b188",
+      "gitBlobSha1": "1820ee98193efd3a9d02927db248c67d6b19affa"
+    },
+    "assets/blastline/characters/player-run-lancer-2.webp": {
+      "bytes": 10742,
+      "sha256": "4d01e571cdcdcea7a1744c3ce3de6d7ce660d589086c8196895392b0384ddfb1",
+      "gitBlobSha1": "557a1f93a3750158d0de98968408173a86730d9e"
+    },
+    "assets/blastline/characters/player-run-lancer-3.webp": {
+      "bytes": 11116,
+      "sha256": "e0bd0c8726c45ba628e8875707046df0d50fe1cd7c810246668ad699581ccfc1",
+      "gitBlobSha1": "5e2f7a120e7af042c03455618f2ad306242d3811"
+    },
+    "assets/blastline/characters/player-run-lancer-4.webp": {
+      "bytes": 11570,
+      "sha256": "1a610bbdcd61565804c023a1588bea2961900c256068d9d878e2d4f6f0ece6bb",
+      "gitBlobSha1": "7a9fa92a18fc58e1e72055bf487d2fd90c87f5d0"
+    },
+    "assets/blastline/characters/player-run-marksman-1.webp": {
+      "bytes": 10520,
+      "sha256": "109756da82c22a243b13f1398a2300a4fd2b78b3b9a67367769ad17917684449",
+      "gitBlobSha1": "76535567c526f766e8e6256ebe942a25980adba3"
+    },
+    "assets/blastline/characters/player-run-marksman-2.webp": {
+      "bytes": 9630,
+      "sha256": "da3f0e12e3538e0e2c8131f6572ef3a68172c05d38f03f57ea4728fb794f66d7",
+      "gitBlobSha1": "1b50d8dbdf963790845042502db2e7e112048677"
+    },
+    "assets/blastline/characters/player-run-marksman-3.webp": {
+      "bytes": 10098,
+      "sha256": "1f24759998f6f5b824e445a0f0f533708e93d6c8e4a6b1eced7467a41feb2502",
+      "gitBlobSha1": "64960c4d045bd480c9365cbfb39f82a15718919c"
+    },
+    "assets/blastline/characters/player-run-marksman-4.webp": {
+      "bytes": 10492,
+      "sha256": "8b5cdf765204c4b0b660c7644ed851e6ddf23ea08658995aefcfe2371f07973d",
+      "gitBlobSha1": "ec3f6751ab4aeb4218da8cf0a998910569e37541"
+    },
+    "assets/blastline/characters/player-run-runner-1.webp": {
+      "bytes": 11600,
+      "sha256": "bf577c64f5b4b5d06f7e4cbb7958b71293de8737b7c95e10ef3221e02845b205",
+      "gitBlobSha1": "65a41fe2645c31f3e97841590b00737ce24ce57e"
+    },
+    "assets/blastline/characters/player-run-runner-2.webp": {
+      "bytes": 10610,
+      "sha256": "ca785d97ba53d38469ffc31d5ab8546915b65901f14f16ce1b24469440a9a8e2",
+      "gitBlobSha1": "26b8c8c563afc1ed2937e026c60cc76ab9d50733"
+    },
+    "assets/blastline/characters/player-run-runner-3.webp": {
+      "bytes": 11064,
+      "sha256": "d04abe6fa61d24cd06238670e8be60eb1c3683ce394b1e11500792a8dee8e505",
+      "gitBlobSha1": "8b3c6db86d5f94a641a3c925a34765d6bc574710"
+    },
+    "assets/blastline/characters/player-run-runner-4.webp": {
+      "bytes": 11492,
+      "sha256": "5a5e8719d46b5a0df4eb00415d0a35793dd42bbfa6157fd031aac170a7fa277b",
+      "gitBlobSha1": "433cb274b5601b6a80a84029641a6c0126b63460"
+    },
+    "assets/blastline/characters/player-run-scatter-1.webp": {
+      "bytes": 11110,
+      "sha256": "1ccdc0334280a3a5e1b12fe39eacf0af5a59039d598dd691669ea999dd4e5240",
+      "gitBlobSha1": "1136564f1845db88c2d3e2e45bbd861835201c8d"
+    },
+    "assets/blastline/characters/player-run-scatter-2.webp": {
+      "bytes": 10110,
+      "sha256": "1c8336b746618d0513aa8ff4b1a806b2c47a47ee3b13ca4c99e744945cf67cbd",
+      "gitBlobSha1": "2bc16c459a7749683c806890fbb61942136e18c5"
+    },
+    "assets/blastline/characters/player-run-scatter-3.webp": {
+      "bytes": 10632,
+      "sha256": "73d7c03403c34d88323278c8f937c78a92c665b97dc06d84d6a63a61f6957644",
+      "gitBlobSha1": "6c5108429326c65ebc32f16c5b681db845f273bc"
+    },
+    "assets/blastline/characters/player-run-scatter-4.webp": {
+      "bytes": 10956,
+      "sha256": "abc77313567b981c67c9aab51465645d63450e791b8ba92568322a16914e9898",
+      "gitBlobSha1": "bcc010e4822c6e9c8b97b3213939d9be0acf7c99"
+    },
+    "assets/blastline/characters/player-run-trick-1.webp": {
+      "bytes": 11234,
+      "sha256": "d29a163ea3b865eeac94c9c662cf0aa2a0079ca0e3dcbac67ce8e0247fd01954",
+      "gitBlobSha1": "bbb39a82cdf9a71c3534cde4ec5718b66f6ecdaf"
+    },
+    "assets/blastline/characters/player-run-trick-2.webp": {
+      "bytes": 10200,
+      "sha256": "e12bb092a40bc67bf20c51f19151b3581c8541dde5b54416033af302c6f08d48",
+      "gitBlobSha1": "2818d5bc07ca044b455b52e2b1976062d0787e6a"
+    },
+    "assets/blastline/characters/player-run-trick-3.webp": {
+      "bytes": 10680,
+      "sha256": "ce906cfed0839f42bc81a0a0a4445d83b2092e9605c897699ac2118e9f77299e",
+      "gitBlobSha1": "c1a88105c48bbbb0a16e556e349ac7b3dcd3ef34"
+    },
+    "assets/blastline/characters/player-run-trick-4.webp": {
+      "bytes": 11036,
+      "sha256": "90cb533543c6fe5c5d8febe20fb134d7959bde76fd16114fa4299a63c92dd71e",
+      "gitBlobSha1": "c9cfcbcf56f4e26d91ae37c1ce2c082b4b6a7654"
+    },
+    "assets/blastline/environment/asphalt.webp": {
+      "bytes": 18290,
+      "sha256": "9e13a190c3205b57417501f5da0dd01051a3e54ea312a35c842b2b699499b024",
+      "gitBlobSha1": "88683674addbc86191232df13a35c85b9a9a805f"
+    },
+    "assets/blastline/environment/bridge-tower-far.webp": {
+      "bytes": 18502,
+      "sha256": "a8ae7d019bb4a7d7c960cfd15fa6200e5c41b98a83cc9496d384dfa811c5ecfc",
+      "gitBlobSha1": "51c228ba50bf864c05e1598bfcec4b9968551308"
+    },
+    "assets/blastline/environment/bridge-tower-near.webp": {
+      "bytes": 52074,
+      "sha256": "baaf9ab2a3d049fc91b5db46fd45937bf22cb75f83925d1d843dc95fae3fd78e",
+      "gitBlobSha1": "f34ebb5ca06f93baec22b42e90d5f17e9ce3ca2b"
+    },
+    "assets/blastline/environment/ocean-surface-v2.webp": {
+      "bytes": 125904,
+      "sha256": "75b489181537d4bfd7282f9938751dbfa94aefa8b56b1774e5a03586a7f037fa",
+      "gitBlobSha1": "816946827d9b1a4c17667b8da69961a3e2682f7d"
+    },
+    "assets/blastline/environment/ocean-surface.webp": {
+      "bytes": 9826,
+      "sha256": "84b7c6763886bd32d4cb000096fafb0741acd8208dfc24b6a10571c7d4f8eea5",
+      "gitBlobSha1": "830bb3da48e51902d7328660c177b0d0a8895330"
+    },
+    "assets/blastline/environment/ocean-whitecaps.webp": {
+      "bytes": 5616,
+      "sha256": "80180c9af427d6a816de8d1b4adab5ebe0b7c487310ba6bec12d8c3a79110659",
+      "gitBlobSha1": "16d6b1f909847364a2214dd2fbf9fb65867c19e3"
+    },
+    "assets/blastline/ui/upgrade-armor.webp": {
+      "bytes": 9536,
+      "sha256": "49b41fbf7c137ffffc711de6d69011a0541b2e2a15b93ddb9d3af5e3f4208026",
+      "gitBlobSha1": "eebc16168f3610724e00de12823eee9ef9e397cb"
+    },
+    "assets/blastline/ui/upgrade-ordnance.webp": {
+      "bytes": 9524,
+      "sha256": "12f6050d59a86c9478f49171c0cb2861735ed7f02bcc69d4b50fca20c5a754d9",
+      "gitBlobSha1": "8ce4631c92d83481245389625a1e9e52eb1f2073"
+    },
+    "assets/blastline/ui/upgrade-power.webp": {
+      "bytes": 10086,
+      "sha256": "2ae6895851e4979080829e9e66cb479ed33635266c75ab647bb02ad394613222",
+      "gitBlobSha1": "8c09b4b90d115fe3c000d5792c3fb62332c36f08"
+    },
+    "assets/blastline/ui/upgrade-rate.webp": {
+      "bytes": 11312,
+      "sha256": "1600e19213d81162c56f3772b46985c88d6fb7471d94d71cefded1e429ddc591",
+      "gitBlobSha1": "007e8d144e5fe3c03a7e55e7aa4188993142d8a7"
+    },
+    "assets/blastline/ui/upgrade-spread.webp": {
+      "bytes": 9804,
+      "sha256": "037019a3997251fe7b7d357ae26c39f9e815977e1069ff1b4abe1d87fc3c6941",
+      "gitBlobSha1": "c702c45711740d6191938d5884d389cee6c69f85"
+    },
+    "assets/blastline/ui/upgrade-troops.webp": {
+      "bytes": 9596,
+      "sha256": "c66c64f5a867d2dd960e81f472c478bba9691a53242233b46b536265ec1506ff",
+      "gitBlobSha1": "b072b8bf2d7a28c5a44f300d293bc8e5ec26f89d"
+    },
+    "assets/blastline/ui/upgrade-velocity.webp": {
+      "bytes": 9900,
+      "sha256": "21a25469fd6069cf289f86f2d83bb120eb56617e9b571fc6738c8978fb1ab643",
+      "gitBlobSha1": "31c0a80dad271aac04db574b5be6d3b902a8abc8"
+    },
+    "assets/favicon.svg": {
+      "bytes": 1265,
+      "sha256": "e58a0955a0c974e71b6d1f754bd270f3cb81b8448fb7181d476011137a647152",
+      "gitBlobSha1": "b2eea8f204917b6c47d2b49cdf007dd121d95fc2"
+    },
+    "assets/portrait.webp": {
+      "bytes": 4968,
+      "sha256": "39dd96796045e98a04e6f6a6490d0777cd034195d5c46aba6766e95e66d7c5d0",
+      "gitBlobSha1": "8b61ef697e2eb87f7268d711d55e3d890003e146"
+    },
+    "assets/seo/share-card.png": {
+      "bytes": 296274,
+      "sha256": "00d23a2ed01fb8680e57156e26b8481bc484b88d6aea144ce2ab5afe250391b2",
+      "gitBlobSha1": "0b6e2783ed351f49b500068c7b04a9fd1cdd9124"
+    },
+    "assets/source/blastline/01-environment-master.png": {
+      "bytes": 2315230,
+      "sha256": "b2427916ff3d2846c5ef1e560f841b0dcc1e6b2822c98d7c1b602fc5228fc115",
+      "gitBlobSha1": "cc98287a45c05da5447c5d9699886d91c3bb42c1"
+    },
+    "assets/source/blastline/02-player-swat-master.png": {
+      "bytes": 1843556,
+      "sha256": "cff29bed601396afa761eaba849a78cddcbfd7484624e791c3e89fb66a8fe9c9",
+      "gitBlobSha1": "b721aa54d8e5dd9ca8b570a3b141b32788d495f5"
+    },
+    "assets/source/blastline/03-enemies-elites-boss-master.png": {
+      "bytes": 2414540,
+      "sha256": "a57cb7998e227b7bcf77ff8600ccaf9639877e2aaaf39e01ea882e600ffa43b6",
+      "gitBlobSha1": "75ec8068944f20561075cb9d45b2f13af30821c4"
+    },
+    "assets/source/blastline/04-gates-master.png": {
+      "bytes": 2007906,
+      "sha256": "b4c38d857a6ef1cf8d57010a2d7e757e346ced367cc46d9d0775dad869361822",
+      "gitBlobSha1": "ad996d231dc2633fd7c07c8c9689f57d383429d8"
+    },
+    "assets/source/blastline/05-vfx-master.png": {
+      "bytes": 2511037,
+      "sha256": "d78d19c908a4e03fbd475047d2940c68743f0d41cbff297496913a9256132885",
+      "gitBlobSha1": "f5180daa402915e016bf62c9090dc701990ca6fe"
+    },
+    "assets/source/blastline/06-hud-master.png": {
+      "bytes": 2087743,
+      "sha256": "3e2806dec472439d928fb873f1f3972714aa073493bc907b11fc7335f87b9cf4",
+      "gitBlobSha1": "dd4cb2bb42370e20b7606de6d0c639a5676b830b"
+    },
+    "assets/source/blastline/07-upgrade-ui-master.png": {
+      "bytes": 2160681,
+      "sha256": "408ea191786acbd044989ad1ace40ef935213e5acd05ae0f60ea39e585e73192",
+      "gitBlobSha1": "52e5a388978fce7129e19655b2b52dbb40badc86"
+    },
+    "assets/source/blastline/08-victory-game-over-master.png": {
+      "bytes": 2258991,
+      "sha256": "7b4779f9ef5728961a2853f03692358be31e83f7b12df1243cdc64bb145abc47",
+      "gitBlobSha1": "558b3070a17cd7866af3f45ba248be27e79e2f15"
+    },
+    "assets/source/blastline/09-branding-master.png": {
+      "bytes": 2281272,
+      "sha256": "ffe3900a43383ac35ceb25f301d2ab21b1d07984a1c59018ebd38db0bf2cfa78",
+      "gitBlobSha1": "8c9378cb2a64cdb065dac9c52ca8570be871ff75"
+    },
+    "assets/source/blastline/10-home-master.png": {
+      "bytes": 1667382,
+      "sha256": "8ebbf1f343e5cef9b5a0e78907309cca636b140c813860b020c13d316ca22ac3",
+      "gitBlobSha1": "43dc8b8002018f677fad43ae3bd2db08c95cf5ca"
+    },
+    "assets/source/blastline/ocean-surface-v2-source.png": {
+      "bytes": 2725977,
+      "sha256": "14a85444dd2f3a49c33dae44007f0a8518aeee67c615dd216205d161d80c26e4",
+      "gitBlobSha1": "8a717978c8683a8fa6981d01b300e3c7a7623d2c"
+    },
+    "assets/source/blastline/ocean-surface-v2.md": {
+      "bytes": 1494,
+      "sha256": "7868df60e28cd0dcd9cda73e7bb3ae68ee78dbae2966d1434ff5f682dcb39ed8",
+      "gitBlobSha1": "653c23f7f819667d3a5c902a0448b563ff68c30b"
+    },
+    "assets/source/blastline/recovery-2026-12-07/before/enemy-elite-4.webp": {
+      "bytes": 10262,
+      "sha256": "ceb2ff4f3c9b385bb2150fe5f96bad35f95b15a9a80a228babe8b765371c23f7",
+      "gitBlobSha1": "7b1952d10b5ce864cae28ea0954686a506013996"
+    },
+    "assets/source/blastline/recovery-2026-12-07/before/enemy-grunt-4.webp": {
+      "bytes": 6196,
+      "sha256": "ce0bdd93821962cb2a098eb8a4b55e4705a62585cef6e0b5a7e62c367920b90b",
+      "gitBlobSha1": "552ab3d6c078e0be210f7501cbd72042c492aff2"
+    },
+    "assets/source/blastline/recovery-2026-12-07/before/enemy-special-3.webp": {
+      "bytes": 11962,
+      "sha256": "3aea38f083b08e4b4d02b7a1d2bb1b34ee8208585e1a66356b43e9e4c092ed06",
+      "gitBlobSha1": "43d3d6089bbe9029fcd3025c1d30b8c8b20f41b5"
+    },
+    "assets/source/blastline/recovery-2026-12-07/before/enemy-special-4.webp": {
+      "bytes": 12014,
+      "sha256": "914cdb221635291b262272ed43bccbebd347dbab232b89043df039ddbf4a881a",
+      "gitBlobSha1": "61a180432f557034baf31e0b2113bc7006f8f298"
+    },
+    "assets/source/blastline/recovery-2026-12-07/enemy-elite-4-clean.png": {
+      "bytes": 1156764,
+      "sha256": "30e60060e655c9f84ca33473b745f47b26453e702e5d8e4ebf0f918ad6455c54",
+      "gitBlobSha1": "11a0864a09bb31caf77884bc126ca65e94404843"
+    },
+    "assets/source/blastline/recovery-2026-12-07/enemy-grunt-4-clean.png": {
+      "bytes": 1007178,
+      "sha256": "6b210a05afd2cac4a576aaf9bf66e0bbd71d05e28aaf7b53200e406f048c4571",
+      "gitBlobSha1": "a0e341b31f96305279daccf8a2cebe113a9e6a73"
+    },
+    "assets/source/blastline/recovery-2026-12-07/enemy-special-3-clean.png": {
+      "bytes": 1538755,
+      "sha256": "5f2c2975737a480c813775f06d7eda6f13ee71e41d983b7357cece041a97b372",
+      "gitBlobSha1": "54d683995e44f657892c73b5e44e73d18997e995"
+    },
+    "assets/source/blastline/recovery-2026-12-07/enemy-special-4-clean.png": {
+      "bytes": 1566736,
+      "sha256": "38dd721c7a4efd94a63b53fab447054463b4bdf8c947813d8678b8e104c55b0c",
+      "gitBlobSha1": "ab247e3f362ecb748932ab1dcd4776bb133c9fed"
+    },
+    "assets/source/blastline/recovery-2026-12-07/ordnance-icon.png": {
+      "bytes": 1134063,
+      "sha256": "471fe0e306afa6d1265d08b10765e133d01dc7a3dbee826017b8e8b4855d719f",
+      "gitBlobSha1": "20a544abafc286f1de656232e6e4a969fb7f0a5b"
+    },
+    "assets/source/blastline/recovery-2026-12-07/sprite-cleanup-manifest.json": {
+      "bytes": 1462,
+      "sha256": "9cf8553141078cccd5292f4ab8f7029ed577b99ff86c905e3ecad24f7b0902d8",
+      "gitBlobSha1": "6ca9391d8588848024454766f855b2087705c7fa"
+    },
+    "index.html": {
+      "bytes": 11911,
+      "sha256": "d31543ebf07dee5c4c0031a2163fecad327a58eb677d9b51a7a1a9fa40d219f5",
+      "gitBlobSha1": "7be4c74c88c4fce1eebe06c594e79207a6821bb6"
+    },
+    "src/actor-render.mjs": {
+      "bytes": 5905,
+      "sha256": "623a529d17e8940a965d4c0180555eb971cf2df1ecd78d3a86a8398647850657",
+      "gitBlobSha1": "8c0cbb648cff1f677dd8504905cfaefdc3676341"
+    },
+    "src/audio.mjs": {
+      "bytes": 7918,
+      "sha256": "6c17843168d201d46b15cea49cafbca8badf43e5ecffff3013ef0486f4da2db8",
+      "gitBlobSha1": "0376462f9b09586b2e8d80c079c74c4e9de34104"
+    },
+    "src/balance.mjs": {
+      "bytes": 4673,
+      "sha256": "20a930b7790803c5d4949500c06b352e11b0dab6ba4cd5d7b6202b08e29e2ff9",
+      "gitBlobSha1": "8c57ccc7c76f3120490acb5fc76f5dd720dc4057"
+    },
+    "src/balance2.mjs": {
+      "bytes": 14661,
+      "sha256": "100c4a01fa14b536b71d8c6898b2230f0db46b837524cf472fa6b2913b14cc39",
+      "gitBlobSha1": "14b7a6e2a93f843af120645c26c2075aa55f5f7c"
+    },
+    "src/boats.mjs": {
+      "bytes": 13348,
+      "sha256": "9ac66a796d63c6f7c23898b649215b979a76287c8deffe459a87caa7e361cd6c",
+      "gitBlobSha1": "f19e14227f0d444842573513c3299ef4b3e4509a"
+    },
+    "src/combat-feedback.mjs": {
+      "bytes": 954,
+      "sha256": "33d401fef1d955eb5011fbfa5f12362be9b98bf453c5e0ed5b5c8614a9c7fa4f",
+      "gitBlobSha1": "3a0d2224dafe8c2075edacd79d1a9033ef725ed1"
+    },
+    "src/combat-geometry.mjs": {
+      "bytes": 7495,
+      "sha256": "5617d0da84bd1fb76bbf5a95783a56ef33dd2f33d12c490dd2dacb6500c138cc",
+      "gitBlobSha1": "9f775c9240f025608903754b6640938fa7fac111"
+    },
+    "src/combat-text.mjs": {
+      "bytes": 4756,
+      "sha256": "0d01bff57afca7f6c345705e961dc215da064d77af0873822f4d585caaedf14c",
+      "gitBlobSha1": "51c5e2196f5ac9fd2e12fec35d0daa5980a02f4b"
+    },
+    "src/core.mjs": {
+      "bytes": 43188,
+      "sha256": "f9329d78f1195141dee53ab65c252330002a2a45641d8fa08c4b7047ea2ea54a",
+      "gitBlobSha1": "d90dcb52973ded6e0358de002fe2f25fe0ea34dc"
+    },
+    "src/encounters.mjs": {
+      "bytes": 5565,
+      "sha256": "484db9392cdc1692717ecc1d66ade343792099322906794144b9946f31a7335d",
+      "gitBlobSha1": "f077348c4836eeae31449289ca097ee40386abd2"
+    },
+    "src/enemy-hit-geometry.mjs": {
+      "bytes": 4839,
+      "sha256": "9c94afe27b45b506cfa759a5b29b48b569909c846baf333a972e3e0a52540065",
+      "gitBlobSha1": "556be4c5ea8df0847ebef5b984c88cbc801e210f"
+    },
+    "src/enemy-render.mjs": {
+      "bytes": 5648,
+      "sha256": "932937dfb1b91cf44a206fceb74343616a510744aee5f7321257d588e20f77c0",
+      "gitBlobSha1": "a005f4bd669ca714e6ca26b28a7500361e5d3f2a"
+    },
+    "src/game.js": {
+      "bytes": 228748,
+      "sha256": "08c01dd1c743ab45d7d857cd69c9790a4f3d776b90f0d61aaa84bcf8aedb47fc",
+      "gitBlobSha1": "6b20e658bdead8c630039f6f36aa606780c8669e"
+    },
+    "src/immutable-surfaces.mjs": {
+      "bytes": 2570,
+      "sha256": "11e0c575a231d7d31ac5fc851396b9808c44dd7e9df6c88621e35607f1888b0f",
+      "gitBlobSha1": "5a8463a855dc79e8c253a3ac7edf5ac5c018d3a3"
+    },
+    "src/meta.mjs": {
+      "bytes": 5417,
+      "sha256": "f4816a8fc41cef4abafbfec56c7a6110ba979ea349eab1705f443e67b8f89cab",
+      "gitBlobSha1": "5eb5c2ea414a65d423ba38064167b9150cf70fd2"
+    },
+    "src/production-render.mjs": {
+      "bytes": 6875,
+      "sha256": "95e54e8dd8cfeecc3c39980be74ecf2667d09e39b5ab275d370ae18c55b6f21e",
+      "gitBlobSha1": "bd6d9e57e39148dd398f6bc69b861cf5a498dbde"
+    },
+    "src/projectile-render.mjs": {
+      "bytes": 1087,
+      "sha256": "a005a0ce4d684614a883d12bf0331c323d2fc819bed9707a8c6e81d3115992f8",
+      "gitBlobSha1": "da7a11de03e96981b0fe95aa68cc397f0fcdaff3"
+    },
+    "src/projectiles.mjs": {
+      "bytes": 8459,
+      "sha256": "b1e6f7875d0f58f616d6daa3858d104672e7f4073c063df7492c560396263aba",
+      "gitBlobSha1": "336d6db7e93861a46a8a0df2e7da76a8f13ba2ec"
+    },
+    "src/projection.mjs": {
+      "bytes": 9726,
+      "sha256": "b3700754473a51f69050fcb92e503c7e684d8bad70aa3dff106db035d35f96de",
+      "gitBlobSha1": "fbd4d72997f44ac67af3def714175aa12f313715"
+    },
+    "styles.css": {
+      "bytes": 47014,
+      "sha256": "6c0062adc92609345ccd0459cbc6fb77ce47337a6eb6d59a74d3ad5adcb85329",
+      "gitBlobSha1": "038d394efe9f77a5bcee4afffafd2acc42511f36"
+    }
+  },
+  "sourceMatchesRevision": true,
+  "baselineOverrides": {
+    "index.html": "9e3a99bc750d42cc0a41fdf490648cb89963d27d2a829c4466eb5f4f3bf5ff34",
+    "styles.css": "2b95b14b99ff578679ee53f2c4d78406752e5f1fb192a0a2cc2b819c7774a702",
+    "src/game.js": "30e736bad3c9f6d030af8654e82d638bb36071e1d80cbde3002ad5e8ac4efc3b"
+  },
+  "scope": "Native input with one deliberately delayed/failed artwork request; an explicit one-time initialization fault also verifies the retry interaction. These are startup regression fixtures, not natural-run acceptance.",
+  "checks": [
+    {
+      "name": "baseline: delayed artwork and early native Deploy",
+      "pass": true,
+      "details": {
+        "before": {
+          "state": "home",
+          "time": 0,
+          "disabled": false
+        },
+        "afterEarlyClick": {
+          "state": "playing",
+          "time": 0,
+          "disabled": false
+        },
+        "afterAssets": {
+          "state": "home",
+          "time": 0,
+          "assets": "true",
+          "disabled": false
+        },
+        "deployed": {
+          "state": "playing",
+          "time": 0.11666666666666665,
+          "assets": "true",
+          "disabled": false
+        },
+        "interpretation": "Reproduced lost deployment: native click started a run, asynchronous boot then reset it to home."
+      }
+    },
+    {
+      "name": "fixed: delayed artwork and early native Deploy",
+      "pass": true,
+      "details": {
+        "before": {
+          "state": "home",
+          "time": 0,
+          "disabled": true
+        },
+        "afterEarlyClick": {
+          "state": "home",
+          "time": 0,
+          "disabled": true
+        },
+        "afterAssets": {
+          "state": "home",
+          "time": 0,
+          "assets": "true",
+          "disabled": false
+        },
+        "deployed": {
+          "state": "playing",
+          "time": 0.15,
+          "assets": "true",
+          "disabled": false
+        },
+        "interpretation": "Deployment is unavailable until initialization finishes; subsequent native Deploy starts and advances normally."
+      }
+    },
+    {
+      "name": "missing artwork: honest fallback notice and functional native Deploy",
+      "pass": true,
+      "details": {
+        "notice": "Some artwork could not load. Reload to restore the complete battlefield.",
+        "deployed": {
+          "state": "playing",
+          "time": 0.13333333333333333,
+          "assets": "partial",
+          "disabled": false
+        },
+        "deliberateFailedAsset": "assets/blastline/characters/boss.webp"
+      }
+    },
+    {
+      "name": "one-time initialization failure: visible retry reloads and recovers",
+      "pass": true,
+      "details": {
+        "failed": {
+          "state": "home",
+          "time": 0,
+          "assets": "error",
+          "disabled": false
+        },
+        "recovered": {
+          "state": "playing",
+          "time": 0.15,
+          "assets": "true",
+          "disabled": false
+        },
+        "deliberateFault": "One offscreen Canvas drawImage throws during initialization, once per fresh context."
+      }
+    }
+  ],
+  "errors": [],
+  "expectedFaults": [
+    "BLASTLINE startup failed Error: Injected one-time initialization failure\n    at CanvasRenderingContext2D.drawImage (<anonymous>:9:19)\n    at loadRuntimeAssets (http://127.0.0.1:40659/fixed/src/game.js:445:26)\n    at async boot (http://127.0.0.1:40659/fixed/src/game.js:4825:5)"
+  ],
+  "browser": "156.0.8078.114"
+}

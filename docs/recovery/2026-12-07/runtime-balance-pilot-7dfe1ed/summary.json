@@ -1,0 +1,636 @@
+{
+  "kind": "accelerated deterministic policies using actual game update(); not natural play, rendering, or human-rated fun",
+  "revision": "7dfe1ed133f5d9790c91a2c895647446180412e3",
+  "dirty": "",
+  "sourceHashes": {
+    "index.html": "fd97f7d813b890cb340c94fd0e7a9191bf9fba7f20c9665fcbb1657b14af2a6e",
+    "styles.css": "9f86a4a82567937cdd1a8d31645b1c5d1d609ad2163aadb39cb3b6bee15a5ad3",
+    "src/actor-render.mjs": "afff6eb42f0eea2550760cd2971474db7a440bde889b6e0edba9bd54210529bc",
+    "src/audio.mjs": "6c17843168d201d46b15cea49cafbca8badf43e5ecffff3013ef0486f4da2db8",
+    "src/balance.mjs": "981e0f08a2421023bba5ad423beb53f813abd579aa1c603d84eb296cd22a8f5b",
+    "src/balance2.mjs": "4d16b793ca3f4e0fd0929acc887a3a3e0fdfe2826a1ccf52a1538e870b4b5ceb",
+    "src/boats.mjs": "9ac66a796d63c6f7c23898b649215b979a76287c8deffe459a87caa7e361cd6c",
+    "src/combat-geometry.mjs": "49eff590a6e9c9682d0147ed9a5c5aa13e36ddc041341c256229d1d3c46e05e0",
+    "src/core.mjs": "0d592ee6a908d78276c18d58ce55f64973eccb62aaa28672909a15c02dee9d9b",
+    "src/encounters.mjs": "484db9392cdc1692717ecc1d66ade343792099322906794144b9946f31a7335d",
+    "src/enemy-render.mjs": "932937dfb1b91cf44a206fceb74343616a510744aee5f7321257d588e20f77c0",
+    "src/game.js": "3dc4749c6829c7d93f305ed35e6a4e314a39ad712e9ab244b5ff592869b1ee78",
+    "src/meta.mjs": "f4816a8fc41cef4abafbfec56c7a6110ba979ea349eab1705f443e67b8f89cab",
+    "src/production-render.mjs": "95e54e8dd8cfeecc3c39980be74ecf2667d09e39b5ab275d370ae18c55b6f21e",
+    "src/projectile-render.mjs": "a005a0ce4d684614a883d12bf0331c323d2fc819bed9707a8c6e81d3115992f8",
+    "src/projectiles.mjs": "433498928881eaa62ee1163782b4416f49f0bc91c1349f01fd8c5405506697f6",
+    "src/projection.mjs": "b3700754473a51f69050fcb92e503c7e684d8bad70aa3dff106db035d35f96de"
+  },
+  "harnessHash": "814d8bf4292a142354a5deef4798016feb5f9d93bbba6d211889641f0ed02eb0",
+  "policyHash": "7440deb6e6870894205551b350f58239a26273f089a3401be3e80a1b57236efb",
+  "browser": "156.0.8078.114",
+  "hardware": {
+    "cpus": 9,
+    "memory": 10451402752,
+    "platform": "linux"
+  },
+  "parameters": {
+    "seedCount": 20,
+    "searchCount": 0,
+    "searchOrders": 20,
+    "searchSeeds": 0,
+    "secondsLimit": 900,
+    "workers": 2,
+    "decisionSeconds": 0.5,
+    "pilot": true,
+    "difficulties": [
+      "recruit",
+      "veteran",
+      "elite"
+    ],
+    "policies": [
+      "balanced",
+      "power",
+      "ordnance",
+      "spread",
+      "critPierce",
+      "defense",
+      "elemental",
+      "economy",
+      "random",
+      "weak"
+    ]
+  },
+  "completed": 34,
+  "expected": 60,
+  "matrix": {
+    "recruit": {
+      "overall": {
+        "runs": 18,
+        "medianSeconds": 839.483,
+        "medianWave": 21,
+        "minSeconds": 602.483,
+        "maxSeconds": 900.5,
+        "censored": 5,
+        "invalid": 0,
+        "meanRecoveries": 1.5555555555555556
+      },
+      "policies": {
+        "balanced": {
+          "runs": 2,
+          "medianSeconds": 900.433,
+          "medianWave": 22,
+          "minSeconds": 900.233,
+          "maxSeconds": 900.433,
+          "censored": 2,
+          "invalid": 0,
+          "meanRecoveries": 0
+        },
+        "power": {
+          "runs": 2,
+          "medianSeconds": 900.5,
+          "medianWave": 22,
+          "minSeconds": 900.283,
+          "maxSeconds": 900.5,
+          "censored": 2,
+          "invalid": 0,
+          "meanRecoveries": 0.5
+        },
+        "ordnance": {
+          "runs": 2,
+          "medianSeconds": 855.167,
+          "medianWave": 21,
+          "minSeconds": 831.733,
+          "maxSeconds": 855.167,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 2
+        },
+        "spread": {
+          "runs": 2,
+          "medianSeconds": 836.967,
+          "medianWave": 21,
+          "minSeconds": 602.483,
+          "maxSeconds": 836.967,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 2
+        },
+        "critPierce": {
+          "runs": 2,
+          "medianSeconds": 877.767,
+          "medianWave": 21,
+          "minSeconds": 839.483,
+          "maxSeconds": 877.767,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 2
+        },
+        "defense": {
+          "runs": 2,
+          "medianSeconds": 775.983,
+          "medianWave": 19,
+          "minSeconds": 614.85,
+          "maxSeconds": 775.983,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 2
+        },
+        "elemental": {
+          "runs": 2,
+          "medianSeconds": 876.367,
+          "medianWave": 21,
+          "minSeconds": 756.75,
+          "maxSeconds": 876.367,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 2
+        },
+        "economy": {
+          "runs": 2,
+          "medianSeconds": 803.083,
+          "medianWave": 21,
+          "minSeconds": 787.133,
+          "maxSeconds": 803.083,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1.5
+        },
+        "random": {
+          "runs": 2,
+          "medianSeconds": 900.467,
+          "medianWave": 21,
+          "minSeconds": 805.483,
+          "maxSeconds": 900.467,
+          "censored": 1,
+          "invalid": 0,
+          "meanRecoveries": 2
+        },
+        "weak": {
+          "runs": 2,
+          "medianSeconds": 18.917,
+          "medianWave": 1,
+          "minSeconds": 18.567,
+          "maxSeconds": 18.917,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 0
+        }
+      }
+    },
+    "veteran": {
+      "overall": {
+        "runs": 13,
+        "medianSeconds": 879.517,
+        "medianWave": 20,
+        "minSeconds": 695.367,
+        "maxSeconds": 900.483,
+        "censored": 5,
+        "invalid": 0,
+        "meanRecoveries": 1.3846153846153846
+      },
+      "policies": {
+        "balanced": {
+          "runs": 2,
+          "medianSeconds": 900.133,
+          "medianWave": 22,
+          "minSeconds": 883.067,
+          "maxSeconds": 900.133,
+          "censored": 1,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "power": {
+          "runs": 2,
+          "medianSeconds": 900.15,
+          "medianWave": 21,
+          "minSeconds": 879.517,
+          "maxSeconds": 900.15,
+          "censored": 1,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "ordnance": {
+          "runs": 2,
+          "medianSeconds": 900.483,
+          "medianWave": 21,
+          "minSeconds": 787.883,
+          "maxSeconds": 900.483,
+          "censored": 1,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "spread": {
+          "runs": 1,
+          "medianSeconds": 803.6,
+          "medianWave": 20,
+          "minSeconds": 803.6,
+          "maxSeconds": 803.6,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 2
+        },
+        "critPierce": {
+          "runs": 2,
+          "medianSeconds": 900.133,
+          "medianWave": 20,
+          "minSeconds": 859.15,
+          "maxSeconds": 900.133,
+          "censored": 1,
+          "invalid": 0,
+          "meanRecoveries": 2
+        },
+        "defense": {
+          "runs": 1,
+          "medianSeconds": 810.8,
+          "medianWave": 20,
+          "minSeconds": 810.8,
+          "maxSeconds": 810.8,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 2
+        },
+        "elemental": {
+          "runs": 1,
+          "medianSeconds": 900.217,
+          "medianWave": 20,
+          "minSeconds": 900.217,
+          "maxSeconds": 900.217,
+          "censored": 1,
+          "invalid": 0,
+          "meanRecoveries": 0
+        },
+        "economy": {
+          "runs": 1,
+          "medianSeconds": 695.367,
+          "medianWave": 18,
+          "minSeconds": 695.367,
+          "maxSeconds": 695.367,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 2
+        },
+        "random": {
+          "runs": 1,
+          "medianSeconds": 803.617,
+          "medianWave": 20,
+          "minSeconds": 803.617,
+          "maxSeconds": 803.617,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 2
+        },
+        "weak": {
+          "runs": 1,
+          "medianSeconds": 18.567,
+          "medianWave": 1,
+          "minSeconds": 18.567,
+          "maxSeconds": 18.567,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 0
+        }
+      }
+    },
+    "elite": {
+      "overall": null,
+      "policies": {
+        "balanced": null,
+        "power": null,
+        "ordnance": null,
+        "spread": null,
+        "critPierce": null,
+        "defense": null,
+        "elemental": null,
+        "economy": null,
+        "random": null,
+        "weak": null
+      }
+    }
+  },
+  "randomSearch": null,
+  "dominantSearch": {
+    "matchedSeeds": 0,
+    "orders": [
+      {
+        "policySeed": 20001,
+        "priorities": [],
+        "wins": 0,
+        "winShare": null
+      },
+      {
+        "policySeed": 20002,
+        "priorities": [],
+        "wins": 0,
+        "winShare": null
+      },
+      {
+        "policySeed": 20003,
+        "priorities": [],
+        "wins": 0,
+        "winShare": null
+      },
+      {
+        "policySeed": 20004,
+        "priorities": [],
+        "wins": 0,
+        "winShare": null
+      },
+      {
+        "policySeed": 20005,
+        "priorities": [],
+        "wins": 0,
+        "winShare": null
+      },
+      {
+        "policySeed": 20006,
+        "priorities": [],
+        "wins": 0,
+        "winShare": null
+      },
+      {
+        "policySeed": 20007,
+        "priorities": [],
+        "wins": 0,
+        "winShare": null
+      },
+      {
+        "policySeed": 20008,
+        "priorities": [],
+        "wins": 0,
+        "winShare": null
+      },
+      {
+        "policySeed": 20009,
+        "priorities": [],
+        "wins": 0,
+        "winShare": null
+      },
+      {
+        "policySeed": 20010,
+        "priorities": [],
+        "wins": 0,
+        "winShare": null
+      },
+      {
+        "policySeed": 20011,
+        "priorities": [],
+        "wins": 0,
+        "winShare": null
+      },
+      {
+        "policySeed": 20012,
+        "priorities": [],
+        "wins": 0,
+        "winShare": null
+      },
+      {
+        "policySeed": 20013,
+        "priorities": [],
+        "wins": 0,
+        "winShare": null
+      },
+      {
+        "policySeed": 20014,
+        "priorities": [],
+        "wins": 0,
+        "winShare": null
+      },
+      {
+        "policySeed": 20015,
+        "priorities": [],
+        "wins": 0,
+        "winShare": null
+      },
+      {
+        "policySeed": 20016,
+        "priorities": [],
+        "wins": 0,
+        "winShare": null
+      },
+      {
+        "policySeed": 20017,
+        "priorities": [],
+        "wins": 0,
+        "winShare": null
+      },
+      {
+        "policySeed": 20018,
+        "priorities": [],
+        "wins": 0,
+        "winShare": null
+      },
+      {
+        "policySeed": 20019,
+        "priorities": [],
+        "wins": 0,
+        "winShare": null
+      },
+      {
+        "policySeed": 20020,
+        "priorities": [],
+        "wins": 0,
+        "winShare": null
+      }
+    ],
+    "method": "Twenty fixed purchase orders share each environment seed. The longest-surviving order wins each seed; exact ties split one win. No order may win more than 30% of matched seeds."
+  },
+  "elapsedWallSeconds": 256.531,
+  "errors": [],
+  "failures": [
+    {
+      "seed": 16,
+      "difficulty": "veteran",
+      "policy": "defense",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 17,
+      "difficulty": "veteran",
+      "policy": "elemental",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 18,
+      "difficulty": "veteran",
+      "policy": "economy",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 19,
+      "difficulty": "veteran",
+      "policy": "random",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 20,
+      "difficulty": "veteran",
+      "policy": "weak",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 1,
+      "difficulty": "elite",
+      "policy": "balanced",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 2,
+      "difficulty": "elite",
+      "policy": "power",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 3,
+      "difficulty": "elite",
+      "policy": "ordnance",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 4,
+      "difficulty": "elite",
+      "policy": "spread",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 5,
+      "difficulty": "elite",
+      "policy": "critPierce",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 6,
+      "difficulty": "elite",
+      "policy": "defense",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 7,
+      "difficulty": "elite",
+      "policy": "elemental",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 8,
+      "difficulty": "elite",
+      "policy": "economy",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 9,
+      "difficulty": "elite",
+      "policy": "random",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 10,
+      "difficulty": "elite",
+      "policy": "weak",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 11,
+      "difficulty": "elite",
+      "policy": "balanced",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 12,
+      "difficulty": "elite",
+      "policy": "power",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 13,
+      "difficulty": "elite",
+      "policy": "ordnance",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 14,
+      "difficulty": "elite",
+      "policy": "spread",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 15,
+      "difficulty": "elite",
+      "policy": "critPierce",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 16,
+      "difficulty": "elite",
+      "policy": "defense",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 17,
+      "difficulty": "elite",
+      "policy": "elemental",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 18,
+      "difficulty": "elite",
+      "policy": "economy",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 19,
+      "difficulty": "elite",
+      "policy": "random",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 20,
+      "difficulty": "elite",
+      "policy": "weak",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    },
+    {
+      "seed": 14,
+      "difficulty": "veteran",
+      "policy": "spread",
+      "section": "difficulty-matrix",
+      "error": "page.evaluate: Target crashed "
+    }
+  ],
+  "acceptance": {
+    "technicalPass": false,
+    "coverageComplete": false,
+    "designChecks": {
+      "veteranRunWindow": false,
+      "difficultyOrdering": false,
+      "threeViableArchetypes": true,
+      "noFocusedPolicyOver15Percent": true,
+      "noDominantRandomOrder": false
+    },
+    "balancePass": false,
+    "designTargetSeconds": [
+      300,
+      600
+    ],
+    "note": "Simulation target misses fail the balance gate; even a passing simulation still needs natural gameplay and visual/performance acceptance."
+  }
+}

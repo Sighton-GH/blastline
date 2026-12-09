@@ -74,6 +74,34 @@ test('recordRunEnd banks salvage, records bests, and stamps lastSeen', () => {
   assert.deepEqual(second.profile.best, { wave: 9, score: 4200 });
 });
 
+test('end-of-run credit distinguishes earned salvage from space actually available in the bank', () => {
+  for (const room of [0, 7, 100]) {
+    const before = { ...defaultProfile(), salvage: Number.MAX_SAFE_INTEGER - room };
+    const result = recordRunEnd(before, { score: 10000, wave: 10, bossesDefeated: 2 }, 12345);
+    assert.equal(result.earned, 37);
+    assert.equal(result.credited, Math.min(room, 37));
+    assert.equal(result.profile.salvage - before.salvage, result.credited);
+    assert.equal(result.profile.earned, result.earned, 'nominal lifetime earnings retain their existing meaning');
+  }
+});
+
+test('blocked storage access and malformed profiles cannot break startup', () => {
+  const storage = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } };
+  assert.deepEqual(loadProfile(storage), defaultProfile());
+  const profile = defaultProfile();
+  assert.deepEqual(saveProfile(profile, storage), profile);
+  const fake = fakeStorage();
+  fake.setItem(META_KEY, 'null');
+  assert.deepEqual(loadProfile(fake), defaultProfile());
+  fake.setItem(META_KEY, JSON.stringify({ salvage: '100', earned: -4, best: { wave: -1, score: 99.9 },
+    tiers: { startingTroops: 999, startingPower: -5, salvageRate: '25', unknown: 1 }, runs: 3.8, lastSeen: -100 }));
+  const loaded = loadProfile(fake);
+  assert.deepEqual(loaded, { salvage: 0, earned: 0, tiers: { startingTroops: 20 },
+    best: { wave: 0, score: 99 }, lastSeen: 0, runs: 3 });
+  assert.deepEqual(startingBonuses(loaded), { power: 0, troops: 80 });
+  assert.equal(purchaseMeta({ ...profile, salvage: NaN }, 'startingTroops').ok, false);
+});
+
 test('a denied browser storage getter allows session-only profile access', () => {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
   Object.defineProperty(globalThis, 'localStorage', {

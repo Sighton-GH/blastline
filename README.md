@@ -2,7 +2,7 @@
 
 BLASTLINE is an instant-play, endless bridge shooter. Steer a growing blue squad across three lanes, auto-fire through dense red formations, choose gate tradeoffs, defeat a boss every third wave, and specialize a build until the line finally breaks.
 
-Every deployment is a fresh run. Reloading or retrying resets score, skill points, reserves, purchases, and upgrades. Personal best score, best wave, best combo, and run count stay on the player's device so there is always a record to chase.
+Every deployment is a fresh run. Reloading or retrying resets the run's score, points, reserves, purchases, and combat upgrades. Salvage, permanent readiness upgrades, sound preference, and personal bests stay on the player's device.
 
 ## Play
 
@@ -10,7 +10,7 @@ Every deployment is a fresh run. Reloading or retrying resets score, skill point
 - Drag, touch, use A/D, or use Left/Right to steer freely.
 - Shooting and forward travel are automatic.
 - Use the top-right control, Space, or P to pause and open the run dashboard.
-- Spend skill points in the armory offered after each cleared wave. Boss victories also grant one free three-card reward before the shop. Pausing shows the current build and records, not the shop.
+- Spend points in the armory offered after each cleared wave. Boss victories also grant one free three-card reward before the shop. The pause dashboard shows the current build and records, and its Armory button lets you use any remaining picks from the current visit.
 - Up to two reserve lives can restore a protected, difficulty-scaled squad after defeat.
 - Reinforcement boats sail in beside the bridge during play, tie up mid-deck, and offload a small wave-scaled squad top-up.
 
@@ -21,12 +21,15 @@ There is no final wave or Victory state. Each boss reward advances directly into
 - Static HTML, CSS, Canvas 2D, and JavaScript modules; no backend or install flow.
 - Static environment prerendered to an offscreen canvas and composited into the combat canvas every frame, with context-loss, visibility, and bfcache recovery so the background can never stick black.
 - Fixed-step simulation with clamped catch-up and render interpolation.
-- Pooled combat entities, 32 lane-specific collision buckets, sprite LOD, and an adaptive dense-scene render scale.
+- Pooled combat entities, a 12×16 spatial collision grid, swept projectile collision, sprite LOD, and bounded effect/audio/text caches.
+- One canvas draw per animation callback; full squad and enemy representation remains present during stress validation.
 - Runtime WebP assets under `assets/blastline/`; source masters are never requested by the game.
 
 ## Verify
 
 ```bash
+npm ci
+npm run browsers:install
 npm test
 node --check src/game.js
 node --check src/core.mjs
@@ -39,7 +42,9 @@ The complete acceptance-duration stress and soak run is:
 npm run validate:full
 ```
 
-Fresh browser screenshots, comparison boards, runtime metadata, and the machine-readable report are written to `docs/visual-audit/production-redesign-2026-09-19/`. See `docs/VALIDATION.md` for thresholds and failure interpretation.
+Fresh browser screenshots, comparison boards, runtime metadata, and machine-readable reports are written to new timestamped directories under `docs/visual-audit/recovery-2026-12-07/`. Browser validation serves an immutable snapshot and records exact source hashes. See `docs/VALIDATION.md` for thresholds and failure interpretation, and `docs/RECOVERY_REGISTER_2026-12-07.md` for open recovery work.
+
+The historical aggregate balance models are regression witnesses, not duration or difficulty acceptance. `tools/runtime-balance-validation.mjs` runs the actual simulation; `tools/human-rate-gameplay-validation.mjs` exercises real-time native controls and records motion. The December recovery is still in progress: stress performance, final balance and complete natural-run acceptance have not yet passed.
 
 ## Deployment
 

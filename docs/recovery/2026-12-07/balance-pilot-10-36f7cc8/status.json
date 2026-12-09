@@ -1,0 +1,11 @@
+{
+  "completed": 30,
+  "expected": 30,
+  "workers": {
+    "0": {
+      "state": "complete",
+      "job": null
+    }
+  },
+  "updated": "2026-12-07T22:21:31.389Z"
+}

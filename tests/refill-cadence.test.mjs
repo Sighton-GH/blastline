@@ -10,14 +10,19 @@ assert.ok(schedule && formation, 'expected the production refill code');
 
 test('a normal refill spends its cadence only when the actor pool admits a formation', () => {
   const run = {
-    wave: 7, waveTime: 10, gateTimer: 1, spawnTimer: 0, gates: [],
+    wave: 7, waveTime: 10, gateTimer: 1, spawnTimer: 0, gates: [], pendingDescendants: [],
     enemies: Array.from({ length: MAX_ACTIVE_ENEMIES }, () => ({ dead: true })),
   };
-  const config = { activeTarget: 10, activeCap: MAX_ACTIVE_ENEMIES, duration: 30, spawnInterval: 1, hordeSize: 1 };
+  const config = {
+    activeTarget: 10, activeCap: MAX_ACTIVE_ENEMIES, duration: 30, spawnInterval: 1,
+    hordeSize: 1, enemySpeed: .25, composition: { grunt: 1 },
+  };
   let randomDraws = 0;
   const step = new Function(
     'run', 'config', 'MAX_ACTIVE_ENEMIES', 'rng', 'spawnEnemy',
-    `let hordeSerial = 0;
+    `let hordeSerial = 0, enemySerial = 0;
+    const FORMATION_ENTRY_SECONDS = 4;
+    const TYPE_STATS = { grunt: { speed: 1 } };
     const FORMATIONS = ['column'];
     const formationLanes = () => [0];
     const laneBounds = () => ({ min: -.5, max: .5 });

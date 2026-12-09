@@ -1,0 +1,24 @@
+{
+  "sourceBefore": "ef3e44d116c170436da1c700bdd10c34eb2ba30f",
+  "method": "Production createCleanRun/purchaseUpgrade repeated with transaction budget/pick allowance only; cap boundary arithmetic, not natural play",
+  "before": {
+    "at87": {
+      "rate": 39.99999999999992,
+      "tier": 87,
+      "capped": false
+    },
+    "extraAccepted": true,
+    "cost": 948834,
+    "rateGain": 7.815970093361102e-14
+  },
+  "after": {
+    "at87": {
+      "rate": 40,
+      "tier": 87,
+      "capped": true
+    },
+    "extraAccepted": false,
+    "cost": 0,
+    "rateGain": 0
+  }
+}

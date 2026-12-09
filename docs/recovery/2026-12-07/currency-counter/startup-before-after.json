@@ -1,0 +1,137 @@
+{
+  "baseline": "600c6b0828b1cad31e2e2ac41828d321e02fac8c",
+  "kind": "Actual production awardPoints, awardEcoInterest and startup cache claim in isolated counter/storage contexts; no browser, natural reachability, balance or performance claim",
+  "sourceHashes": {
+    "beforeGame": "81a3d467da8a9061f078c54f5411584c0093ab69d05f2e2ca0c9b243d8d6e469",
+    "afterGame": "61e663aedce59a7262310c24dc9714427af97acdaf82086cc3d89d4107d6d51d",
+    "afterCore": "05416dd3f8289528f19a440ffba46e45d50f58a00b3591790e348d9b9bf7503f"
+  },
+  "before": {
+    "ordinaryLogistics": {
+      "values": {
+        "points": 1200,
+        "score": 2200,
+        "ecoUnspent": 300,
+        "debugEco": 200
+      },
+      "safeIntegers": true,
+      "labels": [
+        "+200 SUPPLY"
+      ]
+    },
+    "saturatedAward": {
+      "values": {
+        "points": 9007199254740991,
+        "score": 9007199254740991
+      },
+      "safeIntegers": true,
+      "labels": []
+    },
+    "saturatedLogisticsTwice": {
+      "values": {
+        "points": 9007199254740991,
+        "score": 7,
+        "ecoUnspent": 9007199254740988,
+        "debugEco": 9007199254740991
+      },
+      "safeIntegers": true,
+      "labels": [
+        "+7 SUPPLY"
+      ]
+    },
+    "invalidAward": {
+      "values": {
+        "points": 100,
+        "score": 200
+      },
+      "safeIntegers": true,
+      "labels": []
+    }
+  },
+  "after": {
+    "ordinaryLogistics": {
+      "values": {
+        "points": 1200,
+        "score": 2200,
+        "ecoUnspent": 300,
+        "debugEco": 200
+      },
+      "safeIntegers": true,
+      "labels": [
+        "+200 SUPPLY"
+      ]
+    },
+    "saturatedAward": {
+      "values": {
+        "points": 9007199254740991,
+        "score": 9007199254740991
+      },
+      "safeIntegers": true,
+      "labels": []
+    },
+    "saturatedLogisticsTwice": {
+      "values": {
+        "points": 9007199254740991,
+        "score": 7,
+        "ecoUnspent": 9007199254740988,
+        "debugEco": 9007199254740991
+      },
+      "safeIntegers": true,
+      "labels": [
+        "+7 SUPPLY"
+      ]
+    },
+    "invalidAward": {
+      "values": {
+        "points": 100,
+        "score": 200
+      },
+      "safeIntegers": true,
+      "labels": []
+    }
+  },
+  "cacheClaim": {
+    "before": {
+      "ordinary": {
+        "memorySalvage": 180,
+        "storedSalvage": 180,
+        "reportedCredit": 80,
+        "permanentTiers": {
+          "startingTroops": 3
+        },
+        "safeInteger": true
+      },
+      "edge": {
+        "memorySalvage": 9007199254741064,
+        "storedSalvage": 9007199254740991,
+        "reportedCredit": 80,
+        "permanentTiers": {
+          "startingTroops": 3
+        },
+        "safeInteger": false
+      }
+    },
+    "after": {
+      "ordinary": {
+        "memorySalvage": 180,
+        "storedSalvage": 180,
+        "reportedCredit": 80,
+        "permanentTiers": {
+          "startingTroops": 3
+        },
+        "safeInteger": true
+      },
+      "edge": {
+        "memorySalvage": 9007199254740991,
+        "storedSalvage": 9007199254740991,
+        "reportedCredit": 7,
+        "permanentTiers": {
+          "startingTroops": 3
+        },
+        "safeInteger": true
+      }
+    }
+  },
+  "ordinaryPreserved": true,
+  "afterSafe": true
+}

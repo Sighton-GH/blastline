@@ -1,0 +1,140 @@
+function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet) {
+  let bounced = false;
+  for (const { enemy, t } of hits) {
+    if (t > bossTime || bullet.dead) break;
+    if (enemy.dead || enemy.charmed || enemy.damageEligible === false) continue;
+      const hitX = lerp(bullet.previousX, bullet.x, t);
+      const hitY = lerp(bullet.previousY, bullet.y, t);
+      const hpBefore=enemy.hp,shieldBefore=enemy.shield||0;
+      const hit = packetHitDamage(enemy,bullet,collisionDamage);
+      let damage = hit.damage;
+      if (hit.absorbed > 0) {
+        enemy.shield -= hit.absorbed;
+        burst(hitX, hitY, '#6fe6ff', 3);
+      }
+      const auraFactor=damage>0?wardenAuraFactor(enemy,activeWardens):1;
+      damage*=auraFactor;
+      enemy.hp -= damage;
+      enemy.hitFlash = .08;
+      // Frost rounds chill: march slows for a beat, fresh hits refresh it.
+      if (bullet.frost > 0) {
+        enemy.chillFactor = Math.min(enemy.chillFactor ?? 1, 1 - .11 * bullet.frost);
+        enemy.chillUntil = simulationTime + 1.6;
+      }
+      // Taming rounds: the first hit on an enemy can turn it. It holds its
+      // ground and fires for the squad - a visible on-field ally, never an
+      // off-screen removal. Bosses and elites resist; cap scales with tier.
+      const firstDamage=bullet._lastLogicalDamage*auraFactor;
+      if (bullet.taming > 0 && !enemy.tameRolled && !enemy.charmed && !enemy.elite && hpBefore-firstDamage>0) {
+        enemy.tameRolled = true;
+        const allies = run.enemies.reduce((n, e) => n + (!e.dead && e.charmed ? 1 : 0), 0);
+        if (allies < 1 + bullet.taming && rng() < .06 * bullet.taming) {
+          enemy.hp=hpBefore-firstDamage;
+          enemy.shield=Math.max(0,shieldBefore-bullet._firstLogicalAbsorbed);
+          bullet._impactMultiplicity=1;
+          damage=firstDamage;
+          enemy.charmed = true;
+          enemy.charmedUntil = simulationTime + TAME_DURATION_SECONDS;
+          enemy.charmedShot = .4;
+          enemy.hitFlash = .12;
+          burst(enemy.x, enemy.y, '#7dff8a', 8);
+        }
+      }
+      // Shock rounds arc: lightning jumps to the nearest other visible enemy
+      // and halts its march. The arc is drawn as a flash so the chain READS.
+      if (bullet.shock > 0 && rollPacketShocks(bullet,rng)>0) {
+        let arc = null; let arcBest = .42;
+        for (const other of run.enemies) {
+          if (other.dead || other.charmed || other.damageEligible === false || other.id === enemy.id || other.y < engageWorldY) continue;
+          const d = Math.abs(other.x - enemy.x) + Math.abs(other.y - enemy.y) * .6;
+          if (d < arcBest) { arcBest = d; arc = other; }
+        }
+        if (arc) {
+          arc.hp -= packetArcDamage(bullet,arc,auraFactor);
+          arc.hitFlash = .08;
+          arc.haltUntil = simulationTime + .35;
+          const arcEnd = arc.hitGeometry?.aim || arc;
+          (run.arcFlashes ||= []).push({ x1: hitX, y1: hitY, x2: arcEnd.x, y2: arcEnd.y, until: simulationTime + .12 });
+          if (arc.hp <= 0) defeatEnemy(arc);
+        }
+      }
+      bullet.lastHitId = enemy.id;
+      bullet.hitIds=(bullet.hitIds||[]).concat(enemy.id);
+      if (enemy.type === 'reflector' && !enemy.reflectedOnce) {
+        enemy.reflectedOnce = true;
+        bullet.dead = true;
+        const returned=spawnEnemyProjectile(enemy, { kind: 'reflect', lane: nearestLane(run.player.x), x: hitX, y: hitY, damage: 1, color: '#ffd56a', vy: .5 * config.pressure });
+        if(returned)burst(hitX, hitY, '#ffd56a', 5);
+        if (enemy.hp <= 0) defeatEnemy(enemy);
+        break;
+      }
+      bullet.hitsLeft -= 1;
+      if (bullet.hitsLeft <= 0 && bullet.bouncesLeft > 0) {
+        let target = null; let best = .35;
+        for (const other of run.enemies) {
+          if (other.dead || other.charmed || other.damageEligible === false || bullet.hitIds.includes(other.id) || other.y < engageWorldY) continue;
+          const d = Math.abs(other.x - hitX) + Math.abs(other.y - hitY) * .6;
+          if (d < best) { best = d; target = other; }
+        }
+        if (target) {
+          bullet.bouncesLeft -= 1;
+          rerollRicochetPacket(bullet,rng);
+          bullet.hitsLeft = 1;
+          bullet.x = hitX;
+          bullet.y = hitY;
+          bounced = true;
+          const aim=target.hitGeometry?.aim||target;
+          const dx = aim.x - bullet.x; const dy = aim.y - bullet.y;
+          const len = Math.max(.001, Math.hypot(dx, dy));
+          const speed = Math.hypot(bullet.vx, bullet.vy) || 1;
+          bullet.vx = dx / len * speed; bullet.vy = dy / len * speed;
+          burst(bullet.x, bullet.y, '#9fd8ff', 3);
+        } else bullet.dead = true;
+      } else if (bullet.hitsLeft <= 0) bullet.dead = true;
+      { burst(hitX, hitY, bullet.critical ? '#ffe75d' : '#ff685e', bullet.critical ? 5 : 2); audio.hit(); }
+      if (enemy.hp <= 0) defeatEnemy(enemy);
+      if (bullet.dead || bounced) break;
+  }
+  if (!bullet.dead && !bounced && run.boss) {
+    const boss = run.boss;
+    // Use the actual crossing point, including boss movement and oblique shots.
+    if (bossTime !== Infinity) {
+      const impactX = lerp(bullet.previousX,bullet.x,bossTime);
+      const impactY = lerp(bullet.previousY,bullet.y,bossTime);
+      bullet.dead = true;
+      const gate = boss.dmgGate ?? 1;
+      if(boss.audit){
+        boss.audit.damageApplied+=Math.min(Math.max(0,boss.hp),bullet.power*gate);
+        boss.audit.hits+=1;
+        if(!physicalPacket._bossCountedThisSweep)boss.audit.physicalHits=(boss.audit.physicalHits||0)+1;
+      }
+      physicalPacket._bossCountedThisSweep=true;
+      boss.hp -= bullet.power * gate; // v2: no invuln window; archetype gate resists uncountered builds
+      if (boss.archetype === 'marshal') {
+        const before=boss.reflectCount||0;
+        boss.reflectCount=before+(bullet.logicalMultiplicity||1);
+        const returns=Math.floor(boss.reflectCount/5)-Math.floor(before/5);
+        run.logicalReturnsDue=(run.logicalReturnsDue||0)+returns;
+        for(let i=0;i<returns;i++) {
+          const returned=spawnEnemyProjectile(boss, { kind: 'reflect', lane: nearestLane(run.player.x), x: impactX, y: impactY, damage: 1, color: '#ffd56a', vy: .52 * config.pressure });
+          if (returned) {
+            run.logicalReturnsEmitted = (run.logicalReturnsEmitted || 0) + 1;
+            burst(impactX, impactY, '#ffd56a', 4);
+          } else run.logicalReturnsRejectedCapacity = (run.logicalReturnsRejectedCapacity || 0) + 1;
+        }
+      }
+
+      boss.hitFlash = .085;
+      const logicalHits=bullet.logicalMultiplicity||1;
+      run.logicalBossHits=(run.logicalBossHits||0)+logicalHits;
+      awardPoints(2*(logicalHits+(bullet.criticalCount??(bullet.critical?1:0))));
+      { burst(impactX, impactY, bullet.critical ? '#fff076' : '#ffad4a', bullet.critical ? 5 : 2); audio.bossHit(); }
+      updateBossPhase();
+      if (boss.hp <= 0) {
+        finishBoss();
+        return true;
+      }
+    }
+  }
+  return false;
+}

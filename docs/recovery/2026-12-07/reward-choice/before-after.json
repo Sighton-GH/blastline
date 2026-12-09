@@ -1,0 +1,44 @@
+{
+  "sourceBefore": "fa725ad",
+  "method": "Pure production reward picker and real applyBossReward state; illustrates a forced fourth-line lockout, not a natural-run reproduction",
+  "seed": 5,
+  "ownedTiers": {
+    "shock": 2,
+    "frost": 1,
+    "multishot": 1
+  },
+  "before": [
+    {
+      "id": "taming",
+      "owned": false,
+      "damageLockedAfter": true
+    },
+    {
+      "id": "logistics",
+      "owned": false,
+      "damageLockedAfter": true
+    },
+    {
+      "id": "heavyOrdnance",
+      "owned": false,
+      "damageLockedAfter": true
+    }
+  ],
+  "after": [
+    {
+      "id": "frost",
+      "owned": true,
+      "damageLockedAfter": false
+    },
+    {
+      "id": "taming",
+      "owned": false,
+      "damageLockedAfter": true
+    },
+    {
+      "id": "heavyOrdnance",
+      "owned": false,
+      "damageLockedAfter": true
+    }
+  ]
+}

@@ -1,0 +1,2053 @@
+{
+  "repository": "Sighton-GH/blastline",
+  "purpose": "Original BLASTLINE recovery gameplay screenshots, motion recordings and performance traces; subsequent recovery evidence and test reports share this purpose. Upload paused pending explicit authorization after automatic review rejection.",
+  "originalSourceRevision": "45f1ef1e01e76a90ad51c64fb1719ba79eb06288",
+  "entries": [
+    {
+      "path": "docs/recovery/2026-12-07/human-rate-input-smoke-7dfe1ed/01-veteran-balanced-touch/000-home.png",
+      "mode": "100644",
+      "sha": "e135c2abbcd7f90488b415930e835124835db152",
+      "bytes": 856371
+    },
+    {
+      "path": "docs/recovery/2026-12-07/human-rate-input-smoke-7dfe1ed/01-veteran-balanced-touch/001-wave-1-playing.png",
+      "mode": "100644",
+      "sha": "cd4833c4f5b5f2f478586b89218d73c2c30bf8d7",
+      "bytes": 1142926
+    },
+    {
+      "path": "docs/recovery/2026-12-07/human-rate-input-smoke-7dfe1ed/01-veteran-balanced-touch/002-frenzy-wave-1.png",
+      "mode": "100644",
+      "sha": "12b451dd46587e46b03b950f30d0946dceda610b",
+      "bytes": 1245232
+    },
+    {
+      "path": "docs/recovery/2026-12-07/human-rate-input-smoke-7dfe1ed/01-veteran-balanced-touch/003-gate-wave-1.png",
+      "mode": "100644",
+      "sha": "c3c1561c9dbdd5b9eb7f951900ecc3e40bfe9bde",
+      "bytes": 1174698
+    },
+    {
+      "path": "docs/recovery/2026-12-07/human-rate-input-smoke-7dfe1ed/01-veteran-balanced-touch/004-wave-1-armory.png",
+      "mode": "100644",
+      "sha": "4f6adbc7fa399d74f4d1055f996fd584b95c5b20",
+      "bytes": 641876
+    },
+    {
+      "path": "docs/recovery/2026-12-07/human-rate-input-smoke-7dfe1ed/01-veteran-balanced-touch/005-wave-2-playing.png",
+      "mode": "100644",
+      "sha": "45e8ecccc40bf5970a279aa1871a3a6c47f48cbd",
+      "bytes": 1218453
+    },
+    {
+      "path": "docs/recovery/2026-12-07/human-rate-input-smoke-7dfe1ed/01-veteran-balanced-touch/006-frenzy-wave-2.png",
+      "mode": "100644",
+      "sha": "7e6c7cadf56a4b377d78aa346279975ded4dd9cd",
+      "bytes": 1305271
+    },
+    {
+      "path": "docs/recovery/2026-12-07/human-rate-input-smoke-7dfe1ed/01-veteran-balanced-touch/full-run.mp4",
+      "mode": "100644",
+      "sha": "b308b42b1f75f61da8a33e780898e9d94512e2f9",
+      "bytes": 3521505
+    },
+    {
+      "path": "docs/recovery/2026-12-07/human-rate-input-smoke-7dfe1ed/02-veteran-ordnance-keyboard/000-home.png",
+      "mode": "100644",
+      "sha": "a0581137d80a02230efce9566af3c78ebdf8d0f4",
+      "bytes": 1136694
+    },
+    {
+      "path": "docs/recovery/2026-12-07/human-rate-input-smoke-7dfe1ed/02-veteran-ordnance-keyboard/001-wave-1-playing.png",
+      "mode": "100644",
+      "sha": "e223dffba4eced2c7caedff4327412933027dc88",
+      "bytes": 1129540
+    },
+    {
+      "path": "docs/recovery/2026-12-07/human-rate-input-smoke-7dfe1ed/02-veteran-ordnance-keyboard/002-frenzy-wave-1.png",
+      "mode": "100644",
+      "sha": "32cb5221b0368baa475d3954d46e2f0209bebf27",
+      "bytes": 1191148
+    },
+    {
+      "path": "docs/recovery/2026-12-07/human-rate-input-smoke-7dfe1ed/02-veteran-ordnance-keyboard/003-gate-wave-1.png",
+      "mode": "100644",
+      "sha": "a2596aa59e42462daa4e37825ff83da93940e990",
+      "bytes": 1147621
+    },
+    {
+      "path": "docs/recovery/2026-12-07/human-rate-input-smoke-7dfe1ed/02-veteran-ordnance-keyboard/full-run.mp4",
+      "mode": "100644",
+      "sha": "4efc93d647c74939713721ba1f4d6353fb7897ab",
+      "bytes": 6586464
+    },
+    {
+      "path": "docs/recovery/2026-12-07/human-rate-input-smoke-7dfe1ed/03-veteran-elemental-mouse/000-home.png",
+      "mode": "100644",
+      "sha": "d7221d0d548b3736f4f08f516becd4c401bbe421",
+      "bytes": 1136645
+    },
+    {
+      "path": "docs/recovery/2026-12-07/human-rate-input-smoke-7dfe1ed/03-veteran-elemental-mouse/001-wave-1-playing.png",
+      "mode": "100644",
+      "sha": "2b6ce2550b6134b7a57299ba61aebb859f6ec88c",
+      "bytes": 1128896
+    },
+    {
+      "path": "docs/recovery/2026-12-07/human-rate-input-smoke-7dfe1ed/03-veteran-elemental-mouse/002-frenzy-wave-1.png",
+      "mode": "100644",
+      "sha": "17a18a588fe7349912820a6681e1b7e817197401",
+      "bytes": 1182842
+    },
+    {
+      "path": "docs/recovery/2026-12-07/human-rate-input-smoke-7dfe1ed/03-veteran-elemental-mouse/003-gate-wave-1.png",
+      "mode": "100644",
+      "sha": "9213e33dd6b2f925f3456948f5f924c7c47ce905",
+      "bytes": 1181792
+    },
+    {
+      "path": "docs/recovery/2026-12-07/human-rate-input-smoke-7dfe1ed/03-veteran-elemental-mouse/004-wave-1-armory.png",
+      "mode": "100644",
+      "sha": "f2a312e8b79fc10c82ad2e9151a98c8b4b6c1ea8",
+      "bytes": 495502
+    },
+    {
+      "path": "docs/recovery/2026-12-07/human-rate-input-smoke-7dfe1ed/03-veteran-elemental-mouse/full-run.mp4",
+      "mode": "100644",
+      "sha": "b788fc36f374bbcd5b80dcb5fc374ee35971d712",
+      "bytes": 4970724
+    },
+    {
+      "path": "docs/recovery/2026-12-07/human-rate-smoke-touch/01-veteran-balanced-touch/000-home.png",
+      "mode": "100644",
+      "sha": "ca60946f6a84e331e773966c87f1c1d66164bf3c",
+      "bytes": 856451
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/comparison-armory.png",
+      "mode": "100644",
+      "sha": "0ec59ac2a4067fbd1413e7c5032ce1d0ae584c4b",
+      "bytes": 639100
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/comparison-boss-reward.png",
+      "mode": "100644",
+      "sha": "5977f5d72566631b5b3439fd99bfbb924e0f5ef1",
+      "bytes": 633532
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/comparison-boss.png",
+      "mode": "100644",
+      "sha": "ff8ea9840d107775b9c661fd8c932670a63945d4",
+      "bytes": 1065008
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/comparison-chaos.png",
+      "mode": "100644",
+      "sha": "994ef16b8fcf702b3e225b5b203e2bab93ac9954",
+      "bytes": 1086757
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/comparison-dense-horde.png",
+      "mode": "100644",
+      "sha": "c1f1ebd0b267c4b58dbdaee53ad12b4b18342527",
+      "bytes": 1120802
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/comparison-frenzy.png",
+      "mode": "100644",
+      "sha": "6dfb1ea6fdd6c73b8bb7ee7581c5b45b1c599d49",
+      "bytes": 1108304
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/comparison-game-over.png",
+      "mode": "100644",
+      "sha": "dab5336d189cba2f85a0d5d4a1065c1ff4ae1740",
+      "bytes": 794273
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/comparison-gameplay.png",
+      "mode": "100644",
+      "sha": "2dd3ffccb7df66d587b6fabd4a054f7d8942725f",
+      "bytes": 1032288
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/comparison-gate.png",
+      "mode": "100644",
+      "sha": "51d4a9f0f0cc8bdc834fd476b6f8e9cd7473f631",
+      "bytes": 1055510
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/comparison-home.png",
+      "mode": "100644",
+      "sha": "86b5433c9922230eb08a16ea02d392b1eb8c1047",
+      "bytes": 937418
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/comparison-shop.png",
+      "mode": "100644",
+      "sha": "2a1d01085386ae29a35499934826261d4447d8ff",
+      "bytes": 651975
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/diff-landscape-gameplay.png",
+      "mode": "100644",
+      "sha": "0946b1cc332cf1623c99be7a25f1c5d0e027a9ba",
+      "bytes": 734518
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/diff-portrait-gameplay.png",
+      "mode": "100644",
+      "sha": "8ccc553232b0de280474e505d7b2bbc794fe2705",
+      "bytes": 601176
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/landscape-armory.png",
+      "mode": "100644",
+      "sha": "a11b96deab4e233d9fc626c586fee77e5d9ad659",
+      "bytes": 449672
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/landscape-boss-death.png",
+      "mode": "100644",
+      "sha": "8be936f335ca2fed39c14680dc736bf5ec4e2ff9",
+      "bytes": 1192372
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/landscape-boss-entrance.png",
+      "mode": "100644",
+      "sha": "954738d4474a81f422189f88a5d9d4094ad83815",
+      "bytes": 1172588
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/landscape-boss-p1.png",
+      "mode": "100644",
+      "sha": "24a47bcc0b1afa17303a2a78a7a649f64552e12c",
+      "bytes": 1207415
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/landscape-boss-p3.png",
+      "mode": "100644",
+      "sha": "2062cf61224c8050a477f07ec5d01c8aef70dd59",
+      "bytes": 1210078
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/landscape-boss-reward.png",
+      "mode": "100644",
+      "sha": "7da2618f78864c147200c6d0662781fbb86ca9a0",
+      "bytes": 490986
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/landscape-chaos.png",
+      "mode": "100644",
+      "sha": "36adce68750b1b0dfbdc4413bd367a363420391b",
+      "bytes": 1041879
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/landscape-dense.png",
+      "mode": "100644",
+      "sha": "89b2bfde293c1c26260b32fb6ddae8e4f439e02c",
+      "bytes": 1315835
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/landscape-frenzy.png",
+      "mode": "100644",
+      "sha": "926e1ba00bf63e36c486676e422a4fddb8ffcf50",
+      "bytes": 1215136
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/landscape-gameover.png",
+      "mode": "100644",
+      "sha": "15e3d82062c455872ddec06ed1839b7e538c915f",
+      "bytes": 538588
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/landscape-gate.png",
+      "mode": "100644",
+      "sha": "e6d8d29ced4f3a159979814ed298d2c2c8b899de",
+      "bytes": 1163944
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/landscape-home.png",
+      "mode": "100644",
+      "sha": "f9c377811c10c379f84fd108885be72a02773ce2",
+      "bytes": 1136729
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/landscape-horde.png",
+      "mode": "100644",
+      "sha": "53e167afab9b20ef9c38127cdf2f5dc852cdb145",
+      "bytes": 1192967
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/landscape-pause.png",
+      "mode": "100644",
+      "sha": "ade0a0ae1fadc7794e8316d73b7f0ccef91cd23e",
+      "bytes": 567293
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/landscape-revive.png",
+      "mode": "100644",
+      "sha": "cba62aac6b6be680c742fae07ff3c1efada324c3",
+      "bytes": 1253339
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/landscape-shop.png",
+      "mode": "100644",
+      "sha": "c4e0253461c56029b47bac6235b6b7fb717f78a2",
+      "bytes": 485459
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/portrait-armory.png",
+      "mode": "100644",
+      "sha": "ae35fcfd7946a21b61e03664adcf9fbd3485fce7",
+      "bytes": 216002
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/portrait-boss-death.png",
+      "mode": "100644",
+      "sha": "5d91112e84082b56664ee8c68e633f227c6225d7",
+      "bytes": 451161
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/portrait-boss-entrance.png",
+      "mode": "100644",
+      "sha": "d1d79a6a9d91c1c5584e1263f1739cbe1e2db548",
+      "bytes": 413781
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/portrait-boss-p1.png",
+      "mode": "100644",
+      "sha": "3d17e12bc0e9d32937a073be145c311f2b52747d",
+      "bytes": 436375
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/portrait-boss-p3.png",
+      "mode": "100644",
+      "sha": "9927240a938e6ad5673262a655048ffb5e4c35e8",
+      "bytes": 435361
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/portrait-boss-reward.png",
+      "mode": "100644",
+      "sha": "5244d30f5fc9ccd47df358a8094a719e9f29971d",
+      "bytes": 192321
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/portrait-chaos.png",
+      "mode": "100644",
+      "sha": "6cbc94285d4a5f0635741b22547a0ddbb646bb26",
+      "bytes": 430615
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/portrait-dense.png",
+      "mode": "100644",
+      "sha": "829964cb9e55aa5553a5e8667d93e8e74f43144c",
+      "bytes": 536159
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/portrait-frenzy.png",
+      "mode": "100644",
+      "sha": "2a77a239cbca0961264c6b47b5ab9b33f2450ab5",
+      "bytes": 455161
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/portrait-gameover.png",
+      "mode": "100644",
+      "sha": "c595ff63989502ec2491cbe7c0a152e4d154e917",
+      "bytes": 175455
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/portrait-gate.png",
+      "mode": "100644",
+      "sha": "94e6aa70428077abdb3c86f07cd3c1dc22ba69ae",
+      "bytes": 437273
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/portrait-home.png",
+      "mode": "100644",
+      "sha": "43130951875c998310003aaee02c55c5fd8982db",
+      "bytes": 301034
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/portrait-horde.png",
+      "mode": "100644",
+      "sha": "bea169d9cad0b2b8fbef6ed6d51196d0d089bafa",
+      "bytes": 447348
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/portrait-pause.png",
+      "mode": "100644",
+      "sha": "b1ae28211166ec9aebde4e519b61fc000dd81a31",
+      "bytes": 218091
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/portrait-revive.png",
+      "mode": "100644",
+      "sha": "26ff2d13870dd3fcf390b3618bd03922c26fb08f",
+      "bytes": 464842
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/2026-12-07T21-38-35-413Z-bfeb18825478/portrait-shop.png",
+      "mode": "100644",
+      "sha": "332703a07c3000057215bb4777902520842a0c4a",
+      "bytes": 225791
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/baseline-f213a7b/landscape-home.png",
+      "mode": "100644",
+      "sha": "1cdb3fe124ca858a7ff7d9c69f458ea7b16116be",
+      "bytes": 1132776
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/baseline-f213a7b/landscape-natural-gameplay.png",
+      "mode": "100644",
+      "sha": "a341b06de6b43f246d00a6c2cd649ecd872c679e",
+      "bytes": 1141573
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/baseline-f213a7b/landscape-stress.png",
+      "mode": "100644",
+      "sha": "e61719665ae106d4921c71740dc12362a55a6afb",
+      "bytes": 1188000
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/baseline-f213a7b/portrait-home.png",
+      "mode": "100644",
+      "sha": "ab13ee61168cde0f5f36cabc0e503b707084d29f",
+      "bytes": 308119
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/baseline-f213a7b/portrait-natural-gameplay.png",
+      "mode": "100644",
+      "sha": "f22d548b1e5d99fd2b202bc19c4b83b4c0595135",
+      "bytes": 430404
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/baseline-functional-2026-12-07T20-53-10-097Z-f213a7b86553-dirty/responsive-1365x768-rotated.png",
+      "mode": "100644",
+      "sha": "eaf17f00d8a25257e7783a49c5fac54f872b198b",
+      "bytes": 1102880
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/baseline-functional-2026-12-07T20-53-10-097Z-f213a7b86553-dirty/responsive-320x568-rotated.png",
+      "mode": "100644",
+      "sha": "3860d74b04abed2810656202c25a7d6210f806cb",
+      "bytes": 253658
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/baseline-functional-2026-12-07T20-53-10-097Z-f213a7b86553-dirty/responsive-390x664-rotated.png",
+      "mode": "100644",
+      "sha": "a6602e7ea1d3f514deda9381640eecd643651534",
+      "bytes": 350399
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/baseline-functional-2026-12-07T20-53-10-097Z-f213a7b86553-dirty/responsive-390x844-rotated.png",
+      "mode": "100644",
+      "sha": "bfe3642791566b7d0b05e8193cb1a8e42d3d90fc",
+      "bytes": 416831
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/baseline/landscape-boss-phase-3.png",
+      "mode": "100644",
+      "sha": "0cec4db0446f48c3212b0a555578c29799dbcbaa",
+      "bytes": 1270794
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/baseline/landscape-gameplay.png",
+      "mode": "100644",
+      "sha": "2eb9c8c89eeb2d223776ebd06d60e0cd2424393f",
+      "bytes": 1220372
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/baseline/landscape-home.png",
+      "mode": "100644",
+      "sha": "343090837810cbe1499e2fead16a43fdd12c517a",
+      "bytes": 1241805
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/baseline/landscape-reward.png",
+      "mode": "100644",
+      "sha": "1c9bcd0610838904451ff1581b4b2e55d595ca90",
+      "bytes": 708849
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/baseline/portrait-boss-phase-3.png",
+      "mode": "100644",
+      "sha": "a1cfc8ca9c6653a67ab75dee26c258776889c987",
+      "bytes": 534591
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/baseline/portrait-gameplay.png",
+      "mode": "100644",
+      "sha": "d9feb8a9417b08e1f75f676925555d7bc7ff26aa",
+      "bytes": 520042
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/baseline/portrait-home.png",
+      "mode": "100644",
+      "sha": "f8162559f85247506d99f4cae2c88b495c511a9c",
+      "bytes": 396785
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/baseline/portrait-reward.png",
+      "mode": "100644",
+      "sha": "9770827b4920bfeb80b4ae1c7c9f1e2df5f38722",
+      "bytes": 224615
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/baseline/small-boss-phase-3.png",
+      "mode": "100644",
+      "sha": "f19ba813202d4462d3779074a6e508e97ee7effd",
+      "bytes": 320732
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/baseline/small-gameplay.png",
+      "mode": "100644",
+      "sha": "3e7f56495f2ada3bb87efd6925087cb0d5c5918c",
+      "bytes": 313388
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/baseline/small-home.png",
+      "mode": "100644",
+      "sha": "752b2ee839468bfe2ecbfe57632aa177795e5806",
+      "bytes": 241809
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/baseline/small-reward.png",
+      "mode": "100644",
+      "sha": "e85341779965032a8815d913cb3f03bec8f5c173",
+      "bytes": 141611
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/bitmaps-2026-12-07T21-23-28-991Z/after-chrome-trace.json.gz",
+      "mode": "100644",
+      "sha": "3b0e3e50d23338419b361a980c0688f449cc4618",
+      "bytes": 348693
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/bitmaps-2026-12-07T21-23-28-991Z/after-landscape-boss.png",
+      "mode": "100644",
+      "sha": "098f02a95d6eacdb1d341973d100601e68801426",
+      "bytes": 1228122
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/bitmaps-2026-12-07T21-23-28-991Z/after-landscape-horde.png",
+      "mode": "100644",
+      "sha": "76c98b19753cba7700c7183fc3e27c22ed0eb5f8",
+      "bytes": 1193216
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/bitmaps-2026-12-07T21-23-28-991Z/after-live-stress.png",
+      "mode": "100644",
+      "sha": "c5e70723b6ef2ed15a3a76e56cf31a34752310df",
+      "bytes": 1178615
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/bitmaps-2026-12-07T21-23-28-991Z/after-portrait-horde.png",
+      "mode": "100644",
+      "sha": "feea1fec509d141f6bb0785ac5bf2cf5e1473146",
+      "bytes": 447324
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/bitmaps-2026-12-07T21-23-28-991Z/after-resized-stress.png",
+      "mode": "100644",
+      "sha": "db1ecd0928d7963c2d50506405958353a71b9819",
+      "bytes": 489424
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/bitmaps-2026-12-07T21-23-28-991Z/before-chrome-trace.json.gz",
+      "mode": "100644",
+      "sha": "6fff5035a7778d643d95c4c0b2cc0f9aba2f9bfe",
+      "bytes": 469133
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/bitmaps-2026-12-07T21-23-28-991Z/before-landscape-boss.png",
+      "mode": "100644",
+      "sha": "098f02a95d6eacdb1d341973d100601e68801426",
+      "bytes": 1228122
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/bitmaps-2026-12-07T21-23-28-991Z/before-landscape-horde.png",
+      "mode": "100644",
+      "sha": "76c98b19753cba7700c7183fc3e27c22ed0eb5f8",
+      "bytes": 1193216
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/bitmaps-2026-12-07T21-23-28-991Z/before-live-stress.png",
+      "mode": "100644",
+      "sha": "e0d9e8effdb28c3fe76853722eaac360aff8dd05",
+      "bytes": 1147387
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/bitmaps-2026-12-07T21-23-28-991Z/before-portrait-horde.png",
+      "mode": "100644",
+      "sha": "feea1fec509d141f6bb0785ac5bf2cf5e1473146",
+      "bytes": 447324
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/bitmaps-2026-12-07T21-23-28-991Z/fallback-landscape-horde.png",
+      "mode": "100644",
+      "sha": "76c98b19753cba7700c7183fc3e27c22ed0eb5f8",
+      "bytes": 1193216
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/bitmaps-2026-12-07T21-25-10-549Z/after-landscape-boss.png",
+      "mode": "100644",
+      "sha": "098f02a95d6eacdb1d341973d100601e68801426",
+      "bytes": 1228122
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/bitmaps-2026-12-07T21-25-10-549Z/after-landscape-horde.png",
+      "mode": "100644",
+      "sha": "76c98b19753cba7700c7183fc3e27c22ed0eb5f8",
+      "bytes": 1193216
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/bitmaps-2026-12-07T21-25-10-549Z/after-landscape-identities.png",
+      "mode": "100644",
+      "sha": "49621ca8e2b00ce8851f933eb4355f122abb3eec",
+      "bytes": 1087178
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/bitmaps-2026-12-07T21-25-10-549Z/after-portrait-horde.png",
+      "mode": "100644",
+      "sha": "feea1fec509d141f6bb0785ac5bf2cf5e1473146",
+      "bytes": 447324
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/bitmaps-2026-12-07T21-25-10-549Z/before-landscape-boss.png",
+      "mode": "100644",
+      "sha": "098f02a95d6eacdb1d341973d100601e68801426",
+      "bytes": 1228122
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/bitmaps-2026-12-07T21-25-10-549Z/before-landscape-horde.png",
+      "mode": "100644",
+      "sha": "76c98b19753cba7700c7183fc3e27c22ed0eb5f8",
+      "bytes": 1193216
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/bitmaps-2026-12-07T21-25-10-549Z/before-landscape-identities.png",
+      "mode": "100644",
+      "sha": "49621ca8e2b00ce8851f933eb4355f122abb3eec",
+      "bytes": 1087178
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/bitmaps-2026-12-07T21-25-10-549Z/before-portrait-horde.png",
+      "mode": "100644",
+      "sha": "feea1fec509d141f6bb0785ac5bf2cf5e1473146",
+      "bytes": 447324
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/bitmaps-2026-12-07T21-25-10-549Z/fallback-landscape-horde.png",
+      "mode": "100644",
+      "sha": "76c98b19753cba7700c7183fc3e27c22ed0eb5f8",
+      "bytes": 1193216
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/canvas-surfaces-2026-12-07T21-45-37-553Z-12d2622f089f/before-compact-boss-entrance.png",
+      "mode": "100644",
+      "sha": "1b2f191827a18f0a0102361dbe707fc338aec99d",
+      "bytes": 245647
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/canvas-surfaces-2026-12-07T21-45-37-553Z-12d2622f089f/before-fractional-dpr.png",
+      "mode": "100644",
+      "sha": "1284b2c19f67f30d1fe16b7df538ec3ae55804d7",
+      "bytes": 2285883
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/canvas-surfaces-2026-12-07T21-45-37-553Z-12d2622f089f/before-landscape-dense.png",
+      "mode": "100644",
+      "sha": "d874e568e10d0d660ac236c64b241eb707f3c27a",
+      "bytes": 1315843
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/canvas-surfaces-2026-12-07T21-45-37-553Z-12d2622f089f/before-portrait-boss-entrance.png",
+      "mode": "100644",
+      "sha": "9c626b89684b7c9346f5cd83f61003e11c5588d5",
+      "bytes": 410544
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/canvas-surfaces-2026-12-07T21-45-37-553Z-12d2622f089f/before-portrait-free-reward.png",
+      "mode": "100644",
+      "sha": "241718d492dd2391947d3299a8b19a081838a590",
+      "bytes": 193503
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/canvas-surfaces-2026-12-07T21-45-37-553Z-12d2622f089f/before-portrait-horde.png",
+      "mode": "100644",
+      "sha": "feea1fec509d141f6bb0785ac5bf2cf5e1473146",
+      "bytes": 447324
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/canvas-surfaces-2026-12-07T21-45-37-553Z-12d2622f089f/opaque-no-clear-compact-boss-entrance.png",
+      "mode": "100644",
+      "sha": "1b2f191827a18f0a0102361dbe707fc338aec99d",
+      "bytes": 245647
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/canvas-surfaces-2026-12-07T21-45-37-553Z-12d2622f089f/opaque-no-clear-fractional-dpr.png",
+      "mode": "100644",
+      "sha": "1284b2c19f67f30d1fe16b7df538ec3ae55804d7",
+      "bytes": 2285883
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/canvas-surfaces-2026-12-07T21-45-37-553Z-12d2622f089f/opaque-no-clear-landscape-dense.png",
+      "mode": "100644",
+      "sha": "d874e568e10d0d660ac236c64b241eb707f3c27a",
+      "bytes": 1315843
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/canvas-surfaces-2026-12-07T21-45-37-553Z-12d2622f089f/opaque-no-clear-portrait-boss-entrance.png",
+      "mode": "100644",
+      "sha": "9c626b89684b7c9346f5cd83f61003e11c5588d5",
+      "bytes": 410544
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/canvas-surfaces-2026-12-07T21-45-37-553Z-12d2622f089f/opaque-no-clear-portrait-free-reward.png",
+      "mode": "100644",
+      "sha": "241718d492dd2391947d3299a8b19a081838a590",
+      "bytes": 193503
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/canvas-surfaces-2026-12-07T21-45-37-553Z-12d2622f089f/opaque-no-clear-portrait-horde.png",
+      "mode": "100644",
+      "sha": "feea1fec509d141f6bb0785ac5bf2cf5e1473146",
+      "bytes": 447324
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T20-54-48-671Z-b02c5567df50/landscape-massive-motion-00.webp",
+      "mode": "100644",
+      "sha": "436d6a3bb4774b6d83c4c6101888e403919c9dad",
+      "bytes": 134784
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T20-54-48-671Z-b02c5567df50/landscape-massive-motion-01.webp",
+      "mode": "100644",
+      "sha": "1e3300ad28a99e9b98de9221131521e60dcaa2ae",
+      "bytes": 135092
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T20-54-48-671Z-b02c5567df50/landscape-massive-motion-02.webp",
+      "mode": "100644",
+      "sha": "c328c4957dfbd682d26aa5c19ab62592394f8439",
+      "bytes": 134826
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T20-54-48-671Z-b02c5567df50/landscape-massive-motion-03.webp",
+      "mode": "100644",
+      "sha": "2a0ec8ca683f12b55bc3259e993a0e4efd74935d",
+      "bytes": 135208
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T20-54-48-671Z-b02c5567df50/landscape-massive-motion-04.webp",
+      "mode": "100644",
+      "sha": "b3edf1d5ca9c2ac4c89a5a94f7c5a49fb9446f98",
+      "bytes": 135306
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T20-54-48-671Z-b02c5567df50/landscape-massive-motion-05.webp",
+      "mode": "100644",
+      "sha": "bb585838df16dafdc634af9a6a23c323f32f8dbc",
+      "bytes": 135824
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T20-54-48-671Z-b02c5567df50/landscape-massive-motion-06.webp",
+      "mode": "100644",
+      "sha": "f21aae9b1b0159989da334e0ee7facc8571e795e",
+      "bytes": 136094
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T20-54-48-671Z-b02c5567df50/landscape-massive-motion-07.webp",
+      "mode": "100644",
+      "sha": "9c88583a875c450e9e24d6530c087aa32e142f28",
+      "bytes": 136372
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T20-54-48-671Z-b02c5567df50/landscape-massive-motion-08.webp",
+      "mode": "100644",
+      "sha": "4f0982813e616685db41cbeea4ab79f753ef9322",
+      "bytes": 136478
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T20-54-48-671Z-b02c5567df50/landscape-natural-controls.webp",
+      "mode": "100644",
+      "sha": "182c3fd0fdee77eb2ea4192a01202d03b2219685",
+      "bytes": 126162
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T20-54-48-671Z-b02c5567df50/portrait-massive-motion-00.webp",
+      "mode": "100644",
+      "sha": "65082716a06264f280177efccb66a9134c4a8ca5",
+      "bytes": 59634
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T20-54-48-671Z-b02c5567df50/portrait-massive-motion-01.webp",
+      "mode": "100644",
+      "sha": "efeced8744d36112da155ffa0e283d50de43b206",
+      "bytes": 59478
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T20-54-48-671Z-b02c5567df50/portrait-massive-motion-02.webp",
+      "mode": "100644",
+      "sha": "8037940d720052896cf20acb75a6dd13264f1718",
+      "bytes": 59576
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T20-54-48-671Z-b02c5567df50/portrait-massive-motion-03.webp",
+      "mode": "100644",
+      "sha": "6f3566e77eb83221b6bb7240d76eba2d41408fd4",
+      "bytes": 59478
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T20-54-48-671Z-b02c5567df50/portrait-massive-motion-04.webp",
+      "mode": "100644",
+      "sha": "ed48274379c45529a3cf2adc0c756f11514ea967",
+      "bytes": 59712
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T20-54-48-671Z-b02c5567df50/portrait-massive-motion-05.webp",
+      "mode": "100644",
+      "sha": "f445254c23c343a52eb61a9169694ca2914dd717",
+      "bytes": 60142
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T20-54-48-671Z-b02c5567df50/portrait-massive-motion-06.webp",
+      "mode": "100644",
+      "sha": "abee5ed166d440277fc795e0babad64542a2b85f",
+      "bytes": 60232
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T20-54-48-671Z-b02c5567df50/portrait-massive-motion-07.webp",
+      "mode": "100644",
+      "sha": "d8691310e1337b8448aecd4df31d94918b9848df",
+      "bytes": 60220
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T20-54-48-671Z-b02c5567df50/portrait-massive-motion-08.webp",
+      "mode": "100644",
+      "sha": "796596251e458829ec67abca5d64fd119d4451eb",
+      "bytes": 60598
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T20-54-48-671Z-b02c5567df50/portrait-natural-controls.webp",
+      "mode": "100644",
+      "sha": "99b242e5ad428040d9d76cbf29a5a05a6c2c5647",
+      "bytes": 53504
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-05-51-176Z-7dfe1ed133f5/landscape-massive-motion-00.webp",
+      "mode": "100644",
+      "sha": "b03d908b3eeb75717a5c63bef4282a9a69ca75f0",
+      "bytes": 134366
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-05-51-176Z-7dfe1ed133f5/landscape-massive-motion-01.webp",
+      "mode": "100644",
+      "sha": "d758b2bbe15242d30151171dfaf8c670ed7b2f28",
+      "bytes": 134386
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-05-51-176Z-7dfe1ed133f5/landscape-massive-motion-02.webp",
+      "mode": "100644",
+      "sha": "8d3b8b45d46521ded419fe56ca243a8373874aae",
+      "bytes": 135008
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-05-51-176Z-7dfe1ed133f5/landscape-massive-motion-03.webp",
+      "mode": "100644",
+      "sha": "69f9306d2f158da60c318584bf7c3950f9808f5c",
+      "bytes": 134992
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-05-51-176Z-7dfe1ed133f5/landscape-massive-motion-04.webp",
+      "mode": "100644",
+      "sha": "648e8457ae1ce6bbd79e6e026641f03375afde30",
+      "bytes": 135366
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-05-51-176Z-7dfe1ed133f5/landscape-massive-motion-05.webp",
+      "mode": "100644",
+      "sha": "3dd0bb19b0d4e4ce291a87efe0348538feaad49f",
+      "bytes": 135766
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-05-51-176Z-7dfe1ed133f5/landscape-massive-motion-06.webp",
+      "mode": "100644",
+      "sha": "44bda42963f1f14cfc6361b5c90d00aa6f971caa",
+      "bytes": 135550
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-05-51-176Z-7dfe1ed133f5/landscape-massive-motion-07.webp",
+      "mode": "100644",
+      "sha": "d98c36e41d301d9855e6aee922f292ac5d72a44f",
+      "bytes": 135848
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-05-51-176Z-7dfe1ed133f5/landscape-massive-motion-08.webp",
+      "mode": "100644",
+      "sha": "8a97a43e86f53b549f3b3d506bb3a40abb6e854d",
+      "bytes": 135706
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-05-51-176Z-7dfe1ed133f5/landscape-natural-controls.webp",
+      "mode": "100644",
+      "sha": "008abf3bda238e147aae2a430e97fab0c730231a",
+      "bytes": 129500
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-05-51-176Z-7dfe1ed133f5/landscape-ordnance-tracer.webp",
+      "mode": "100644",
+      "sha": "1da288bd831f76a165b4093ef0ec163e34b76bc3",
+      "bytes": 128044
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-05-51-176Z-7dfe1ed133f5/portrait-massive-motion-00.webp",
+      "mode": "100644",
+      "sha": "c447eb3af8f9798db3f44db8e2f09a1b7b701248",
+      "bytes": 60934
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-05-51-176Z-7dfe1ed133f5/portrait-massive-motion-01.webp",
+      "mode": "100644",
+      "sha": "9d07ba0ba92cf34e89f4fc7ac47327ead1920802",
+      "bytes": 60940
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-05-51-176Z-7dfe1ed133f5/portrait-massive-motion-02.webp",
+      "mode": "100644",
+      "sha": "de2b0eb217022691acad62f80eb3cd45b01a0971",
+      "bytes": 61334
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-05-51-176Z-7dfe1ed133f5/portrait-massive-motion-03.webp",
+      "mode": "100644",
+      "sha": "9cf2bc7ed7a60c492b661084f77ab7168eba745c",
+      "bytes": 60868
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-05-51-176Z-7dfe1ed133f5/portrait-massive-motion-04.webp",
+      "mode": "100644",
+      "sha": "91a4993f5b0cb0b0254c204b3ff7658c04525996",
+      "bytes": 61840
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-05-51-176Z-7dfe1ed133f5/portrait-massive-motion-05.webp",
+      "mode": "100644",
+      "sha": "72796cdeba7c2bd629ff73ca78aa30553114712f",
+      "bytes": 61176
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-05-51-176Z-7dfe1ed133f5/portrait-massive-motion-06.webp",
+      "mode": "100644",
+      "sha": "89a8d20b667ca3e97a24c34313124d49ad86d483",
+      "bytes": 61888
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-05-51-176Z-7dfe1ed133f5/portrait-massive-motion-07.webp",
+      "mode": "100644",
+      "sha": "f79bd8af23ef69c508a56de1d29f210e0e29057c",
+      "bytes": 61832
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-05-51-176Z-7dfe1ed133f5/portrait-massive-motion-08.webp",
+      "mode": "100644",
+      "sha": "c142c043914ddd48283f64bb20419950883724ae",
+      "bytes": 61852
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-05-51-176Z-7dfe1ed133f5/portrait-natural-controls.webp",
+      "mode": "100644",
+      "sha": "141ddb5b92ed21c0d32648944bfbd7469b41d135",
+      "bytes": 55680
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-05-51-176Z-7dfe1ed133f5/portrait-ordnance-tracer.webp",
+      "mode": "100644",
+      "sha": "c03c98bbf47db2af664cbf28cd0e3f8fcb0aa797",
+      "bytes": 54340
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/landscape-massive-motion-00.webp",
+      "mode": "100644",
+      "sha": "7c4406381661e245f6073a7052126af8ce386063",
+      "bytes": 136218
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/landscape-massive-motion-01.webp",
+      "mode": "100644",
+      "sha": "a29b362f06fbb458f35d0585f6c128d1fdaf6302",
+      "bytes": 136734
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/landscape-massive-motion-02.webp",
+      "mode": "100644",
+      "sha": "16c6dc9e23c3b695f06c985e4a94edc78a70b93e",
+      "bytes": 136440
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/landscape-massive-motion-03.webp",
+      "mode": "100644",
+      "sha": "c6b1ae8c9b25e5460e058ef16721186286fc4f77",
+      "bytes": 136644
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/landscape-massive-motion-04.webp",
+      "mode": "100644",
+      "sha": "c3e22224ec77a96136ccec26dc5f2893f9e3060a",
+      "bytes": 136780
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/landscape-massive-motion-05.webp",
+      "mode": "100644",
+      "sha": "55fccb073edbaa8471bceb45bc6e5a044a5513ee",
+      "bytes": 136934
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/landscape-massive-motion-06.webp",
+      "mode": "100644",
+      "sha": "a45bd62481a3148ab03f946254087514a062fc9b",
+      "bytes": 137138
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/landscape-massive-motion-07.webp",
+      "mode": "100644",
+      "sha": "5a9c92dcd890a283825b202c5330eb4d9a1c78c4",
+      "bytes": 136928
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/landscape-massive-motion-08.webp",
+      "mode": "100644",
+      "sha": "42a239c665dcb86545412de3367a3813828cf8bf",
+      "bytes": 137530
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/landscape-natural-controls.webp",
+      "mode": "100644",
+      "sha": "1b768167bb72fc54d2c25266b30ff7e52894a5cd",
+      "bytes": 128996
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/landscape-ordnance-tracer.webp",
+      "mode": "100644",
+      "sha": "1e3cf3a74264ecb1d19ea76d0a5c215366de0a92",
+      "bytes": 127998
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/landscape-torso-impact.webp",
+      "mode": "100644",
+      "sha": "c3192d1b9f142589bbf93ec44d547a20ff40653b",
+      "bytes": 128446
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/landscape-vehicle-hull-impact.webp",
+      "mode": "100644",
+      "sha": "608433c68801b0f16f6021b5a4ed251585dc7bf3",
+      "bytes": 127882
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/portrait-massive-motion-00.webp",
+      "mode": "100644",
+      "sha": "6ad2d1dce8d92da15dad8e73bda2dafb4bf356cb",
+      "bytes": 60688
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/portrait-massive-motion-01.webp",
+      "mode": "100644",
+      "sha": "c881d72dd28d48b1b226e6f962c5a36300330da8",
+      "bytes": 61068
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/portrait-massive-motion-02.webp",
+      "mode": "100644",
+      "sha": "1159cceb856bc1cd1520b45e8d3467ada0471686",
+      "bytes": 60358
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/portrait-massive-motion-03.webp",
+      "mode": "100644",
+      "sha": "4a544dd8e0c296a9ea4e2a8bfc892fb5e4d18a33",
+      "bytes": 61010
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/portrait-massive-motion-04.webp",
+      "mode": "100644",
+      "sha": "aedbc814a65c2ab28352626df3f7c84079d4d902",
+      "bytes": 61350
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/portrait-massive-motion-05.webp",
+      "mode": "100644",
+      "sha": "a297b4bc0a005c35305ed72d00616d7011774648",
+      "bytes": 61022
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/portrait-massive-motion-06.webp",
+      "mode": "100644",
+      "sha": "1654a3b537ac9368459105e97e7a78898a90a1e5",
+      "bytes": 61470
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/portrait-massive-motion-07.webp",
+      "mode": "100644",
+      "sha": "1cb0c1b373627f88591595d9bd440d768177ee8e",
+      "bytes": 61538
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/portrait-massive-motion-08.webp",
+      "mode": "100644",
+      "sha": "f7f2166037cdbe9ddbc434890c4371654a8f7232",
+      "bytes": 61676
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/portrait-natural-controls.webp",
+      "mode": "100644",
+      "sha": "3aa12e7bb6c2df7f4eb08ea7e277e3da964c8d6f",
+      "bytes": 55824
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/portrait-ordnance-tracer.webp",
+      "mode": "100644",
+      "sha": "c348a88ab8b9adf9bf497400cf400b6e7e74df32",
+      "bytes": 54412
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/portrait-torso-impact.webp",
+      "mode": "100644",
+      "sha": "41adc280f5da9331924b11ee2c0b831875b0d608",
+      "bytes": 55108
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-20-21-963Z-5ec8fa7be6fd/portrait-vehicle-hull-impact.webp",
+      "mode": "100644",
+      "sha": "6bccaa4649fd1c061f99525ba255983a5d23782e",
+      "bytes": 54764
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/landscape-converted-technical-muzzle.webp",
+      "mode": "100644",
+      "sha": "56f5fab5c0146caa0b301390600ed6533a0d5e16",
+      "bytes": 128404
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/landscape-converted-transport-muzzle.webp",
+      "mode": "100644",
+      "sha": "33ed4162447037f82dc76086473c81714c7eaa14",
+      "bytes": 128568
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/landscape-massive-motion-00.webp",
+      "mode": "100644",
+      "sha": "c25b972294fd0e77b05a4c500a935525b32e57b5",
+      "bytes": 135888
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/landscape-massive-motion-01.webp",
+      "mode": "100644",
+      "sha": "a3af2e2bd673ad0850bcb5b24181a6125fa37c0a",
+      "bytes": 135956
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/landscape-massive-motion-02.webp",
+      "mode": "100644",
+      "sha": "f671cd4e591d1c226c1cdc4dcb2511fd9745824a",
+      "bytes": 136262
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/landscape-massive-motion-03.webp",
+      "mode": "100644",
+      "sha": "e970adecb979b2efdce14b18ce9f4bde9fff345c",
+      "bytes": 136728
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/landscape-massive-motion-04.webp",
+      "mode": "100644",
+      "sha": "3c7e8240b4b326919b8fed4fb129af26540d4d66",
+      "bytes": 136660
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/landscape-massive-motion-05.webp",
+      "mode": "100644",
+      "sha": "6bc0f3fd9b2341abbbbb471764da914e7e8a112a",
+      "bytes": 137084
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/landscape-massive-motion-06.webp",
+      "mode": "100644",
+      "sha": "f214831dd8a7cc7ca7ba438282a261b9aa344f43",
+      "bytes": 137158
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/landscape-massive-motion-07.webp",
+      "mode": "100644",
+      "sha": "b6a960b803aa50945db6815ede62c31811c77d96",
+      "bytes": 137326
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/landscape-massive-motion-08.webp",
+      "mode": "100644",
+      "sha": "766904a9ec4b02d82ad0be456b3a5a60bee45611",
+      "bytes": 137340
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/landscape-natural-controls.webp",
+      "mode": "100644",
+      "sha": "2d01ead7d5a5ede85378b8ca407a0d52a0e2044d",
+      "bytes": 129348
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/landscape-ordnance-tracer.webp",
+      "mode": "100644",
+      "sha": "eb40309dff0eaec6ec853ce0ca0b040ce7f25d01",
+      "bytes": 128000
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/landscape-technical-muzzle.webp",
+      "mode": "100644",
+      "sha": "b15f5824e77a12cec32d96f4cc5a11e82e09704b",
+      "bytes": 128676
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/landscape-torso-impact.webp",
+      "mode": "100644",
+      "sha": "6b09ac6896d3f7c575211843ff94b3f26c622494",
+      "bytes": 128388
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/landscape-vehicle-hull-impact.webp",
+      "mode": "100644",
+      "sha": "5f7d2184459181a1573e8a66b21daa5f43bf774b",
+      "bytes": 127920
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/portrait-converted-technical-muzzle.webp",
+      "mode": "100644",
+      "sha": "4da8184ab7e0d1549f2686d28485e00fb8f0be41",
+      "bytes": 55090
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/portrait-converted-transport-muzzle.webp",
+      "mode": "100644",
+      "sha": "292840dcbccc907bdb7a8a88df396d8d4e3ce18e",
+      "bytes": 55116
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/portrait-massive-motion-00.webp",
+      "mode": "100644",
+      "sha": "8e9009f4f55093cec1abc376b2fe4edf15c69b73",
+      "bytes": 60108
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/portrait-massive-motion-01.webp",
+      "mode": "100644",
+      "sha": "2d97faace181dbbedd3a2f7afbebc8b86dfb0d0e",
+      "bytes": 59780
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/portrait-massive-motion-02.webp",
+      "mode": "100644",
+      "sha": "a6ba5c40bfd47458ac8958c1d960bf65f3cebdcf",
+      "bytes": 59726
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/portrait-massive-motion-03.webp",
+      "mode": "100644",
+      "sha": "7d46ac2b49dc018dff2661f684e697164adcfe69",
+      "bytes": 59930
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/portrait-massive-motion-04.webp",
+      "mode": "100644",
+      "sha": "0c7837a293f67ca504d2463f0c30cd930238fc8b",
+      "bytes": 60244
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/portrait-massive-motion-05.webp",
+      "mode": "100644",
+      "sha": "64cf6d48ab7f512cbf1e9f32e0f8bb3d72bb94b5",
+      "bytes": 60300
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/portrait-massive-motion-06.webp",
+      "mode": "100644",
+      "sha": "7d29997b5455f9b1c372493aa530d55c0fa18fed",
+      "bytes": 60416
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/portrait-massive-motion-07.webp",
+      "mode": "100644",
+      "sha": "103d6141f96c5aa3dae356b2560b44b1fb6fd91e",
+      "bytes": 60422
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/portrait-massive-motion-08.webp",
+      "mode": "100644",
+      "sha": "4908eaefdd963ea19e735547b4a0bcb3e953424e",
+      "bytes": 60386
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/portrait-natural-controls.webp",
+      "mode": "100644",
+      "sha": "1e86eda4532a3bd5d5b59f427b86e4f5b855ce51",
+      "bytes": 55718
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/portrait-ordnance-tracer.webp",
+      "mode": "100644",
+      "sha": "23b8072debb8b8f0f2fff8b2c467ebae7b703596",
+      "bytes": 54454
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/portrait-technical-muzzle.webp",
+      "mode": "100644",
+      "sha": "f7550bd88edf958f847bb791cfc894a372df0327",
+      "bytes": 55068
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/portrait-torso-impact.webp",
+      "mode": "100644",
+      "sha": "1e9382e236e63220eb6e40146dbf64f7f827b5fc",
+      "bytes": 55144
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-2026-12-07T21-40-37-672Z-3237d9d00fd4/portrait-vehicle-hull-impact.webp",
+      "mode": "100644",
+      "sha": "df3b59443e152ad6881204ea18ed249405720232",
+      "bytes": 54760
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-text-2026-12-07T21-10-41-757Z/after-stress.png",
+      "mode": "100644",
+      "sha": "9e90fe0e554e934a5664a3d5eec3346fc4ef6f10",
+      "bytes": 1082170
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-text-2026-12-07T21-10-41-757Z/before-stress.png",
+      "mode": "100644",
+      "sha": "994910217eae44f125bd616e7b42805fddc69cb8",
+      "bytes": 1082238
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-text-2026-12-07T21-10-41-757Z/text-grid.png",
+      "mode": "100644",
+      "sha": "fcd4e36d14e2f66f13f80b0c28ce5031dd93a5b4",
+      "bytes": 75999
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/combat-text-2026-12-07T21-11-46-688Z/text-grid.png",
+      "mode": "100644",
+      "sha": "8aee1f87dca53b792f9feac15bce8bb9b3da7be6",
+      "bytes": 76194
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/comparison-armory.png",
+      "mode": "100644",
+      "sha": "fc1e9d31a437937f30ffb045c6290440771ac13d",
+      "bytes": 652340
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/comparison-boss-reward.png",
+      "mode": "100644",
+      "sha": "99c3d957689b0986a8d2ad4c015e11b44daf5f48",
+      "bytes": 628512
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/comparison-boss.png",
+      "mode": "100644",
+      "sha": "296f3f269ad2e2b4a6030457e38a1ffad7f6b7af",
+      "bytes": 1068672
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/comparison-chaos.png",
+      "mode": "100644",
+      "sha": "ef869aacf40be7f4d8ec7a1689d5766ccdc9411b",
+      "bytes": 1086229
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/comparison-dense-horde.png",
+      "mode": "100644",
+      "sha": "c09f4a33a2e08679cf97b8741d9dfa337da972b0",
+      "bytes": 1120553
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/comparison-frenzy.png",
+      "mode": "100644",
+      "sha": "982128e835691590e12039669adae2a38e5383ce",
+      "bytes": 1108220
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/comparison-game-over.png",
+      "mode": "100644",
+      "sha": "9f2ca7f0f2f87aeb96b1efeb2b26460f2cfa7a33",
+      "bytes": 794235
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/comparison-gameplay.png",
+      "mode": "100644",
+      "sha": "bf87cb073d6710881dd6a94895d603ccbeddb6ad",
+      "bytes": 1032259
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/comparison-gate.png",
+      "mode": "100644",
+      "sha": "8517fbcdadfd4dd4a122f00b0ebd0d63e3e83b23",
+      "bytes": 1055614
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/comparison-home.png",
+      "mode": "100644",
+      "sha": "c40f476871ca7afaae1bcc2bf3af679da7c6c237",
+      "bytes": 937366
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/comparison-shop.png",
+      "mode": "100644",
+      "sha": "39c4a2a433c6411e8f95216aba7bcbee389f9be1",
+      "bytes": 651950
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/diff-landscape-gameplay.png",
+      "mode": "100644",
+      "sha": "9bf19ce7abc3ed3f008896734327790bcc17d581",
+      "bytes": 734401
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/diff-portrait-gameplay.png",
+      "mode": "100644",
+      "sha": "c8746d5778911e97984dce52c3a0cb41d2527f45",
+      "bytes": 601127
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/landscape-armory.png",
+      "mode": "100644",
+      "sha": "27ef85e80e20087020eee7f3d69cab031be1f06f",
+      "bytes": 485064
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/landscape-boss-death.png",
+      "mode": "100644",
+      "sha": "05b86611591c4f2fbf228d7c1370ddb26a0bd1c0",
+      "bytes": 1165504
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/landscape-boss-entrance.png",
+      "mode": "100644",
+      "sha": "c080a3f978b24b3051e2d279fbd4342c3a380a28",
+      "bytes": 1176158
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/landscape-boss-p1.png",
+      "mode": "100644",
+      "sha": "43ec59f5840b716abfa69c7259f2966e51f9dc04",
+      "bytes": 1226006
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/landscape-boss-p3.png",
+      "mode": "100644",
+      "sha": "a7e809f6318a8e6da40a42e0b27cf18487fde5b3",
+      "bytes": 1227755
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/landscape-boss-reward.png",
+      "mode": "100644",
+      "sha": "1446bc0018f765cc1b687be55ebbac9ca7256cd4",
+      "bytes": 473140
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/landscape-chaos.png",
+      "mode": "100644",
+      "sha": "2b0dc1b28f9d2a59b44b4d323ffe4d8e85b6abc2",
+      "bytes": 1041468
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/landscape-dense.png",
+      "mode": "100644",
+      "sha": "41c1eb0c72e819e3cb66ed8b75f779860e430e0f",
+      "bytes": 1314662
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/landscape-frenzy.png",
+      "mode": "100644",
+      "sha": "db6a49a01d3958e499f2572940c8aaf943f5bef9",
+      "bytes": 1215230
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/landscape-gameover.png",
+      "mode": "100644",
+      "sha": "6f4301e11b2072165fff1e3f2f7d057b7589df8f",
+      "bytes": 538395
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/landscape-gate.png",
+      "mode": "100644",
+      "sha": "30564a34538f277bf0ed219627935b8478d677c8",
+      "bytes": 1164038
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/landscape-home.png",
+      "mode": "100644",
+      "sha": "06cb9f319d31b649d245781f71b4da7dbba5615e",
+      "bytes": 1136669
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/landscape-horde.png",
+      "mode": "100644",
+      "sha": "98662d2269c0ce4fef2a6b6be40cfbeb3aca72ee",
+      "bytes": 1193024
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/landscape-pause.png",
+      "mode": "100644",
+      "sha": "e1b421e0aee16e0350edb47408277359fbe4c352",
+      "bytes": 567291
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/landscape-revive.png",
+      "mode": "100644",
+      "sha": "0607826c769b65a0b0567b16fc8629a05f969e08",
+      "bytes": 1253484
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/landscape-shop.png",
+      "mode": "100644",
+      "sha": "d85accdce78ac19e1393c7cda67f4cce58f1fb4a",
+      "bytes": 485360
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/portrait-armory.png",
+      "mode": "100644",
+      "sha": "e76d98ecbaccdab34d9b775bbb0dd427b4b65259",
+      "bytes": 225894
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/portrait-boss-death.png",
+      "mode": "100644",
+      "sha": "946ce542d2834a6db106fbbdb6146793fe572a13",
+      "bytes": 449848
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/portrait-boss-entrance.png",
+      "mode": "100644",
+      "sha": "d3e96da4bb1c643b3fa690cabc69d922dcac1447",
+      "bytes": 427345
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/portrait-boss-p1.png",
+      "mode": "100644",
+      "sha": "6dd4cc91c008aded4b8972de2431d48eb29271c1",
+      "bytes": 449264
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/portrait-boss-p3.png",
+      "mode": "100644",
+      "sha": "e500cf1c416ceb297e7c1b49d94680798144c40a",
+      "bytes": 449012
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/portrait-boss-reward.png",
+      "mode": "100644",
+      "sha": "2b3d2745c8ab2aeb8bd49229c5fd12017505fe1a",
+      "bytes": 188932
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/portrait-chaos.png",
+      "mode": "100644",
+      "sha": "634225182a6e28af805bb4df77561937acdd203c",
+      "bytes": 430220
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/portrait-dense.png",
+      "mode": "100644",
+      "sha": "e7c8cdd03a6ad64e4aeb89b82eb9cd61519fe675",
+      "bytes": 533430
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/portrait-frenzy.png",
+      "mode": "100644",
+      "sha": "8bf0c8e6bd87ae55b504a511134a57ba98a9f017",
+      "bytes": 454344
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/portrait-gameover.png",
+      "mode": "100644",
+      "sha": "8a35d2c5bce20265afb33036bed566cb9c2176e1",
+      "bytes": 175512
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/portrait-gate.png",
+      "mode": "100644",
+      "sha": "6a3a757feaf644094f26bd5422a068f3d2ac7f68",
+      "bytes": 437206
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/portrait-home.png",
+      "mode": "100644",
+      "sha": "afd44494e9642967c0874a19e99639982eec0eb1",
+      "bytes": 301064
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/portrait-horde.png",
+      "mode": "100644",
+      "sha": "92545ca5835a5c44c114eaa55d3669a0b8dbcc79",
+      "bytes": 447339
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/portrait-pause.png",
+      "mode": "100644",
+      "sha": "92225c61e96da90eb4410f489fa0c391c1cf4e10",
+      "bytes": 218072
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/portrait-revive.png",
+      "mode": "100644",
+      "sha": "3cec44ff3711fac5dfcd7cc342925d3539647350",
+      "bytes": 464699
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/corrected-captures-2026-12-07T21-30-59-805Z-9e852ae289fe-dirty/portrait-shop.png",
+      "mode": "100644",
+      "sha": "3cfb9f0df9f78f897de485e2a6d54efb58986ad0",
+      "bytes": 225789
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/enemy-body-before-2026-12-07T21-12-58-228Z-8f343b3b5b49/1365-torso-after.webp",
+      "mode": "100644",
+      "sha": "964523b0fdf2f9861cf2ee2a315ccff9a3d4f9fb",
+      "bytes": 156292
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/enemy-body-before-2026-12-07T21-12-58-228Z-8f343b3b5b49/1365-torso-start.webp",
+      "mode": "100644",
+      "sha": "d209753b2841c3c2705f4adcea05c1c14afd144d",
+      "bytes": 157086
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/enemy-body-before-2026-12-07T21-12-58-228Z-8f343b3b5b49/390-torso-after.webp",
+      "mode": "100644",
+      "sha": "0b3a9330b0561932c7ee0965ba65c1e6cf6a2770",
+      "bytes": 65550
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/enemy-body-before-2026-12-07T21-12-58-228Z-8f343b3b5b49/390-torso-start.webp",
+      "mode": "100644",
+      "sha": "558eeb13f5033e21da91ad776ecf59e232eedf39",
+      "bytes": 65726
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/enemy-identities-08b3cffba057/landscape-specialist-equipment.png",
+      "mode": "100644",
+      "sha": "a34b5a2ce09e32e112203ce0cadbbd46ff1e7748",
+      "bytes": 1064871
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/enemy-identities-08b3cffba057/portrait-specialist-equipment.png",
+      "mode": "100644",
+      "sha": "50be89331744baf96d1ed1aaa9fc51bd026fe046",
+      "bytes": 385346
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/fence-1796677266157/after-horde.png",
+      "mode": "100644",
+      "sha": "3a8c0f6fa7bba6627fb923970dda33759fdfff9d",
+      "bytes": 1192525
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/fence-1796677266157/before-horde.png",
+      "mode": "100644",
+      "sha": "315d2db6cbcbeafb89c7042087c661c0989e0ec9",
+      "bytes": 1192310
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/layer-diagnostic-2026-12-07T21-36-10-885Z-8842936b5ae6/00-complete-diagnostic.png",
+      "mode": "100644",
+      "sha": "363210cdd820595fba83f745a829bfb8fcd7d664",
+      "bytes": 1131613
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/layer-diagnostic-2026-12-07T21-36-10-885Z-8842936b5ae6/00-complete-trace.json.gz",
+      "mode": "100644",
+      "sha": "fdba4fc01793bad2605d9c864c2138021aef6e0f",
+      "bytes": 180459
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/layer-diagnostic-2026-12-07T21-36-10-885Z-8842936b5ae6/01-enemies-trace.json.gz",
+      "mode": "100644",
+      "sha": "d912966f02edc62e43d71d8ceba0eba95aafa186",
+      "bytes": 219415
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/layer-diagnostic-2026-12-07T21-36-10-885Z-8842936b5ae6/02-furniture-trace.json.gz",
+      "mode": "100644",
+      "sha": "2d9c7bc3dcc52cc1fcde937603dcaca5d10e0203",
+      "bytes": 241456
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/layer-diagnostic-2026-12-07T21-36-10-885Z-8842936b5ae6/03-complete-trace.json.gz",
+      "mode": "100644",
+      "sha": "0f6c0554e90fd6702cb3e37ad441ac9b3950a672",
+      "bytes": 206427
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/layer-diagnostic-2026-12-07T21-36-10-885Z-8842936b5ae6/04-player-trace.json.gz",
+      "mode": "100644",
+      "sha": "1ce7765b4a23f7c1613f6b2989e8365627c7b8ce",
+      "bytes": 175543
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/layer-diagnostic-2026-12-07T21-36-10-885Z-8842936b5ae6/05-playerProjectiles-trace.json.gz",
+      "mode": "100644",
+      "sha": "db8e558146da13c1671715e8b2e6e008bd726bff",
+      "bytes": 185532
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/layer-diagnostic-2026-12-07T21-36-10-885Z-8842936b5ae6/06-hostileProjectiles-trace.json.gz",
+      "mode": "100644",
+      "sha": "f45c3fdc325394ce667404e9b935e492ac5682bf",
+      "bytes": 183467
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/layer-diagnostic-2026-12-07T21-36-10-885Z-8842936b5ae6/07-effects-trace.json.gz",
+      "mode": "100644",
+      "sha": "df9c880865d78c2730ac9d3ac904c67f39836150",
+      "bytes": 171318
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/layer-diagnostic-2026-12-07T21-36-10-885Z-8842936b5ae6/08-background-trace.json.gz",
+      "mode": "100644",
+      "sha": "1076e683ea75fba645418b7c516a5d5a8951a911",
+      "bytes": 195198
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/layer-diagnostic-2026-12-07T21-36-10-885Z-8842936b5ae6/09-environmentMotion-trace.json.gz",
+      "mode": "100644",
+      "sha": "3093f934ed737f2d263959c89322d3f7fa216125",
+      "bytes": 221848
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/layer-diagnostic-2026-12-07T21-36-10-885Z-8842936b5ae6/10-complete-diagnostic.png",
+      "mode": "100644",
+      "sha": "2a153eb937695fe2e99bd32f3f8ea74806e05978",
+      "bytes": 1131412
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/layer-diagnostic-2026-12-07T21-36-10-885Z-8842936b5ae6/10-complete-trace.json.gz",
+      "mode": "100644",
+      "sha": "cba58de11dacbdb2ae902c125da091d279a111c7",
+      "bytes": 178363
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/profile-2026-12-07T21-16-46-978Z-ad7432ec3b0f/chrome-trace.json.gz",
+      "mode": "100644",
+      "sha": "6971b342467ccca2670bd5368494cfd13f8797bc",
+      "bytes": 508539
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/profile-2026-12-07T21-16-46-978Z-ad7432ec3b0f/stress.png",
+      "mode": "100644",
+      "sha": "36b650ecd49cd703572298a7e73509dd878a4f11",
+      "bytes": 1152664
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/renderer-profile-b31c82d/horde-furniture-before.png",
+      "mode": "100644",
+      "sha": "369d580fd5c50dfd544f3cd908ee4c3f1add87cc",
+      "bytes": 1192294
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/renderer-profile-b31c82d/stress.png",
+      "mode": "100644",
+      "sha": "3d6bd67101ac0e707517af246237302cff509f0f",
+      "bytes": 1094988
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/renderer-profile-e44398d/boss-phase3.png",
+      "mode": "100644",
+      "sha": "ba296c920c662fac887387a8674c55b04c9b80b8",
+      "bytes": 1213602
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/renderer-profile-e44398d/stress.png",
+      "mode": "100644",
+      "sha": "8b50e103c914ca2e5567d9cca1ee0428fc8aa27d",
+      "bytes": 1126269
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/startup-2026-12-07T21-50-38-944Z-6ea6a8b6fb03/baseline-deployed.png",
+      "mode": "100644",
+      "sha": "17edfefaf3a0d99210f4ba0b24a2d47c5e40f4e3",
+      "bytes": 416821
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/startup-2026-12-07T21-50-38-944Z-6ea6a8b6fb03/baseline-loading.png",
+      "mode": "100644",
+      "sha": "4de3a9f4d6304bb770120922d1638796e98db47b",
+      "bytes": 161537
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/startup-2026-12-07T21-50-38-944Z-6ea6a8b6fb03/fixed-deployed.png",
+      "mode": "100644",
+      "sha": "331507b232a6bedcb83a086d0041d65926643a81",
+      "bytes": 414912
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/startup-2026-12-07T21-50-38-944Z-6ea6a8b6fb03/fixed-loading.png",
+      "mode": "100644",
+      "sha": "165cfec17989605ae93d0f7435f68c93d697684f",
+      "bytes": 165182
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/startup-2026-12-07T21-50-38-944Z-6ea6a8b6fb03/missing-artwork-home.png",
+      "mode": "100644",
+      "sha": "c87b4de1d2bf896b2f4f023354e02fcc0d51cd58",
+      "bytes": 218068
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/startup-2026-12-07T21-50-38-944Z-6ea6a8b6fb03/startup-error.png",
+      "mode": "100644",
+      "sha": "a6aefe58d5a168aa6c0c41ac265120c988f4c083",
+      "bytes": 477701
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/ui-integrated-2026-12-07T21-06-39-523Z-7dfe1ed133f5/responsive-1365x768-rotated.png",
+      "mode": "100644",
+      "sha": "3ad8ac73d7b157ff0b78ace043272958877cb006",
+      "bytes": 1098172
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/ui-integrated-2026-12-07T21-06-39-523Z-7dfe1ed133f5/responsive-320x568-rotated.png",
+      "mode": "100644",
+      "sha": "d997d2c532e568d575cdfed48e52c1c220537e02",
+      "bytes": 252417
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/ui-integrated-2026-12-07T21-06-39-523Z-7dfe1ed133f5/responsive-390x664-rotated.png",
+      "mode": "100644",
+      "sha": "bd54f7a5ec4e215429c681d8ef76dd715f0b9d3c",
+      "bytes": 350633
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/ui-integrated-2026-12-07T21-06-39-523Z-7dfe1ed133f5/responsive-390x844-rotated.png",
+      "mode": "100644",
+      "sha": "5e1740cbc9a11a8a80c859750245678b3212ed09",
+      "bytes": 417331
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/comparison-armory.png",
+      "mode": "100644",
+      "sha": "651d09d0962b36e4b77ccd36b11f039a4eebd6eb",
+      "bytes": 661356
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/comparison-boss.png",
+      "mode": "100644",
+      "sha": "db2158bf92ad5f6485bc7ed93e35bc0a4938ac19",
+      "bytes": 1068491
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/comparison-chaos.png",
+      "mode": "100644",
+      "sha": "1fe957786b81d9f31dfee449eeadc47c397d7739",
+      "bytes": 1086205
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/comparison-dense-horde.png",
+      "mode": "100644",
+      "sha": "b96a4ba87e224d474f81f91bb7efad2f8160a9ac",
+      "bytes": 1082763
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/comparison-frenzy.png",
+      "mode": "100644",
+      "sha": "4c882c981e809ee862256d37348b3fdb373e7f73",
+      "bytes": 1108305
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/comparison-game-over.png",
+      "mode": "100644",
+      "sha": "76f78dd2cf38542f26b6af5f6cf171dbc7d63e2b",
+      "bytes": 794262
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/comparison-gameplay.png",
+      "mode": "100644",
+      "sha": "07fb70200ea606ef85d53f17aa62933bab8e659f",
+      "bytes": 1032285
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/comparison-gate.png",
+      "mode": "100644",
+      "sha": "38569a05e0de2bf5720904aab695257939a0dd16",
+      "bytes": 1055590
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/comparison-home.png",
+      "mode": "100644",
+      "sha": "150efb779e2fdb0ff971fde7f16133b57f28f089",
+      "bytes": 937371
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/comparison-shop.png",
+      "mode": "100644",
+      "sha": "10bd964ab44e75a158caeaed9d3a938da32d3d87",
+      "bytes": 635286
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/diff-landscape-gameplay.png",
+      "mode": "100644",
+      "sha": "39a1749bf078002b7e075556b46abb70660a341f",
+      "bytes": 734436
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/diff-portrait-gameplay.png",
+      "mode": "100644",
+      "sha": "5811c063fee99292f4858a204920c8e2cefb854d",
+      "bytes": 601141
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/landscape-boss-p1.png",
+      "mode": "100644",
+      "sha": "678e85a6f128bf05f22e48a3be33acf1539eb418",
+      "bytes": 1226048
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/landscape-boss-p3.png",
+      "mode": "100644",
+      "sha": "3800b500be24be872cbb4dde890d250bffa0f552",
+      "bytes": 1227102
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/landscape-chaos.png",
+      "mode": "100644",
+      "sha": "c6fcefd5106ec495c2b940070b30b851d78e3572",
+      "bytes": 1041152
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/landscape-dense.png",
+      "mode": "100644",
+      "sha": "f2bf2d09057559fb148f85d94d1793d29e6be9a6",
+      "bytes": 1189962
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/landscape-frenzy.png",
+      "mode": "100644",
+      "sha": "8fd87ba874576ee62b9bb6135adb3a2afe0076de",
+      "bytes": 1215139
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/landscape-gameover.png",
+      "mode": "100644",
+      "sha": "aaba6a36b95d52871f47015fd9f54550496d4b41",
+      "bytes": 538577
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/landscape-gate.png",
+      "mode": "100644",
+      "sha": "e41ceb7c97355dcf0fdf6df5e11fddb030d9cfbb",
+      "bytes": 1164073
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/landscape-home.png",
+      "mode": "100644",
+      "sha": "e71fc01b87ad2d6bce7e4231dd2c7c2dc69b010e",
+      "bytes": 1136660
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/landscape-horde.png",
+      "mode": "100644",
+      "sha": "1f971a35e734afc6ca725dad94ff252bf336091a",
+      "bytes": 1193201
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/landscape-revive.png",
+      "mode": "100644",
+      "sha": "7f0d12d0768b2e0f44c5354138eff83f97e87d6d",
+      "bytes": 1253510
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/landscape-reward.png",
+      "mode": "100644",
+      "sha": "e6a22884765d26c03dda2a49fa1803aab4b6b6fd",
+      "bytes": 524337
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/landscape-shop.png",
+      "mode": "100644",
+      "sha": "0790bf0ab3688ce71ba53973ad2ca4713d83ccad",
+      "bytes": 565609
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/portrait-boss-p1.png",
+      "mode": "100644",
+      "sha": "8df7cef104d58cc80c47d52f8999e447d21adc5e",
+      "bytes": 449794
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/portrait-boss-p3.png",
+      "mode": "100644",
+      "sha": "0a27f7929881834fa0982b17860a5dd0024de347",
+      "bytes": 449668
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/portrait-chaos.png",
+      "mode": "100644",
+      "sha": "3402126910244dd6263a655446c92a777b4192b5",
+      "bytes": 430509
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/portrait-dense.png",
+      "mode": "100644",
+      "sha": "84f87c534bc55735da6fce9826dd0c6093e92113",
+      "bytes": 456316
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/portrait-frenzy.png",
+      "mode": "100644",
+      "sha": "cb0be2649ee2c647f6103eb6c5a06d3318fb5a45",
+      "bytes": 455026
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/portrait-gameover.png",
+      "mode": "100644",
+      "sha": "c2018e2b8e4beca4e97742bb3fdf6b9c9e50ce3b",
+      "bytes": 175473
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/portrait-gate.png",
+      "mode": "100644",
+      "sha": "98a23a94d0a91f9e83eb3728883d3ad024bef7de",
+      "bytes": 437284
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/portrait-home.png",
+      "mode": "100644",
+      "sha": "df503060ad64dbdad215440de4bf206dfc738b13",
+      "bytes": 300999
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/portrait-horde.png",
+      "mode": "100644",
+      "sha": "93df8bf2aba70b8f21d01668f77bc7e9c8329a11",
+      "bytes": 447302
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/portrait-revive.png",
+      "mode": "100644",
+      "sha": "3d426419d289742987ee08b56581241a5a1b8bdf",
+      "bytes": 465021
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/portrait-reward.png",
+      "mode": "100644",
+      "sha": "45f0c4acc291ebbe4ab014abc426f277bb393781",
+      "bytes": 256707
+    },
+    {
+      "path": "docs/visual-audit/recovery-2026-12-07/visual-layout-pass-2026-12-07T21-09-56-731Z-7f862a98874a/portrait-shop.png",
+      "mode": "100644",
+      "sha": "44aeaf967acd3075adf4fec3e3dc11f4bf3d6187",
+      "bytes": 217096
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+{
+  "revision": "ffbe51f4bf772dc7877efb0eb295e7e990a94fd3",
+  "sourceHashes": {
+    "src/game.js": "166322695f388ab736895d89f236841207902bcce26583460a18b714636c2141",
+    "src/fire-packets.mjs": "3d10e1a178f56a9a1900ff21edefc423919453c25f30faab5c6f2e3ec1540e6d",
+    "src/projectiles.mjs": "7243d4372fa2358e422852b85dd7caec358da3c7d8560b7249fe0061803ee222",
+    "src/combat-geometry.mjs": "5617d0da84bd1fb76bbf5a95783a56ef33dd2f33d12c490dd2dacb6500c138cc",
+    "tests/runtime-projectiles.test.mjs": "111ec04f91ec074bf98c73fc8986f90084b93eaf64ad06442301f2128f2d1759"
+  },
+  "probeHash": "038ce8dbe1bf79a299a9fa48c3708e4b4421a61ed8b498a6ea8c2172efca8e3f",
+  "kind": "Actual collidePlayerBullets extracted by existing runtime harness; isolated deterministic world and FX, no browser/performance/natural-play claim",
+  "cases": {
+    "kill": {
+      "separate": {
+        "enemies": [
+          {
+            "id": 1,
+            "hp": 0,
+            "dead": true,
+            "charmed": false
+          },
+          {
+            "id": 2,
+            "hp": 0,
+            "dead": true,
+            "charmed": false
+          }
+        ],
+        "liveLogicalRounds": 0,
+        "returnedShots": 0
+      },
+      "packet": {
+        "enemies": [
+          {
+            "id": 1,
+            "hp": 0,
+            "dead": true,
+            "charmed": false
+          },
+          {
+            "id": 2,
+            "hp": 0,
+            "dead": true,
+            "charmed": false
+          }
+        ],
+        "liveLogicalRounds": 0,
+        "returnedShots": 0
+      },
+      "equivalent": true
+    },
+    "taming": {
+      "separate": {
+        "enemies": [
+          {
+            "id": 1,
+            "hp": 2,
+            "dead": false,
+            "charmed": true
+          },
+          {
+            "id": 2,
+            "hp": 2,
+            "dead": false,
+            "charmed": true
+          }
+        ],
+        "liveLogicalRounds": 0,
+        "returnedShots": 0
+      },
+      "packet": {
+        "enemies": [
+          {
+            "id": 1,
+            "hp": 2,
+            "dead": false,
+            "charmed": true
+          },
+          {
+            "id": 2,
+            "hp": 2,
+            "dead": false,
+            "charmed": true
+          }
+        ],
+        "liveLogicalRounds": 0,
+        "returnedShots": 0
+      },
+      "equivalent": true
+    },
+    "shock": {
+      "separate": {
+        "enemies": [
+          {
+            "id": 1,
+            "hp": 80,
+            "dead": false,
+            "charmed": false
+          },
+          {
+            "id": 2,
+            "hp": 0,
+            "dead": true,
+            "charmed": false
+          },
+          {
+            "id": 3,
+            "hp": 0,
+            "dead": true,
+            "charmed": false
+          }
+        ],
+        "liveLogicalRounds": 0,
+        "returnedShots": 0
+      },
+      "packet": {
+        "enemies": [
+          {
+            "id": 1,
+            "hp": 80,
+            "dead": false,
+            "charmed": false
+          },
+          {
+            "id": 2,
+            "hp": 0,
+            "dead": true,
+            "charmed": false
+          },
+          {
+            "id": 3,
+            "hp": 0,
+            "dead": true,
+            "charmed": false
+          }
+        ],
+        "liveLogicalRounds": 0,
+        "returnedShots": 0
+      },
+      "equivalent": true
+    },
+    "reflector": {
+      "separate": {
+        "enemies": [
+          {
+            "id": 1,
+            "hp": 10,
+            "dead": false,
+            "charmed": false
+          },
+          {
+            "id": 2,
+            "hp": 0,
+            "dead": true,
+            "charmed": false
+          }
+        ],
+        "liveLogicalRounds": 0,
+        "returnedShots": 1
+      },
+      "packet": {
+        "enemies": [
+          {
+            "id": 1,
+            "hp": 10,
+            "dead": false,
+            "charmed": false
+          },
+          {
+            "id": 2,
+            "hp": 0,
+            "dead": true,
+            "charmed": false
+          }
+        ],
+        "liveLogicalRounds": 0,
+        "returnedShots": 1
+      },
+      "equivalent": true
+    },
+    "bossIncome": {
+      "separate": {
+        "points": 2,
+        "finishes": 1,
+        "appliedDamage": 10,
+        "logicalHits": 1,
+        "recordedHits": 1
+      },
+      "packet": {
+        "points": 2,
+        "finishes": 1,
+        "appliedDamage": 10,
+        "logicalHits": 1,
+        "recordedHits": 1
+      },
+      "equivalent": true
+    }
+  },
+  "pass": true
+}

@@ -1,0 +1,50 @@
+{
+  "capturedAt": "2026-12-08T00:42:56.944Z",
+  "revision": "bdaa1135b31dea6221e3a4753b9432da41f52d54",
+  "sourceSha256": "b8c01ffbd59cb6b436a1dd7b516b1ebb971be52d248d08c5356c1a55538dc337",
+  "probeSha256": "a75fd7c9a00bd84e1050b84c1c5a8769b60fb35dde2608566d3d7606c5534958",
+  "scope": "Production functions extracted through the existing isolated runtime helper; no browser, natural-play, or performance claim.",
+  "cases": [
+    {
+      "warningFirst": true,
+      "accepted": [
+        true,
+        true
+      ],
+      "returnsDue": 200,
+      "returnsEmitted": 148,
+      "notEmitted": 52,
+      "capacityRejectionsRecorded": 52,
+      "physicalBeforeExpiry": 148,
+      "physicalAfterExpiry": 150,
+      "warnings": 2,
+      "shots": 2,
+      "warningFiredFlags": [
+        true,
+        true
+      ],
+      "pass": true
+    },
+    {
+      "warningFirst": false,
+      "accepted": [
+        true,
+        true
+      ],
+      "returnsDue": 200,
+      "returnsEmitted": 148,
+      "notEmitted": 52,
+      "capacityRejectionsRecorded": 52,
+      "physicalBeforeExpiry": 148,
+      "physicalAfterExpiry": 150,
+      "warnings": 2,
+      "shots": 2,
+      "warningFiredFlags": [
+        true,
+        true
+      ],
+      "pass": true
+    }
+  ],
+  "pass": true
+}

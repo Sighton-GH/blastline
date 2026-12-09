@@ -1,9 +1,12 @@
-// Blastline balance sim v2 - policy-bot economy/combat harness.
+// Historical BLASTLINE proposal-comparison proxy, not production combat.
+// Its frozen formulas intentionally preserve the old comparison and do not
+// certify current run duration, difficulty ordering, or build dominance.
 // Unlike balance.mjs (aggregate heuristics), this sim tracks points, real shop
 // prices, per-tier purchases, DPS vs enemy EHP, and squad attrition per wave.
-// v1 mechanics = live game (reproduces the solved meta). v2 mechanics = the
+// v1 mechanics = historical game (models the solved meta). v2 mechanics = the
 // REDESIGN_PROGRESSION.md proposal (polynomial player vs exponential enemy).
-import { DIFFICULTIES, SHOP_CATALOG, SHOP_BY_ID, getWaveConfig, mulberry32 } from './core.mjs';
+import { SHOP_CATALOG, SHOP_BY_ID, mulberry32 } from './core.mjs';
+import { DIFFICULTIES, getWaveConfig } from './historical-balance-config.mjs';
 
 export const ENEMY_BASE = Object.freeze({
   grunt: { hp: 1, contact: 1, reward: 18 },

@@ -12,7 +12,7 @@ function panel(ctx,x,y,w,h,r,stops){
   ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
 }
 
-export function drawBlueSoldier(ctx,scr,h,t,phase=0,shooting=false,lean=0){
+export function drawBlueSoldier(ctx,scr,h,t,phase=0,shooting=false,lean=0,muzzleEffect=true){
   const u=h/62;
   const run=t*10.8+phase;
   const bob=Math.sin(run)*1.25*u;
@@ -58,7 +58,7 @@ export function drawBlueSoldier(ctx,scr,h,t,phase=0,shooting=false,lean=0){
   ctx.fillStyle='#697a82';ctx.fillRect(-.45*u,-13.8*u,1.0*u,10*u);
   ctx.restore();
 
-  if(shooting){
+  if(shooting&&muzzleEffect){
     const mx=4.2*u,my=-49.4*u+recoil;
     const glow=ctx.createRadialGradient(mx,my,0,mx,my,8*u);glow.addColorStop(0,'rgba(255,255,224,.98)');glow.addColorStop(.24,'rgba(255,220,92,.94)');glow.addColorStop(.58,'rgba(69,207,255,.48)');glow.addColorStop(1,'rgba(69,207,255,0)');
     ctx.fillStyle=glow;ctx.beginPath();ctx.arc(mx,my,8*u,0,Math.PI*2);ctx.fill();

@@ -1,0 +1,130 @@
+{
+  "revision": "2a2e5d1e97baf125b46f20cadeb7caafb1899876",
+  "snapshot": {
+    "sha256": "9b20151b3e707021d69437d56559b48c2d655bf6f4ec46d0be35c92775c359d9",
+    "matchesGitTree": true
+  },
+  "scope": "Accelerated actual-runtime stationary boss DPS fixture. Build is constructed by legal purchaseUpgrade calls across repeat visits with synthetic funding and the exact number of boss-earned tier allowances, not claimed naturally acquired.",
+  "errors": [],
+  "results": [
+    {
+      "rateTiers": 0,
+      "fireRate": 5.2,
+      "troops": 102,
+      "projectiles": 6,
+      "buildLines": [
+        "multishot"
+      ],
+      "nonUtilityTiers": 5,
+      "bossesRequired": 0,
+      "purchaseCount": 16,
+      "nominalVolleys": 52,
+      "physicalVolleys": 52,
+      "physicalRounds": 16224,
+      "damage": 16793.506161928177,
+      "dps": 1679.3506161928176,
+      "peak": 293,
+      "pending": null
+    },
+    {
+      "rateTiers": 1,
+      "fireRate": 5.6000000000000005,
+      "troops": 102,
+      "projectiles": 6,
+      "buildLines": [
+        "multishot",
+        "fireRate"
+      ],
+      "nonUtilityTiers": 6,
+      "bossesRequired": 0,
+      "purchaseCount": 17,
+      "nominalVolleys": 56.00000000000001,
+      "physicalVolleys": 56,
+      "physicalRounds": 17472,
+      "damage": 18078.147790908813,
+      "dps": 1807.8147790908813,
+      "peak": 284,
+      "pending": null
+    },
+    {
+      "rateTiers": 30,
+      "fireRate": 17.200000000000003,
+      "troops": 102,
+      "projectiles": 6,
+      "buildLines": [
+        "multishot",
+        "fireRate"
+      ],
+      "nonUtilityTiers": 35,
+      "bossesRequired": 15,
+      "purchaseCount": 46,
+      "nominalVolleys": 172.00000000000003,
+      "physicalVolleys": 172,
+      "physicalRounds": 53664,
+      "damage": 55539.788331747055,
+      "dps": 5553.978833174706,
+      "peak": 781,
+      "pending": null
+    },
+    {
+      "rateTiers": 31,
+      "fireRate": 17.6,
+      "troops": 102,
+      "projectiles": 6,
+      "buildLines": [
+        "multishot",
+        "fireRate"
+      ],
+      "nonUtilityTiers": 36,
+      "bossesRequired": 15,
+      "purchaseCount": 47,
+      "nominalVolleys": 176,
+      "physicalVolleys": 176,
+      "physicalRounds": 54912,
+      "damage": 56833.74645924568,
+      "dps": 5683.3746459245685,
+      "peak": 735,
+      "pending": null
+    },
+    {
+      "rateTiers": 70,
+      "fireRate": 33.199999999999946,
+      "troops": 102,
+      "projectiles": 6,
+      "buildLines": [
+        "multishot",
+        "fireRate"
+      ],
+      "nonUtilityTiers": 75,
+      "bossesRequired": 35,
+      "purchaseCount": 86,
+      "nominalVolleys": 331.99999999999943,
+      "physicalVolleys": 238,
+      "physicalRounds": 74064,
+      "damage": 76809.35444831848,
+      "dps": 7680.935444831848,
+      "peak": 1000,
+      "pending": null
+    },
+    {
+      "rateTiers": 71,
+      "fireRate": 33.599999999999945,
+      "troops": 102,
+      "projectiles": 6,
+      "buildLines": [
+        "multishot",
+        "fireRate"
+      ],
+      "nonUtilityTiers": 76,
+      "bossesRequired": 35,
+      "purchaseCount": 87,
+      "nominalVolleys": 335.99999999999943,
+      "physicalVolleys": 238,
+      "physicalRounds": 74064,
+      "damage": 76809.35444831848,
+      "dps": 7680.935444831848,
+      "peak": 1000,
+      "pending": null
+    }
+  ]
+}

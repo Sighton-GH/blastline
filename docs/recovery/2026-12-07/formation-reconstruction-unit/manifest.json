@@ -1,0 +1,40 @@
+{
+  "base": "6770033cc14841563d5e989c01ed922362085eb9",
+  "capturedAt": "2026-12-08T00:18:09.019734+00:00",
+  "sourceSHA256": "413cf0c9daba245a0e4c21293945c42aedcccf6617d4f5891ea0be7afad5134e",
+  "testSHA256": "9d1b254df1c7d30cf2a108d8f478a09e6e614b13f72ecb8a3ede14b6fd3dfa57",
+  "runs": [
+    {
+      "label": "before",
+      "command": [
+        "node",
+        "--test",
+        "tests/runtime-formations.test.mjs"
+      ],
+      "environment": {
+        "BLASTLINE_FORMATION_REVISION": "6770033cc14841563d5e989c01ed922362085eb9"
+      },
+      "exitCode": 1
+    },
+    {
+      "label": "after",
+      "command": [
+        "node",
+        "--test",
+        "tests/runtime-formations.test.mjs"
+      ],
+      "environment": {},
+      "exitCode": 0
+    },
+    {
+      "label": "full",
+      "command": [
+        "npm",
+        "test"
+      ],
+      "environment": {},
+      "exitCode": 0
+    }
+  ],
+  "browserRun": false
+}

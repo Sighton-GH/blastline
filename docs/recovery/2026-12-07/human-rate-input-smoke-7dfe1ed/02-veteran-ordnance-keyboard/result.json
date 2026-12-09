@@ -1,0 +1,80 @@
+{
+  "name": "02-veteran-ordnance-keyboard",
+  "difficulty": "veteran",
+  "policy": "ordnance",
+  "input": "keyboard",
+  "viewport": {
+    "width": 1365,
+    "height": 768
+  },
+  "starting": {
+    "seed": 1381405071,
+    "troops": 14,
+    "power": 1,
+    "lives": 0,
+    "upgrades": {}
+  },
+  "wallSeconds": 35.116,
+  "combatSeconds": 34.699999999999314,
+  "state": "playing",
+  "censored": true,
+  "wave": 1,
+  "troops": 27,
+  "points": 2166,
+  "kills": 176,
+  "recoveries": 0,
+  "purchases": [],
+  "transitions": [
+    {
+      "wallSeconds": 0,
+      "combatSeconds": 0.05,
+      "state": "playing",
+      "wave": 1,
+      "playerX": 0,
+      "target": 0,
+      "troops": 14,
+      "points": 0,
+      "kills": 0,
+      "lives": 0,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 0
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "000-home.png",
+      "wallSeconds": 0
+    },
+    {
+      "file": "001-wave-1-playing.png",
+      "wallSeconds": 0
+    },
+    {
+      "file": "002-frenzy-wave-1.png",
+      "wallSeconds": 6.511
+    },
+    {
+      "file": "003-gate-wave-1.png",
+      "wallSeconds": 10.858
+    }
+  ],
+  "motion": {
+    "frames": 336,
+    "observedSeconds": 35.56524395942688,
+    "video": "full-run.mp4",
+    "error": null
+  },
+  "frames": {
+    "samples": 2056,
+    "p50": 16.69999999999891,
+    "p95": 16.799999999999272,
+    "over50": 0.0029182879377431907,
+    "max": 116.60000000000002
+  },
+  "retry": null,
+  "errors": [],
+  "invalid": [],
+  "uninterrupted": true,
+  "qaMutations": 0
+}

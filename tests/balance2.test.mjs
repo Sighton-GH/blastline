@@ -2,14 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BOTS, MECHANICS_V1, MECHANICS_V2, runPolicyMatrix, simulatePolicyRun } from '../src/balance2.mjs';
 
-test('v2 policy sim is deterministic', () => {
+// Historical proposal comparison, not the production combat implementation.
+// In particular its wave counts cannot certify a 5–10 minute real run.
+
+test('historical v2 economy/combat proxy is deterministic', () => {
   assert.deepEqual(
     simulatePolicyRun({ seed: 42, difficulty: 'veteran', bot: 'glassCannon', mechanics: MECHANICS_V2 }),
     simulatePolicyRun({ seed: 42, difficulty: 'veteran', bot: 'glassCannon', mechanics: MECHANICS_V2 }),
   );
 });
 
-test('v1 live mechanics show the saturated threat curve (regression witness)', () => {
+test('historical v1 proxy shows the saturated threat curve (regression witness)', () => {
   // Owner critique 2026-09-19: on the live curve the threat saturates while the
   // player keeps growing, so focused builds survive far beyond the v2 window.
   // Relative guardrail (the sim is not human-calibrated): v1 focused builds must
@@ -22,13 +25,13 @@ test('v1 live mechanics show the saturated threat curve (regression witness)', (
     `v1 balanced (${v1.veteran.balanced.medianWaves}) should far outlast v2 (${v2.veteran.balanced.medianWaves})`);
 });
 
-test('v2 ends veteran runs inside the 5-10 minute window with no dominant strategy', () => {
+test('historical v2 proxy preserves its proposed wave-depth and build-spread bands', () => {
   const matrix = runPolicyMatrix({ seeds: 30, mechanics: MECHANICS_V2, maxWaves: 40 });
   const focused = Object.keys(BOTS).filter(name => name !== 'weak');
   const medians = focused.map(name => matrix.veteran[name].medianWaves);
   for (const name of focused) {
     const median = matrix.veteran[name].medianWaves;
-    assert.ok(median >= 8 && median <= 20, `${name} median ${median} outside the 5-10 min window (waves 8-20)`);
+    assert.ok(median >= 8 && median <= 20, `${name} proxy median ${median} outside its historical waves 8-20 band`);
   }
   const best = Math.max(...medians);
   const worst = Math.min(...medians);

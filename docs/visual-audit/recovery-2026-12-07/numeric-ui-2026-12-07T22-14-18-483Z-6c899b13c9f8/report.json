@@ -1,0 +1,17 @@
+{
+  "revision": "6c899b13c9f8f4b5a4eabecbc267b3339dec4240",
+  "scope": "Synthetic maximum-safe counters and malformed saved records; actual production load, damage awards and DOM navigation. No natural-play or performance claim.",
+  "browser": "156.0.8078.114",
+  "harnessHash": "6ba6f417fbf319b235c9b59999fc1272c07b8c3d3e499567a288a4557f8106ff",
+  "snapshot": {
+    "capturedAt": "2026-12-07T22:14:18.323Z",
+    "sha256": "f8c6cbedc01ea7cf885b2a7eb23408d7cd5700058cc1057a3284e0e861fe6b1c",
+    "matchesGitTree": true,
+    "changedOnDisk": []
+  },
+  "checks": [],
+  "errors": [
+    "page.evaluate: TypeError: Cannot read properties of null (reading 'getBoundingClientRect')\n    at eval (eval at evaluate (:370:30), <anonymous>:10:77)\n    at Array.map (<anonymous>)\n    at eval (eval at evaluate (:370:30), <anonymous>:9:31)\n    at UtilityScript.evaluate (<anonymous>:372:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)\n    at observe (/workspace/scratch/d24462a695cd/blastline/tools/extreme-values-browser-validation.mjs:33:30)\n    at /workspace/scratch/d24462a695cd/blastline/tools/extreme-values-browser-validation.mjs:65:11"
+  ],
+  "pass": false
+}

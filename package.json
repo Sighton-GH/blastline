@@ -9,9 +9,13 @@
     "validate:perf": "node tools/final-browser-validation.mjs --perf-only",
     "validate:full": "BLASTLINE_FULL_SOAK=1 node tools/final-browser-validation.mjs",
     "deploy": "wrangler deploy",
-    "preview": "wrangler dev"
+    "preview": "wrangler dev",
+    "browsers:install": "playwright install chromium firefox webkit",
+    "validate:functional": "node tools/final-browser-validation.mjs --functional-only",
+    "validate:captures": "node tools/final-browser-validation.mjs --captures-only"
   },
   "devDependencies": {
+    "playwright": "1.65.2",
     "wrangler": "4.122.0"
   }
 }

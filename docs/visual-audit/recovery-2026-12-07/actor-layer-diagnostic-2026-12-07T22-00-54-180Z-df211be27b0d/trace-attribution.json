@@ -1,0 +1,423 @@
+{
+  "mainThread": "CrRendererMain",
+  "finalizeCount": 35,
+  "finalizeTotalMs": 1290.818,
+  "instrumentedNestedEvents": [
+    {
+      "name": "SoftwareImageDecodeCache::ReduceCacheUsageUntilWithinLimit",
+      "count": 156,
+      "totalMs": 3.4459999999999913,
+      "maxMs": 0.828
+    }
+  ],
+  "gcEvents": [
+    {
+      "name": "V8.GC_HEAP_EXTERNAL_PROLOGUE",
+      "ms": 0.007,
+      "thread": 45
+    },
+    {
+      "name": "MinorGC",
+      "ms": 3.452,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_HEAP_PROLOGUE",
+      "ms": 0.003,
+      "thread": 45
+    },
+    {
+      "name": "V8.GCScavenger",
+      "ms": 3.239,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_TIME_TO_SAFEPOINT",
+      "ms": 0.001,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER",
+      "ms": 3.225,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_HEAP_PROLOGUE_SAFEPOINT",
+      "ms": 0.001,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_SCAVENGE",
+      "ms": 2.681,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_SCAVENGE_WEAK_GLOBAL_HANDLES_IDENTIFY",
+      "ms": 0.073,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL",
+      "ms": 0.033,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_SCAVENGE_COLLECT_OLD_TO_NEW_PAGES",
+      "ms": 0.014,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL_PHASE",
+      "ms": 0.255,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_SCAVENGE_ROOTS",
+      "ms": 0.05,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+      "ms": 0.087,
+      "thread": 48
+    },
+    {
+      "name": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL",
+      "ms": 0.181,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+      "ms": 0.052,
+      "thread": 52
+    },
+    {
+      "name": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+      "ms": 0.021,
+      "thread": 87
+    },
+    {
+      "name": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+      "ms": 0.002,
+      "thread": 88
+    },
+    {
+      "name": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+      "ms": 0.004,
+      "thread": 89
+    },
+    {
+      "name": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+      "ms": 0.002,
+      "thread": 91
+    },
+    {
+      "name": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+      "ms": 0.003,
+      "thread": 86
+    },
+    {
+      "name": "V8.GC_SCAVENGER_SCAVENGE_WEAK_GLOBAL_HANDLES_PROCESS",
+      "ms": 1.309,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_TRACED_HANDLES_RESET_PARALLEL",
+      "ms": 0.015,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_SCAVENGE_FINALIZE",
+      "ms": 0.032,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_SCAVENGE_RESTORE_AND_QUARANTINE_PINNED",
+      "ms": 0.006,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_FREE_REMEMBERED_SET",
+      "ms": 0.008,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_RESIZE_NEW_SPACE",
+      "ms": 0.002,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_HEAP_EPILOGUE_SAFEPOINT",
+      "ms": 0.005,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_HEAP_EPILOGUE",
+      "ms": 0.007,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_HEAP_EXTERNAL_EPILOGUE",
+      "ms": 0.007,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_HEAP_EXTERNAL_PROLOGUE",
+      "ms": 0.007,
+      "thread": 45
+    },
+    {
+      "name": "MinorGC",
+      "ms": 2.928,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_HEAP_PROLOGUE",
+      "ms": 0.006,
+      "thread": 45
+    },
+    {
+      "name": "V8.GCScavenger",
+      "ms": 2.876,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_TIME_TO_SAFEPOINT",
+      "ms": 0.001,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER",
+      "ms": 2.864,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_HEAP_PROLOGUE_SAFEPOINT",
+      "ms": 0.001,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_SCAVENGE",
+      "ms": 2.85,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_SCAVENGE_WEAK_GLOBAL_HANDLES_IDENTIFY",
+      "ms": 1.086,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL",
+      "ms": 1.032,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL",
+      "ms": 0.007,
+      "thread": 52
+    },
+    {
+      "name": "V8.GC_SCAVENGER_SCAVENGE_COLLECT_OLD_TO_NEW_PAGES",
+      "ms": 0.058,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL_PHASE",
+      "ms": 1.143,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_SCAVENGE_ROOTS",
+      "ms": 0.462,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+      "ms": 0.457,
+      "thread": 52
+    },
+    {
+      "name": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+      "ms": 0.406,
+      "thread": 48
+    },
+    {
+      "name": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+      "ms": 0.438,
+      "thread": 89
+    },
+    {
+      "name": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+      "ms": 0.449,
+      "thread": 91
+    },
+    {
+      "name": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+      "ms": 0.398,
+      "thread": 87
+    },
+    {
+      "name": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+      "ms": 0.467,
+      "thread": 88
+    },
+    {
+      "name": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+      "ms": 0.439,
+      "thread": 90
+    },
+    {
+      "name": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL",
+      "ms": 0.643,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_SCAVENGE_WEAK_GLOBAL_HANDLES_PROCESS",
+      "ms": 0.463,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_TRACED_HANDLES_RESET_PARALLEL",
+      "ms": 0.174,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_BACKGROUND_TRACED_HANDLES_RESET_PARALLEL",
+      "ms": 0.012,
+      "thread": 48
+    },
+    {
+      "name": "V8.GC_SCAVENGER_SCAVENGE_FINALIZE",
+      "ms": 0.026,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_SCAVENGE_RESTORE_AND_QUARANTINE_PINNED",
+      "ms": 0.006,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_FREE_REMEMBERED_SET",
+      "ms": 0.008,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_SCAVENGER_RESIZE_NEW_SPACE",
+      "ms": 0.002,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_HEAP_EPILOGUE_SAFEPOINT",
+      "ms": 0.003,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_HEAP_EPILOGUE",
+      "ms": 0.005,
+      "thread": 45
+    },
+    {
+      "name": "V8.GC_HEAP_EXTERNAL_EPILOGUE",
+      "ms": 0.008,
+      "thread": 45
+    }
+  ],
+  "paintAndRasterEvents": [
+    {
+      "thread": "CrRendererMain",
+      "event": "CanvasRenderingContext2D::FinalizeFrame",
+      "count": 35,
+      "totalMs": 1290.818,
+      "threadCpuMs": 1295.915,
+      "maxMs": 44.071
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Canvas2DResourceProvider::ProduceCanvasResource",
+      "count": 35,
+      "totalMs": 26.53099999999999,
+      "threadCpuMs": 26.525,
+      "maxMs": 2.263
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Canvas2DResourceProvider::Snapshot",
+      "count": 1213,
+      "totalMs": 15.892999999999745,
+      "threadCpuMs": 14.318000000000003,
+      "maxMs": 0.9
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "CanvasResourceDispatcher::DispatchFrame",
+      "count": 35,
+      "totalMs": 11.454999999999997,
+      "threadCpuMs": 11.375,
+      "maxMs": 1
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LocalFrameView::RunPaintLifecyclePhase",
+      "count": 35,
+      "totalMs": 10.567,
+      "threadCpuMs": 10.385,
+      "maxMs": 0.987
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Blink.Paint.UpdateTime",
+      "count": 35,
+      "totalMs": 8.169,
+      "threadCpuMs": 8.127,
+      "maxMs": 0.972
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "PrePaint",
+      "count": 35,
+      "totalMs": 3.665999999999999,
+      "threadCpuMs": 3.4919999999999987,
+      "maxMs": 0.958
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "CanvasResourceDispatcher::PrepareFrame",
+      "count": 35,
+      "totalMs": 1.9859999999999995,
+      "threadCpuMs": 1.9339999999999993,
+      "maxMs": 0.844
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LocalFrameView::RunPrePaintLifecyclePhase",
+      "count": 35,
+      "totalMs": 1.6270000000000002,
+      "threadCpuMs": 1.5750000000000002,
+      "maxMs": 0.658
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Blink.PrePaint.UpdateTime",
+      "count": 35,
+      "totalMs": 0.9420000000000002,
+      "threadCpuMs": 0.9250000000000002,
+      "maxMs": 0.55
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "CanvasResource::PrepareTransferableResource",
+      "count": 35,
+      "totalMs": 0.912,
+      "threadCpuMs": 0.904,
+      "maxMs": 0.83
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LocalFrameView::pushPaintArtifactToCompositor",
+      "count": 35,
+      "totalMs": 0.33000000000000007,
+      "threadCpuMs": 0.256,
+      "maxMs": 0.179
+    }
+  ]
+}

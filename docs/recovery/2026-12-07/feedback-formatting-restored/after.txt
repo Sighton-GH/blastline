@@ -1,0 +1,10 @@
+formatCalls=100; frames=100; creditedPoints=10000; records=1
+✔ production feedback formats each displayed aggregate once and retains every credited point (12.434887ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90.473911

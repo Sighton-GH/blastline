@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
   <meta name="theme-color" content="#06344d" />
   <title>Blastline — Endless Bridge Defense Game</title>
   <meta name="description" content="Blastline is a free endless bridge-defense game that runs in your browser. Build a firing line, upgrade your squad in the armory, and hold the bridge against escalating waves." />
@@ -51,7 +51,7 @@
       <p>Blastline needs JavaScript to run. Enable JavaScript and reload to play.</p>
     </noscript>
     <div id="stage">
-      <canvas id="game" aria-label="BLASTLINE endless bridge combat game"></canvas>
+      <canvas id="game" tabindex="0" aria-label="BLASTLINE endless bridge combat game. Steer with A and D or arrow keys. P pauses."></canvas>
     </div>
 
     <header id="hud" class="panel hidden" aria-label="Run status">
@@ -76,7 +76,7 @@
       <div class="stat troops"><span>SQUAD</span><b id="troopsLabel">14</b></div>
       <div class="stat"><span>POWER</span><b id="powerLabel">1</b></div>
       <div class="stat rate"><span>RATE</span><b id="rateLabel">5.2</b></div>
-      <div class="stat armor"><span>ARMOR</span><b id="armorLabel">0</b></div>
+      <div class="stat armor"><span>PLATES</span><b id="armorLabel">2/2</b></div>
     </section>
 
     <section id="frenzyBadge" class="panel hidden" aria-label="Frenzy time remaining">
@@ -86,6 +86,8 @@
     <section id="comboBadge" class="panel hidden" aria-label="Kill combo">
       <small>HOT STREAK</small><b id="comboLabel">×2</b><span id="comboTimerLabel">2.4s</span>
     </section>
+
+    <aside id="gateChoices" class="gate-choices hidden" aria-label="Approaching gate choices" aria-live="polite" hidden></aside>
 
     <section id="bossHud" class="hidden" aria-label="Boss health">
       <div class="boss-heading"><span id="bossName">REDLINE JUGGERNAUT</span><span class="boss-track"><i id="bossHealthFill"></i></span><b id="bossPhaseText">PHASE I</b><strong id="bossHealthText">0 / 0</strong></div>
@@ -103,11 +105,12 @@
         <div class="home-actions">
           <p class="difficulty-heading">SELECT DIFFICULTY</p>
           <div id="difficultyPicker" class="difficulty-picker" role="radiogroup" aria-label="Difficulty">
-            <button class="difficulty-option" type="button" data-difficulty="recruit" role="radio" aria-checked="false"><b>RECRUIT</b><span>80% pressure</span></button>
+            <button class="difficulty-option" type="button" data-difficulty="recruit" role="radio" aria-checked="false"><b>RECRUIT</b><span>Room to recover</span></button>
             <button class="difficulty-option selected" type="button" data-difficulty="veteran" role="radio" aria-checked="true"><b>VETERAN</b><span>Intended fight</span></button>
             <button class="difficulty-option" type="button" data-difficulty="elite" role="radio" aria-checked="false"><b>ELITE</b><span>125% density</span></button>
           </div>
-          <button id="playBtn" class="primary play-button" type="button"><span>DEPLOY</span><small id="playDifficulty">VETERAN RUN</small></button>
+          <button id="playBtn" class="primary play-button" type="button" disabled aria-busy="true"><span id="playLabel">LOADING</span><small id="playDifficulty">VETERAN RUN</small></button>
+          <p id="assetStatus" class="asset-status" role="status">Preparing squad and battlefield…</p>
           <div class="controls"><span>DRAG / A D / ← →</span><span>AUTO FIRE</span><span>SPACE / P PAUSE</span></div>
           <div id="cacheBanner" class="cache-banner" hidden></div>
           <div id="metaPanel" class="meta-panel" aria-label="Field upgrades"></div>
@@ -142,9 +145,12 @@
         <h2>ARMORY</h2>
         <p id="rewardSub" class="reward-sub">Spend Points or continue. Your build carries through the run.</p>
         <p id="rewardBalance" class="reward-balance" hidden>POINTS <b id="rewardBalanceValue">0</b></p>
+        <aside id="upcomingBoss" class="upcoming-boss" hidden aria-label="Upcoming boss counter">
+          <strong id="upcomingBossName"></strong><span id="upcomingBossAdvice"></span>
+        </aside>
         <div id="rewardCards" class="reward-grid"></div>
         <div id="rewardFooter" class="reward-footer"></div>
-        <div id="upgradeInfo" class="upgrade-info hidden" role="dialog" aria-modal="false" aria-labelledby="upgradeInfoTitle">
+        <div id="upgradeInfo" class="upgrade-info hidden" role="dialog" aria-modal="true" aria-labelledby="upgradeInfoTitle">
           <div class="upgrade-info-card">
             <button id="upgradeInfoClose" class="info-close" type="button" aria-label="Close upgrade info">&times;</button>
             <b id="upgradeInfoTitle"></b>

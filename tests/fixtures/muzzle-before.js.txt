@@ -1,0 +1,271 @@
+// Exact functions from production dead908f11d392a11c3393c42ea98511e1a3c189.
+
+function syncQueuedRoster() {
+  const before=run.fireRosterObserved;
+  if(before&&before.troops===run.player.troops&&before.veterans===(run.player.veterans||0))return;
+  const current={troops:run.player.troops,veterans:run.player.veterans||0};
+  if(before){
+    run.fireRosterRevision=(run.fireRosterRevision||0)+1;
+    const states=new Set();
+    if(run.pendingVolley?.bodyState)states.add(run.pendingVolley.bodyState);
+    for(const group of run.fireDebtGroups||[])if(group.bodyState)states.add(group.bodyState);
+    for(const body of states)updateVolleyBodyState(body,before,current);
+  }
+  run.fireRosterObserved=current;
+}
+
+function veteranSlotSet(slots, veterans) {
+  // Rendering and firing share proportional ordinary/veteran groups. A large
+  // squad never turns every visible body into a veteran merely because the
+  // absolute veteran count exceeds the sprite budget.
+  const represented = slots.every(slot => typeof slot.veteran === 'boolean')
+    ? slots : squadRepresentation(run.player.troops, veterans, run.player.formationDensity);
+  return new Set(represented.filter(slot => slot.veteran).map(slot => slot.index));
+}
+
+function fireBurst(multiplicity = 1, options = {}) {
+  syncQueuedRoster();
+  rebuildBuckets();
+  // A saturated volley is deferred, never silently discarded or restarted.
+  // Each soldier emits its complete fan and both veteran barrels together;
+  // the cursor resumes at the next soldier as soon as space is available.
+  if (run.pendingVolley || run.pendingTrajectories?.length) return 0;
+  const slots = squadLogicalSlots();
+  if (!slots.length) return 0;
+  multiplicity=Math.max(1,Math.min(MAX_PACKET_VOLLEYS,Math.floor(multiplicity)||1));
+  const player=options.player||run.player;
+  const frenzy = options.frenzy ?? run.frenzyTimer > 0;
+  const spreadCount = player.projectiles;
+  const spread = spreadCount === 1 ? [0] : Array.from({ length: spreadCount }, (_, index) => lerp(-.062, .062, index / (spreadCount - 1)));
+  const middle = Math.floor(spread.length / 2);
+  const offsets = [spread[middle] ?? 0, ...spread.filter((_, index) => index !== middle)].map(offset => ({ offset, bonus: false }));
+  if (frenzy) {
+    const edge = spreadCount === 1 ? 0 : .062;
+    offsets.push({ offset: -(edge + .075), bonus: true }, { offset: edge + .075, bonus: true });
+  }
+  const sameRoster=player.troops===run.player.troops&&(player.veterans||0)===(run.player.veterans||0)&&player.formationDensity===run.player.formationDensity;
+  const roster=sameRoster&&slots.every(slot=>typeof slot.bodies==='number')?slots:
+    squadRepresentation(player.troops,player.veterans||0,player.formationDensity);
+  const start=(run.volleyStart||0)%roster.length;
+  const order=Array.from({length:roster.length},(_,index)=>(start+index)%roster.length);
+  run.volleyStart=(start+1)%roster.length;
+  const kind=options.kind||((run.upgradeTiers?.heavyOrdnance||0)>0?'ordnance':'rifle');
+  const bodyState=options.bodyState?{...options.bodyState}:updateVolleyBodyState(createVolleyBodyState(player),player,run.player);
+  run.pendingVolley = { order, roster, bodyState, kind, multiplicity,cursor: 0, offsets, frenzy, spreadCount, player: player===run.player?{...player}:player,
+    veterans: veteranSlotSet(slots,player.veterans),startedAt:simulationTime,firstDueAt:options.firstDueAt??simulationTime,
+    lastDueAt:options.lastDueAt??simulationTime,emitted:0 };
+  if(!options.scheduled)run.logicalVolleysDue=(run.logicalVolleysDue||0)+multiplicity;
+  run.logicalVolleysStarted=(run.logicalVolleysStarted||0)+multiplicity;
+  run.maxPacketMultiplicity=Math.max(run.maxPacketMultiplicity||0,multiplicity);
+  return drainPlayerVolley();
+}
+
+function drainPlayerVolley() {
+  syncQueuedRoster();
+  const volley = run.pendingVolley;
+  if (!volley || run.pendingTrajectories?.length) return 0;
+  const slots = squadLogicalSlots();
+  const player = volley.player;
+  const power = player.power * projectileDamageFactor(volley.spreadCount) * (volley.frenzy ? 1.25 : 1);
+  const speed = 1.02 * player.bulletSpeed * (volley.frenzy ? 1.18 : 1);
+  const multiplicity=volley.multiplicity||1;
+  if(run.logicalWorkRemaining==null)run.logicalWorkRemaining=MAX_LOGICAL_ROUND_WORK;
+  let emitted = 0;
+  let activeLogical=activeLogicalRoundCount(run.bullets,run.pendingTrajectories||[]);
+  const currentVeterans=veteranSlotSet(slots,run.player.veterans);
+  const currentVeteranSlots=slots.filter(slot=>currentVeterans.has(slot.index));
+  const currentOrdinarySlots=slots.filter(slot=>!currentVeterans.has(slot.index));
+  const body=volley.bodyState;
+  const veteranRatio=body.originalVeterans?body.veterans/body.originalVeterans:0;
+  const ordinaryRatio=body.originalOrdinary?(body.ordinary+body.convertedOrdinary)/body.originalOrdinary:0;
+  while (volley.cursor < volley.order.length) {
+    const sourceIndex=volley.order[volley.cursor];
+    const source=volley.roster?.[sourceIndex]||slots[sourceIndex];
+    if(!source||!slots.length||run.player.troops<=0){volley.cursor+=1;continue;}
+    const veteran=source.veteran??volley.veterans.has(sourceIndex);
+    const sourceCount=(source.bodies??1)*(veteran?veteranRatio:ordinaryRatio);
+    if(sourceCount<=0){volley.cursor+=1;continue;}
+    // Representation can change after boats, training, casualties or compact
+    // formation. Preserve old surviving body strength and use a current gun;
+    // a changed visible slot's fractional weight is not a casualty.
+    const matching=veteran?currentVeteranSlots:currentOrdinarySlots;
+    const available=matching.length?matching:slots;
+    const preferred=slots[sourceIndex];
+    const slot=preferred&&currentVeterans.has(preferred.index)===veteran?preferred:available[sourceIndex%available.length];
+    const visibleVeteran=currentVeterans.has(slot.index);
+    const count = completeBurstSize(volley.spreadCount, volley.frenzy, veteran);
+    if (MAX_PLAYER_BULLETS - run.bullets.length < count || run.logicalWorkRemaining < count*multiplicity || activeLogical+count*multiplicity>MAX_ACTIVE_LOGICAL_ROUNDS) {
+      run.debugVolleyDeferred = (run.debugVolleyDeferred || 0) + 1;
+      break;
+    }
+    for (const { offset, bonus } of volley.offsets) {
+      for (const barrel of (veteran ? [-1, 1] : [0])) {
+        const visibleBarrel=visibleVeteran?(barrel||-1):0;
+        const origin = squadMuzzle(slot, visibleVeteran, visibleBarrel);
+        let target = findAimTarget(enemyBuckets, Y_BUCKETS, origin, engageWorldY);
+        target = target?.hitGeometry?.aim || target;
+        let maxAngle = Math.PI / 5;
+        if (!target && run.boss) {
+          const pose = bossPose(run.boss);
+          // Boss centre in the same plane as the moving rounds. Aim is fixed
+          // once, within an 85 degree forward cone; steering still evades fire.
+          target = spriteMuzzle(sceneProjection, run.boss.x, run.boss.y, pose.height, 0, -.48, pose);
+          maxAngle = Math.PI * 85 / 180;
+        }
+        const velocity = launchVelocity(origin, target, speed, offset * .72 + barrel * .0048, maxAngle);
+        const bullet=pools.bullets.take({
+          x: origin.x, y: origin.y, previousX: origin.x, previousY: origin.y, originX: origin.x, originY: origin.y,
+          vx: velocity.vx, vy: velocity.vy, age: 0, previousAge: 0, deliveryDelay: 0,
+          kind: volley.kind,
+          radius: volley.kind === 'ordnance' ? ORDNANCE_RADIUS : RIFLE_RADIUS,
+          hitsLeft: 1 + player.pierce, bouncesLeft: player.ricochet || 0, lastHitId: -1, hitIds: null,
+          shooter: slot.index, barrel:visibleBarrel, dead: false, shock: player.shock || 0, frost: player.frost || 0, taming: player.taming || 0,
+        });
+        const basePower=power*(veteran?1.05:1)*(bonus ? .55 : 1)
+          *(1-.07*(player.shock||0))*(1-.05*(player.frost||0))*(1-.06*(player.taming||0));
+        initializePacket(bullet,multiplicity,sourceCount,basePower,player.criticalChance,rng);
+        run.logicalBodyRoundsEmitted=(run.logicalBodyRoundsEmitted||0)+sourceCount*multiplicity;
+        run.bullets.push(bullet);
+        emitted += 1;
+      }
+    }
+    run.logicalWorkRemaining-=count*multiplicity;
+    activeLogical+=count*multiplicity;
+    run.logicalWorkPeak=Math.max(run.logicalWorkPeak||0,MAX_LOGICAL_ROUND_WORK-run.logicalWorkRemaining);
+    const flash = run.muzzleFlashes.find(flash => flash.slot === slot.index);
+    if (flash) flash.life = .075;
+    else run.muzzleFlashes.push({ slot: slot.index, life: .075 });
+    volley.cursor += 1;
+  }
+  volley.emitted += emitted;
+  if (emitted) { audio.shot(); run.shotsEmitted = (run.shotsEmitted || 0) + emitted;
+    run.logicalRoundsEmitted=(run.logicalRoundsEmitted||0)+emitted*multiplicity;
+    run.maxVolleyDeliveryLag=Math.max(run.maxVolleyDeliveryLag||0,simulationTime-volley.firstDueAt); }
+  if (volley.cursor >= volley.order.length) {
+    run.completedVolleys = (run.completedVolleys || 0) + 1;
+    run.logicalVolleysCompleted=(run.logicalVolleysCompleted||0)+multiplicity;
+    run.lastVolley = { rounds:volley.emitted,logicalRounds:volley.emitted*multiplicity,multiplicity,
+      seconds:simulationTime-volley.startedAt,firstDueAt:volley.firstDueAt,lastDueAt:volley.lastDueAt,deliveredAt:simulationTime };
+    run.pendingVolley = null;
+  }
+  return emitted;
+}
+
+function drawPlayer() {
+  if (run.player.troops <= 0) return;
+  const slots = squadLogicalSlots();
+  const veteranSlotsForDraw = veteranSlotSet(slots, run.player.veterans);
+  const activeFlashes = new Set(run.muzzleFlashes.map(flash => flash.slot));
+  const flashPower = new Map(run.muzzleFlashes.map(flash => [flash.slot, clamp(flash.life / .075, 0, 1)]));
+  // Additive pass first: deck light pools + muzzle glow halos sit UNDER the
+  // soldier sprites so the flash lights the squad instead of covering it.
+  if (run.muzzleFlashes.length) {
+    const glow = getMuzzleGlow();
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    // One soft warm wash under the whole squad (not per-soldier pools, which
+    // overlap into a heavy carpet), flickering with the strongest live flash.
+    let squadPower = 0;
+    let cx = 0, cy = 0, n = 0;
+    for (const slot of slots) {
+      const power = flashPower.get(slot.index);
+      if (!power) continue;
+      squadPower = Math.max(squadPower, power);
+      const screen = projectToScreen(squadSlotWorldX(slot), slot.y, projectionScratchA);
+      cx += screen.x; cy += screen.y; n += 1;
+    }
+    if (n && squadPower > 0) {
+      cx /= n; cy /= n;
+      const washR = Math.max(60, W * .16);
+      // Scale the complete radial falloff into the ellipse. Clipping a circular
+      // gradient at .42 of its radius left an opaque, hard-edged beige disk.
+      ctx.globalAlpha = .14 * squadPower * (run.frenzyTimer > 0 ? 1.35 : 1);
+      ctx.drawImage(glow, cx - washR, cy - washR * .42, washR * 2, washR * .84);
+    }
+    for (const slot of slots) {
+      const power = flashPower.get(slot.index);
+      if (!power) continue;
+      const height = soldierHeightAt(slot.y) * (veteranSlotsForDraw.has(slot.index) ? 1.38 : 1);
+      const muzzle = squadMuzzle(slot, veteranSlotsForDraw.has(slot.index));
+      // Halo at the weapon tip, scaled down as the flash decays.
+      const r = height * (run.frenzyTimer > 0 ? .34 : .24) * (0.7 + 0.3 * power);
+      ctx.globalAlpha = .7 * power;
+      ctx.drawImage(glow, muzzle.screenX - r, muzzle.screenY - r, r * 2, r * 2);
+    }
+    ctx.restore();
+  }
+  for (const slot of slots) {
+    const worldX = squadSlotWorldX(slot);
+    const screen = projectToScreen(worldX, slot.y, projectionScratchA);
+    const height = soldierHeightAt(slot.y) * (veteranSlotsForDraw.has(slot.index) ? 1.38 : 1);
+    const frame = squadAnimationFrame(slot);
+    // Squad composition renders the build: each slot fields the soldier type of an
+    // owned line, weighted by tier. Falls back to the rifleman sprite if a role
+    // asset failed to load.
+    const role = squadRoleForSlot(run, slot.index);
+    let imageName = `${role === 'rifleman' ? 'playerRun' : `playerRun${role[0].toUpperCase()}${role.slice(1)}`}${frame + 1}`;
+    if (!runtimeAssets[imageName]) imageName = `playerRun${frame + 1}`;
+    const image = height < 42
+      ? litMicroLodAssets[imageName] || microLodAssets[imageName] || runtimeAssets[imageName]
+      : height < 95 ? litLodAssets[imageName] || lodAssets[imageName] || runtimeAssets[imageName]
+      : litAssets[imageName] || runtimeAssets[imageName];
+    const shooting = activeFlashes.has(slot.index);
+    const bob = Math.sin((run.waveTime + run.bossTime) * 10.5 + slot.phase) * height * .016;
+    if (image) {
+      const baseline = screen.y + bob + (shooting ? height * .012 : 0);
+      const lean = run.player._visualLean || 0;
+      if (height > 24 && !drawActorShadow(ctx, image, screen.x, screen.y, height,
+        sceneProjection.centerX - roadHalfWidth(slot.y), sceneProjection.centerX + roadHalfWidth(slot.y))) {
+        ctx.fillStyle = 'rgba(9,22,28,.34)';
+        ctx.beginPath();
+        ctx.ellipse(screen.x, screen.y + 2, height * .16, height * .038, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      if (Math.abs(lean) < .001) {
+        drawSprite(image, screen.x, baseline, height);
+        if (shooting) {
+          const muzzle = squadMuzzle(slot, veteranSlotsForDraw.has(slot.index));
+          ctx.fillStyle = '#fff3a8';
+          ctx.beginPath();
+          ctx.arc(muzzle.screenX, muzzle.screenY, height * .045, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        ctx.save();
+        ctx.translate(screen.x, baseline);
+        ctx.rotate(lean);
+        drawSprite(image, 0, 0, height);
+        ctx.restore();
+      }
+    } else drawBlueSoldier(ctx, screen, height, run.waveTime + run.bossTime, slot.phase, shooting, run.player._visualLean || 0);
+  }
+  const label = worldToScreen(run.player.x, .965);
+  ctx.font = `1000 ${clamp(W * .035, 19, 31)}px system-ui`;
+  ctx.textAlign = 'center';
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = 'rgba(0,0,0,.58)';
+  ctx.fillStyle = '#fff';
+  ctx.strokeText(String(run.player.troops), label.x, label.y);
+  ctx.fillText(String(run.player.troops), label.x, label.y);
+  if (run.player.protectedFor > 0) {
+    // Grounded at the squad's feet with a depth-scaled radius and a soft additive fill,
+    // instead of a flat fixed-size ellipse floating above the sprites.
+    const radius = clamp(W * .1, 40, 100) * depthCurve(.965) * (1 + Math.sin(ambientTime * 8) * .04);
+    const ringY = label.y + radius * .1;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = .18;
+    ctx.fillStyle = '#69e5ff';
+    ctx.beginPath();
+    ctx.ellipse(label.x, ringY, radius, radius * .32, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(105,229,255,.75)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(label.x, ringY, radius, radius * .32, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}

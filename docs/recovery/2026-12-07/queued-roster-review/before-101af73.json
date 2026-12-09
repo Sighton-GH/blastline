@@ -1,0 +1,545 @@
+{
+  "revision": "101af73b600e23d114bd10a10fa9f906f5a7f444",
+  "scope": "Actual fireBurst/drainPlayerVolley with production purchase/damage helpers and isolated world/FX; no browser, natural-play or performance claim",
+  "sourceHashes": {
+    "src/game.js": "1a91cb4a4a54b4263f07e34efb3c393551b63ff080e85c13de8770c0be7d7d80",
+    "src/core.mjs": "a4350bb5799976ebf9b81cb6d95f224a833eb3a7947c3a1ef434a3b67632b9c8",
+    "src/fire-packets.mjs": "3d10e1a178f56a9a1900ff21edefc423919453c25f30faab5c6f2e3ec1540e6d",
+    "tests/runtime-projectiles.test.mjs": "8428741014dec6e540c7cd1acd6e4b720e77e5cc1a28a01573f578b1a5aaffb6"
+  },
+  "probeHash": "8826301b6e8c3d33e9dcd43a1382b757b16e650fd876dbf5f9adfe2aca878d79",
+  "cases": [
+    {
+      "name": "reinforcement",
+      "mode": "fully-blocked",
+      "before": {
+        "troops": 71,
+        "veterans": 69,
+        "formationDensity": 4
+      },
+      "after": {
+        "troops": 79,
+        "veterans": 69,
+        "formationDensity": 4
+      },
+      "prefix": [],
+      "expected": {
+        "bodyRounds": 140,
+        "power": 146.9
+      },
+      "actual": {
+        "bodyRounds": 140.00000000000014,
+        "power": 146.9,
+        "accountedBodyRounds": 140.00000000000014,
+        "pending": false,
+        "completed": 1,
+        "liveMuzzles": true
+      },
+      "prefixUnchanged": true,
+      "pass": true
+    },
+    {
+      "name": "reinforcement",
+      "mode": "partly-emitted",
+      "before": {
+        "troops": 71,
+        "veterans": 69,
+        "formationDensity": 4
+      },
+      "after": {
+        "troops": 79,
+        "veterans": 69,
+        "formationDensity": 4
+      },
+      "prefix": [
+        {
+          "power": 1.3932692307692307,
+          "bodySources": 1.3269230769230769,
+          "basePower": 1.05,
+          "barrel": -1,
+          "shooter": 0
+        },
+        {
+          "power": 1.3932692307692307,
+          "bodySources": 1.3269230769230769,
+          "basePower": 1.05,
+          "barrel": 1,
+          "shooter": 0
+        }
+      ],
+      "expected": {
+        "bodyRounds": 140,
+        "power": 146.9
+      },
+      "actual": {
+        "bodyRounds": 140.00000000000014,
+        "power": 146.9,
+        "accountedBodyRounds": 140.00000000000014,
+        "pending": false,
+        "completed": 1,
+        "liveMuzzles": true
+      },
+      "prefixUnchanged": true,
+      "pass": true
+    },
+    {
+      "name": "reinforcement",
+      "mode": "deferred-start",
+      "before": {
+        "troops": 71,
+        "veterans": 69,
+        "formationDensity": 4
+      },
+      "after": {
+        "troops": 79,
+        "veterans": 69,
+        "formationDensity": 4
+      },
+      "prefix": [],
+      "expected": {
+        "bodyRounds": 140,
+        "power": 146.9
+      },
+      "actual": {
+        "bodyRounds": 140.00000000000014,
+        "power": 146.9,
+        "accountedBodyRounds": 140.00000000000014,
+        "pending": false,
+        "completed": 1,
+        "liveMuzzles": true
+      },
+      "prefixUnchanged": true,
+      "pass": true
+    },
+    {
+      "name": "legal-training",
+      "mode": "fully-blocked",
+      "before": {
+        "troops": 20,
+        "veterans": 0,
+        "formationDensity": 0
+      },
+      "after": {
+        "troops": 19,
+        "veterans": 1,
+        "formationDensity": 0
+      },
+      "prefix": [],
+      "expected": {
+        "bodyRounds": 20,
+        "power": 20
+      },
+      "actual": {
+        "bodyRounds": 18.999999999999993,
+        "power": 18.999999999999993,
+        "accountedBodyRounds": 18.999999999999993,
+        "pending": false,
+        "completed": 1,
+        "liveMuzzles": true
+      },
+      "prefixUnchanged": true,
+      "pass": false
+    },
+    {
+      "name": "legal-training",
+      "mode": "partly-emitted",
+      "before": {
+        "troops": 20,
+        "veterans": 0,
+        "formationDensity": 0
+      },
+      "after": {
+        "troops": 19,
+        "veterans": 1,
+        "formationDensity": 0
+      },
+      "prefix": [
+        {
+          "power": 1,
+          "bodySources": 1,
+          "basePower": 1,
+          "barrel": 0,
+          "shooter": 0
+        },
+        {
+          "power": 1,
+          "bodySources": 1,
+          "basePower": 1,
+          "barrel": 0,
+          "shooter": 1
+        },
+        {
+          "power": 1,
+          "bodySources": 1,
+          "basePower": 1,
+          "barrel": 0,
+          "shooter": 2
+        }
+      ],
+      "expected": {
+        "bodyRounds": 20,
+        "power": 20
+      },
+      "actual": {
+        "bodyRounds": 19.149999999999995,
+        "power": 19.149999999999995,
+        "accountedBodyRounds": 19.149999999999995,
+        "pending": false,
+        "completed": 1,
+        "liveMuzzles": false
+      },
+      "prefixUnchanged": true,
+      "pass": false
+    },
+    {
+      "name": "legal-training",
+      "mode": "deferred-start",
+      "before": {
+        "troops": 20,
+        "veterans": 0,
+        "formationDensity": 0
+      },
+      "after": {
+        "troops": 19,
+        "veterans": 1,
+        "formationDensity": 0
+      },
+      "prefix": [],
+      "expected": {
+        "bodyRounds": 20,
+        "power": 20
+      },
+      "actual": {
+        "bodyRounds": 19,
+        "power": 19,
+        "accountedBodyRounds": 19,
+        "pending": false,
+        "completed": 1,
+        "liveMuzzles": true
+      },
+      "prefixUnchanged": true,
+      "pass": false
+    },
+    {
+      "name": "last-ordinary-pair-training",
+      "mode": "fully-blocked",
+      "before": {
+        "troops": 6,
+        "veterans": 4,
+        "formationDensity": 0
+      },
+      "after": {
+        "troops": 5,
+        "veterans": 5,
+        "formationDensity": 0
+      },
+      "prefix": [],
+      "expected": {
+        "bodyRounds": 10,
+        "power": 10.4
+      },
+      "actual": {
+        "bodyRounds": 9,
+        "power": 9.4,
+        "accountedBodyRounds": 9,
+        "pending": false,
+        "completed": 1,
+        "liveMuzzles": true
+      },
+      "prefixUnchanged": true,
+      "pass": false
+    },
+    {
+      "name": "last-ordinary-pair-training",
+      "mode": "partly-emitted",
+      "before": {
+        "troops": 6,
+        "veterans": 4,
+        "formationDensity": 0
+      },
+      "after": {
+        "troops": 5,
+        "veterans": 5,
+        "formationDensity": 0
+      },
+      "prefix": [
+        {
+          "power": 1.05,
+          "bodySources": 1,
+          "basePower": 1.05,
+          "barrel": -1,
+          "shooter": 0
+        },
+        {
+          "power": 1.05,
+          "bodySources": 1,
+          "basePower": 1.05,
+          "barrel": 1,
+          "shooter": 0
+        }
+      ],
+      "expected": {
+        "bodyRounds": 10,
+        "power": 10.4
+      },
+      "actual": {
+        "bodyRounds": 9,
+        "power": 9.4,
+        "accountedBodyRounds": 9,
+        "pending": false,
+        "completed": 1,
+        "liveMuzzles": true
+      },
+      "prefixUnchanged": true,
+      "pass": false
+    },
+    {
+      "name": "last-ordinary-pair-training",
+      "mode": "deferred-start",
+      "before": {
+        "troops": 6,
+        "veterans": 4,
+        "formationDensity": 0
+      },
+      "after": {
+        "troops": 5,
+        "veterans": 5,
+        "formationDensity": 0
+      },
+      "prefix": [],
+      "expected": {
+        "bodyRounds": 10,
+        "power": 10.4
+      },
+      "actual": {
+        "bodyRounds": 9,
+        "power": 9.4,
+        "accountedBodyRounds": 9,
+        "pending": false,
+        "completed": 1,
+        "liveMuzzles": true
+      },
+      "prefixUnchanged": true,
+      "pass": false
+    },
+    {
+      "name": "formation",
+      "mode": "fully-blocked",
+      "before": {
+        "troops": 120,
+        "veterans": 40,
+        "formationDensity": 4
+      },
+      "after": {
+        "troops": 120,
+        "veterans": 40,
+        "formationDensity": 0
+      },
+      "prefix": [],
+      "expected": {
+        "bodyRounds": 160,
+        "power": 164
+      },
+      "actual": {
+        "bodyRounds": 160,
+        "power": 163.9999999999999,
+        "accountedBodyRounds": 160,
+        "pending": false,
+        "completed": 1,
+        "liveMuzzles": true
+      },
+      "prefixUnchanged": true,
+      "pass": true
+    },
+    {
+      "name": "formation",
+      "mode": "partly-emitted",
+      "before": {
+        "troops": 120,
+        "veterans": 40,
+        "formationDensity": 4
+      },
+      "after": {
+        "troops": 120,
+        "veterans": 40,
+        "formationDensity": 0
+      },
+      "prefix": [
+        {
+          "power": 2.1,
+          "bodySources": 2,
+          "basePower": 1.05,
+          "barrel": -1,
+          "shooter": 0
+        },
+        {
+          "power": 2.1,
+          "bodySources": 2,
+          "basePower": 1.05,
+          "barrel": 1,
+          "shooter": 0
+        },
+        {
+          "power": 2,
+          "bodySources": 2,
+          "basePower": 1,
+          "barrel": 0,
+          "shooter": 1
+        }
+      ],
+      "expected": {
+        "bodyRounds": 160,
+        "power": 164
+      },
+      "actual": {
+        "bodyRounds": 160,
+        "power": 163.9999999999999,
+        "accountedBodyRounds": 160,
+        "pending": false,
+        "completed": 1,
+        "liveMuzzles": true
+      },
+      "prefixUnchanged": true,
+      "pass": true
+    },
+    {
+      "name": "formation",
+      "mode": "deferred-start",
+      "before": {
+        "troops": 120,
+        "veterans": 40,
+        "formationDensity": 4
+      },
+      "after": {
+        "troops": 120,
+        "veterans": 40,
+        "formationDensity": 0
+      },
+      "prefix": [],
+      "expected": {
+        "bodyRounds": 160,
+        "power": 164
+      },
+      "actual": {
+        "bodyRounds": 160,
+        "power": 163.9999999999999,
+        "accountedBodyRounds": 160,
+        "pending": false,
+        "completed": 1,
+        "liveMuzzles": true
+      },
+      "prefixUnchanged": true,
+      "pass": true
+    },
+    {
+      "name": "casualties",
+      "mode": "fully-blocked",
+      "before": {
+        "troops": 20,
+        "veterans": 10,
+        "formationDensity": 0
+      },
+      "after": {
+        "troops": 12,
+        "veterans": 10,
+        "formationDensity": 0
+      },
+      "prefix": [],
+      "expected": {
+        "bodyRounds": 22,
+        "power": 23
+      },
+      "actual": {
+        "bodyRounds": 21.999999999999996,
+        "power": 23.000000000000004,
+        "accountedBodyRounds": 21.999999999999996,
+        "pending": false,
+        "completed": 1,
+        "liveMuzzles": true
+      },
+      "prefixUnchanged": true,
+      "pass": true
+    },
+    {
+      "name": "casualties",
+      "mode": "partly-emitted",
+      "before": {
+        "troops": 20,
+        "veterans": 10,
+        "formationDensity": 0
+      },
+      "after": {
+        "troops": 12,
+        "veterans": 10,
+        "formationDensity": 0
+      },
+      "prefix": [
+        {
+          "power": 1.05,
+          "bodySources": 1,
+          "basePower": 1.05,
+          "barrel": -1,
+          "shooter": 0
+        },
+        {
+          "power": 1.05,
+          "bodySources": 1,
+          "basePower": 1.05,
+          "barrel": 1,
+          "shooter": 0
+        },
+        {
+          "power": 1,
+          "bodySources": 1,
+          "basePower": 1,
+          "barrel": 0,
+          "shooter": 1
+        }
+      ],
+      "expected": {
+        "bodyRounds": 22.8,
+        "power": 23.8
+      },
+      "actual": {
+        "bodyRounds": 22.799999999999997,
+        "power": 23.800000000000004,
+        "accountedBodyRounds": 22.799999999999997,
+        "pending": false,
+        "completed": 1,
+        "liveMuzzles": false
+      },
+      "prefixUnchanged": true,
+      "pass": false
+    },
+    {
+      "name": "casualties",
+      "mode": "deferred-start",
+      "before": {
+        "troops": 20,
+        "veterans": 10,
+        "formationDensity": 0
+      },
+      "after": {
+        "troops": 12,
+        "veterans": 10,
+        "formationDensity": 0
+      },
+      "prefix": [],
+      "expected": {
+        "bodyRounds": 22,
+        "power": 23
+      },
+      "actual": {
+        "bodyRounds": 22,
+        "power": 23.000000000000007,
+        "accountedBodyRounds": 22,
+        "pending": false,
+        "completed": 1,
+        "liveMuzzles": true
+      },
+      "prefixUnchanged": true,
+      "pass": true
+    }
+  ],
+  "pass": false
+}
