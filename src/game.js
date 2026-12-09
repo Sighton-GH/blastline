@@ -194,6 +194,7 @@ const MAX_ENEMY_BULLETS = 150;
 // the two physical slots required to fulfil a visible pair of warnings.
 const MAX_WARNED_LANES = 2;
 const WARNING_LANE_INSET = .012;
+const SQUAD_IMPACT_SECONDS = .26;
 const Y_BUCKETS = 16;
 const FORMATIONS = Object.freeze(['wall', 'wedge', 'column', 'staggered', 'protected-core', 'split-lane']);
 // Bound the initial fully faded approach, keeping the existing row spacing.
@@ -720,6 +721,7 @@ function clearTransient({ keepBoss = false } = {}) {
   run.hazards.length = 0;
   run.muzzleFlashes.length = 0;
   if (run.decals) run.decals.length = 0;
+  if (run.squadImpacts) run.squadImpacts.length = 0;
   run.arcFlashes?.clear();
   run.events = [];
   run.delayedStrikes = [];
@@ -2216,8 +2218,41 @@ function defeatEnemy(enemy, impactX, impactY) {
   }
 }
 
-function damageSquad(amount, x, y = .885) {
+function addSquadImpact(x, y, result) {
+  const kind = result.lost ? 'loss' : result.protected ? 'protected' : result.absorbed ? 'plates' : null;
+  if (!kind) return;
+  const impacts = run.squadImpacts ||= [];
+  if (impacts.length >= 8) {
+    const index = impacts.findIndex(impact => impact.kind !== 'loss');
+    if (index < 0 && kind !== 'loss') return;
+    impacts.splice(Math.max(0, index), 1);
+  }
+  const impact = { x, y, kind, at: simulationTime };
+  if (kind === 'loss') {
+    // The projectile stopped at the interception line. Add a second, small
+    // reaction on the closest affected body, even above the visual squad cap.
+    const hit = projectToScreen(x, y, projectionScratchB);
+    const formation = squadFormationGeometry();
+    let closest = Infinity;
+    for (const slot of formation.slots) {
+      if (slot.veteran && run.player.veterans === result.player.veterans && run.player.troops > run.player.veterans) continue;
+      const bodyX = run.player.x + formation.offsets[slot.index];
+      const foot = projectToScreen(bodyX, slot.y, projectionScratchA);
+      const height = soldierHeightAt(slot.y) * (slot.veteran ? 1.38 : 1);
+      const distance = (foot.x - hit.x) ** 2 + (foot.y - height * .44 - hit.y) ** 2;
+      if (distance >= closest) continue;
+      closest = distance;
+      impact.bodyX = bodyX;
+      impact.bodyY = slot.y;
+      impact.bodyLift = height * .44 / foot.scale;
+    }
+  }
+  impacts.push(impact);
+}
+
+function damageSquad(amount, x, y = SQUAD_INTERCEPT_Y, projectile = false) {
   const result = applyTroopDamage(run.player, amount);
+  if (projectile) addSquadImpact(x, y, result);
   run.player = result.player;
   syncQueuedRoster();
   if (result.protected) {
@@ -2997,7 +3032,7 @@ function update(dt) {
         bullet.y = crossing.y;
         bullet.dead = true;
         if (bullet.kind === 'lane' || bullet.kind === 'hazard') explosionBurst(bullet.x, bullet.y);
-        if (damageSquad(bullet.damage, bullet.x)) return;
+        if (damageSquad(bullet.damage, crossing.x, crossing.y, true)) return;
       }
     }
     if (bullet.y > 1.04) {
@@ -3072,6 +3107,9 @@ function updateEffects(dt) {
     }
   }
   compactEntities(run.particles, pools.particles, particle => particle.life > 0);
+  if (run.squadImpacts?.length) {
+    compactPlain(run.squadImpacts, impact => simulationTime - impact.at < SQUAD_IMPACT_SECONDS);
+  }
   if (run.decals) {
     for (const decal of run.decals) decal.life -= dt;
     compactPlain(run.decals, decal => decal.life > 0);
@@ -4669,15 +4707,18 @@ function drawEnemyBullets() {
     if (bullet.dead) continue;
     const geometry = projectileRenderGeometry(sceneProjection, bullet, renderAlpha, bulletRenderScratch);
     const { head, tail, radius } = geometry;
-    if (!head.visible) continue;
+    // A near miss has no further collision. Let it dissipate instead of
+    // showing an intact damaging core reappear behind the formation.
+    const opacity = bullet.collisionResolved ? 1 - entryOpacity(geometry.y, SQUAD_INTERCEPT_Y, .965) : 1;
+    if (!head.visible || opacity <= 0) continue;
     // Only the opaque core is a gameplay object. Its transverse size is the
     // same radius used at the squad's interception line. Exhaust is faint.
-    ctx.globalAlpha = .22;
+    ctx.globalAlpha = .22 * opacity;
     ctx.strokeStyle = bullet.color || '#ff6b3b';
     ctx.lineWidth = Math.max(.7, radius * 1.3);
     ctx.beginPath(); ctx.moveTo(tail.x, tail.y); ctx.lineTo(head.x, head.y); ctx.stroke();
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = bullet.kind === 'hazard' ? '#ff6049' : '#ffb348';
+    ctx.globalAlpha = opacity;
+    ctx.fillStyle = bullet.kind === 'hazard' ? '#ff6049' : '#ff8663';
     ctx.beginPath(); ctx.arc(head.x, head.y, radius, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#6d251a'; ctx.lineWidth = Math.max(.6, radius * .13); ctx.stroke();
     ctx.fillStyle = '#fff4ca';
@@ -5062,6 +5103,44 @@ function drawBossDefeat() {
   ctx.restore();
 }
 
+function drawSquadImpacts() {
+  if (!run.squadImpacts?.length) return;
+  const size = clamp(Math.min(W, H) * .032, 10, 24);
+  ctx.save();
+  ctx.lineCap = 'round';
+  for (const impact of run.squadImpacts) {
+    const progress = clamp((simulationTime - impact.at) / SQUAD_IMPACT_SECONDS, 0, 1);
+    const hit = projectToScreen(impact.x, impact.y, projectionScratchA);
+    if (!hit.visible || progress >= 1) continue;
+    const loss = impact.kind === 'loss';
+    const radius = size * (.76 + (REDUCED_MOTION ? 0 : progress * .55));
+    const bright = loss ? '#ff956e' : impact.kind === 'plates' ? '#85edff' : '#d4fbff';
+    ctx.globalAlpha = 1 - progress;
+    ctx.beginPath();
+    if (loss) {
+      for (let ray = 0; ray < 6; ray++) {
+        const angle = ray * Math.PI / 3 + .24;
+        const dx = Math.cos(angle), dy = Math.sin(angle);
+        ctx.moveTo(hit.x + radius * .36 * dx, hit.y + radius * .36 * dy);
+        ctx.lineTo(hit.x + radius * dx, hit.y + radius * dy);
+      }
+    } else {
+      ctx.arc(hit.x, hit.y, radius, Math.PI * 1.05, Math.PI * 1.95);
+    }
+    ctx.strokeStyle = '#111e2c'; ctx.lineWidth = 5; ctx.stroke();
+    ctx.strokeStyle = bright; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = loss ? '#fff1da' : '#eaffff';
+    ctx.beginPath(); ctx.arc(hit.x, hit.y, Math.max(1.5, size * .17 * (1 - progress)), 0, Math.PI * 2); ctx.fill();
+    if (loss && impact.bodyLift) {
+      const body = projectToScreen(impact.bodyX, impact.bodyY, projectionScratchA);
+      const y = body.y - impact.bodyLift * body.scale;
+      ctx.globalAlpha = (1 - progress) * .65;
+      ctx.drawImage(getMuzzleGlow(), body.x - size, y - size, size * 2, size * 2);
+    }
+  }
+  ctx.restore();
+}
+
 function drawCombatBanner() {
   const banner = run.combatBanner;
   if (!banner) return;
@@ -5204,6 +5283,7 @@ function draw() {
   drawGateForeground();
   drawTelegraphs(true);
   drawEffects();
+  drawSquadImpacts();
   drawCombatBanner();
 }
 
@@ -5518,6 +5598,7 @@ if (qaMode) {
     audioAudit() { return audio.diagnostics(); },
     surfaceAudit() { return { actors: actorSurfaces.audit(), environment: environmentSnapshot.audit() }; },
     enemyBulletList() { return run.enemyBullets.filter(b => !b.dead).map(b => ({ x: +b.x.toFixed(3), y: +b.y.toFixed(3), lane: b.lane, kind: b.kind, damage: b.damage })); },
+    squadImpactAudit() { return (run.squadImpacts || []).map(impact => ({ ...impact })); },
     setPlayerX(value) { run.player.x = run.player.targetX = clamp(Number(value) || 0, -LANE_LIMIT, LANE_LIMIT); constrainSquadPosition(); updateHud(); return run.player.x; },
     // Policy simulations steer through the live movement interpolation; this
     // changes the input target only and grants no position/stat advantage.

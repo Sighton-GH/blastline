@@ -100,6 +100,65 @@ try {
       assert.equal(rows[1].troops, 7, 'the warned lane still takes damage');
     });
 
+    await check(`${label}:Hostile hits, plate blocks, protection and misses show different consequences`, async () => {
+      const rows = [];
+      for (const [kind, x, plates, protectedFor] of [['loss', 0, 0, 0], ['plates', 0, 1, 0], ['protected', 0, 1, 10], ['miss', .28, 0, 0]]) {
+        const row = await page.evaluate(({ x, plates, protectedFor }) => {
+          const q = __blastlineTest;
+          q.combatFixture({ player: { x: 0, targetX: 0, troops: 8, plates, platesMax: plates, protectedFor },
+            hostile: [{ x, y: .88, vy: .48, radius: .06, damage: 1 }] });
+          q.advance(1 / 60);
+          const state = q.getState();
+          return { troops: state.troops, plates: state.plates, impacts: q.squadImpactAudit(), shots: q.enemyBulletList() };
+        }, { x, plates, protectedFor });
+        await capture(page, `${label}-squad-${kind}`);
+        const after = await page.evaluate(() => {
+          const q = __blastlineTest;
+          q.advance(.36);
+          return { troops: q.getState().troops, impacts: q.squadImpactAudit().length };
+        });
+        rows.push({ kind, x, ...row, after });
+      }
+      return rows;
+    }, rows => {
+      for (const { kind, x, troops, plates, impacts, shots, after } of rows) {
+        assert.equal(troops, kind === 'loss' ? 7 : 8);
+        assert.equal(plates, kind === 'protected' ? 1 : 0);
+        assert.equal(shots.length, kind === 'miss' ? 1 : 0);
+        assert.equal(impacts.length, kind === 'miss' ? 0 : 1);
+        if (impacts.length) {
+          assert.equal(impacts[0].kind, kind);
+          near(impacts[0].x, x);
+          near(impacts[0].y, .885);
+          if (kind === 'loss') assert.ok(impacts[0].bodyLift > 0);
+        }
+        assert.deepEqual(after, { troops, impacts: 0 }, 'one contact cannot damage twice or leave permanent effects');
+      }
+    });
+
+    await check(`${label}:An ordinary formation is concealed at birth and exposed before damage`, async () => {
+      await page.evaluate(() => {
+        const q = __blastlineTest;
+        q.combatFixture();
+        q.spawnFormation('wall', 12);
+      });
+      const spawn = await page.evaluate(() => __blastlineTest.projectileAudit().enemies);
+      await capture(page, `${label}-fog-hidden-formation`);
+      const emerged = await page.evaluate(() => {
+        const q = __blastlineTest;
+        q.advance(7);
+        return q.projectileAudit().enemies;
+      });
+      await capture(page, `${label}-fog-emerged-formation`);
+      return { spawn, emerged };
+    }, ({ spawn, emerged }) => {
+      assert.equal(spawn.length, 12);
+      assert.ok(spawn.every(enemy => enemy.alpha === 0 && !enemy.damageEligible && enemy.visibleDrawFrames === 0));
+      const reappeared = emerged.filter(enemy => spawn.some(born => born.id === enemy.id) && enemy.damageEligible);
+      assert.ok(reappeared.length > 0, 'some of the originally concealed actors entered live combat');
+      assert.ok(reappeared.every(enemy => enemy.alpha === 1 && enemy.visibleAt != null));
+    });
+
     await check(`${label}:Frost changes real march speed, lasts 1.6 combat seconds and freezes while paused`, async () => {
       const first = await page.evaluate(() => {
         const q = __blastlineTest, enemy = { x: 0, y: .55, hp: 100, maxHp: 100, speed: .1 };
