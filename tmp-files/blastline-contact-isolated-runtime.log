@@ -1,0 +1,202 @@
+TAP version 13
+# Subtest: same-carrier logical reset matches the original contact loop, complete state, effects and RNG order
+ok 1 - same-carrier logical reset matches the original contact loop, complete state, effects and RNG order
+  ---
+  duration_ms: 1253.128147
+  type: 'test'
+  ...
+# Subtest: lazy route grouping matches the original canonical map including A/B/A and string-equivalent edge cases
+ok 2 - lazy route grouping matches the original canonical map including A/B/A and string-equivalent edge cases
+  ---
+  duration_ms: 24.233318
+  type: 'test'
+  ...
+# Subtest: actual pool allocation preserves firing, critical storage and reuse against the original Pool
+ok 3 - actual pool allocation preserves firing, critical storage and reuse against the original Pool
+  ---
+  duration_ms: 18.981134
+  type: 'test'
+  ...
+# Subtest: cached contact histories preserve actual per-round damage, effects and order against the frozen resolver
+ok 4 - cached contact histories preserve actual per-round damage, effects and order against the frozen resolver
+  ---
+  duration_ms: 261.392473
+  type: 'test'
+  ...
+# Subtest: actual runtime drains every barrel of a saturated 960-round volley exactly once
+ok 5 - actual runtime drains every barrel of a saturated 960-round volley exactly once
+  ---
+  duration_ms: 8.356877
+  type: 'test'
+  ...
+# Subtest: actual runtime damage respects shields, kinetic power, pierce, and hit ordering
+ok 6 - actual runtime damage respects shields, kinetic power, pierce, and hit ordering
+  ---
+  duration_ms: 1.723017
+  type: 'test'
+  ...
+# Subtest: actual runtime rebuild uses current positions after lateral movement and reuses warden storage
+ok 7 - actual runtime rebuild uses current positions after lateral movement and reuses warden storage
+  ---
+  duration_ms: 3.076822
+  type: 'test'
+  ...
+# Subtest: actual torso impact preserves shield, cap and frost semantics and places impact at the hit
+ok 8 - actual torso impact preserves shield, cap and frost semantics and places impact at the hit
+  ---
+  duration_ms: 2.266914
+  type: 'test'
+  ...
+# Subtest: actual runtime ricochet stops its old sweep and killed reflectors finish correctly
+ok 9 - actual runtime ricochet stops its old sweep and killed reflectors finish correctly
+  ---
+  duration_ms: 2.48364
+  type: 'test'
+  ...
+# Subtest: actual telegraph fires a meaningful warned-lane shell and ignores recycled sources
+ok 10 - actual telegraph fires a meaningful warned-lane shell and ignores recycled sources
+  ---
+  duration_ms: 2.049453
+  type: 'test'
+  ...
+# Subtest: every enemy frame and technical muzzle share the actual animated screen transform
+ok 11 - every enemy frame and technical muzzle share the actual animated screen transform
+  ---
+  duration_ms: 5.053068
+  type: 'test'
+  ...
+# Subtest: charmed fire starts at the weapon, keeps scalar speed and resets pooled barrel state
+ok 12 - charmed fire starts at the weapon, keeps scalar speed and resets pooled barrel state
+  ---
+  duration_ms: 1.350294
+  type: 'test'
+  ...
+# Subtest: in-flight damaging missiles participate in safe-lane admission
+ok 13 - in-flight damaging missiles participate in safe-lane admission
+  ---
+  duration_ms: 3.98902
+  type: 'test'
+  ...
+# Subtest: represented bodies preserve aggregate power and per-body armour caps
+ok 14 - represented bodies preserve aggregate power and per-body armour caps
+  ---
+  duration_ms: 3.296627
+  type: 'test'
+  ...
+# Subtest: large formations keep separate columns inside the rails with one coherent centre
+ok 15 - large formations keep separate columns inside the rails with one coherent centre
+  ---
+  duration_ms: 7.228061
+  type: 'test'
+  ...
+# Subtest: blocked physical pool preserves every due volley with bounded packet work and eventual drain
+ok 16 - blocked physical pool preserves every due volley with bounded packet work and eventual drain
+  ---
+  duration_ms: 243.356251
+  type: 'test'
+  ...
+# Subtest: logical packets retain first-hit taming and every fifth Marshal return
+ok 17 - logical packets retain first-hit taming and every fifth Marshal return
+  ---
+  duration_ms: 3.075939
+  type: 'test'
+  ...
+# Subtest: logical contacts match separate rounds across deaths, conversion, Shock retarget and reflection
+ok 18 - logical contacts match separate rounds across deaths, conversion, Shock retarget and reflection
+  ---
+  duration_ms: 11.118591
+  type: 'test'
+  ...
+# Subtest: boss killing logical hit stops income, audit and Marshal return counting immediately
+ok 19 - boss killing logical hit stops income, audit and Marshal return counting immediately
+  ---
+  duration_ms: 6.939061
+  type: 'test'
+  ...
+# Subtest: mixed critical shields and per-body caps retain ordered runtime semantics
+ok 20 - mixed critical shields and per-body caps retain ordered runtime semantics
+  ---
+  duration_ms: 2.473964
+  type: 'test'
+  ...
+# Subtest: ricochet survivors keep divergent routes, hit histories and critical storage
+ok 21 - ricochet survivors keep divergent routes, hit histories and critical storage
+  ---
+  duration_ms: 3.405633
+  type: 'test'
+  ...
+# Subtest: bounded collision work holds a real position and subsequently delivers every logical hit
+ok 22 - bounded collision work holds a real position and subsequently delivers every logical hit
+  ---
+  duration_ms: 405.322893
+  type: 'test'
+  ...
+# Subtest: queued firing snapshots Ordnance form and clears divergent work at transitions
+ok 23 - queued firing snapshots Ordnance form and clears divergent work at transitions
+  ---
+  duration_ms: 4.083819
+  type: 'test'
+  ...
+# Subtest: divergent trajectories defer intact at a full physical pool and take priority over new fire
+ok 24 - divergent trajectories defer intact at a full physical pool and take priority over new fire
+  ---
+  duration_ms: 2.795747
+  type: 'test'
+  ...
+# Subtest: queued represented bodies survive reinforcements, training and formation changes without changing old damage
+ok 25 - queued represented bodies survive reinforcements, training and formation changes without changing old damage
+  ---
+  duration_ms: 25.937368
+  type: 'test'
+  ...
+# Subtest: actual training, damage and boat hooks preserve owed work without resurrecting lost bodies
+ok 26 - actual training, damage and boat hooks preserve owed work without resurrecting lost bodies
+  ---
+  duration_ms: 6.605426
+  type: 'test'
+  ...
+# Subtest: a rebuilt roster creates fresh debt rather than merging with a damaged older cohort
+ok 27 - a rebuilt roster creates fresh debt rather than merging with a damaged older cohort
+  ---
+  duration_ms: 2.699722
+  type: 'test'
+  ...
+# Subtest: later veteran casualties retire both old veteran shares and ordinary work carried by converted pairs
+ok 28 - later veteran casualties retire both old veteran shares and ordinary work carried by converted pairs
+  ---
+  duration_ms: 6.110065
+  type: 'test'
+  ...
+# Subtest: sideward ricochets aim at the cached visible body instead of missing beneath animated feet
+ok 29 - sideward ricochets aim at the cached visible body instead of missing beneath animated feet
+  ---
+  duration_ms: 682.85107
+  type: 'test'
+  ...
+# Subtest: actual runtime body visibility gates collision, bounded aim and hostile warnings together
+ok 30 - actual runtime body visibility gates collision, bounded aim and hostile warnings together
+  ---
+  duration_ms: 3.488324
+  type: 'test'
+  ...
+# Subtest: actual spawn resets every visibility and death field on pooled enemies
+ok 31 - actual spawn resets every visibility and death field on pooled enemies
+  ---
+  duration_ms: 2.653344
+  type: 'test'
+  ...
+# Subtest: actual grid rebuild omits ineligible bodies without delaying exposure or the first eligible hit
+ok 32 - actual grid rebuild omits ineligible bodies without delaying exposure or the first eligible hit
+  ---
+  duration_ms: 3.041821
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3076.896086

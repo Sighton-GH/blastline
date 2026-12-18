@@ -1,0 +1,47 @@
+{
+  "kind": "shock",
+  "errors": [
+    {
+      "index": 0,
+      "variant": "control",
+      "error": "Error: Trial stalled\n    at Timeout._onTimeout (file:///tmp/blastline-runtime-ab.mjs:73:73)\n    at listOnTimeout (node:internal/timers:585:17)\n    at process.processTimers (node:internal/timers:521:7)"
+    },
+    {
+      "index": 3,
+      "variant": "control",
+      "error": "Error: Trial stalled\n    at Timeout._onTimeout (file:///tmp/blastline-runtime-ab.mjs:73:73)\n    at listOnTimeout (node:internal/timers:585:17)\n    at process.processTimers (node:internal/timers:521:7)"
+    }
+  ],
+  "trials": [
+    {
+      "variant": "control",
+      "p95": 366.59999999999854,
+      "wallP95": 384.09999990463257,
+      "over50": 1,
+      "ratio": 1
+    },
+    {
+      "variant": "candidate",
+      "p95": 300,
+      "wallP95": 316.2999999523163,
+      "over50": 1,
+      "ratio": 1,
+      "arcCountAtCapture": 7
+    },
+    {
+      "variant": "candidate",
+      "p95": 316.6999999999998,
+      "wallP95": 292.1999999284744,
+      "over50": 1,
+      "ratio": 1,
+      "arcCountAtCapture": 11
+    },
+    {
+      "variant": "control",
+      "p95": 383.39999999999964,
+      "wallP95": 389.60000002384186,
+      "over50": 1,
+      "ratio": 1
+    }
+  ]
+}

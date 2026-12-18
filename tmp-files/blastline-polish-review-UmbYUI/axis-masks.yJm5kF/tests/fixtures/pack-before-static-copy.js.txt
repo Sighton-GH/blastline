@@ -1,0 +1,22 @@
+// Exact production helper from a9f808d, retained as an independent oracle.
+function storage(bullet,key,count,Type) {
+  if(!bullet[key] || bullet[key].length<count)bullet[key]=new Type(count);
+  return bullet[key];
+}
+
+const SHARED_FIELDS=Object.freeze(['x','y','previousX','previousY','originX','originY','vx','vy','age','previousAge',
+  'kind','radius','hitsLeft','bouncesLeft','lastHitId','hitIds','shooter','barrel','shock','frost','taming',
+  'basePower','bodySources','criticalChance','deliveryDelay']);
+
+function packLogicalSurvivors(target,source,criticals) {
+  // Never copy another pooled packet's typed-array storage: two independently
+  // redirected packets must not overwrite each other's critical results.
+  for(const key of SHARED_FIELDS)target[key]=source[key];
+  const count=criticals.length,rolls=count>1?storage(target,'_criticalRolls',count,Uint8Array):null;
+  let criticalCount=0;
+  for(let i=0;i<count;i++){const flag=Number(!!criticals[i]);if(rolls)rolls[i]=flag;criticalCount+=flag;}
+  target.logicalMultiplicity=count;target.sourceCount=target.bodySources*count;
+  target.criticalCount=criticalCount;target.critical=criticalCount>0;
+  target.power=target.basePower*target.bodySources*(count+criticalCount);target.dead=false;
+  return target;
+}

@@ -1,0 +1,458 @@
+diff --git a/src/game.js b/src/game.js
+--- a/src/game.js
++++ b/src/game.js
+@@ -93,6 +93,7 @@ import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS,
+ import { createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet } from './boats.mjs';
+ import { projectileRenderGeometry } from './projectile-render.mjs';
+ import { MUZZLE_FLASH_LIFETIME, markMuzzleFlash, advanceMuzzleFlashes, muzzleFlashPower } from './muzzle-flashes.mjs';
++import { createVeteranSprite, createVeteranFallbackEquipment } from './veteran-equipment.mjs';
+ import { prepareActorMasks, actorMask, tintActor, orderActors, prepareEnemyIdentities, enemyIdentity, freezeActorSurfaces } from './actor-render.mjs';
+ import { prepareActorShadow, shareActorShadow, drawActorShadow } from './actor-shadow.mjs';
+ import { createCombatTextCache } from './combat-text.mjs';
+@@ -161,6 +162,10 @@ const microLodAssets = Object.create(null);
+ const litAssets = Object.create(null);
+ const litLodAssets = Object.create(null);
+ const litMicroLodAssets = Object.create(null);
++const veteranAssets = Object.create(null);
++const veteranLodAssets = Object.create(null);
++const veteranMicroLodAssets = Object.create(null);
++const fallbackVeteranEquipment = [];
+ const bossPhaseSprites = new WeakMap();
+ const actorDrawOrder = [];
+ const textCache = new WeakMap();
+@@ -207,13 +212,8 @@ const TYPE_STATS = Object.freeze({
+ class Pool {
+   constructor(limit) { this.limit = limit; this.free = []; this.created = 0; }
+   take(values) {
+-    const object = this.free.pop();
+-    if (object) return Object.assign(object, values);
+-    this.created += 1;
+-    // Initialize a fresh record as one complete shape. Incrementally assigning
+-    // dozens of fields to an empty object puts hot pooled records in a slower
+-    // property layout. Reused records retain their original identity and data.
+-    return { ...values };
++    const object = this.free.pop() || (this.created += 1, {});
++    return Object.assign(object, values);
+   }
+   release(object) {
+     if (!object || this.free.length >= this.limit) return;
+@@ -446,7 +446,7 @@ function loadImage(path) {
+ // Rim light + warm key baked once into a cached canvas per sprite frame, at load time --
+ // not per draw call. Three extra composites x 72 soldiers x 60fps would blow the frame
+ // budget; a cached canvas costs exactly one drawImage, same as the unlit sprite.
+-function createLitVariant(image, rimTint, warmTint) {
++function createLitVariant(image, rimTint, warmTint, silhouetteWidth = image.width) {
+   const width = image.width;
+   const height = image.height;
+   if (!width || !height) return image;
+@@ -466,7 +466,7 @@ function createLitVariant(image, rimTint, warmTint) {
+   rim.width = width;
+   rim.height = height;
+   const rg = rim.getContext('2d');
+-  const offset = Math.max(1, Math.round(Math.min(width, height) * .018));
++  const offset = Math.max(1, Math.round(Math.min(silhouetteWidth, height) * .018));
+   rg.drawImage(image, -offset, -offset);
+   rg.globalCompositeOperation = 'source-atop';
+   rg.fillStyle = rimTint;
+@@ -512,6 +512,18 @@ async function loadRuntimeAssets() {
+       prepareActorShadow(source);
+       shareActorShadow(source, lit);
+     }
++    if (name.startsWith('playerRun')) {
++      const frame = Number(name.at(-1)) - 1;
++      for (const [source, table] of [[image, veteranAssets], [lod, veteranLodAssets], [micro, veteranMicroLodAssets]]) {
++        const equipped = createVeteranSprite(source, frame);
++        prepareActorShadow(equipped);
++        const lit = createLitVariant(equipped, rimTint, '#ffe6bd', source.width);
++        shareActorShadow(equipped, lit);
++        table[name] = lit;
++        // The complete lit sprite and its separate shadow own the pixels now.
++        equipped.width = equipped.height = 1;
++      }
++    }
+     if (name.startsWith('enemy') || name === 'boss') {
+       for (const sprite of [litAssets[name], litLodAssets[name], litMicroLodAssets[name]]) {
+         prepareActorMasks(sprite);
+@@ -522,7 +534,7 @@ async function loadRuntimeAssets() {
+   }
+   // The raster artwork is complete. Immutable sources avoid re-snapshotting
+   // hundreds of source canvases every frame, without changing a single pixel.
+-  for (const table of [lodAssets, microLodAssets, litAssets, litLodAssets, litMicroLodAssets]) {
++  for (const table of [lodAssets, microLodAssets, litAssets, litLodAssets, litMicroLodAssets, veteranAssets, veteranLodAssets, veteranMicroLodAssets]) {
+     for (const [name, source] of Object.entries(table)) {
+       const phases = bossPhaseSprites.get(source);
+       const frozen = await freezeActorSurfaces(source, actorSurfaces);
+@@ -535,6 +547,10 @@ async function loadRuntimeAssets() {
+       actorSurfaces.releaseSources();
+     }
+   }
++  for (let frame = 0; frame < 4; frame++) {
++    fallbackVeteranEquipment[frame] = await actorSurfaces.convert(createVeteranFallbackEquipment(frame));
++    actorSurfaces.releaseSources();
++  }
+   canvas.dataset.assetsReady = missing.length ? 'partial' : 'true';
+   environmentDirty = true;
+ }
+@@ -4501,6 +4515,13 @@ let muzzleGlowSprite = null;
+ // visible body are retained; only the barrels that fired are drawn.
+ const playerMuzzleSlots = [];
+ const playerMuzzlePoints = [];
++const fallbackVeteranPose = { bob: 0, anchor: null };
++
++function playerImageFor(imageName, height, veteran) {
++  if (height < 42) return (veteran && veteranMicroLodAssets[imageName]) || litMicroLodAssets[imageName] || microLodAssets[imageName] || runtimeAssets[imageName];
++  if (height < 95) return (veteran && veteranLodAssets[imageName]) || litLodAssets[imageName] || lodAssets[imageName] || runtimeAssets[imageName];
++  return (veteran && veteranAssets[imageName]) || litAssets[imageName] || runtimeAssets[imageName];
++}
+ function getMuzzleGlow() {
+   if (muzzleGlowSprite) return muzzleGlowSprite;
+   const c = document.createElement('canvas');
+@@ -4583,15 +4604,13 @@ function drawPlayer() {
+     const role = squadRoleForSlot(run, slot.index);
+     let imageName = `${role === 'rifleman' ? 'playerRun' : `playerRun${role[0].toUpperCase()}${role.slice(1)}`}${frame + 1}`;
+     if (!runtimeAssets[imageName]) imageName = `playerRun${frame + 1}`;
+-    const image = height < 42
+-      ? litMicroLodAssets[imageName] || microLodAssets[imageName] || runtimeAssets[imageName]
+-      : height < 95 ? litLodAssets[imageName] || lodAssets[imageName] || runtimeAssets[imageName]
+-      : litAssets[imageName] || runtimeAssets[imageName];
++    const veteran = veteranSlotsForDraw.has(slot.index);
++    const image = playerImageFor(imageName, height, veteran);
+     const shooting = Boolean(playerMuzzleSlots[slot.index]);
+     const bob = Math.sin((run.waveTime + run.bossTime) * 10.5 + slot.phase) * height * .016;
++    const baseline = screen.y + bob + (shooting ? height * .012 : 0);
++    const lean = run.player._visualLean || 0;
+     if (image) {
+-      const baseline = screen.y + bob + (shooting ? height * .012 : 0);
+-      const lean = run.player._visualLean || 0;
+       if (height > 24 && !drawActorShadow(ctx, image, screen.x, screen.y, height,
+         sceneProjection.centerX - roadHalfWidth(slot.y), sceneProjection.centerX + roadHalfWidth(slot.y))) {
+         ctx.fillStyle = 'rgba(9,22,28,.34)';
+@@ -4608,7 +4627,18 @@ function drawPlayer() {
+         drawSprite(image, 0, 0, height);
+         ctx.restore();
+       }
+-    } else drawBlueSoldier(ctx, screen, height, run.waveTime + run.bossTime, slot.phase, shooting, run.player._visualLean || 0, false);
++    } else {
++      const equipment = veteran && fallbackVeteranEquipment[frame];
++      if (equipment) {
++        fallbackVeteranPose.bob = baseline - screen.y;
++        fallbackVeteranPose.anchor = SQUAD_MUZZLE_ANCHORS[frame];
++      }
++      drawBlueSoldier(ctx, screen, height, run.waveTime + run.bossTime, slot.phase, shooting, lean, false, equipment ? fallbackVeteranPose : null);
++      if (equipment) {
++        ctx.save(); ctx.translate(screen.x, baseline); ctx.rotate(lean);
++        drawSprite(equipment, 0, 0, height); ctx.restore();
++      }
++    }
+     if (shooting) {
+       // Draw in screen coordinates after restoring body lean. squadMuzzle has
+       // already applied that lean, so moving and stationary cores agree.
+@@ -5174,6 +5204,13 @@ if (qaMode) {
+     muzzleFlashAudit() { return { lean:run.player._visualLean || 0,
+       flashes:run.muzzleFlashes.map(flash=>({...flash})),
+       cache:{slots:playerMuzzleSlots.length,points:playerMuzzlePoints.length} }; },
++    veteranEquipmentAudit() {
++      const tables = [veteranAssets, veteranLodAssets, veteranMicroLodAssets];
++      const images = tables.flatMap(table=>Object.values(table)).concat(fallbackVeteranEquipment);
++      return { full:Object.keys(veteranAssets).length,lod:Object.keys(veteranLodAssets).length,
++        micro:Object.keys(veteranMicroLodAssets).length,fallback:fallbackVeteranEquipment.length,
++        surfaces:images.length,pixels:images.reduce((sum,image)=>sum+image.width*image.height,0) };
++    },
+     drawAtInterpolation(alpha = 1) { const previous = renderAlpha; renderAlpha = clamp(Number(alpha) || 0,0,1); draw(); renderAlpha = previous; },
+     projectileAudit() { return {
+       pending: run.pendingVolley ? { cursor:run.pendingVolley.cursor,soldiers:run.pendingVolley.order.length,emitted:run.pendingVolley.emitted,
+diff --git a/src/production-render.mjs b/src/production-render.mjs
+--- a/src/production-render.mjs
++++ b/src/production-render.mjs
+@@ -12,10 +12,10 @@ function panel(ctx,x,y,w,h,r,stops){
+   ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
+ }
+ 
+-export function drawBlueSoldier(ctx,scr,h,t,phase=0,shooting=false,lean=0,muzzleEffect=true){
++export function drawBlueSoldier(ctx,scr,h,t,phase=0,shooting=false,lean=0,muzzleEffect=true,equipmentPose=null){
+   const u=h/62;
+   const run=t*10.8+phase;
+-  const bob=Math.sin(run)*1.25*u;
++  const bob=equipmentPose ? equipmentPose.bob : Math.sin(run)*1.25*u;
+   const stride=Math.sin(run)*5.1*u;
+   const recoil=shooting?2.2*u:0;
+   ctx.save();ctx.translate(scr.x,scr.y+bob);ctx.rotate(lean);
+@@ -50,13 +50,19 @@ export function drawBlueSoldier(ctx,scr,h,t,phase=0,shooting=false,lean=0,muzzle
+   ctx.fillStyle='rgba(153,231,255,.45)';ctx.beginPath();ctx.arc(-2.2*u,-40.8*u,5*u,3.65,5.15);ctx.lineWidth=1.2*u;ctx.strokeStyle='rgba(174,238,255,.48)';ctx.stroke();
+ 
+   // Arms lead upward toward the horizon; rifle stays compact and dimensional.
+-  capsule(ctx,-8.2*u,-27.5*u,-2.6*u,-35.2*u,3.8*u,'#bb7651');
+-  capsule(ctx,8.0*u,-27.5*u,3.0*u,-35.1*u,3.8*u,'#a96648');
+-  ctx.save();ctx.translate(3.6*u,-34.5*u+recoil);ctx.rotate(-.10);
+-  panel(ctx,-2.7*u,-1.4*u,5.8*u,13*u,1.3*u,[[0,'#35434b'],[.4,'#1f2d34'],[1,'#101a20']]);
+-  ctx.fillStyle='#0d171c';ctx.beginPath();ctx.roundRect(-1.1*u,-12.2*u,2.6*u,15.2*u,.8*u);ctx.fill();
+-  ctx.fillStyle='#697a82';ctx.fillRect(-.45*u,-13.8*u,1.0*u,10*u);
+-  ctx.restore();
++  if(equipmentPose){
++    const gripX=(equipmentPose.anchor.x+.065)*h,gripY=(equipmentPose.anchor.y+.085)*h;
++    capsule(ctx,-8.2*u,-27.5*u,gripX-.008*h,gripY,3.8*u,'#bb7651');
++    capsule(ctx,8.0*u,-27.5*u,gripX+.032*h,gripY+.015*h,3.8*u,'#a96648');
++  }else{
++    capsule(ctx,-8.2*u,-27.5*u,-2.6*u,-35.2*u,3.8*u,'#bb7651');
++    capsule(ctx,8.0*u,-27.5*u,3.0*u,-35.1*u,3.8*u,'#a96648');
++    ctx.save();ctx.translate(3.6*u,-34.5*u+recoil);ctx.rotate(-.10);
++    panel(ctx,-2.7*u,-1.4*u,5.8*u,13*u,1.3*u,[[0,'#35434b'],[.4,'#1f2d34'],[1,'#101a20']]);
++    ctx.fillStyle='#0d171c';ctx.beginPath();ctx.roundRect(-1.1*u,-12.2*u,2.6*u,15.2*u,.8*u);ctx.fill();
++    ctx.fillStyle='#697a82';ctx.fillRect(-.45*u,-13.8*u,1.0*u,10*u);
++    ctx.restore();
++  }
+ 
+   if(shooting&&muzzleEffect){
+     const mx=4.2*u,my=-49.4*u+recoil;
+diff --git a/src/veteran-equipment.mjs b/src/veteran-equipment.mjs
+new file mode 100644
+--- /dev/null
++++ b/src/veteran-equipment.mjs
+@@ -0,0 +1,98 @@
++import { SQUAD_MUZZLE_ANCHORS } from './projectiles.mjs';
++
++export const VETERAN_BARREL_OFFSET = .055;
++
++export function veteranEquipmentGeometry(width, height, frame) {
++  const anchor = SQUAD_MUZZLE_ANCHORS[((Math.floor(frame) % 4) + 4) % 4];
++  // The original infantry images are tightly cropped. Extend both horizontal
++  // sides equally so the approved body retains its height and bottom-centre
++  // pivot when its left barrel projects beyond the source image.
++  const left = (anchor.x - VETERAN_BARREL_OFFSET - .023) * height;
++  const right = (anchor.x + .12) * height;
++  const pad = Math.max(0, Math.ceil(Math.max(-width / 2 - left, right - width / 2) + 1));
++  const outputWidth = width + pad * 2;
++  return { width: outputWidth, height, pad, anchor,
++    tips: [-1, 1].map(barrel => ({ barrel,
++      x: outputWidth / 2 + (anchor.x + barrel * VETERAN_BARREL_OFFSET) * height,
++      y: height + anchor.y * height })) };
++}
++
++// Original vector artwork for a compact twin-barrel carbine. Paint in units of
++// actor height around the same bottom-centre pivot as the approved blue body.
++// This runs at asset preparation only, at each existing LOD; live veterans
++// still render as one complete sprite. Both dark bore centres are the actual
++// existing +/-1 projectile origins, rather than decorative extra weapons.
++function paintEquipment(g, anchor) {
++  g.save(); g.translate(anchor.x, anchor.y);
++  g.lineJoin = 'round'; g.lineCap = 'round';
++
++  // Receiver, grip and stock connect the paired bores to the existing hand.
++  const receiver = g.createLinearGradient(-.075, .025, .075, .14);
++  receiver.addColorStop(0, '#567784'); receiver.addColorStop(.28, '#294754'); receiver.addColorStop(1, '#132a37');
++  g.fillStyle = '#0c202b';
++  g.beginPath(); g.moveTo(-.074, .039); g.lineTo(.075, .039); g.lineTo(.091, .104);
++  g.lineTo(.063, .145); g.lineTo(-.037, .12); g.closePath(); g.fill();
++  g.fillStyle = receiver;
++  g.beginPath(); g.moveTo(-.065, .043); g.lineTo(.067, .043); g.lineTo(.077, .100);
++  g.lineTo(.055, .128); g.lineTo(-.030, .109); g.closePath(); g.fill();
++  g.fillStyle = '#091c27';
++  g.beginPath(); g.roundRect(.035, .105, .035, .063, .009); g.fill();
++  g.fillStyle = '#183c55';
++  g.beginPath(); g.moveTo(.068, .096); g.lineTo(.116, .127); g.lineTo(.107, .149);
++  g.lineTo(.055, .126); g.closePath(); g.fill();
++  g.strokeStyle = '#5bb8dd'; g.lineWidth = .004;
++  g.beginPath(); g.moveTo(-.048, .101); g.lineTo(.024, .121); g.stroke();
++
++  for (const side of [-1, 1]) {
++    const x = side * VETERAN_BARREL_OFFSET;
++    // Two separately shaded steel tubes, with a thicker armored muzzle cuff.
++    const steel = g.createLinearGradient(x - .019, 0, x + .019, 0);
++    steel.addColorStop(0, '#132b38'); steel.addColorStop(.25, '#b6cbd0');
++    steel.addColorStop(.46, '#728f9b'); steel.addColorStop(.78, '#284653'); steel.addColorStop(1, '#122733');
++    g.fillStyle = '#091c27';
++    g.beginPath(); g.roundRect(x - .022, -.003, .044, .091, .009); g.fill();
++    g.fillStyle = steel;
++    g.beginPath(); g.roundRect(x - .017, 0, .034, .083, .006); g.fill();
++    g.fillStyle = '#19394a';
++    g.fillRect(x - .022, .040, .044, .012);
++    g.fillStyle = '#76a5b8';
++    g.fillRect(x - .017, .040, .009, .003);
++    // The opening is centred exactly on the firing anchor. The cuff extends
++    // around it, so a round visibly emerges from its bore at every scale.
++    g.fillStyle = '#c0d4d5';
++    g.beginPath(); g.ellipse(x, 0, .021, .010, 0, 0, Math.PI * 2); g.fill();
++    g.fillStyle = '#07141d';
++    g.beginPath(); g.ellipse(x, 0, .0125, .0065, 0, 0, Math.PI * 2); g.fill();
++    g.fillStyle = '#416575';
++    g.beginPath(); g.ellipse(x + .003, .002, .006, .0022, 0, 0, Math.PI * 2); g.fill();
++  }
++
++  // A recessed cross brace replaces the old lone barrel's visual centre.
++  g.fillStyle = '#203d49';
++  g.beginPath(); g.roundRect(-.035, -.004, .070, .033, .006); g.fill();
++  g.fillStyle = '#668e9e'; g.fillRect(-.028, -.001, .056, .003);
++  g.fillStyle = '#0e2531';
++  for (const y of [.060, .075, .090]) g.fillRect(-.017, y, .034, .005);
++  g.restore();
++}
++
++export function createVeteranSprite(image, frame, createCanvas = () => document.createElement('canvas')) {
++  const geometry = veteranEquipmentGeometry(image.width, image.height, frame);
++  const canvas = createCanvas(); canvas.width = geometry.width; canvas.height = geometry.height;
++  const g = canvas.getContext('2d');
++  g.drawImage(image, geometry.pad, 0);
++  g.translate(canvas.width / 2, canvas.height); g.scale(canvas.height, canvas.height);
++  paintEquipment(g, geometry.anchor);
++  return canvas;
++}
++
++// Four bounded equipment-only sprites keep the same visible barrels when a
++// character image fails to load. The procedural body is still drawn normally.
++export function createVeteranFallbackEquipment(frame, createCanvas = () => document.createElement('canvas')) {
++  const geometry = veteranEquipmentGeometry(180, 256, frame);
++  const canvas = createCanvas(); canvas.width = geometry.width; canvas.height = geometry.height;
++  const g = canvas.getContext('2d'), anchor = geometry.anchor;
++  g.translate(canvas.width / 2, canvas.height); g.scale(canvas.height, canvas.height);
++  paintEquipment(g, anchor);
++  return canvas;
++}
+diff --git a/tests/player-muzzle.test.mjs b/tests/player-muzzle.test.mjs
+--- a/tests/player-muzzle.test.mjs
++++ b/tests/player-muzzle.test.mjs
+@@ -12,7 +12,7 @@ const source = fs.readFileSync(new URL('../src/game.js', import.meta.url), 'utf8
+ const before = fs.readFileSync(new URL('./fixtures/muzzle-before.js.txt', import.meta.url), 'utf8');
+ const functions = ['squadLogicalSlots', 'soldierHeightAt', 'squadFormationGeometry', 'squadSlotWorldX',
+   'veteranSlotSet', 'squadAnimationFrame', 'squadMuzzle', 'syncQueuedRoster', 'fireBurst', 'drainPlayerVolley',
+-  'drawPlayer', 'updateEffects', 'compactEntities', 'compactPlain'];
++  'playerImageFor', 'drawPlayer', 'updateEffects', 'compactEntities', 'compactPlain'];
+ 
+ // Execute the actual firing, squad projection, effect-expiry and player drawing
+ // functions. Only Canvas rasterization, image loading and unrelated enemy/audio
+@@ -47,6 +47,8 @@ function runtime({ reference = false, width = 390, height = 844, player = {}, se
+     roadHalfWidth: y => projection.roadHalfWidth(sceneProjection, y),
+     runtimeAssets: Object.fromEntries([1, 2, 3, 4].map(frame => [`playerRun${frame}`, image])),
+     litMicroLodAssets: {}, microLodAssets: {}, litLodAssets: {}, lodAssets: {}, litAssets: {},
++    veteranAssets: {}, veteranLodAssets: {}, veteranMicroLodAssets: {}, fallbackVeteranEquipment: [],
++    fallbackVeteranPose: { bob: 0, anchor: null },
+     getMuzzleGlow: () => ({ width: 64, height: 64 }), drawActorShadow: () => true,
+     drawSprite: (...args) => commands.bodies.push(args), drawBlueSoldier: (...args) => commands.fallback.push(args.slice(1)),
+     MAX_PLAYER_BULLETS: 1000, Y_BUCKETS: 32, enemyBuckets: [], engageWorldY: .04,
+@@ -183,6 +185,31 @@ test('fallback soldier keeps shooting recoil and delegates flashes to the same p
+   assert.equal(r.commands.cores.length, 2);
+ });
+ 
++test('actual player image selection uses one prepared veteran sprite at each LOD without changing ordinary art', () => {
++  const r = runtime(), name = 'playerRun1';
++  const full = {}, lod = {}, micro = {};
++  r.c.veteranAssets[name] = full; r.c.veteranLodAssets[name] = lod; r.c.veteranMicroLodAssets[name] = micro;
++  for (const [height, expected] of [[36, micro], [64, lod], [120, full]]) {
++    assert.equal(r.c.playerImageFor(name, height, true), expected);
++    assert.equal(r.c.playerImageFor(name, height, false), r.c.runtimeAssets[name]);
++  }
++});
++
++test('missing-image veteran equipment uses the same body baseline and lean as its emitted tips', () => {
++  const r = runtime({ player: { veterans: 1, _visualLean: -.06 } });
++  r.c.runtimeAssets = {};
++  r.c.fallbackVeteranEquipment = Array.from({ length: 4 }, () => ({ width: 180, height: 256 }));
++  r.run.waveTime = .2;
++  r.c.fireBurst(); r.draw();
++  const slot = r.c.squadLogicalSlots()[0], frame = r.c.squadAnimationFrame(slot), height = r.c.soldierHeightAt(slot.y) * 1.38;
++  const pose = r.commands.fallback[0][7];
++  assert.equal(pose.anchor, projectiles.SQUAD_MUZZLE_ANCHORS[frame]);
++  assert.ok(Math.abs(pose.bob - (Math.sin(r.run.waveTime * 10.5 + slot.phase) * height * .016 + height * .012)) < 1e-8);
++  assert.equal(r.commands.bodies.length, 1);
++  assert.equal(r.commands.bodies[0][0], r.c.fallbackVeteranEquipment[frame]);
++  assert.equal(r.commands.cores.length, 2);
++});
++
+ test('actual original and repaired firing preserve complete gameplay state, RNG and audio order', () => {
+   const scenarios = ['ordinary', 'veterans', 'mixed', 'multishot', 'frenzy', 'saturated', 'trained-debt', 'casualties'];
+   function play(scenario, reference, seed) {
+diff --git a/tests/veteran-equipment.test.mjs b/tests/veteran-equipment.test.mjs
+new file mode 100644
+--- /dev/null
++++ b/tests/veteran-equipment.test.mjs
+@@ -0,0 +1,91 @@
++import test from 'node:test';
++import assert from 'node:assert/strict';
++import fs from 'node:fs';
++import vm from 'node:vm';
++import { createVeteranSprite, createVeteranFallbackEquipment, veteranEquipmentGeometry } from '../src/veteran-equipment.mjs';
++import { SQUAD_MUZZLE_ANCHORS, spriteMuzzle } from '../src/projectiles.mjs';
++import { createProjection, projectGround } from '../src/projection.mjs';
++
++function recordedCanvas() {
++  const canvas = { width: 0, height: 0, images: [], bores: [] }, stack = [];
++  let transform = { sx: 1, sy: 1, x: 0, y: 0 };
++  const noop = () => {};
++  const g = {
++    save() { stack.push({ ...transform, fillStyle: this.fillStyle }); },
++    restore() { const previous = stack.pop(); this.fillStyle = previous.fillStyle; transform = previous; },
++    translate(x, y) { transform.x += transform.sx * x; transform.y += transform.sy * y; },
++    scale(x, y) { transform.sx *= x; transform.sy *= y; },
++    drawImage(...args) { canvas.images.push(args); },
++    ellipse(x, y, rx, ry) {
++      if (this.fillStyle === '#07141d') canvas.bores.push({ x: transform.x + transform.sx * x,
++        y: transform.y + transform.sy * y, rx: transform.sx * rx, ry: transform.sy * ry });
++    },
++    createLinearGradient: () => ({ addColorStop() {} }),
++    beginPath: noop, moveTo: noop, lineTo: noop, closePath: noop, fill: noop, stroke: noop, roundRect: noop, fillRect: noop,
++  };
++  canvas.getContext = () => g;
++  return canvas;
++}
++
++const sourceDimensions = [[153, 272], [155, 252], [144, 271], [154, 264]];
++
++test('equipped frames preserve every body pixel placement and the original height/pivot at all LODs', () => {
++  for (const [frame, [width, height]] of sourceDimensions.entries()) for (const targetHeight of [height, 190, 80]) {
++    const original = { width: Math.round(width * targetHeight / height), height: targetHeight };
++    const untouched = { ...original };
++    const equipped = createVeteranSprite(original, frame, recordedCanvas);
++    const geometry = veteranEquipmentGeometry(original.width, original.height, frame);
++    assert.deepEqual(original, untouched);
++    assert.equal(equipped.height, original.height);
++    assert.equal(equipped.width - original.width, geometry.pad * 2);
++    assert.deepEqual(equipped.images, [[original, geometry.pad, 0]], 'body is copied once without a crop or resize');
++    assert.equal(geometry.pad + original.width / 2, equipped.width / 2, 'bottom-centre pivot is unchanged');
++    assert.equal(equipped.bores.length, 2);
++    for (let i = 0; i < 2; i++) {
++      const bore = equipped.bores[i], tip = geometry.tips[i];
++      assert.ok(Math.abs(bore.x - tip.x) < 1e-10 && Math.abs(bore.y - tip.y) < 1e-10);
++      assert.ok(bore.x - bore.rx > 0 && bore.x + bore.rx < equipped.width, 'padded left muzzle is not cropped');
++      assert.ok(bore.y - bore.ry > 0 && bore.y + bore.ry < equipped.height);
++    }
++  }
++});
++
++test('painted bore centres match the actual runtime squadMuzzle transform through animation and lean', () => {
++  const source = fs.readFileSync(new URL('../src/game.js', import.meta.url), 'utf8');
++  const actual = source.match(/function squadMuzzle\([^]*?\n}/)?.[0];
++  assert.ok(actual);
++  for (const [width, height] of [[390, 844], [1365, 768]]) for (const lean of [-.06, 0, .06])
++    for (const [frame, [imageWidth, imageHeight]] of sourceDimensions.entries()) {
++      const sceneProjection = createProjection(width, height), slot = { y: .955, phase: frame * .3 };
++      const run = { waveTime: .2, bossTime: .4, player: { _visualLean: lean } };
++      const context = { sceneProjection, run, SQUAD_MUZZLE_ANCHORS, spriteMuzzle, Math,
++        soldierHeightAt: () => 100, squadSlotWorldX: () => .2, squadAnimationFrame: () => frame };
++      vm.createContext(context); vm.runInContext(actual, context);
++      const equipped = createVeteranSprite({ width: imageWidth, height: imageHeight }, frame, recordedCanvas);
++      const ground = projectGround(sceneProjection, .2, slot.y), drawnHeight = 138;
++      const bob = Math.sin((run.waveTime + run.bossTime) * 10.5 + slot.phase) * drawnHeight * .016 + drawnHeight * .012;
++      for (const [i, barrel] of [-1, 1].entries()) {
++        const bore = equipped.bores[i], dx = (bore.x - equipped.width / 2) / equipped.height * drawnHeight;
++        const dy = (bore.y - equipped.height) / equipped.height * drawnHeight;
++        const actualMuzzle = context.squadMuzzle(slot, true, barrel);
++        assert.ok(Math.abs(actualMuzzle.screenX - (ground.x + dx * Math.cos(lean) - dy * Math.sin(lean))) < 1e-8);
++        assert.ok(Math.abs(actualMuzzle.screenY - (ground.y + bob + dx * Math.sin(lean) + dy * Math.cos(lean))) < 1e-8);
++      }
++    }
++});
++
++test('missing-image equipment keeps both real bore centres inside all four bounded fallback surfaces', () => {
++  for (let frame = 0; frame < 4; frame++) {
++    const surface = createVeteranFallbackEquipment(frame, recordedCanvas);
++    assert.equal(surface.images.length, 0);
++    assert.equal(surface.bores.length, 2);
++    assert.equal(surface.height, 256);
++    assert.ok(surface.width <= 190);
++    for (const [i, barrel] of [-1, 1].entries()) {
++      const bore = surface.bores[i], anchor = SQUAD_MUZZLE_ANCHORS[frame];
++      assert.ok(Math.abs((bore.x - surface.width / 2) / surface.height - (anchor.x + barrel * .055)) < 1e-10);
++      assert.ok(Math.abs(bore.y / surface.height - (1 + anchor.y)) < 1e-10);
++      assert.ok(bore.x - bore.rx > 0 && bore.x + bore.rx < surface.width);
++    }
++  }
++});

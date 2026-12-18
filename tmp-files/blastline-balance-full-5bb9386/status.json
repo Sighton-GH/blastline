@@ -1,0 +1,15 @@
+{
+  "completed": 123,
+  "expected": 500,
+  "workers": {
+    "0": {
+      "state": "stopped-at-boundary",
+      "job": null
+    },
+    "1": {
+      "state": "stopped-at-boundary",
+      "job": null
+    }
+  },
+  "updated": "2026-12-08T18:27:12.159Z"
+}

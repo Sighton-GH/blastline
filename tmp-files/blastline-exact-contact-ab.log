@@ -1,0 +1,34 @@
+{
+  "kind": "contact",
+  "errors": [],
+  "trials": [
+    {
+      "variant": "control",
+      "p95": 233.4000000000001,
+      "wallP95": 228.89999997615814,
+      "over50": 1,
+      "ratio": 1
+    },
+    {
+      "variant": "candidate",
+      "p95": 150,
+      "wallP95": 153.09999990463257,
+      "over50": 1,
+      "ratio": 1
+    },
+    {
+      "variant": "candidate",
+      "p95": 133.39999999999964,
+      "wallP95": 137.59999990463257,
+      "over50": 1,
+      "ratio": 1
+    },
+    {
+      "variant": "control",
+      "p95": 133.39999999999964,
+      "wallP95": 135.89999997615814,
+      "over50": 1,
+      "ratio": 1
+    }
+  ]
+}

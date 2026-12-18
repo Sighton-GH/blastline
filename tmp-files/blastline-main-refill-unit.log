@@ -1,0 +1,418 @@
+TAP version 13
+# Subtest: balance simulation is deterministic
+ok 1 - balance simulation is deterministic
+  ---
+  duration_ms: 2.966113
+  type: 'test'
+  ...
+# Subtest: 100-seed difficulty matrix separates approachable, intended, and punishing modes
+ok 2 - 100-seed difficulty matrix separates approachable, intended, and punishing modes
+  ---
+  duration_ms: 66.55956
+  type: 'test'
+  ...
+# Subtest: specialized Veteran archetypes remain viable without one mandatory build
+ok 3 - specialized Veteran archetypes remain viable without one mandatory build
+  ---
+  duration_ms: 22.743632
+  type: 'test'
+  ...
+# Subtest: v2 policy sim is deterministic
+ok 4 - v2 policy sim is deterministic
+  ---
+  duration_ms: 2.093183
+  type: 'test'
+  ...
+# Subtest: v1 live mechanics show the saturated threat curve (regression witness)
+ok 5 - v1 live mechanics show the saturated threat curve (regression witness)
+  ---
+  duration_ms: 80.280075
+  type: 'test'
+  ...
+# Subtest: v2 ends veteran runs inside the 5-10 minute window with no dominant strategy
+ok 6 - v2 ends veteran runs inside the 5-10 minute window with no dominant strategy
+  ---
+  duration_ms: 50.645171
+  type: 'test'
+  ...
+# Subtest: reinforcement size scales with wave and caps, robust to bad input
+ok 7 - reinforcement size scales with wave and caps, robust to bad input
+  ---
+  duration_ms: 0.268097
+  type: 'test'
+  ...
+# Subtest: first boat launches after the opening delay, not before
+ok 8 - first boat launches after the opening delay, not before
+  ---
+  duration_ms: 0.616965
+  type: 'test'
+  ...
+# Subtest: launches alternate water channels
+ok 9 - launches alternate water channels
+  ---
+  duration_ms: 0.441503
+  type: 'test'
+  ...
+# Subtest: explicit side override does not disturb the alternation
+ok 10 - explicit side override does not disturb the alternation
+  ---
+  duration_ms: 0.365113
+  type: 'test'
+  ...
+# Subtest: boat docks, delivers exactly once, unloads, departs, despawns
+ok 11 - boat docks, delivers exactly once, unloads, departs, despawns
+  ---
+  duration_ms: 0.531082
+  type: 'test'
+  ...
+# Subtest: no second launch until the interval elapses; fleet cap defers spawns
+ok 12 - no second launch until the interval elapses; fleet cap defers spawns
+  ---
+  duration_ms: 0.161039
+  type: 'test'
+  ...
+# Subtest: zero and oversized dt are safe; simulation stays deterministic
+ok 13 - zero and oversized dt are safe; simulation stays deterministic
+  ---
+  duration_ms: 5.37602
+  type: 'test'
+  ...
+# Subtest: troop size at spawn snapshots the wave; later waves do not retcon it
+ok 14 - troop size at spawn snapshots the wave; later waves do not retcon it
+  ---
+  duration_ms: 0.148947
+  type: 'test'
+  ...
+# Subtest: seeded RNG remains deterministic
+ok 15 - seeded RNG remains deterministic
+  ---
+  duration_ms: 0.10077
+  type: 'test'
+  ...
+# Subtest: wave generation is endless, bounded, and numerically stable
+ok 16 - wave generation is endless, bounded, and numerically stable
+  ---
+  duration_ms: 0.477327
+  type: 'test'
+  ...
+# Subtest: difficulty changes density and pressure without changing wave duration
+ok 17 - difficulty changes density and pressure without changing wave duration
+  ---
+  duration_ms: 0.165133
+  type: 'test'
+  ...
+# Subtest: canonical lanes are disjoint and all lane-bound objects fit their lane
+ok 18 - canonical lanes are disjoint and all lane-bound objects fit their lane
+  ---
+  duration_ms: 1.052697
+  type: 'test'
+  ...
+# Subtest: gate decisions resolve once with a true neutral lane
+ok 19 - gate decisions resolve once with a true neutral lane
+  ---
+  duration_ms: 0.337903
+  type: 'test'
+  ...
+# Subtest: Wave 1 teaches a positive/negative choice and later waves offer tradeoffs
+ok 20 - Wave 1 teaches a positive/negative choice and later waves offer tradeoffs
+  ---
+  duration_ms: 0.469841
+  type: 'test'
+  ...
+# Subtest: gate effects apply all benefits and costs while preserving safety caps
+ok 21 - gate effects apply all benefits and costs while preserving safety caps
+  ---
+  duration_ms: 0.279429
+  type: 'test'
+  ...
+# Subtest: shop prices rise, spending is atomic, and insufficient points do nothing
+ok 22 - shop prices rise, spending is atomic, and insufficient points do nothing
+  ---
+  duration_ms: 0.326909
+  type: 'test'
+  ...
+# Subtest: v2 shop: polynomial stats are uncapped, design caps hold for multishot/crit/lives
+ok 23 - v2 shop: polynomial stats are uncapped, design caps hold for multishot/crit/lives
+  ---
+  duration_ms: 1.043429
+  type: 'test'
+  ...
+# Subtest: squad roles follow owned build lines, weighted by tier
+ok 24 - squad roles follow owned build lines, weighted by tier
+  ---
+  duration_ms: 0.252246
+  type: 'test'
+  ...
+# Subtest: item cap: base six items, bosses raise it, utility and free boss tiers exempt
+ok 25 - item cap: base six items, bosses raise it, utility and free boss tiers exempt
+  ---
+  duration_ms: 0.210772
+  type: 'test'
+  ...
+# Subtest: vehicles join the wave table on schedule and scale like enemies
+ok 26 - vehicles join the wave table on schedule and scale like enemies
+  ---
+  duration_ms: 0.195126
+  type: 'test'
+  ...
+# Subtest: heavy ordnance sidegrade: burst form of the damage line, mutually exclusive, no free-reward leak
+ok 27 - heavy ordnance sidegrade: burst form of the damage line, mutually exclusive, no free-reward leak
+  ---
+  duration_ms: 0.657583
+  type: 'test'
+  ...
+# Subtest: supply break: banked interest buys past the item cap at full price
+ok 28 - supply break: banked interest buys past the item cap at full price
+  ---
+  duration_ms: 0.156594
+  type: 'test'
+  ...
+# Subtest: boss rewards bypass the four-line build cap
+ok 29 - boss rewards bypass the four-line build cap
+  ---
+  duration_ms: 0.130527
+  type: 'test'
+  ...
+# Subtest: taming line: tiers to 3, softer rounds, build-line identity
+ok 30 - taming line: tiers to 3, softer rounds, build-line identity
+  ---
+  duration_ms: 1.153788
+  type: 'test'
+  ...
+# Subtest: logistics eco line: tiers to 5, takes a build line, no combat stats
+ok 31 - logistics eco line: tiers to 5, takes a build line, no combat stats
+  ---
+  duration_ms: 1.054073
+  type: 'test'
+  ...
+# Subtest: grunt curve: early waves stay readable, late grunts outgrow the generic slope (Bryan 2026-09-20)
+ok 32 - grunt curve: early waves stay readable, late grunts outgrow the generic slope (Bryan 2026-09-20)
+  ---
+  duration_ms: 0.19046
+  type: 'test'
+  ...
+# Subtest: elemental lines: shock and frost tier to three with real tradeoffs
+ok 33 - elemental lines: shock and frost tier to three with real tradeoffs
+  ---
+  duration_ms: 0.203629
+  type: 'test'
+  ...
+# Subtest: veteranize converts two bodies into one double-fire veteran
+ok 34 - veteranize converts two bodies into one double-fire veteran
+  ---
+  duration_ms: 0.191973
+  type: 'test'
+  ...
+# Subtest: boss reward choices are unique, tiered, and contain synergy information
+ok 35 - boss reward choices are unique, tiered, and contain synergy information
+  ---
+  duration_ms: 1.331297
+  type: 'test'
+  ...
+# Subtest: boss defeat always transitions to another endless reward, never Victory
+ok 36 - boss defeat always transitions to another endless reward, never Victory
+  ---
+  duration_ms: 0.120327
+  type: 'test'
+  ...
+# Subtest: armor absorbs first; reserves revive with protection and retain the build
+ok 37 - armor absorbs first; reserves revive with protection and retain the build
+  ---
+  duration_ms: 0.351026
+  type: 'test'
+  ...
+# Subtest: kill rewards grant milestone and elite skill points only once
+ok 38 - kill rewards grant milestone and elite skill points only once
+  ---
+  duration_ms: 0.19507
+  type: 'test'
+  ...
+# Subtest: clean retry resets every session value and transient collection
+ok 39 - clean retry resets every session value and transient collection
+  ---
+  duration_ms: 0.157395
+  type: 'test'
+  ...
+# Subtest: visible squad sprites remain individual through stress scale
+ok 40 - visible squad sprites remain individual through stress scale
+  ---
+  duration_ms: 0.138781
+  type: 'test'
+  ...
+# Subtest: the runtime only persists local personal records, never run progression
+ok 41 - the runtime only persists local personal records, never run progression
+  ---
+  duration_ms: 1.492876
+  type: 'test'
+  ...
+# Subtest: fresh run initializes combo chase values without leaking records into combat state
+ok 42 - fresh run initializes combo chase values without leaking records into combat state
+  ---
+  duration_ms: 0.091689
+  type: 'test'
+  ...
+# Subtest: new enemy types have base stats, rewards, and exponential HP scaling
+ok 43 - new enemy types have base stats, rewards, and exponential HP scaling
+  ---
+  duration_ms: 0.130613
+  type: 'test'
+  ...
+# Subtest: new types join the wave composition only after their intro waves, normalized
+ok 44 - new types join the wave composition only after their intro waves, normalized
+  ---
+  duration_ms: 0.137382
+  type: 'test'
+  ...
+# Subtest: bulwark hit cap limits per-hit damage; other types are untouched
+ok 45 - bulwark hit cap limits per-hit damage; other types are untouched
+  ---
+  duration_ms: 0.108117
+  type: 'test'
+  ...
+# Subtest: warden aura reduces damage to nearby allies, never to wardens
+ok 46 - warden aura reduces damage to nearby allies, never to wardens
+  ---
+  duration_ms: 0.266913
+  type: 'test'
+  ...
+# Subtest: breach damage: leaks cost half contact, sappers and elites full, never free
+ok 47 - breach damage: leaks cost half contact, sappers and elites full, never free
+  ---
+  duration_ms: 0.173292
+  type: 'test'
+  ...
+# Subtest: sapper blast scales with contact and respects the floor
+ok 48 - sapper blast scales with contact and respects the floor
+  ---
+  duration_ms: 0.102676
+  type: 'test'
+  ...
+# Subtest: elite roster rotates by wave and every entry is spawnable
+ok 49 - elite roster rotates by wave and every entry is spawnable
+  ---
+  duration_ms: 0.143889
+  type: 'test'
+  ...
+# Subtest: wave events: none before wave 4, wave 4 always elite, boss waves never elite
+ok 50 - wave events: none before wave 4, wave 4 always elite, boss waves never elite
+  ---
+  duration_ms: 0.644969
+  type: 'test'
+  ...
+# Subtest: wave event schedule is deterministic for a given seed stream
+ok 51 - wave event schedule is deterministic for a given seed stream
+  ---
+  duration_ms: 0.103864
+  type: 'test'
+  ...
+# Subtest: the compact Blastline favicon is wired without replacing the main logo
+ok 52 - the compact Blastline favicon is wired without replacing the main logo
+  ---
+  duration_ms: 0.239424
+  type: 'test'
+  ...
+# Subtest: profile round-trips through storage
+ok 53 - profile round-trips through storage
+  ---
+  duration_ms: 0.241821
+  type: 'test'
+  ...
+# Subtest: corrupt or missing storage falls back to a default profile
+ok 54 - corrupt or missing storage falls back to a default profile
+  ---
+  duration_ms: 0.129379
+  type: 'test'
+  ...
+# Subtest: meta purchases spend salvage, apply tiers, and respect caps and funds
+ok 55 - meta purchases spend salvage, apply tiers, and respect caps and funds
+  ---
+  duration_ms: 0.245763
+  type: 'test'
+  ...
+# Subtest: starting bonuses scale with tiers
+ok 56 - starting bonuses scale with tiers
+  ---
+  duration_ms: 0.123821
+  type: 'test'
+  ...
+# Subtest: salvage rewards deeper runs and scavenger tiers multiply it
+ok 57 - salvage rewards deeper runs and scavenger tiers multiply it
+  ---
+  duration_ms: 0.126639
+  type: 'test'
+  ...
+# Subtest: offline cache accrues with supply-line scaling and an 8h cap
+ok 58 - offline cache accrues with supply-line scaling and an 8h cap
+  ---
+  duration_ms: 0.19936
+  type: 'test'
+  ...
+# Subtest: recordRunEnd banks salvage, records bests, and stamps lastSeen
+ok 59 - recordRunEnd banks salvage, records bests, and stamps lastSeen
+  ---
+  duration_ms: 0.20918
+  type: 'test'
+  ...
+# Subtest: camera profiles place a finite-width far gameplay plane below the horizon
+ok 60 - camera profiles place a finite-width far gameplay plane below the horizon
+  ---
+  duration_ms: 0.376293
+  type: 'test'
+  ...
+# Subtest: equal logical approach steps accelerate with the true 1/Z perspective curve
+ok 61 - equal logical approach steps accelerate with the true 1/Z perspective curve
+  ---
+  duration_ms: 0.430573
+  type: 'test'
+  ...
+# Subtest: road, gates, enemies, health bars, and shadows share one monotonic scale
+ok 62 - road, gates, enemies, health bars, and shadows share one monotonic scale
+  ---
+  duration_ms: 0.2925
+  type: 'test'
+  ...
+# Subtest: approach, retreat, and lateral animation use one coherent screen-space projection
+ok 63 - approach, retreat, and lateral animation use one coherent screen-space projection
+  ---
+  duration_ms: 0.31954
+  type: 'test'
+  ...
+# Subtest: tower dimensions, cable endpoints, and hanger endpoints share exact anchors
+ok 64 - tower dimensions, cable endpoints, and hanger endpoints share exact anchors
+  ---
+  duration_ms: 3.238365
+  type: 'test'
+  ...
+# Subtest: visible lane entity footpoints stay within the projected deck
+ok 65 - visible lane entity footpoints stay within the projected deck
+  ---
+  duration_ms: 0.340125
+  type: 'test'
+  ...
+# Subtest: removed gameplay wording and panel markup do not remain in presentation sources
+ok 66 - removed gameplay wording and panel markup do not remain in presentation sources
+  ---
+  duration_ms: 3.451911
+  type: 'test'
+  ...
+# Subtest: a normal refill spends its cadence only when the actor pool admits a formation
+ok 67 - a normal refill spends its cadence only when the actor pool admits a formation
+  ---
+  duration_ms: 0.739743
+  type: 'test'
+  ...
+# Subtest: tests/smoke.test.mjs
+ok 68 - tests/smoke.test.mjs
+  ---
+  duration_ms: 0.050241
+  type: 'test'
+  ...
+1..68
+# tests 68
+# suites 0
+# pass 68
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 349.41345

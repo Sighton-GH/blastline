@@ -1,0 +1,454 @@
+From 07e644c90922eabb9c2747d664290174e0c20a3a Mon Sep 17 00:00:00 2001
+From: Bryan <bryanmaubc@gmail.com>
+Date: Mon, 7 Dec 2026 21:23:54 -0700
+Subject: [PATCH 1/2] Reuse the physical barrel aim across each projectile fan
+
+---
+ src/game.js                                   | 31 ++++---
+ .../projectile-fan-before-aim-reuse.js.txt    | 90 +++++++++++++++++++
+ tests/runtime-projectiles.test.mjs            | 50 +++++++++++
+ 3 files changed, 158 insertions(+), 13 deletions(-)
+ create mode 100644 tests/fixtures/projectile-fan-before-aim-reuse.js.txt
+
+diff --git a/src/game.js b/src/game.js
+index b589533..aa26049 100644
+--- a/src/game.js
++++ b/src/game.js
+@@ -1291,21 +1291,26 @@ function drainPlayerVolley() {
+       run.debugVolleyDeferred = (run.debugVolleyDeferred || 0) + 1;
+       break;
+     }
++    // A complete fan leaves the same barrel in one simulation step. Resolve
++    // its muzzle and target once, then keep the pellet and critical roll order.
++    const launchSources = (veteran ? [-1, 1] : [0]).map(barrel => {
++      const visibleBarrel = visibleVeteran ? (barrel || -1) : 0;
++      const origin = squadMuzzle(slot, visibleVeteran, visibleBarrel);
++      let target = findAimTarget(enemyBuckets, Y_BUCKETS, origin, engageWorldY);
++      target = target?.hitGeometry?.aim || target;
++      let maxAngle = Math.PI / 5;
++      if (!target && run.boss) {
++        const pose = bossPose(run.boss);
++        // Boss centre in the same plane as the moving rounds. Aim is fixed
++        // once, within an 85 degree forward cone; steering still evades fire.
++        target = spriteMuzzle(sceneProjection, run.boss.x, run.boss.y, pose.height, 0, -.48, pose);
++        maxAngle = Math.PI * 85 / 180;
++      }
++      return { barrel, visibleBarrel, origin, target, maxAngle };
++    });
+     let emittedBarrels = 0;
+     for (const { offset, bonus } of volley.offsets) {
+-      for (const barrel of (veteran ? [-1, 1] : [0])) {
+-        const visibleBarrel=visibleVeteran?(barrel||-1):0;
+-        const origin = squadMuzzle(slot, visibleVeteran, visibleBarrel);
+-        let target = findAimTarget(enemyBuckets, Y_BUCKETS, origin, engageWorldY);
+-        target = target?.hitGeometry?.aim || target;
+-        let maxAngle = Math.PI / 5;
+-        if (!target && run.boss) {
+-          const pose = bossPose(run.boss);
+-          // Boss centre in the same plane as the moving rounds. Aim is fixed
+-          // once, within an 85 degree forward cone; steering still evades fire.
+-          target = spriteMuzzle(sceneProjection, run.boss.x, run.boss.y, pose.height, 0, -.48, pose);
+-          maxAngle = Math.PI * 85 / 180;
+-        }
++      for (const { barrel, visibleBarrel, origin, target, maxAngle } of launchSources) {
+         const velocity = launchVelocity(origin, target, speed, offset * .72 + barrel * .0048, maxAngle);
+         const bullet=pools.bullets.take({
+           x: origin.x, y: origin.y, previousX: origin.x, previousY: origin.y, originX: origin.x, originY: origin.y,
+diff --git a/tests/fixtures/projectile-fan-before-aim-reuse.js.txt b/tests/fixtures/projectile-fan-before-aim-reuse.js.txt
+new file mode 100644
+index 0000000..3159244
+--- /dev/null
++++ b/tests/fixtures/projectile-fan-before-aim-reuse.js.txt
+@@ -0,0 +1,90 @@
++function drainPlayerVolley() {
++  syncQueuedRoster();
++  const volley = run.pendingVolley;
++  if (!volley || run.pendingTrajectories?.length) return 0;
++  const slots = squadLogicalSlots();
++  const player = volley.player;
++  const power = player.power * projectileDamageFactor(volley.spreadCount) * (volley.frenzy ? 1.25 : 1);
++  const speed = 1.02 * player.bulletSpeed * (volley.frenzy ? 1.18 : 1);
++  const multiplicity=volley.multiplicity||1;
++  if(run.logicalWorkRemaining==null)run.logicalWorkRemaining=MAX_LOGICAL_ROUND_WORK;
++  let emitted = 0;
++  let activeLogical=activeLogicalRoundCount(run.bullets,run.pendingTrajectories||[]);
++  const currentVeterans=veteranSlotSet(slots,run.player.veterans);
++  const currentVeteranSlots=slots.filter(slot=>currentVeterans.has(slot.index));
++  const currentOrdinarySlots=slots.filter(slot=>!currentVeterans.has(slot.index));
++  const body=volley.bodyState;
++  const veteranRatio=body.originalVeterans?body.veterans/body.originalVeterans:0;
++  const ordinaryRatio=body.originalOrdinary?(body.ordinary+body.convertedOrdinary)/body.originalOrdinary:0;
++  while (volley.cursor < volley.order.length) {
++    const sourceIndex=volley.order[volley.cursor];
++    const source=volley.roster?.[sourceIndex]||slots[sourceIndex];
++    if(!source||!slots.length||run.player.troops<=0){volley.cursor+=1;continue;}
++    const veteran=source.veteran??volley.veterans.has(sourceIndex);
++    const sourceCount=(source.bodies??1)*(veteran?veteranRatio:ordinaryRatio);
++    if(sourceCount<=0){volley.cursor+=1;continue;}
++    // Representation can change after boats, training, casualties or compact
++    // formation. Preserve old surviving body strength and use a current gun;
++    // a changed visible slot's fractional weight is not a casualty.
++    const matching=veteran?currentVeteranSlots:currentOrdinarySlots;
++    const available=matching.length?matching:slots;
++    const preferred=slots[sourceIndex];
++    const slot=preferred&&currentVeterans.has(preferred.index)===veteran?preferred:available[sourceIndex%available.length];
++    const visibleVeteran=currentVeterans.has(slot.index);
++    const count = completeBurstSize(volley.spreadCount, volley.frenzy, veteran);
++    if (MAX_PLAYER_BULLETS - run.bullets.length < count || run.logicalWorkRemaining < count*multiplicity || activeLogical+count*multiplicity>MAX_ACTIVE_LOGICAL_ROUNDS) {
++      run.debugVolleyDeferred = (run.debugVolleyDeferred || 0) + 1;
++      break;
++    }
++    let emittedBarrels = 0;
++    for (const { offset, bonus } of volley.offsets) {
++      for (const barrel of (veteran ? [-1, 1] : [0])) {
++        const visibleBarrel=visibleVeteran?(barrel||-1):0;
++        const origin = squadMuzzle(slot, visibleVeteran, visibleBarrel);
++        let target = findAimTarget(enemyBuckets, Y_BUCKETS, origin, engageWorldY);
++        target = target?.hitGeometry?.aim || target;
++        let maxAngle = Math.PI / 5;
++        if (!target && run.boss) {
++          const pose = bossPose(run.boss);
++          // Boss centre in the same plane as the moving rounds. Aim is fixed
++          // once, within an 85 degree forward cone; steering still evades fire.
++          target = spriteMuzzle(sceneProjection, run.boss.x, run.boss.y, pose.height, 0, -.48, pose);
++          maxAngle = Math.PI * 85 / 180;
++        }
++        const velocity = launchVelocity(origin, target, speed, offset * .72 + barrel * .0048, maxAngle);
++        const bullet=pools.bullets.take({
++          x: origin.x, y: origin.y, previousX: origin.x, previousY: origin.y, originX: origin.x, originY: origin.y,
++          vx: velocity.vx, vy: velocity.vy, age: 0, previousAge: 0, deliveryDelay: 0,
++          kind: volley.kind,
++          radius: volley.kind === 'ordnance' ? ORDNANCE_RADIUS : RIFLE_RADIUS,
++          hitsLeft: 1 + player.pierce, bouncesLeft: player.ricochet || 0, lastHitId: -1, hitIds: null,
++          shooter: slot.index, barrel:visibleBarrel, dead: false, shock: player.shock || 0, frost: player.frost || 0, taming: player.taming || 0,
++        });
++        const basePower=power*(veteran?1.05:1)*(bonus ? .55 : 1)
++          *(1-.07*(player.shock||0))*(1-.05*(player.frost||0))*(1-.06*(player.taming||0));
++        initializePacket(bullet,multiplicity,sourceCount,basePower,player.criticalChance,rng);
++        run.logicalBodyRoundsEmitted=(run.logicalBodyRoundsEmitted||0)+sourceCount*multiplicity;
++        run.bullets.push(bullet);
++        emitted += 1;
++        emittedBarrels |= 1 << (visibleBarrel + 1);
++      }
++    }
++    run.logicalWorkRemaining-=count*multiplicity;
++    activeLogical+=count*multiplicity;
++    run.logicalWorkPeak=Math.max(run.logicalWorkPeak||0,MAX_LOGICAL_ROUND_WORK-run.logicalWorkRemaining);
++    markMuzzleFlash(run.muzzleFlashes, slot.index, visibleVeteran, emittedBarrels);
++    volley.cursor += 1;
++  }
++  volley.emitted += emitted;
++  if (emitted) { audio.shot(); run.shotsEmitted = (run.shotsEmitted || 0) + emitted;
++    run.logicalRoundsEmitted=(run.logicalRoundsEmitted||0)+emitted*multiplicity;
++    run.maxVolleyDeliveryLag=Math.max(run.maxVolleyDeliveryLag||0,simulationTime-volley.firstDueAt); }
++  if (volley.cursor >= volley.order.length) {
++    run.completedVolleys = (run.completedVolleys || 0) + 1;
++    run.logicalVolleysCompleted=(run.logicalVolleysCompleted||0)+multiplicity;
++    run.lastVolley = { rounds:volley.emitted,logicalRounds:volley.emitted*multiplicity,multiplicity,
++      seconds:simulationTime-volley.startedAt,firstDueAt:volley.firstDueAt,lastDueAt:volley.lastDueAt,deliveredAt:simulationTime };
++    run.pendingVolley = null;
++  }
++  return emitted;
++}
+diff --git a/tests/runtime-projectiles.test.mjs b/tests/runtime-projectiles.test.mjs
+index 068e2bd..5785f2e 100644
+--- a/tests/runtime-projectiles.test.mjs
++++ b/tests/runtime-projectiles.test.mjs
+@@ -275,6 +275,56 @@ test('actual runtime drains every barrel of a saturated 960-round volley exactly
+   assert.ok(c.run.bullets.length<=1000);
+ });
+ 
++test('a fan reuses muzzle and target lookups without changing any emitted round or RNG roll', () => {
++  const beforeFanReuse = fs.readFileSync(new URL('./fixtures/projectile-fan-before-aim-reuse.js.txt', import.meta.url), 'utf8');
++  const slots = [false, true, false].map((veteran, index) => ({ veteran, index, y: .84 + index * .005, bodies: 1 }));
++  function play(reference, aim, projectiles, frenzy) {
++    const random = core.mulberry32(0xfade), rolls = [];
++    const lookups = { muzzle: 0, target: 0, boss: 0 };
++    let squadX = .2, shotSounds = 0;
++    const c = runtime(['veteranSlotSet', 'fireBurst', 'drainPlayerVolley'], {
++      squadLogicalSlots: () => slots,
++      squadMuzzle(slot, veteran, barrel) {
++        lookups.muzzle++;
++        return { x: squadX + slot.index * .05 + barrel * .01, y: slot.y - (veteran ? .023 : .02) };
++      },
++      findAimTarget(_buckets, _count, origin) {
++        lookups.target++;
++        return aim === 'enemy' ? { hitGeometry: { aim: { x: origin.x * .8, y: .48 } } } : null;
++      },
++      bossPose: () => ({ height: 85 }),
++      spriteMuzzle(_projection, x, y) { lookups.boss++; return { x, y: y - .04 }; },
++      rng() { const value = random(); rolls.push(value); return value; },
++      audio: { shot: () => { shotSounds++; } },
++    });
++    if (reference) vm.runInContext(beforeFanReuse, c);
++    Object.assign(c.run.player, { troops: 3, veterans: 1, projectiles, criticalChance: .37 });
++    c.run.frenzyTimer = frenzy ? 8 : 0;
++    if (aim === 'boss') c.run.boss = { x: -.07, y: .62 };
++    const occupied = 1000 - 3 * (projectiles + (frenzy ? 2 : 0));
++    c.run.bullets = Array.from({ length: occupied }, () => ({ shooter: -1 }));
++    const admitted = c.fireBurst(4, { kind: 'ordnance' });
++    const deferred = c.run.pendingVolley?.cursor;
++    c.run.bullets.splice(0, occupied);
++    // The deferred fan follows the current muzzle even after a previous fan
++    // from the same volley has already emitted.
++    squadX = -.2;
++    const resumed = c.drainPlayerVolley();
++    return { outcome: exactRecord({ admitted, deferred, resumed, run: c.run, rolls, shotSounds }), lookups };
++  }
++  for (const aim of ['enemy', 'boss', 'straight']) {
++    for (const [projectiles, frenzy] of [[1, false], [6, true]]) {
++      const before = play(true, aim, projectiles, frenzy), after = play(false, aim, projectiles, frenzy);
++      const pellets = projectiles + (frenzy ? 2 : 0);
++      assert.deepEqual(after.outcome, before.outcome, `${aim} with ${pellets} pellets per barrel`);
++      assert.equal(after.outcome.deferred, 2);
++      assert.equal(after.outcome.resumed, pellets);
++      assert.deepEqual(before.lookups, { muzzle: 4 * pellets, target: 4 * pellets, boss: aim === 'boss' ? 4 * pellets : 0 });
++      assert.deepEqual(after.lookups, { muzzle: 4, target: 4, boss: aim === 'boss' ? 4 : 0 });
++    }
++  }
++});
++
+ test('actual runtime damage respects shields, kinetic power, pierce, and hit ordering',()=>{
+   const c=runtime(['collidePlayerBullets']);
+   const front={id:1,type:'grunt',lane:1,x:0,y:.55,scale:1,hp:8,shield:2};
+-- 
+2.43.0
+
+
+From f6566b38b19d2e50ad4bfe5e8d160b780179032e Mon Sep 17 00:00:00 2001
+From: Bryan <bryanmaubc@gmail.com>
+Date: Mon, 7 Dec 2026 21:26:37 -0700
+Subject: [PATCH 2/2] Reuse projected projectile geometry for trails, cores and
+ glints
+
+---
+ src/game.js                                   | 17 +++--
+ ...ojectile-draw-before-geometry-reuse.js.txt | 73 +++++++++++++++++++
+ tests/projectile-render.test.mjs              | 72 +++++++++++++++++-
+ 3 files changed, 156 insertions(+), 6 deletions(-)
+ create mode 100644 tests/fixtures/projectile-draw-before-geometry-reuse.js.txt
+
+diff --git a/src/game.js b/src/game.js
+index aa26049..838710e 100644
+--- a/src/game.js
++++ b/src/game.js
+@@ -4431,6 +4431,9 @@ function drawEnemyBullets() {
+ // Reuse depth groups so every projectile is visited once for grouping and
+ // once for drawing, instead of scanning the entire array for each depth band.
+ const playerBulletDrawGroups = Array.from({ length: 16 }, () => []);
++// One reusable record per admitted physical projectile. The later core and
++// Ordnance glint passes use precisely the same projection as the trail pass.
++const playerBulletDrawGeometry = [];
+ function drawPlayerBullets() {
+   for (const group of playerBulletDrawGroups) group.length = 0;
+   for (const bullet of run.bullets) {
+@@ -4442,6 +4445,7 @@ function drawPlayerBullets() {
+   }
+   ctx.save();
+   ctx.lineCap = 'round';
++  let geometryCount = 0;
+   for (let index = 0; index < playerBulletDrawGroups.length; index += 1) {
+     const group = playerBulletDrawGroups[index];
+     if (!group.length) continue;
+@@ -4454,8 +4458,11 @@ function drawPlayerBullets() {
+     ctx.globalAlpha = ordnance ? .4 : .65;
+     ctx.lineWidth = Math.max(.65, roadHalfWidth((Math.floor(index / 2) + .5) / 8) * (ordnance ? .009 : .004));
+     ctx.beginPath();
++    const groupStart = geometryCount;
+     for (const bullet of group) {
+-      const geometry = projectileRenderGeometry(sceneProjection, bullet, renderAlpha, bulletRenderScratch);
++      const record = (playerBulletDrawGeometry[geometryCount] ??= { head: {}, tail: {} });
++      geometryCount += 1;
++      const geometry = projectileRenderGeometry(sceneProjection, bullet, renderAlpha, record);
+       if (!geometry.head.visible) continue;
+       ctx.moveTo(geometry.tail.x, geometry.tail.y); ctx.lineTo(geometry.head.x, geometry.head.y);
+     }
+@@ -4463,16 +4470,16 @@ function drawPlayerBullets() {
+     ctx.globalAlpha = 1;
+     ctx.fillStyle = tint;
+     ctx.beginPath();
+-    for (const bullet of group) {
+-      const { head, radius } = projectileRenderGeometry(sceneProjection, bullet, renderAlpha, bulletRenderScratch);
++    for (let i = groupStart; i < geometryCount; i += 1) {
++      const { head, radius } = playerBulletDrawGeometry[i];
+       if (!head.visible) continue;
+       ctx.moveTo(head.x + radius, head.y); ctx.arc(head.x, head.y, radius, 0, Math.PI * 2);
+     }
+     ctx.fill();
+     if (ordnance) {
+       ctx.fillStyle = '#fff2b9'; ctx.beginPath();
+-      for (const bullet of group) {
+-        const { head, radius } = projectileRenderGeometry(sceneProjection, bullet, renderAlpha, bulletRenderScratch);
++      for (let i = groupStart; i < geometryCount; i += 1) {
++        const { head, radius } = playerBulletDrawGeometry[i];
+         if (!head.visible) continue;
+         ctx.moveTo(head.x + radius * .45, head.y); ctx.arc(head.x, head.y, radius * .45, 0, Math.PI * 2);
+       }
+diff --git a/tests/fixtures/projectile-draw-before-geometry-reuse.js.txt b/tests/fixtures/projectile-draw-before-geometry-reuse.js.txt
+new file mode 100644
+index 0000000..651b209
+--- /dev/null
++++ b/tests/fixtures/projectile-draw-before-geometry-reuse.js.txt
+@@ -0,0 +1,73 @@
++function drawPlayerBullets() {
++  for (const group of playerBulletDrawGroups) group.length = 0;
++  for (const bullet of run.bullets) {
++    if (bullet.dead) continue;
++    const y = lerp(bullet.previousY, bullet.y, renderAlpha);
++    if (y <= -.1 || y >= 1.08) continue;
++    const band = clamp(Math.floor(y * 8), 0, 7);
++    playerBulletDrawGroups[band * 2 + (bullet.kind === 'ordnance' ? 1 : 0)].push(bullet);
++  }
++  ctx.save();
++  ctx.lineCap = 'round';
++  for (let index = 0; index < playerBulletDrawGroups.length; index += 1) {
++    const group = playerBulletDrawGroups[index];
++    if (!group.length) continue;
++    const sample = group[0];
++    const ordnance = sample.kind === 'ordnance';
++    const tint = sample.taming ? '#9bffa9' : sample.shock && sample.frost ? '#e4ffc8'
++      : sample.shock ? '#ffe477' : sample.frost ? '#b5eaff' : ordnance ? '#ffb83e' : '#ffd366';
++    // Grouped decorative streaks; the actual cores below use exact radii.
++    ctx.strokeStyle = tint;
++    ctx.globalAlpha = ordnance ? .4 : .65;
++    ctx.lineWidth = Math.max(.65, roadHalfWidth((Math.floor(index / 2) + .5) / 8) * (ordnance ? .009 : .004));
++    ctx.beginPath();
++    for (const bullet of group) {
++      const geometry = projectileRenderGeometry(sceneProjection, bullet, renderAlpha, bulletRenderScratch);
++      if (!geometry.head.visible) continue;
++      ctx.moveTo(geometry.tail.x, geometry.tail.y); ctx.lineTo(geometry.head.x, geometry.head.y);
++    }
++    ctx.stroke();
++    ctx.globalAlpha = 1;
++    ctx.fillStyle = tint;
++    ctx.beginPath();
++    for (const bullet of group) {
++      const { head, radius } = projectileRenderGeometry(sceneProjection, bullet, renderAlpha, bulletRenderScratch);
++      if (!head.visible) continue;
++      ctx.moveTo(head.x + radius, head.y); ctx.arc(head.x, head.y, radius, 0, Math.PI * 2);
++    }
++    ctx.fill();
++    if (ordnance) {
++      ctx.fillStyle = '#fff2b9'; ctx.beginPath();
++      for (const bullet of group) {
++        const { head, radius } = projectileRenderGeometry(sceneProjection, bullet, renderAlpha, bulletRenderScratch);
++        if (!head.visible) continue;
++        ctx.moveTo(head.x + radius * .45, head.y); ctx.arc(head.x, head.y, radius * .45, 0, Math.PI * 2);
++      }
++      ctx.fill();
++    }
++  }
++  // Shock arcs: jagged lightning between the hit enemy and the arc target,
++  // kept to a short life so the chain reads without lingering clutter.
++  if (run.arcFlashes && run.arcFlashes.length) {
++    run.arcFlashes = run.arcFlashes.filter(flash => flash.until > simulationTime);
++    ctx.save();
++    ctx.globalCompositeOperation = 'screen';
++    ctx.strokeStyle = '#ffe98f';
++    ctx.lineWidth = 2;
++    for (const flash of run.arcFlashes) {
++      const a = projectToScreen(flash.x1, flash.y1, projectionScratchA);
++      const b = projectToScreen(flash.x2, flash.y2, projectionScratchB);
++      const jitter = Math.sin(flash.x1 * 91.7 + flash.y2 * 57.3 + flash.until * 431);
++      const midX = (a.x + b.x) / 2 + jitter * 7;
++      const midY = (a.y + b.y) / 2 + Math.sin(jitter * 13.1) * 5;
++      ctx.globalAlpha = clamp((flash.until - simulationTime) / .12, 0, 1) * .9;
++      ctx.beginPath();
++      ctx.moveTo(a.x, a.y);
++      ctx.lineTo(midX, midY);
++      ctx.lineTo(b.x, b.y);
++      ctx.stroke();
++    }
++    ctx.restore();
++  }
++  ctx.restore();
++}
+diff --git a/tests/projectile-render.test.mjs b/tests/projectile-render.test.mjs
+index d56b8d8..bba144d 100644
+--- a/tests/projectile-render.test.mjs
++++ b/tests/projectile-render.test.mjs
+@@ -1,6 +1,9 @@
+ import test from 'node:test';
+ import assert from 'node:assert/strict';
+-import { createProjection, roadHalfWidth } from '../src/projection.mjs';
++import fs from 'node:fs';
++import vm from 'node:vm';
++import { clamp, lerp, mulberry32 } from '../src/core.mjs';
++import { createProjection, projectGround, roadHalfWidth } from '../src/projection.mjs';
+ import { projectileRenderGeometry } from '../src/projectile-render.mjs';
+ 
+ test('ordinary and Ordnance tracers retain travel length at exact fixed-step alpha zero', () => {
+@@ -22,3 +25,70 @@ test('fresh projectile starts at muzzle without a trail extending behind the wea
+   const geometry=projectileRenderGeometry(createProjection(390,844),shot,1);
+   assert.deepEqual(geometry.head,geometry.tail);
+ });
++
++test('shared projectile geometry preserves the complete Canvas command stream while projecting once per round', () => {
++  const baseline = fs.readFileSync(new URL('./fixtures/projectile-draw-before-geometry-reuse.js.txt', import.meta.url), 'utf8');
++  const game = fs.readFileSync(new URL('../src/game.js', import.meta.url), 'utf8');
++  const current = game.match(/function drawPlayerBullets\([^]*?\n}/)?.[0];
++  assert.ok(current, 'test executes the running game renderer');
++
++  function record(renderer, viewport) {
++    const sceneProjection = createProjection(...viewport);
++    const random = mulberry32(0x73a1);
++    const bullets = Array.from({ length: 1000 }, (_, index) => {
++      const x = (random() - .5) * 3.4, y = random() * 1.2 - .05;
++      return { x, y, previousX: x - .015, previousY: y + .04, vx: .9, vy: -2.4, age: random() * .7,
++        dead: index % 11 === 0, kind: ['rifle', 'ally', 'ordnance'][index % 3], radius: .003 + random() * .006,
++        frost: index % 5 === 0, shock: index % 7 === 0, taming: index % 13 === 0 };
++    });
++    const commands = [];
++    const ctx = new Proxy({}, {
++      get: (_target, key) => (...args) => commands.push([key, ...args]),
++      set: (_target, key, value) => { commands.push([key, value]); return true; },
++    });
++    let projections = 0;
++    const c = vm.createContext({
++      ctx, clamp, lerp, sceneProjection, simulationTime: 9, projectionScratchA: {}, projectionScratchB: {},
++      roadHalfWidth: y => roadHalfWidth(sceneProjection, y),
++      projectToScreen: (x, y, out) => projectGround(sceneProjection, x, y, out),
++      projectileRenderGeometry: (...args) => { projections++; return projectileRenderGeometry(...args); },
++      bulletRenderScratch: { head: {}, tail: {} }, playerBulletDrawGeometry: [],
++      playerBulletDrawGroups: Array.from({ length: 16 }, () => []),
++      run: { arcFlashes: [{ x1: 0, y1: .65, x2: .27, y2: .43, until: 9.08 }, { until: 8 }] },
++    });
++    vm.runInContext(renderer, c);
++    const counts = [];
++    const scratchSizes = [];
++    let firstRecord;
++    for (const [frame, alpha, count] of [[0, 0, 1000], [1, .37, 85], [2, 1, 1000], [3, .5, 0]]) {
++      c.renderAlpha = alpha;
++      c.run.bullets = bullets.slice(0, count);
++      for (const bullet of c.run.bullets) bullet.x += .01;
++      const before = projections;
++      commands.push(['frame', frame]);
++      c.drawPlayerBullets();
++      const admitted = c.run.bullets.filter(bullet => {
++        const y = lerp(bullet.previousY, bullet.y, alpha);
++        return !bullet.dead && y > -.1 && y < 1.08;
++      });
++      counts.push({ measured: projections - before, onePerRound: admitted.length,
++        repeated: admitted.reduce((n, bullet) => n + (bullet.kind === 'ordnance' ? 3 : 2), 0) });
++      scratchSizes.push(c.playerBulletDrawGeometry.length);
++      if (frame === 0) firstRecord = c.playerBulletDrawGeometry[0];
++      else assert.equal(c.playerBulletDrawGeometry[0], firstRecord, 'retains scratch rather than replacing each frame');
++    }
++    return { commands, counts, scratchSizes };
++  }
++
++  for (const viewport of [[390, 844], [1365, 768]]) {
++    const before = record(baseline, viewport), after = record(current, viewport);
++    assert.deepEqual(after.commands, before.commands, `${viewport}: exact position, color, alpha and command order`);
++    assert.ok(after.commands.some(command => command[0] === 'arc'), 'actual rifle and Ordnance circles were painted');
++    assert.ok(after.commands.some(command => command[0] === 'fillStyle' && command[1] === '#fff2b9'), 'Ordnance glint remained in the command stream');
++    for (const [index, sample] of after.counts.entries()) {
++      assert.equal(sample.measured, sample.onePerRound);
++      assert.equal(before.counts[index].measured, sample.repeated);
++      assert.ok(after.scratchSizes[index] <= 1000, 'geometry stays bounded at the physical round cap');
++    }
++  }
++});
+-- 
+2.43.0
+

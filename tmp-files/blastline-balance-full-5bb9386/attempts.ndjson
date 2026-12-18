@@ -1,0 +1,2 @@
+{"event":"begin","attemptId":"b153b755-26f4-4a50-a093-93ce79b46a08","startedAt":"2026-12-08T18:13:01.663Z","resume":false,"completedAtStart":0,"pendingAtStart":500,"interruptedPriorAttempts":[],"startPaused":false,"stopAfter":null}
+{"event":"end","attemptId":"b153b755-26f4-4a50-a093-93ce79b46a08","finishedAt":"2026-12-08T18:27:12.194Z","completed":123,"completedThisAttempt":123,"technicalPass":false,"coverageComplete":true,"balancePass":false}

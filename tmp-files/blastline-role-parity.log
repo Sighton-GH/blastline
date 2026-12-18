@@ -1,0 +1,121 @@
+{
+  "browser": "159.0.8154.6",
+  "sources": [
+    {
+      "revision": "c4573540e510ed5292faba5a8464100c139f7692",
+      "sha256": "3442c4feeb0a6cf49eba2ec746ea00f4e99013ea4317686f849823f85c35a6e4"
+    },
+    {
+      "revision": "89b2cdc2d6a05ac403a50ef697dd9c242aae68d3",
+      "sha256": "654e06c5d51c6585655916cd9439b7772068a941f520da3c16a34312f85e3bdf"
+    }
+  ],
+  "samples": [
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "matches": [
+        {
+          "name": "fresh",
+          "visibleSquad": 14,
+          "upgradeTiers": {},
+          "sha256": "1299f2101c8fa0d1c11ccc6e7c3caa2760747cd0697f4226878c2a195169b757"
+        },
+        {
+          "name": "legal-maxima",
+          "visibleSquad": 60,
+          "upgradeTiers": {
+            "reinforcements": 10,
+            "fireRate": 87,
+            "multishot": 5,
+            "piercing": 24,
+            "ricochet": 3
+          },
+          "sha256": "a35d6e8aec4e5e37853711387e6a283da06861ec20d215abcd9d6881e0093796"
+        },
+        {
+          "name": "changed-roles",
+          "visibleSquad": 60,
+          "upgradeTiers": {
+            "reinforcements": 10,
+            "fireRate": 0,
+            "multishot": 5,
+            "piercing": 7,
+            "ricochet": 3,
+            "armor": 3,
+            "heavyOrdnance": 0
+          },
+          "sha256": "123aeba9639a1bd3f7fbdcb88866574778e8ff802f99655c6ecd0388843744ce"
+        }
+      ]
+    },
+    {
+      "viewport": {
+        "width": 1365,
+        "height": 768
+      },
+      "matches": [
+        {
+          "name": "fresh",
+          "visibleSquad": 14,
+          "upgradeTiers": {},
+          "sha256": "3147618373ee8e21d4720c94bcbb28df6f71da83a2c987253daf0eb05acfa151"
+        },
+        {
+          "name": "legal-maxima",
+          "visibleSquad": 60,
+          "upgradeTiers": {
+            "reinforcements": 10,
+            "fireRate": 87,
+            "multishot": 5,
+            "piercing": 24,
+            "ricochet": 3
+          },
+          "sha256": "1f1093ecd032d3d802ba4009c96e9bced87be820a6ddcbbe8cf8a48e46c7999f"
+        },
+        {
+          "name": "changed-roles",
+          "visibleSquad": 60,
+          "upgradeTiers": {
+            "reinforcements": 10,
+            "fireRate": 0,
+            "multishot": 5,
+            "piercing": 7,
+            "ricochet": 3,
+            "armor": 3,
+            "heavyOrdnance": 0
+          },
+          "sha256": "c607ec258f8f506a31041f019445e40b6d92cc11b6406ad73fa83696d9ff1010"
+        }
+      ]
+    }
+  ],
+  "failures": [],
+  "selector": {
+    "exactlyMatchedSelections": 771,
+    "samples": [
+      {
+        "useCache": false,
+        "total": 4768000,
+        "elapsedMs": 493.1862650000003
+      },
+      {
+        "useCache": true,
+        "total": 4768000,
+        "elapsedMs": 62.35697699999946
+      },
+      {
+        "useCache": true,
+        "total": 4768000,
+        "elapsedMs": 59.88621199999943
+      },
+      {
+        "useCache": false,
+        "total": 4768000,
+        "elapsedMs": 444.1075840000012
+      }
+    ]
+  }
+}

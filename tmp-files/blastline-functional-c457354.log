@@ -1,0 +1,10 @@
+npm notice run validate:functional
+npm notice run node tools/final-browser-validation.mjs --functional-only
+{
+  "pass": true,
+  "automatedFullMatrixPassed": false,
+  "revision": "c4573540e510ed5292faba5a8464100c139f7692",
+  "failures": [],
+  "performance": {},
+  "output": "/tmp/blastline-resumed/docs/visual-audit/recovery-2026-12-07/integrated-input-c457354-2026-12-08T18-21-24-627Z-c4573540e510"
+}

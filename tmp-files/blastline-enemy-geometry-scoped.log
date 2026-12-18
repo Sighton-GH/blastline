@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: visible torso, head, side and vehicle hull crossings hit above the feet; clear side misses stay misses
+ok 1 - visible torso, head, side and vehicle hull crossings hit above the feet; clear side misses stay misses
+  ---
+  duration_ms: 10.178755
+  type: 'test'
+  ...
+# Subtest: moving body grids exactly match exhaustive projected hull contacts and aim selection
+ok 2 - moving body grids exactly match exhaustive projected hull contacts and aim selection
+  ---
+  duration_ms: 420.219337
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 465.2262

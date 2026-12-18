@@ -1,0 +1,337 @@
+{
+  "sources": {
+    "before": {
+      "commit": "ac1d0986310cb3151d3335f3d89ee9e8fd13a64d",
+      "snapshot": "ec10d7d7501f6044259c351863e1876b69e593d268b549b85633d9015b76479b"
+    },
+    "after": {
+      "commit": "6ed4f15118670300ad1d2cefbcc670bf34306430",
+      "snapshot": "71e0184f1dfc2add6d5627feb87e815db0629bf5f45c3f6e443878f5303a13f4"
+    }
+  },
+  "checks": [
+    {
+      "variant": "before",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "kickoff": {
+        "before": {
+          "ambientTime": 0.6331999999999999,
+          "simulationTime": 0.49999999999999994,
+          "lastTimestamp": 0,
+          "accumulator": 0,
+          "qaFrozen": true,
+          "hitStopHold": 0,
+          "hitStopEase": 0
+        },
+        "after": {
+          "ambientTime": 0.6331999999999999,
+          "simulationTime": 0.49999999999999994,
+          "lastTimestamp": 1713,
+          "accumulator": 0,
+          "qaFrozen": false,
+          "hitStopHold": 0,
+          "hitStopEase": 0
+        }
+      },
+      "after": {
+        "stale": {
+          "ambientTime": 0.6331999999999999,
+          "simulationTime": 0.49999999999999994,
+          "lastTimestamp": 1713,
+          "accumulator": 0,
+          "qaFrozen": false
+        },
+        "live": {
+          "ambientTime": 0.6529999999999999,
+          "simulationTime": 0.5166666666666666,
+          "lastTimestamp": 1732.8,
+          "accumulator": 0.00313333333333329,
+          "qaFrozen": false
+        }
+      },
+      "shots": [
+        {
+          "expected": "#ffd366",
+          "painted": "#ffd366",
+          "x": 152.54032258064515,
+          "y": 530.2539950372209,
+          "radius": 0.45
+        },
+        {
+          "expected": "#b5eaff",
+          "painted": "#ffd366",
+          "x": 175.40322580645162,
+          "y": 530.2539950372209,
+          "radius": 0.45
+        },
+        {
+          "expected": "#ffe477",
+          "painted": "#ffd366",
+          "x": 198.26612903225808,
+          "y": 530.2539950372209,
+          "radius": 0.45
+        },
+        {
+          "expected": "#9bffa9",
+          "painted": "#ffd366",
+          "x": 221.1290322580645,
+          "y": 530.2539950372209,
+          "radius": 0.45
+        },
+        {
+          "expected": "#e4ffc8",
+          "painted": "#e4ffc8",
+          "x": 241.81451612903226,
+          "y": 530.2539950372209,
+          "radius": 1.088709677419355
+        }
+      ]
+    },
+    {
+      "variant": "before",
+      "viewport": {
+        "width": 1365,
+        "height": 768
+      },
+      "kickoff": {
+        "before": {
+          "ambientTime": 2.116599999999999,
+          "simulationTime": 0.49999999999999994,
+          "lastTimestamp": 0,
+          "accumulator": 0,
+          "qaFrozen": true,
+          "hitStopHold": 0,
+          "hitStopEase": 0
+        },
+        "after": {
+          "ambientTime": 2.116599999999999,
+          "simulationTime": 0.49999999999999994,
+          "lastTimestamp": 3210.899999976158,
+          "accumulator": 0,
+          "qaFrozen": false,
+          "hitStopHold": 0,
+          "hitStopEase": 0
+        }
+      },
+      "after": {
+        "stale": {
+          "ambientTime": 2.116599999999999,
+          "simulationTime": 0.49999999999999994,
+          "lastTimestamp": 3210.899999976158,
+          "accumulator": 0,
+          "qaFrozen": false
+        },
+        "live": {
+          "ambientTime": 2.128700000023841,
+          "simulationTime": 0.49999999999999994,
+          "lastTimestamp": 3223,
+          "accumulator": 0.012100000023841859,
+          "qaFrozen": false
+        }
+      },
+      "shots": [
+        {
+          "expected": "#ffd366",
+          "painted": "#ffd366",
+          "x": 614.8283898305085,
+          "y": 262.7471186440678,
+          "radius": 0.6940677966101696
+        },
+        {
+          "expected": "#b5eaff",
+          "painted": "#ffd366",
+          "x": 651.2669491525423,
+          "y": 262.7471186440678,
+          "radius": 0.6940677966101696
+        },
+        {
+          "expected": "#ffe477",
+          "painted": "#ffd366",
+          "x": 687.7055084745763,
+          "y": 262.7471186440678,
+          "radius": 0.6940677966101696
+        },
+        {
+          "expected": "#9bffa9",
+          "painted": "#ffd366",
+          "x": 724.1440677966102,
+          "y": 262.7471186440678,
+          "radius": 0.6940677966101696
+        },
+        {
+          "expected": "#e4ffc8",
+          "painted": "#e4ffc8",
+          "x": 757.1122881355932,
+          "y": 262.7471186440678,
+          "radius": 1.7351694915254239
+        }
+      ]
+    },
+    {
+      "variant": "after",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "kickoff": {
+        "before": {
+          "ambientTime": 0.6000000000000003,
+          "simulationTime": 0.49999999999999994,
+          "lastTimestamp": 0,
+          "accumulator": 0,
+          "qaFrozen": true,
+          "hitStopHold": 0,
+          "hitStopEase": 0
+        },
+        "after": {
+          "ambientTime": 0.6000000000000003,
+          "simulationTime": 0.49999999999999994,
+          "lastTimestamp": 1638.7000000476837,
+          "accumulator": 0,
+          "qaFrozen": false,
+          "hitStopHold": 0,
+          "hitStopEase": 0
+        }
+      },
+      "after": {
+        "stale": {
+          "ambientTime": 0.6000000000000003,
+          "simulationTime": 0.49999999999999994,
+          "lastTimestamp": 1638.7000000476837,
+          "accumulator": 0,
+          "qaFrozen": false
+        },
+        "live": {
+          "ambientTime": 0.6084999999523166,
+          "simulationTime": 0.49999999999999994,
+          "lastTimestamp": 1647.2,
+          "accumulator": 0.00849999995231633,
+          "qaFrozen": false
+        }
+      },
+      "shots": [
+        {
+          "expected": "#ffd366",
+          "painted": "#ffd366",
+          "x": 152.54032258064515,
+          "y": 530.2539950372209,
+          "radius": 0.45
+        },
+        {
+          "expected": "#b5eaff",
+          "painted": "#b5eaff",
+          "x": 175.40322580645162,
+          "y": 530.2539950372209,
+          "radius": 0.45
+        },
+        {
+          "expected": "#ffe477",
+          "painted": "#ffe477",
+          "x": 198.26612903225808,
+          "y": 530.2539950372209,
+          "radius": 0.45
+        },
+        {
+          "expected": "#9bffa9",
+          "painted": "#9bffa9",
+          "x": 221.1290322580645,
+          "y": 530.2539950372209,
+          "radius": 0.45
+        },
+        {
+          "expected": "#e4ffc8",
+          "painted": "#e4ffc8",
+          "x": 241.81451612903226,
+          "y": 530.2539950372209,
+          "radius": 1.088709677419355
+        }
+      ]
+    },
+    {
+      "variant": "after",
+      "viewport": {
+        "width": 1365,
+        "height": 768
+      },
+      "kickoff": {
+        "before": {
+          "ambientTime": 1.8166999999999998,
+          "simulationTime": 0.49999999999999994,
+          "lastTimestamp": 0,
+          "accumulator": 0,
+          "qaFrozen": true,
+          "hitStopHold": 0,
+          "hitStopEase": 0
+        },
+        "after": {
+          "ambientTime": 1.8166999999999998,
+          "simulationTime": 0.49999999999999994,
+          "lastTimestamp": 2727.1999999284744,
+          "accumulator": 0,
+          "qaFrozen": false,
+          "hitStopHold": 0,
+          "hitStopEase": 0
+        }
+      },
+      "after": {
+        "stale": {
+          "ambientTime": 1.8166999999999998,
+          "simulationTime": 0.49999999999999994,
+          "lastTimestamp": 2727.1999999284744,
+          "accumulator": 0,
+          "qaFrozen": false
+        },
+        "live": {
+          "ambientTime": 1.8309000000715254,
+          "simulationTime": 0.49999999999999994,
+          "lastTimestamp": 2741.4,
+          "accumulator": 0.014200000071525665,
+          "qaFrozen": false
+        }
+      },
+      "shots": [
+        {
+          "expected": "#ffd366",
+          "painted": "#ffd366",
+          "x": 614.8283898305085,
+          "y": 262.7471186440678,
+          "radius": 0.6940677966101696
+        },
+        {
+          "expected": "#b5eaff",
+          "painted": "#b5eaff",
+          "x": 651.2669491525423,
+          "y": 262.7471186440678,
+          "radius": 0.6940677966101696
+        },
+        {
+          "expected": "#ffe477",
+          "painted": "#ffe477",
+          "x": 687.7055084745763,
+          "y": 262.7471186440678,
+          "radius": 0.6940677966101696
+        },
+        {
+          "expected": "#9bffa9",
+          "painted": "#9bffa9",
+          "x": 724.1440677966102,
+          "y": 262.7471186440678,
+          "radius": 0.6940677966101696
+        },
+        {
+          "expected": "#e4ffc8",
+          "painted": "#e4ffc8",
+          "x": 757.1122881355932,
+          "y": 262.7471186440678,
+          "radius": 1.7351694915254239
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "pass": true,
+  "browser": "159.0.8154.6"
+}

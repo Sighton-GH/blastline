@@ -1,0 +1,4 @@
+#!/bin/sh
+export DISPLAY=:0
+exec /home/bryan/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome \
+  --enable-gpu --use-angle=gl --ozone-platform=x11 "$@"

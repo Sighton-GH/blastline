@@ -1,0 +1,306 @@
+{
+  "output": "/tmp/blastline-joint-01a256bd/docs/visual-audit/recovery-2026-12-07/profile-2026-12-08T23-00-49-253Z-141a7e6ef0c2",
+  "errors": [],
+  "renderedP95": 150,
+  "renderedOver50": 1,
+  "drawRatio": 1,
+  "topCpuFunctions": [
+    {
+      "function": "(idle)",
+      "url": "",
+      "line": 0,
+      "selfSamples": 1544,
+      "inclusiveSamples": 1544,
+      "selfWeightedMs": 1675.3650000000002,
+      "inclusiveWeightedMs": 1675.3650000000002
+    },
+    {
+      "function": "update",
+      "url": "http://127.0.0.1:34897/src/game.js",
+      "line": 2643,
+      "selfSamples": 151,
+      "inclusiveSamples": 747,
+      "selfWeightedMs": 167.33700000000005,
+      "inclusiveWeightedMs": 825.0249999999996
+    },
+    {
+      "function": "drawImage",
+      "url": "",
+      "line": 0,
+      "selfSamples": 123,
+      "inclusiveSamples": 123,
+      "selfWeightedMs": 131.17400000000004,
+      "inclusiveWeightedMs": 131.17400000000004
+    },
+    {
+      "function": "collectProjectileHits",
+      "url": "http://127.0.0.1:34897/src/combat-geometry.mjs",
+      "line": 112,
+      "selfSamples": 82,
+      "inclusiveSamples": 122,
+      "selfWeightedMs": 84.50399999999998,
+      "inclusiveWeightedMs": 126.66499999999999
+    },
+    {
+      "function": "resolveProjectileContacts",
+      "url": "http://127.0.0.1:34897/src/game.js",
+      "line": 2314,
+      "selfSamples": 56,
+      "inclusiveSamples": 135,
+      "selfWeightedMs": 65.51900000000002,
+      "inclusiveWeightedMs": 152.95899999999992
+    },
+    {
+      "function": "(program)",
+      "url": "",
+      "line": 0,
+      "selfSamples": 54,
+      "inclusiveSamples": 54,
+      "selfWeightedMs": 457.16899999999987,
+      "inclusiveWeightedMs": 457.16899999999987
+    },
+    {
+      "function": "closePath",
+      "url": "",
+      "line": 0,
+      "selfSamples": 45,
+      "inclusiveSamples": 45,
+      "selfWeightedMs": 49.01399999999998,
+      "inclusiveWeightedMs": 49.01399999999998
+    },
+    {
+      "function": "prepareEnemyHitGeometry",
+      "url": "http://127.0.0.1:34897/src/enemy-hit-geometry.mjs",
+      "line": 39,
+      "selfSamples": 42,
+      "inclusiveSamples": 42,
+      "selfWeightedMs": 46.08899999999999,
+      "inclusiveWeightedMs": 46.08899999999999
+    },
+    {
+      "function": "drawEnemy",
+      "url": "http://127.0.0.1:34897/src/game.js",
+      "line": 4244,
+      "selfSamples": 34,
+      "inclusiveSamples": 156,
+      "selfWeightedMs": 35.02100000000001,
+      "inclusiveWeightedMs": 166.005
+    },
+    {
+      "function": "fill",
+      "url": "",
+      "line": 0,
+      "selfSamples": 30,
+      "inclusiveSamples": 30,
+      "selfWeightedMs": 33.59100000000001,
+      "inclusiveWeightedMs": 33.59100000000001
+    },
+    {
+      "function": "take",
+      "url": "http://127.0.0.1:34897/src/game.js",
+      "line": 218,
+      "selfSamples": 30,
+      "inclusiveSamples": 30,
+      "selfWeightedMs": 31.449,
+      "inclusiveWeightedMs": 31.449
+    },
+    {
+      "function": "projectedEnemyHitTime",
+      "url": "http://127.0.0.1:34897/src/combat-geometry.mjs",
+      "line": 94,
+      "selfSamples": 29,
+      "inclusiveSamples": 38,
+      "selfWeightedMs": 30.080000000000002,
+      "inclusiveWeightedMs": 40.132
+    },
+    {
+      "function": "rebuildBuckets",
+      "url": "http://127.0.0.1:34897/src/game.js",
+      "line": 2273,
+      "selfSamples": 27,
+      "inclusiveSamples": 130,
+      "selfWeightedMs": 31.607,
+      "inclusiveWeightedMs": 147.86900000000006
+    },
+    {
+      "function": "drainPlayerVolley",
+      "url": "http://127.0.0.1:34897/src/game.js",
+      "line": 1292,
+      "selfSamples": 25,
+      "inclusiveSamples": 100,
+      "selfWeightedMs": 24.505000000000003,
+      "inclusiveWeightedMs": 106.97700000000002
+    },
+    {
+      "function": "drawBridgeFurniture",
+      "url": "http://127.0.0.1:34897/src/game.js",
+      "line": 3400,
+      "selfSamples": 24,
+      "inclusiveSamples": 130,
+      "selfWeightedMs": 25.704000000000004,
+      "inclusiveWeightedMs": 141.57399999999996
+    }
+  ],
+  "topTraceEvents": [
+    {
+      "thread": "CrRendererMain",
+      "event": "RunTask",
+      "count": 875,
+      "totalMs": 2658.958000000008,
+      "threadCpuMs": 2651.467000000012,
+      "maxMs": 148.955
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "CanvasRenderingContext2D::FinalizeFrame",
+      "count": 24,
+      "totalMs": 1456.761,
+      "threadCpuMs": 1460.475,
+      "maxMs": 77.742
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "ThreadControllerImpl::RunTask",
+      "count": 876,
+      "totalMs": 1400.071999999989,
+      "threadCpuMs": 1390.5889999999895,
+      "maxMs": 147.705
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "ProxyMain::BeginMainFrame",
+      "count": 23,
+      "totalMs": 1363.4039999999998,
+      "threadCpuMs": 1354.111,
+      "maxMs": 147.699
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "WebFrameWidgetImpl::BeginMainFrame",
+      "count": 23,
+      "totalMs": 1280.284,
+      "threadCpuMs": 1278.014,
+      "maxMs": 144.535
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "v8.callFunction",
+      "count": 93,
+      "totalMs": 1272.8489999999997,
+      "threadCpuMs": 1270.826,
+      "maxMs": 143.434
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Blink.Animate.UpdateTime",
+      "count": 23,
+      "totalMs": 1267.7380000000003,
+      "threadCpuMs": 1265.6480000000001,
+      "maxMs": 143.547
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "PageAnimator::serviceScriptedAnimations",
+      "count": 23,
+      "totalMs": 1267.0839999999998,
+      "threadCpuMs": 1265.0750000000003,
+      "maxMs": 143.539
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "FunctionCall",
+      "count": 93,
+      "totalMs": 1264.448,
+      "threadCpuMs": 1262.4250000000004,
+      "maxMs": 143.407
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "FrameRequestCallbackCollection::ExecuteFrameCallbacks",
+      "count": 23,
+      "totalMs": 1262.744,
+      "threadCpuMs": 1260.814,
+      "maxMs": 143.464
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "FireAnimationFrame",
+      "count": 23,
+      "totalMs": 1261.759,
+      "threadCpuMs": 1259.854,
+      "maxMs": 143.459
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "AsyncTask Run",
+      "count": 23,
+      "totalMs": 1261.472,
+      "threadCpuMs": 1259.5919999999996,
+      "maxMs": 143.452
+    },
+    {
+      "thread": "VizCompositorThread",
+      "event": "RunTask",
+      "count": 640,
+      "totalMs": 269.11100000000005,
+      "threadCpuMs": 264.1749999999997,
+      "maxMs": 11.771
+    },
+    {
+      "thread": "VizCompositorThread",
+      "event": "ThreadControllerImpl::RunTask",
+      "count": 640,
+      "totalMs": 263.9959999999996,
+      "threadCpuMs": 260.9639999999995,
+      "maxMs": 11.749
+    },
+    {
+      "thread": "ThreadPoolForegroundWorker",
+      "event": "ThreadPool_RunTask",
+      "count": 189,
+      "totalMs": 67.85200000000003,
+      "threadCpuMs": 51.763,
+      "maxMs": 9.572
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "WebFrameWidgetImpl::UpdateLifecycle",
+      "count": 24,
+      "totalMs": 67.103,
+      "threadCpuMs": 60.464,
+      "maxMs": 10.599
+    },
+    {
+      "thread": "Compositor",
+      "event": "RunTask",
+      "count": 571,
+      "totalMs": 45.79600000000006,
+      "threadCpuMs": 32.46999999999999,
+      "maxMs": 7.216
+    },
+    {
+      "thread": "Compositor",
+      "event": "ThreadControllerImpl::RunTask",
+      "count": 571,
+      "totalMs": 42.41600000000003,
+      "threadCpuMs": 30.153,
+      "maxMs": 7.21
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LocalFrameView::RunStyleAndLayoutLifecyclePhases",
+      "count": 40,
+      "totalMs": 36.94700000000001,
+      "threadCpuMs": 30.749000000000002,
+      "maxMs": 10.306
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LocalFrameView::UpdateStyleAndLayout",
+      "count": 43,
+      "totalMs": 35.93,
+      "threadCpuMs": 29.793,
+      "maxMs": 10.296
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "boats": [
+    {
+      "side": -1,
+      "y": 0.38,
+      "phase": "inbound",
+      "bobSeed": 0,
+      "troops": 3,
+      "x": 269.7404741379311,
+      "screenY": 138.6372413793103,
+      "beam": 25.86206896551724
+    },
+    {
+      "side": 1,
+      "y": 0.62,
+      "phase": "unloading",
+      "bobSeed": 0,
+      "troops": 3,
+      "unloadTimer": 1.15,
+      "x": 1122.50125,
+      "screenY": 238.26285714285711,
+      "beam": 35.714285714285715
+    }
+  ],
+  "positions": [
+    {
+      "name": "rifle",
+      "kind": "rifle",
+      "x": -0.65,
+      "y": 0.58,
+      "vy": -1.05,
+      "radius": 0.004,
+      "vx": 0,
+      "previousX": -0.65,
+      "previousY": 0.58,
+      "headY": 0.58,
+      "originX": -0.65,
+      "originY": 0.79,
+      "age": 0.2,
+      "color": "#ff704e",
+      "head": {
+        "scale": 0.3731343283582089,
+        "x": 583.1809701492538,
+        "y": 216.70208955223876,
+        "visible": true
+      },
+      "tail": {
+        "scale": 0.3839655966825372,
+        "x": 580.2979573030257,
+        "y": 226.55941022884343,
+        "visible": true
+      },
+      "pixelRadius": 0.6111940298507462
+    },
+    {
+      "name": "ordnance",
+      "kind": "ordnance",
+      "x": -0.22,
+      "y": 0.58,
+      "vy": -0.6,
+      "radius": 0.01,
+      "vx": 0,
+      "previousX": -0.22,
+      "previousY": 0.58,
+      "headY": 0.58,
+      "originX": -0.22,
+      "originY": 0.7,
+      "age": 0.2,
+      "color": "#ff704e",
+      "head": {
+        "scale": 0.3731343283582089,
+        "x": 648.8843283582089,
+        "y": 216.70208955223876,
+        "visible": true
+      },
+      "tail": {
+        "scale": 0.38133007931665647,
+        "x": 648.1459731543624,
+        "y": 224.1608785845027,
+        "visible": true
+      },
+      "pixelRadius": 1.5279850746268657
+    },
+    {
+      "name": "hostile-shell",
+      "kind": "hazard",
+      "x": 0.22,
+      "y": 0.72,
+      "vy": 0.43,
+      "radius": 0.11,
+      "vx": 0,
+      "previousX": 0.22,
+      "previousY": 0.72,
+      "headY": 0.72,
+      "originX": 0.22,
+      "originY": 0.634,
+      "age": 0.2,
+      "color": "#ff704e",
+      "head": {
+        "scale": 0.4716981132075471,
+        "x": 724.9952830188679,
+        "y": 306.40301886792446,
+        "visible": true
+      },
+      "tail": {
+        "scale": 0.4649086919329044,
+        "x": 724.3836240562354,
+        "y": 300.2241023542976,
+        "visible": true
+      },
+      "pixelRadius": 21.247641509433958
+    },
+    {
+      "name": "reflected-shot",
+      "kind": "reflect",
+      "x": 0.65,
+      "y": 0.72,
+      "vy": 0.56,
+      "radius": 0.058,
+      "vx": 0,
+      "previousX": 0.65,
+      "previousY": 0.72,
+      "headY": 0.72,
+      "originX": 0.65,
+      "originY": 0.608,
+      "age": 0.2,
+      "color": "#ffd56a",
+      "head": {
+        "scale": 0.4716981132075471,
+        "x": 808.0542452830189,
+        "y": 306.40301886792446,
+        "visible": true
+      },
+      "tail": {
+        "scale": 0.46289438601688637,
+        "x": 805.7109131980448,
+        "y": 298.3909228262479,
+        "visible": true
+      },
+      "pixelRadius": 11.20330188679245
+    }
+  ],
+  "wreckPoints": [
+    {
+      "scale": 0.4166666666666667,
+      "x": 607.425,
+      "y": 256.32,
+      "visible": true
+    },
+    {
+      "scale": 0.4166666666666667,
+      "x": 740.5125,
+      "y": 256.32,
+      "visible": true
+    }
+  ]
+}

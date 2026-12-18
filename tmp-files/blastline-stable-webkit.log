@@ -1,0 +1,10 @@
+npm notice run validate:functional
+npm notice run node tools/final-browser-validation.mjs --functional-only
+{
+  "pass": true,
+  "automatedFullMatrixPassed": false,
+  "revision": "5f08cfdeb0e1059316ec8f3fa964fe990a3cee3b",
+  "failures": [],
+  "performance": {},
+  "output": "/tmp/blastline-resumed/docs/visual-audit/recovery-2026-12-07/stable-webkit-2026-12-08T18-15-34-359Z-5f08cfdeb0e1"
+}

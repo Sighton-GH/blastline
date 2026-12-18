@@ -1,0 +1,51 @@
+01-recruit-balanced-keyboard: playing, wave 1, 0.1 combat seconds, 14 squad
+01-recruit-balanced-keyboard: armory, wave 1, 34.7 combat seconds, 27 squad
+01-recruit-balanced-keyboard: playing, wave 2, 34.7 combat seconds, 27 squad
+01-recruit-balanced-keyboard: armory, wave 2, 61.4 combat seconds, 30 squad
+01-recruit-balanced-keyboard: playing, wave 3, 61.4 combat seconds, 30 squad
+01-recruit-balanced-keyboard: boss, wave 3, 100.4 combat seconds, 34 squad
+01-recruit-balanced-keyboard: armory, wave 3, 109.8 combat seconds, 34 squad
+01-recruit-balanced-keyboard: playing, wave 4, 109.8 combat seconds, 34 squad
+01-recruit-balanced-keyboard: armory, wave 4, 137.8 combat seconds, 36 squad
+01-recruit-balanced-keyboard: playing, wave 5, 137.8 combat seconds, 36 squad
+01-recruit-balanced-keyboard: armory, wave 5, 166.4 combat seconds, 39 squad
+01-recruit-balanced-keyboard: playing, wave 6, 166.4 combat seconds, 55 squad
+01-recruit-balanced-keyboard: boss, wave 6, 196.1 combat seconds, 59 squad
+01-recruit-balanced-keyboard: armory, wave 6, 208.3 combat seconds, 63 squad
+01-recruit-balanced-keyboard: playing, wave 7, 208.4 combat seconds, 71 squad
+01-recruit-balanced-keyboard: armory, wave 7, 243.2 combat seconds, 75 squad
+01-recruit-balanced-keyboard: playing, wave 8, 243.3 combat seconds, 91 squad
+01-recruit-balanced-keyboard: armory, wave 8, 292.5 combat seconds, 99 squad
+01-recruit-balanced-keyboard: playing, wave 9, 292.5 combat seconds, 115 squad
+01-recruit-balanced-keyboard: boss, wave 9, 346.8 combat seconds, 139 squad
+01-recruit-balanced-keyboard: armory, wave 9, 360.2 combat seconds, 103 squad
+01-recruit-balanced-keyboard: playing, wave 10, 360.2 combat seconds, 111 squad
+01-recruit-balanced-keyboard: armory, wave 10, 419.6 combat seconds, 110 squad
+01-recruit-balanced-keyboard: playing, wave 11, 419.6 combat seconds, 126 squad
+01-recruit-balanced-keyboard: armory, wave 11, 452.1 combat seconds, 135 squad
+01-recruit-balanced-keyboard: playing, wave 12, 452.2 combat seconds, 151 squad
+01-recruit-balanced-keyboard: boss, wave 12, 499.9 combat seconds, 155 squad
+01-recruit-balanced-keyboard: armory, wave 12, 521.9 combat seconds, 160 squad
+01-recruit-balanced-keyboard: playing, wave 13, 521.9 combat seconds, 168 squad
+01-recruit-balanced-keyboard: armory, wave 13, 561.4 combat seconds, 159 squad
+01-recruit-balanced-keyboard: playing, wave 14, 561.5 combat seconds, 175 squad
+01-recruit-balanced-keyboard: recovery, wave 14, 575.8 combat seconds, 16 squad
+01-recruit-balanced-keyboard: playing, wave 14, 578.7 combat seconds, 16 squad
+01-recruit-balanced-keyboard: game-over, wave 14, 585.3 combat seconds, 0 squad
+{
+  "output": "/tmp/blastline-human-rate-335f1ac",
+  "completed": 1,
+  "acceptance": {
+    "technicalPass": false,
+    "coverageComplete": false,
+    "allRequestedFinished": false,
+    "pass": false,
+    "requiresHumanReview": true,
+    "note": "Live browser observations and scripted input do not establish subjective enjoyment or replace visual review. A censored or smoke run is incomplete, never a passing full run."
+  },
+  "errors": [
+    {
+      "setup": "browser.newContext: Target page, context or browser has been closed\n    at async executeRun (/tmp/blastline-resumed/tools/human-rate-gameplay-validation.mjs:117:19)\n    at async file:///tmp/blastline-resumed/tools/human-rate-gameplay-validation.mjs:242:22"
+    }
+  ]
+}

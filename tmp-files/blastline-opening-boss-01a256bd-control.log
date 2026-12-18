@@ -1,0 +1,124 @@
+5/12 policies: latest veteran/economy seed 28, wave 6, 220.4s, playing
+10/12 policies: latest veteran/power seed 32, wave 6, 220.383s, playing
+12/12 policies: latest veteran/spread seed 34, wave 7, 220.45s, playing
+{
+  "output": "/tmp/blastline-opening-boss-01a256bd-control",
+  "completed": 12,
+  "failures": 0,
+  "matrix": {
+    "veteran": {
+      "overall": {
+        "runs": 11,
+        "medianSeconds": 220.4,
+        "medianWave": 6,
+        "minSeconds": 220.05,
+        "maxSeconds": 220.483,
+        "censored": 11,
+        "invalid": 0,
+        "meanRecoveries": 0
+      },
+      "policies": {
+        "ordnance": {
+          "runs": 2,
+          "medianSeconds": 220.3165,
+          "medianWave": 7,
+          "minSeconds": 220.2,
+          "maxSeconds": 220.433,
+          "censored": 2,
+          "invalid": 0,
+          "meanRecoveries": 0
+        },
+        "spread": {
+          "runs": 2,
+          "medianSeconds": 220.4665,
+          "medianWave": 7,
+          "minSeconds": 220.45,
+          "maxSeconds": 220.483,
+          "censored": 2,
+          "invalid": 0,
+          "meanRecoveries": 0
+        },
+        "critPierce": {
+          "runs": 1,
+          "medianSeconds": 220.05,
+          "medianWave": 6,
+          "minSeconds": 220.05,
+          "maxSeconds": 220.05,
+          "censored": 1,
+          "invalid": 0,
+          "meanRecoveries": 0
+        },
+        "defense": {
+          "runs": 1,
+          "medianSeconds": 220.317,
+          "medianWave": 7,
+          "minSeconds": 220.317,
+          "maxSeconds": 220.317,
+          "censored": 1,
+          "invalid": 0,
+          "meanRecoveries": 0
+        },
+        "elemental": {
+          "runs": 1,
+          "medianSeconds": 220.483,
+          "medianWave": 6,
+          "minSeconds": 220.483,
+          "maxSeconds": 220.483,
+          "censored": 1,
+          "invalid": 0,
+          "meanRecoveries": 0
+        },
+        "economy": {
+          "runs": 1,
+          "medianSeconds": 220.4,
+          "medianWave": 6,
+          "minSeconds": 220.4,
+          "maxSeconds": 220.4,
+          "censored": 1,
+          "invalid": 0,
+          "meanRecoveries": 0
+        },
+        "random": {
+          "runs": 1,
+          "medianSeconds": 220.433,
+          "medianWave": 6,
+          "minSeconds": 220.433,
+          "maxSeconds": 220.433,
+          "censored": 1,
+          "invalid": 0,
+          "meanRecoveries": 0
+        },
+        "weak": {
+          "runs": 1,
+          "medianSeconds": 21.667,
+          "medianWave": 1,
+          "minSeconds": 21.667,
+          "maxSeconds": 21.667,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 0
+        },
+        "balanced": {
+          "runs": 1,
+          "medianSeconds": 220.233,
+          "medianWave": 6,
+          "minSeconds": 220.233,
+          "maxSeconds": 220.233,
+          "censored": 1,
+          "invalid": 0,
+          "meanRecoveries": 0
+        },
+        "power": {
+          "runs": 1,
+          "medianSeconds": 220.383,
+          "medianWave": 6,
+          "minSeconds": 220.383,
+          "maxSeconds": 220.383,
+          "censored": 1,
+          "invalid": 0,
+          "meanRecoveries": 0
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,3956 @@
+{
+  "acceptanceEligible": false,
+  "scope": "Matched accelerated Veteran siege pilot. Preserve ordinary growth, march speed and wave scheduling; test 5000 opening boss HP, 3.3 chapter growth, and bounded telegraphed attack damage starting at boss three.",
+  "snapshot": "50abf276ef6bb8f03b8a7aa411c4540f7a5a957766e43b3cb49bc69958a4a757",
+  "game": "27e0a4f20407bff3cc5d3585023f2d0fea94473e8bd7cde2445a6e1cb5bef9c6",
+  "policy": "2c896fb94dd88df2fc5126e1c574b1eece4759b7fd199055aba113d7020f3119",
+  "harness": "46948d7f6ae50ee6c570a356b0802e830b74e8c83f6a129ec88603ec730d3e61",
+  "core": {
+    "siege": "82b9ba28724b603b59563ee50ae2b6c6ad97cb99c28b7cf3d371b33bde30f51f"
+  },
+  "parameters": {
+    "difficulty": "veteran",
+    "secondsLimit": 900,
+    "decisionSeconds": 0.5,
+    "pairs": [
+      [
+        1,
+        "balanced"
+      ],
+      [
+        2,
+        "power"
+      ],
+      [
+        3,
+        "ordnance"
+      ],
+      [
+        5,
+        "critPierce"
+      ],
+      [
+        7,
+        "elemental"
+      ]
+    ]
+  },
+  "pairs": [
+    {
+      "variant": "siege",
+      "seed": 1,
+      "policySeed": 1,
+      "difficulty": "veteran",
+      "policy": "balanced",
+      "priorities": [
+        "damage",
+        "fireRate",
+        "piercing",
+        "armor"
+      ],
+      "starting": {
+        "troops": 14,
+        "power": 1,
+        "armor": 2,
+        "points": 0,
+        "lives": 0
+      },
+      "seconds": 900.217,
+      "state": "boss",
+      "censored": true,
+      "wave": 18,
+      "kills": 5098,
+      "score": 653920,
+      "points": 73177,
+      "troops": 228,
+      "lives": 1,
+      "recoveries": 0,
+      "volleyDrops": 0,
+      "boatsDeliveredTroops": 171,
+      "onScreenKills": 5098,
+      "recordedKills": 5098,
+      "meanVisibleLife": 1.9404047338814545,
+      "bossHistory": [
+        {
+          "wave": 3,
+          "archetype": "juggernaut",
+          "maxHp": 5000,
+          "startedAt": 79.99999999999675,
+          "duration": 4.716666666666655,
+          "outcome": "defeated",
+          "damageApplied": 4999.999999999981,
+          "hits": 2276,
+          "firstHitAt": 0.03333333333333333,
+          "warnings": 3,
+          "shots": 3,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 1.1500000000000008
+            },
+            {
+              "phase": 3,
+              "time": 2.3499999999999965
+            }
+          ],
+          "physicalHits": 2276
+        },
+        {
+          "wave": 6,
+          "archetype": "reaper",
+          "maxHp": 19800,
+          "startedAt": 194.71666666671376,
+          "duration": 16.28333333333369,
+          "outcome": "defeated",
+          "damageApplied": 19800.000000001724,
+          "hits": 4431,
+          "firstHitAt": 0.03333333333333333,
+          "warnings": 12,
+          "shots": 10,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 6.349999999999983
+            },
+            {
+              "phase": 3,
+              "time": 11.90000000000017
+            }
+          ],
+          "physicalHits": 4431
+        },
+        {
+          "wave": 9,
+          "archetype": "marshal",
+          "maxHp": 65340,
+          "startedAt": 330.13333333336175,
+          "duration": 18.11666666666692,
+          "outcome": "defeated",
+          "damageApplied": 65340,
+          "hits": 5217,
+          "firstHitAt": 0.13333333333333333,
+          "warnings": 12,
+          "shots": 12,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 6.583333333333315
+            },
+            {
+              "phase": 3,
+              "time": 12.983333333333558
+            }
+          ],
+          "physicalHits": 5217
+        },
+        {
+          "wave": 12,
+          "archetype": "engine",
+          "maxHp": 215622,
+          "startedAt": 468.5833333332358,
+          "duration": 26.899999999999753,
+          "outcome": "defeated",
+          "damageApplied": 215622.00000000276,
+          "hits": 10814,
+          "firstHitAt": 0.03333333333333333,
+          "warnings": 18,
+          "shots": 18,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 10.716666666666779
+            },
+            {
+              "phase": 3,
+              "time": 21.61666666666672
+            }
+          ],
+          "physicalHits": 10814
+        },
+        {
+          "wave": 15,
+          "archetype": "juggernaut",
+          "maxHp": 711553,
+          "startedAt": 640.3999999997462,
+          "duration": 56.94999999999805,
+          "outcome": "defeated",
+          "damageApplied": 711553.000000458,
+          "hits": 28038,
+          "firstHitAt": 0.06666666666666667,
+          "warnings": 34,
+          "shots": 34,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 25.98333333333314
+            },
+            {
+              "phase": 3,
+              "time": 46.649999999998634
+            }
+          ],
+          "physicalHits": 28038
+        },
+        {
+          "wave": 18,
+          "archetype": "reaper",
+          "maxHp": 2348124,
+          "startedAt": 882.9833333328589,
+          "duration": null,
+          "outcome": null,
+          "damageApplied": 261730.38135701854,
+          "hits": 9726,
+          "firstHitAt": 0.08333333333333333,
+          "warnings": 13,
+          "shots": 11,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            }
+          ],
+          "physicalHits": 9726
+        }
+      ],
+      "firing": {
+        "due": 7139,
+        "started": 7139,
+        "completed": 7139,
+        "debt": 0,
+        "debtGroups": 0,
+        "cancelled": 0,
+        "roundsEmitted": 666385,
+        "bodyRoundsEmitted": 2324645.9999909075,
+        "peakDebt": 1,
+        "maxPacketMultiplicity": 1,
+        "workPeak": 156,
+        "collisionWorkPeak": 196,
+        "maxDeliveryLag": 0.10196125107461285,
+        "activeRounds": 50,
+        "pendingTrajectories": 0,
+        "pendingTrajectoryRounds": 0,
+        "peakPendingTrajectories": 0,
+        "cancelledTrajectoryRounds": 0,
+        "maxTrajectoryDeliveryLag": 0,
+        "maxCollisionDeliveryLag": 0,
+        "oldestPendingSeconds": 0,
+        "returnsDue": 1043,
+        "returnsEmitted": 1043,
+        "returnsRejectedCapacity": 0,
+        "bossHits": 60502
+      },
+      "purchases": [
+        {
+          "wave": 1,
+          "id": "damage",
+          "free": false,
+          "cost": 320,
+          "tier": 1
+        },
+        {
+          "wave": 1,
+          "id": "fireRate",
+          "free": false,
+          "cost": 300,
+          "tier": 1
+        },
+        {
+          "wave": 2,
+          "id": "damage",
+          "free": false,
+          "cost": 1280,
+          "tier": 2
+        },
+        {
+          "wave": 2,
+          "id": "piercing",
+          "free": false,
+          "cost": 540,
+          "tier": 1
+        },
+        {
+          "wave": 3,
+          "id": "fireRate",
+          "free": true,
+          "cost": 0,
+          "tier": 2
+        },
+        {
+          "wave": 3,
+          "id": "damage",
+          "free": false,
+          "cost": 2880,
+          "tier": 3
+        },
+        {
+          "wave": 3,
+          "id": "armor",
+          "free": false,
+          "cost": 260,
+          "tier": 1
+        },
+        {
+          "wave": 4,
+          "id": "extraLife",
+          "free": false,
+          "cost": 950,
+          "tier": 1
+        },
+        {
+          "wave": 4,
+          "id": "piercing",
+          "free": false,
+          "cost": 2015,
+          "tier": 2
+        },
+        {
+          "wave": 5,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 240,
+          "tier": 1
+        },
+        {
+          "wave": 5,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 612,
+          "tier": 2
+        },
+        {
+          "wave": 6,
+          "id": "damage",
+          "free": true,
+          "cost": 0,
+          "tier": 4
+        },
+        {
+          "wave": 6,
+          "id": "fireRate",
+          "free": false,
+          "cost": 1045,
+          "tier": 3
+        },
+        {
+          "wave": 6,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 1058,
+          "tier": 3
+        },
+        {
+          "wave": 7,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 1560,
+          "tier": 4
+        },
+        {
+          "wave": 7,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 2108,
+          "tier": 5
+        },
+        {
+          "wave": 8,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 2696,
+          "tier": 6
+        },
+        {
+          "wave": 8,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 3320,
+          "tier": 7
+        },
+        {
+          "wave": 9,
+          "id": "piercing",
+          "free": true,
+          "cost": 0,
+          "tier": 3
+        },
+        {
+          "wave": 9,
+          "id": "armor",
+          "free": false,
+          "cost": 845,
+          "tier": 2
+        },
+        {
+          "wave": 9,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 3975,
+          "tier": 8
+        },
+        {
+          "wave": 10,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 4661,
+          "tier": 9
+        },
+        {
+          "wave": 10,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 5373,
+          "tier": 10
+        },
+        {
+          "wave": 11,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 6111,
+          "tier": 11
+        },
+        {
+          "wave": 11,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 6872,
+          "tier": 12
+        },
+        {
+          "wave": 12,
+          "id": "damage",
+          "free": true,
+          "cost": 0,
+          "tier": 5
+        },
+        {
+          "wave": 12,
+          "id": "fireRate",
+          "free": false,
+          "cost": 2167,
+          "tier": 4
+        },
+        {
+          "wave": 12,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 7657,
+          "tier": 13
+        },
+        {
+          "wave": 13,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 8462,
+          "tier": 14
+        },
+        {
+          "wave": 13,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 9288,
+          "tier": 15
+        },
+        {
+          "wave": 14,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 10134,
+          "tier": 16
+        },
+        {
+          "wave": 14,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 10998,
+          "tier": 17
+        },
+        {
+          "wave": 15,
+          "id": "piercing",
+          "free": true,
+          "cost": 0,
+          "tier": 4
+        },
+        {
+          "wave": 15,
+          "id": "armor",
+          "free": false,
+          "cost": 1683,
+          "tier": 3
+        },
+        {
+          "wave": 15,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 11880,
+          "tier": 18
+        },
+        {
+          "wave": 16,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 12780,
+          "tier": 19
+        },
+        {
+          "wave": 16,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 13696,
+          "tier": 20
+        },
+        {
+          "wave": 17,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 14629,
+          "tier": 21
+        },
+        {
+          "wave": 17,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 15577,
+          "tier": 22
+        }
+      ],
+      "gateChoices": [
+        {
+          "pair": 1,
+          "wave": 1,
+          "lane": 0
+        },
+        {
+          "pair": 2,
+          "wave": 2,
+          "lane": 2
+        },
+        {
+          "pair": 3,
+          "wave": 3,
+          "lane": 2
+        },
+        {
+          "pair": 4,
+          "wave": 4,
+          "lane": 2
+        },
+        {
+          "pair": 5,
+          "wave": 5,
+          "lane": 0
+        },
+        {
+          "pair": 6,
+          "wave": 6,
+          "lane": 1
+        },
+        {
+          "pair": 7,
+          "wave": 7,
+          "lane": 0
+        },
+        {
+          "pair": 8,
+          "wave": 8,
+          "lane": 2
+        },
+        {
+          "pair": 9,
+          "wave": 10,
+          "lane": 2
+        },
+        {
+          "pair": 10,
+          "wave": 11,
+          "lane": 2
+        },
+        {
+          "pair": 11,
+          "wave": 12,
+          "lane": 2
+        },
+        {
+          "pair": 12,
+          "wave": 14,
+          "lane": 0
+        },
+        {
+          "pair": 13,
+          "wave": 15,
+          "lane": 0
+        },
+        {
+          "pair": 14,
+          "wave": 16,
+          "lane": 2
+        },
+        {
+          "pair": 15,
+          "wave": 17,
+          "lane": 1
+        },
+        {
+          "pair": 16,
+          "wave": 18,
+          "lane": 2
+        }
+      ],
+      "samples": [
+        {
+          "seconds": 0,
+          "wave": 1,
+          "troops": 14,
+          "points": 0,
+          "power": 1,
+          "armor": 2,
+          "upgrades": {}
+        },
+        {
+          "seconds": 26.02,
+          "wave": 2,
+          "troops": 27,
+          "points": 1101,
+          "power": 2,
+          "armor": 2,
+          "upgrades": {
+            "damage": 1,
+            "fireRate": 1
+          }
+        },
+        {
+          "seconds": 52.68,
+          "wave": 3,
+          "troops": 30,
+          "points": 1179,
+          "power": 4,
+          "armor": 2,
+          "upgrades": {
+            "damage": 2,
+            "fireRate": 1,
+            "piercing": 1
+          }
+        },
+        {
+          "seconds": 86.23,
+          "wave": 4,
+          "troops": 36,
+          "points": 5846,
+          "power": 6,
+          "armor": 4,
+          "upgrades": {
+            "damage": 3,
+            "fireRate": 2,
+            "piercing": 1,
+            "armor": 1
+          }
+        },
+        {
+          "seconds": 114.2,
+          "wave": 5,
+          "troops": 37,
+          "points": 5063,
+          "power": 6,
+          "armor": 9,
+          "upgrades": {
+            "damage": 3,
+            "fireRate": 2,
+            "piercing": 2,
+            "armor": 1,
+            "extraLife": 1
+          }
+        },
+        {
+          "seconds": 142.82,
+          "wave": 6,
+          "troops": 54,
+          "points": 7571,
+          "power": 6,
+          "armor": 16,
+          "upgrades": {
+            "damage": 3,
+            "fireRate": 2,
+            "piercing": 2,
+            "armor": 1,
+            "extraLife": 1,
+            "reinforcements": 2
+          }
+        },
+        {
+          "seconds": 212.52,
+          "wave": 7,
+          "troops": 90,
+          "points": 19676,
+          "power": 7,
+          "armor": 16,
+          "upgrades": {
+            "damage": 4,
+            "fireRate": 3,
+            "piercing": 2,
+            "armor": 1,
+            "extraLife": 1,
+            "reinforcements": 3
+          }
+        },
+        {
+          "seconds": 250.37,
+          "wave": 8,
+          "troops": 110,
+          "points": 19664,
+          "power": 8,
+          "armor": 14,
+          "upgrades": {
+            "damage": 4,
+            "fireRate": 3,
+            "piercing": 2,
+            "armor": 1,
+            "extraLife": 1,
+            "reinforcements": 5
+          }
+        },
+        {
+          "seconds": 292.45,
+          "wave": 9,
+          "troops": 130,
+          "points": 18089,
+          "power": 8,
+          "armor": 14,
+          "upgrades": {
+            "damage": 4,
+            "fireRate": 3,
+            "piercing": 2,
+            "armor": 1,
+            "extraLife": 1,
+            "reinforcements": 7
+          }
+        },
+        {
+          "seconds": 349.77,
+          "wave": 10,
+          "troops": 150,
+          "points": 29244,
+          "power": 8,
+          "armor": 5,
+          "upgrades": {
+            "damage": 4,
+            "fireRate": 3,
+            "piercing": 3,
+            "armor": 2,
+            "extraLife": 1,
+            "reinforcements": 8
+          }
+        },
+        {
+          "seconds": 392.57,
+          "wave": 11,
+          "troops": 166,
+          "points": 25407,
+          "power": 8,
+          "armor": 3,
+          "upgrades": {
+            "damage": 4,
+            "fireRate": 3,
+            "piercing": 3,
+            "armor": 2,
+            "extraLife": 1,
+            "reinforcements": 10
+          }
+        },
+        {
+          "seconds": 435.42,
+          "wave": 12,
+          "troops": 190,
+          "points": 18558,
+          "power": 8,
+          "armor": 5,
+          "upgrades": {
+            "damage": 4,
+            "fireRate": 3,
+            "piercing": 3,
+            "armor": 2,
+            "extraLife": 1,
+            "reinforcements": 12
+          }
+        },
+        {
+          "seconds": 497,
+          "wave": 13,
+          "troops": 213,
+          "points": 39658,
+          "power": 9,
+          "armor": 4,
+          "upgrades": {
+            "damage": 5,
+            "fireRate": 4,
+            "piercing": 3,
+            "armor": 2,
+            "extraLife": 1,
+            "reinforcements": 13
+          }
+        },
+        {
+          "seconds": 531.07,
+          "wave": 14,
+          "troops": 234,
+          "points": 28962,
+          "power": 9,
+          "armor": 6,
+          "upgrades": {
+            "damage": 5,
+            "fireRate": 4,
+            "piercing": 3,
+            "armor": 2,
+            "extraLife": 1,
+            "reinforcements": 15
+          }
+        },
+        {
+          "seconds": 589.75,
+          "wave": 15,
+          "troops": 186,
+          "points": 17218,
+          "power": 9,
+          "armor": 0,
+          "upgrades": {
+            "damage": 5,
+            "fireRate": 4,
+            "piercing": 3,
+            "armor": 2,
+            "extraLife": 1,
+            "reinforcements": 17
+          }
+        },
+        {
+          "seconds": 698.87,
+          "wave": 16,
+          "troops": 212,
+          "points": 73937,
+          "power": 9,
+          "armor": 11,
+          "upgrades": {
+            "damage": 5,
+            "fireRate": 4,
+            "piercing": 4,
+            "armor": 3,
+            "extraLife": 1,
+            "reinforcements": 18
+          }
+        },
+        {
+          "seconds": 759.3,
+          "wave": 17,
+          "troops": 230,
+          "points": 59748,
+          "power": 9,
+          "armor": 0,
+          "upgrades": {
+            "damage": 5,
+            "fireRate": 4,
+            "piercing": 4,
+            "armor": 3,
+            "extraLife": 1,
+            "reinforcements": 20
+          }
+        },
+        {
+          "seconds": 820.72,
+          "wave": 18,
+          "troops": 256,
+          "points": 42042,
+          "power": 9,
+          "armor": 2,
+          "upgrades": {
+            "damage": 5,
+            "fireRate": 4,
+            "piercing": 4,
+            "armor": 3,
+            "extraLife": 1,
+            "reinforcements": 22
+          }
+        }
+      ],
+      "invalid": [],
+      "waveMetrics": null
+    },
+    {
+      "variant": "siege",
+      "seed": 2,
+      "policySeed": 2,
+      "difficulty": "veteran",
+      "policy": "power",
+      "priorities": [
+        "damage",
+        "criticalChance",
+        "piercing",
+        "fireRate"
+      ],
+      "starting": {
+        "troops": 14,
+        "power": 1,
+        "armor": 2,
+        "points": 0,
+        "lives": 0
+      },
+      "seconds": 712.217,
+      "state": "game-over",
+      "censored": false,
+      "wave": 16,
+      "kills": 3938,
+      "score": 490746,
+      "points": 59627,
+      "troops": 0,
+      "lives": 0,
+      "recoveries": 1,
+      "volleyDrops": 0,
+      "boatsDeliveredTroops": 122,
+      "onScreenKills": 3938,
+      "recordedKills": 3938,
+      "meanVisibleLife": 1.9783180971719585,
+      "bossHistory": [
+        {
+          "wave": 3,
+          "archetype": "juggernaut",
+          "maxHp": 5000,
+          "startedAt": 91.64999999999608,
+          "duration": 13.733333333333595,
+          "outcome": "defeated",
+          "damageApplied": 5000,
+          "hits": 2621,
+          "firstHitAt": 0.08333333333333333,
+          "warnings": 8,
+          "shots": 8,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 4.999999999999988
+            },
+            {
+              "phase": 3,
+              "time": 10.033333333333411
+            }
+          ],
+          "physicalHits": 2621
+        },
+        {
+          "wave": 6,
+          "archetype": "reaper",
+          "maxHp": 19800,
+          "startedAt": 192.75000000004553,
+          "duration": 15.516666666667017,
+          "outcome": "defeated",
+          "damageApplied": 19799.999999999374,
+          "hits": 5922,
+          "firstHitAt": 0.05,
+          "warnings": 10,
+          "shots": 10,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 5.899999999999984
+            },
+            {
+              "phase": 3,
+              "time": 11.416666666666814
+            }
+          ],
+          "physicalHits": 5922
+        },
+        {
+          "wave": 9,
+          "archetype": "marshal",
+          "maxHp": 65340,
+          "startedAt": 335.80000000002326,
+          "duration": 17.933333333333596,
+          "outcome": "defeated",
+          "damageApplied": 65339.99999999627,
+          "hits": 6734,
+          "firstHitAt": 0.05,
+          "warnings": 12,
+          "shots": 12,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 6.199999999999983
+            },
+            {
+              "phase": 3,
+              "time": 12.516666666666868
+            }
+          ],
+          "physicalHits": 6734
+        },
+        {
+          "wave": 12,
+          "archetype": "engine",
+          "maxHp": 215622,
+          "startedAt": 491.81666666654803,
+          "duration": 22.566666666666666,
+          "outcome": "defeated",
+          "damageApplied": 215621.99999999738,
+          "hits": 10300,
+          "firstHitAt": 0.11666666666666665,
+          "warnings": 13,
+          "shots": 13,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 9.066666666666697
+            },
+            {
+              "phase": 3,
+              "time": 18.70000000000022
+            }
+          ],
+          "physicalHits": 10300
+        },
+        {
+          "wave": 15,
+          "archetype": "juggernaut",
+          "maxHp": 711553,
+          "startedAt": 627.4166666664247,
+          "duration": 29.033333333332966,
+          "outcome": "defeated",
+          "damageApplied": 711552.9999998548,
+          "hits": 15836,
+          "firstHitAt": 0.016666666666666666,
+          "warnings": 15,
+          "shots": 15,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 11.100000000000131
+            },
+            {
+              "phase": 3,
+              "time": 24.399999999999896
+            }
+          ],
+          "physicalHits": 15836
+        }
+      ],
+      "firing": {
+        "due": 5958,
+        "started": 5957,
+        "completed": 5953,
+        "debt": 0,
+        "debtGroups": 0,
+        "cancelled": 5,
+        "roundsEmitted": 560136,
+        "bodyRoundsEmitted": 1642880.526764642,
+        "peakDebt": 3,
+        "maxPacketMultiplicity": 3,
+        "workPeak": 186,
+        "collisionWorkPeak": 123,
+        "maxDeliveryLag": 0.33961612405369124,
+        "activeRounds": 9,
+        "pendingTrajectories": 0,
+        "pendingTrajectoryRounds": 0,
+        "peakPendingTrajectories": 3,
+        "cancelledTrajectoryRounds": 0,
+        "maxTrajectoryDeliveryLag": 0.03333333333335986,
+        "maxCollisionDeliveryLag": 0,
+        "oldestPendingSeconds": 0,
+        "returnsDue": 1346,
+        "returnsEmitted": 1346,
+        "returnsRejectedCapacity": 0,
+        "bossHits": 41413
+      },
+      "purchases": [
+        {
+          "wave": 1,
+          "id": "damage",
+          "free": false,
+          "cost": 320,
+          "tier": 1
+        },
+        {
+          "wave": 1,
+          "id": "criticalChance",
+          "free": false,
+          "cost": 380,
+          "tier": 1
+        },
+        {
+          "wave": 2,
+          "id": "damage",
+          "free": false,
+          "cost": 1280,
+          "tier": 2
+        },
+        {
+          "wave": 2,
+          "id": "piercing",
+          "free": false,
+          "cost": 540,
+          "tier": 1
+        },
+        {
+          "wave": 3,
+          "id": "criticalChance",
+          "free": true,
+          "cost": 0,
+          "tier": 2
+        },
+        {
+          "wave": 3,
+          "id": "damage",
+          "free": false,
+          "cost": 2880,
+          "tier": 3
+        },
+        {
+          "wave": 3,
+          "id": "fireRate",
+          "free": false,
+          "cost": 300,
+          "tier": 1
+        },
+        {
+          "wave": 4,
+          "id": "extraLife",
+          "free": false,
+          "cost": 950,
+          "tier": 1
+        },
+        {
+          "wave": 4,
+          "id": "piercing",
+          "free": false,
+          "cost": 2015,
+          "tier": 2
+        },
+        {
+          "wave": 5,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 240,
+          "tier": 1
+        },
+        {
+          "wave": 5,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 612,
+          "tier": 2
+        },
+        {
+          "wave": 6,
+          "id": "criticalChance",
+          "free": true,
+          "cost": 0,
+          "tier": 3
+        },
+        {
+          "wave": 6,
+          "id": "damage",
+          "free": false,
+          "cost": 5120,
+          "tier": 4
+        },
+        {
+          "wave": 6,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 1058,
+          "tier": 3
+        },
+        {
+          "wave": 7,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 1560,
+          "tier": 4
+        },
+        {
+          "wave": 7,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 2108,
+          "tier": 5
+        },
+        {
+          "wave": 8,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 2696,
+          "tier": 6
+        },
+        {
+          "wave": 8,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 3320,
+          "tier": 7
+        },
+        {
+          "wave": 9,
+          "id": "fireRate",
+          "free": true,
+          "cost": 0,
+          "tier": 2
+        },
+        {
+          "wave": 9,
+          "id": "piercing",
+          "free": false,
+          "cost": 4354,
+          "tier": 3
+        },
+        {
+          "wave": 9,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 3975,
+          "tier": 8
+        },
+        {
+          "wave": 10,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 4661,
+          "tier": 9
+        },
+        {
+          "wave": 10,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 5373,
+          "tier": 10
+        },
+        {
+          "wave": 11,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 6111,
+          "tier": 11
+        },
+        {
+          "wave": 11,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 6872,
+          "tier": 12
+        },
+        {
+          "wave": 12,
+          "id": "criticalChance",
+          "free": true,
+          "cost": 0,
+          "tier": 4
+        },
+        {
+          "wave": 12,
+          "id": "damage",
+          "free": false,
+          "cost": 8000,
+          "tier": 5
+        },
+        {
+          "wave": 12,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 7657,
+          "tier": 13
+        },
+        {
+          "wave": 13,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 8462,
+          "tier": 14
+        },
+        {
+          "wave": 13,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 9288,
+          "tier": 15
+        },
+        {
+          "wave": 14,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 10134,
+          "tier": 16
+        },
+        {
+          "wave": 14,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 10998,
+          "tier": 17
+        },
+        {
+          "wave": 15,
+          "id": "criticalChance",
+          "free": true,
+          "cost": 0,
+          "tier": 5
+        },
+        {
+          "wave": 15,
+          "id": "fireRate",
+          "free": false,
+          "cost": 1045,
+          "tier": 3
+        },
+        {
+          "wave": 15,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 11880,
+          "tier": 18
+        }
+      ],
+      "gateChoices": [
+        {
+          "pair": 1,
+          "wave": 1,
+          "lane": 1
+        },
+        {
+          "pair": 2,
+          "wave": 2,
+          "lane": 0
+        },
+        {
+          "pair": 3,
+          "wave": 3,
+          "lane": 2
+        },
+        {
+          "pair": 4,
+          "wave": 4,
+          "lane": 0
+        },
+        {
+          "pair": 5,
+          "wave": 5,
+          "lane": 1
+        },
+        {
+          "pair": 6,
+          "wave": 6,
+          "lane": 2
+        },
+        {
+          "pair": 7,
+          "wave": 8,
+          "lane": 1
+        },
+        {
+          "pair": 8,
+          "wave": 9,
+          "lane": 1
+        },
+        {
+          "pair": 9,
+          "wave": 10,
+          "lane": 1
+        },
+        {
+          "pair": 10,
+          "wave": 11,
+          "lane": 2
+        },
+        {
+          "pair": 11,
+          "wave": 12,
+          "lane": 0
+        },
+        {
+          "pair": 12,
+          "wave": 13,
+          "lane": 1
+        },
+        {
+          "pair": 13,
+          "wave": 14,
+          "lane": 2
+        },
+        {
+          "pair": 14,
+          "wave": 16,
+          "lane": 1
+        }
+      ],
+      "samples": [
+        {
+          "seconds": 0,
+          "wave": 1,
+          "troops": 14,
+          "points": 0,
+          "power": 1,
+          "armor": 2,
+          "upgrades": {}
+        },
+        {
+          "seconds": 36.62,
+          "wave": 2,
+          "troops": 26,
+          "points": 891,
+          "power": 2,
+          "armor": 0,
+          "upgrades": {
+            "damage": 1,
+            "criticalChance": 1
+          }
+        },
+        {
+          "seconds": 64.33,
+          "wave": 3,
+          "troops": 48,
+          "points": 1590,
+          "power": 3,
+          "armor": 2,
+          "upgrades": {
+            "damage": 2,
+            "criticalChance": 1,
+            "piercing": 1
+          }
+        },
+        {
+          "seconds": 106.9,
+          "wave": 4,
+          "troops": 49,
+          "points": 7446,
+          "power": 4,
+          "armor": 8,
+          "upgrades": {
+            "damage": 3,
+            "criticalChance": 2,
+            "piercing": 1,
+            "fireRate": 1
+          }
+        },
+        {
+          "seconds": 134.87,
+          "wave": 5,
+          "troops": 55,
+          "points": 6313,
+          "power": 4,
+          "armor": 5,
+          "upgrades": {
+            "damage": 3,
+            "criticalChance": 2,
+            "piercing": 2,
+            "fireRate": 1,
+            "extraLife": 1
+          }
+        },
+        {
+          "seconds": 163.48,
+          "wave": 6,
+          "troops": 74,
+          "points": 7778,
+          "power": 4,
+          "armor": 1,
+          "upgrades": {
+            "damage": 3,
+            "criticalChance": 2,
+            "piercing": 2,
+            "fireRate": 1,
+            "extraLife": 1,
+            "reinforcements": 2
+          }
+        },
+        {
+          "seconds": 209.78,
+          "wave": 7,
+          "troops": 88,
+          "points": 18519,
+          "power": 5,
+          "armor": 8,
+          "upgrades": {
+            "damage": 4,
+            "criticalChance": 3,
+            "piercing": 2,
+            "fireRate": 1,
+            "extraLife": 1,
+            "reinforcements": 3
+          }
+        },
+        {
+          "seconds": 245.37,
+          "wave": 8,
+          "troops": 108,
+          "points": 18924,
+          "power": 5,
+          "armor": 7,
+          "upgrades": {
+            "damage": 4,
+            "criticalChance": 3,
+            "piercing": 2,
+            "fireRate": 1,
+            "extraLife": 1,
+            "reinforcements": 5
+          }
+        },
+        {
+          "seconds": 284.22,
+          "wave": 9,
+          "troops": 132,
+          "points": 17288,
+          "power": 6,
+          "armor": 7,
+          "upgrades": {
+            "damage": 4,
+            "criticalChance": 3,
+            "piercing": 2,
+            "fireRate": 1,
+            "extraLife": 1,
+            "reinforcements": 7
+          }
+        },
+        {
+          "seconds": 355.25,
+          "wave": 10,
+          "troops": 130,
+          "points": 31284,
+          "power": 6,
+          "armor": 0,
+          "upgrades": {
+            "damage": 4,
+            "criticalChance": 3,
+            "piercing": 3,
+            "fireRate": 2,
+            "extraLife": 1,
+            "reinforcements": 8
+          }
+        },
+        {
+          "seconds": 397.12,
+          "wave": 11,
+          "troops": 135,
+          "points": 28893,
+          "power": 7,
+          "armor": 0,
+          "upgrades": {
+            "damage": 4,
+            "criticalChance": 3,
+            "piercing": 3,
+            "fireRate": 2,
+            "extraLife": 1,
+            "reinforcements": 10
+          }
+        },
+        {
+          "seconds": 429.63,
+          "wave": 12,
+          "troops": 160,
+          "points": 22343,
+          "power": 8,
+          "armor": 1,
+          "upgrades": {
+            "damage": 4,
+            "criticalChance": 3,
+            "piercing": 3,
+            "fireRate": 2,
+            "extraLife": 1,
+            "reinforcements": 12
+          }
+        },
+        {
+          "seconds": 515.9,
+          "wave": 13,
+          "troops": 181,
+          "points": 40671,
+          "power": 9,
+          "armor": 6,
+          "upgrades": {
+            "damage": 5,
+            "criticalChance": 4,
+            "piercing": 3,
+            "fireRate": 2,
+            "extraLife": 1,
+            "reinforcements": 13
+          }
+        },
+        {
+          "seconds": 557.83,
+          "wave": 14,
+          "troops": 223,
+          "points": 30512,
+          "power": 9,
+          "armor": 5,
+          "upgrades": {
+            "damage": 5,
+            "criticalChance": 4,
+            "piercing": 3,
+            "fireRate": 2,
+            "extraLife": 1,
+            "reinforcements": 15
+          }
+        },
+        {
+          "seconds": 592.3,
+          "wave": 15,
+          "troops": 249,
+          "points": 17139,
+          "power": 9,
+          "armor": 3,
+          "upgrades": {
+            "damage": 5,
+            "criticalChance": 4,
+            "piercing": 3,
+            "fireRate": 2,
+            "extraLife": 1,
+            "reinforcements": 17
+          }
+        },
+        {
+          "seconds": 657.97,
+          "wave": 16,
+          "troops": 267,
+          "points": 50753,
+          "power": 9,
+          "armor": 6,
+          "upgrades": {
+            "damage": 5,
+            "criticalChance": 5,
+            "piercing": 3,
+            "fireRate": 3,
+            "extraLife": 1,
+            "reinforcements": 18
+          }
+        }
+      ],
+      "invalid": [],
+      "waveMetrics": null
+    },
+    {
+      "variant": "siege",
+      "seed": 3,
+      "policySeed": 3,
+      "difficulty": "veteran",
+      "policy": "ordnance",
+      "priorities": [
+        "heavyOrdnance",
+        "piercing",
+        "criticalChance",
+        "armor"
+      ],
+      "starting": {
+        "troops": 14,
+        "power": 1,
+        "armor": 2,
+        "points": 0,
+        "lives": 0
+      },
+      "seconds": 793.633,
+      "state": "game-over",
+      "censored": false,
+      "wave": 17,
+      "kills": 4329,
+      "score": 513430,
+      "points": 17151,
+      "troops": 0,
+      "lives": 0,
+      "recoveries": 1,
+      "volleyDrops": 0,
+      "boatsDeliveredTroops": 145,
+      "onScreenKills": 4329,
+      "recordedKills": 4329,
+      "meanVisibleLife": 1.942815892814806,
+      "bossHistory": [
+        {
+          "wave": 3,
+          "archetype": "juggernaut",
+          "maxHp": 5000,
+          "startedAt": 79.99999999999675,
+          "duration": 8.666666666666677,
+          "outcome": "defeated",
+          "damageApplied": 5000.000000000106,
+          "hits": 1583,
+          "firstHitAt": 0.16666666666666666,
+          "warnings": 7,
+          "shots": 6,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 1.9833333333333312
+            },
+            {
+              "phase": 3,
+              "time": 5.833333333333318
+            }
+          ],
+          "physicalHits": 1583
+        },
+        {
+          "wave": 6,
+          "archetype": "reaper",
+          "maxHp": 19800,
+          "startedAt": 200.11666666671806,
+          "duration": 14.83333333333365,
+          "outcome": "defeated",
+          "damageApplied": 19800.00000000006,
+          "hits": 3088,
+          "firstHitAt": 0.19999999999999998,
+          "warnings": 10,
+          "shots": 10,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 5.749999999999985
+            },
+            {
+              "phase": 3,
+              "time": 10.833333333333451
+            }
+          ],
+          "physicalHits": 3088
+        },
+        {
+          "wave": 9,
+          "archetype": "marshal",
+          "maxHp": 65340,
+          "startedAt": 343.7000000000161,
+          "duration": 17.716666666666942,
+          "outcome": "defeated",
+          "damageApplied": 65340.00000000596,
+          "hits": 3665,
+          "firstHitAt": 0.03333333333333333,
+          "warnings": 12,
+          "shots": 10,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 6.433333333333316
+            },
+            {
+              "phase": 3,
+              "time": 12.600000000000206
+            }
+          ],
+          "physicalHits": 3665
+        },
+        {
+          "wave": 12,
+          "archetype": "engine",
+          "maxHp": 215622,
+          "startedAt": 499.9333333332073,
+          "duration": 27.749999999999705,
+          "outcome": "defeated",
+          "damageApplied": 215621.99999998978,
+          "hits": 8308,
+          "firstHitAt": 0.16666666666666666,
+          "warnings": 19,
+          "shots": 19,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 11.983333333333508
+            },
+            {
+              "phase": 3,
+              "time": 24.083333333333247
+            }
+          ],
+          "physicalHits": 8308
+        },
+        {
+          "wave": 15,
+          "archetype": "juggernaut",
+          "maxHp": 711553,
+          "startedAt": 649.2833333330715,
+          "duration": 40.416666666665655,
+          "outcome": "defeated",
+          "damageApplied": 711552.9999998502,
+          "hits": 12814,
+          "firstHitAt": 0.19999999999999998,
+          "warnings": 24,
+          "shots": 24,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 18.73333333333355
+            },
+            {
+              "phase": 3,
+              "time": 33.99999999999935
+            }
+          ],
+          "physicalHits": 12814
+        }
+      ],
+      "firing": {
+        "due": 4116,
+        "started": 4116,
+        "completed": 4116,
+        "debt": 0,
+        "debtGroups": 0,
+        "cancelled": 0,
+        "roundsEmitted": 370113,
+        "bodyRoundsEmitted": 1066807.0000020294,
+        "peakDebt": 1,
+        "maxPacketMultiplicity": 1,
+        "workPeak": 156,
+        "collisionWorkPeak": 133,
+        "maxDeliveryLag": 0.016666637623416136,
+        "activeRounds": 57,
+        "pendingTrajectories": 0,
+        "pendingTrajectoryRounds": 0,
+        "peakPendingTrajectories": 0,
+        "cancelledTrajectoryRounds": 0,
+        "maxTrajectoryDeliveryLag": 0,
+        "maxCollisionDeliveryLag": 0,
+        "oldestPendingSeconds": 0,
+        "returnsDue": 733,
+        "returnsEmitted": 733,
+        "returnsRejectedCapacity": 0,
+        "bossHits": 29458
+      },
+      "purchases": [
+        {
+          "wave": 1,
+          "id": "heavyOrdnance",
+          "free": false,
+          "cost": 520,
+          "tier": 1
+        },
+        {
+          "wave": 1,
+          "id": "piercing",
+          "free": false,
+          "cost": 540,
+          "tier": 1
+        },
+        {
+          "wave": 2,
+          "id": "heavyOrdnance",
+          "free": false,
+          "cost": 2080,
+          "tier": 2
+        },
+        {
+          "wave": 2,
+          "id": "criticalChance",
+          "free": false,
+          "cost": 380,
+          "tier": 1
+        },
+        {
+          "wave": 3,
+          "id": "criticalChance",
+          "free": true,
+          "cost": 0,
+          "tier": 2
+        },
+        {
+          "wave": 3,
+          "id": "piercing",
+          "free": false,
+          "cost": 2015,
+          "tier": 2
+        },
+        {
+          "wave": 3,
+          "id": "armor",
+          "free": false,
+          "cost": 260,
+          "tier": 1
+        },
+        {
+          "wave": 4,
+          "id": "extraLife",
+          "free": false,
+          "cost": 950,
+          "tier": 1
+        },
+        {
+          "wave": 4,
+          "id": "heavyOrdnance",
+          "free": false,
+          "cost": 4680,
+          "tier": 3
+        },
+        {
+          "wave": 5,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 240,
+          "tier": 1
+        },
+        {
+          "wave": 5,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 612,
+          "tier": 2
+        },
+        {
+          "wave": 6,
+          "id": "heavyOrdnance",
+          "free": true,
+          "cost": 0,
+          "tier": 4
+        },
+        {
+          "wave": 6,
+          "id": "piercing",
+          "free": false,
+          "cost": 4354,
+          "tier": 3
+        },
+        {
+          "wave": 6,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 1058,
+          "tier": 3
+        },
+        {
+          "wave": 7,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 1560,
+          "tier": 4
+        },
+        {
+          "wave": 7,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 2108,
+          "tier": 5
+        },
+        {
+          "wave": 8,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 2696,
+          "tier": 6
+        },
+        {
+          "wave": 8,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 3320,
+          "tier": 7
+        },
+        {
+          "wave": 9,
+          "id": "heavyOrdnance",
+          "free": true,
+          "cost": 0,
+          "tier": 5
+        },
+        {
+          "wave": 9,
+          "id": "armor",
+          "free": false,
+          "cost": 845,
+          "tier": 2
+        },
+        {
+          "wave": 9,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 3975,
+          "tier": 8
+        },
+        {
+          "wave": 10,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 4661,
+          "tier": 9
+        },
+        {
+          "wave": 10,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 5373,
+          "tier": 10
+        },
+        {
+          "wave": 11,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 6111,
+          "tier": 11
+        },
+        {
+          "wave": 11,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 6872,
+          "tier": 12
+        },
+        {
+          "wave": 12,
+          "id": "armor",
+          "free": true,
+          "cost": 0,
+          "tier": 3
+        },
+        {
+          "wave": 12,
+          "id": "criticalChance",
+          "free": false,
+          "cost": 1235,
+          "tier": 3
+        },
+        {
+          "wave": 12,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 7657,
+          "tier": 13
+        },
+        {
+          "wave": 13,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 8462,
+          "tier": 14
+        },
+        {
+          "wave": 13,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 9288,
+          "tier": 15
+        },
+        {
+          "wave": 14,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 10134,
+          "tier": 16
+        },
+        {
+          "wave": 14,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 10998,
+          "tier": 17
+        },
+        {
+          "wave": 15,
+          "id": "armor",
+          "free": true,
+          "cost": 0,
+          "tier": 4
+        },
+        {
+          "wave": 15,
+          "id": "piercing",
+          "free": false,
+          "cost": 7522,
+          "tier": 4
+        },
+        {
+          "wave": 15,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 11880,
+          "tier": 18
+        },
+        {
+          "wave": 16,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 12780,
+          "tier": 19
+        },
+        {
+          "wave": 16,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 13696,
+          "tier": 20
+        }
+      ],
+      "gateChoices": [
+        {
+          "pair": 1,
+          "wave": 1,
+          "lane": 1
+        },
+        {
+          "pair": 2,
+          "wave": 2,
+          "lane": 0
+        },
+        {
+          "pair": 3,
+          "wave": 3,
+          "lane": 1
+        },
+        {
+          "pair": 4,
+          "wave": 4,
+          "lane": 1
+        },
+        {
+          "pair": 5,
+          "wave": 5,
+          "lane": 1
+        },
+        {
+          "pair": 6,
+          "wave": 6,
+          "lane": 2
+        },
+        {
+          "pair": 7,
+          "wave": 8,
+          "lane": 2
+        },
+        {
+          "pair": 8,
+          "wave": 10,
+          "lane": 1
+        },
+        {
+          "pair": 9,
+          "wave": 14,
+          "lane": 0
+        },
+        {
+          "pair": 10,
+          "wave": 17,
+          "lane": 1
+        }
+      ],
+      "samples": [
+        {
+          "seconds": 0,
+          "wave": 1,
+          "troops": 14,
+          "points": 0,
+          "power": 1,
+          "armor": 2,
+          "upgrades": {}
+        },
+        {
+          "seconds": 26.02,
+          "wave": 2,
+          "troops": 27,
+          "points": 459,
+          "power": 3,
+          "armor": 2,
+          "upgrades": {
+            "heavyOrdnance": 1,
+            "piercing": 1
+          }
+        },
+        {
+          "seconds": 52.68,
+          "wave": 3,
+          "troops": 28,
+          "points": 141,
+          "power": 5,
+          "armor": 8,
+          "upgrades": {
+            "heavyOrdnance": 2,
+            "piercing": 1,
+            "criticalChance": 1
+          }
+        },
+        {
+          "seconds": 90.18,
+          "wave": 4,
+          "troops": 34,
+          "points": 4414,
+          "power": 6,
+          "armor": 10,
+          "upgrades": {
+            "heavyOrdnance": 2,
+            "piercing": 2,
+            "criticalChance": 2,
+            "armor": 1
+          }
+        },
+        {
+          "seconds": 127.77,
+          "wave": 5,
+          "troops": 35,
+          "points": 216,
+          "power": 8,
+          "armor": 14,
+          "upgrades": {
+            "heavyOrdnance": 3,
+            "piercing": 2,
+            "criticalChance": 2,
+            "armor": 1,
+            "extraLife": 1
+          }
+        },
+        {
+          "seconds": 156.38,
+          "wave": 6,
+          "troops": 54,
+          "points": 1765,
+          "power": 9,
+          "armor": 15,
+          "upgrades": {
+            "heavyOrdnance": 3,
+            "piercing": 2,
+            "criticalChance": 2,
+            "armor": 1,
+            "extraLife": 1,
+            "reinforcements": 2
+          }
+        },
+        {
+          "seconds": 216.47,
+          "wave": 7,
+          "troops": 73,
+          "points": 7959,
+          "power": 12,
+          "armor": 15,
+          "upgrades": {
+            "heavyOrdnance": 4,
+            "piercing": 3,
+            "criticalChance": 2,
+            "armor": 1,
+            "extraLife": 1,
+            "reinforcements": 3
+          }
+        },
+        {
+          "seconds": 250.78,
+          "wave": 8,
+          "troops": 93,
+          "points": 8400,
+          "power": 12,
+          "armor": 13,
+          "upgrades": {
+            "heavyOrdnance": 4,
+            "piercing": 3,
+            "criticalChance": 2,
+            "armor": 1,
+            "extraLife": 1,
+            "reinforcements": 5
+          }
+        },
+        {
+          "seconds": 303.25,
+          "wave": 9,
+          "troops": 117,
+          "points": 7874,
+          "power": 12,
+          "armor": 14,
+          "upgrades": {
+            "heavyOrdnance": 4,
+            "piercing": 3,
+            "criticalChance": 2,
+            "armor": 1,
+            "extraLife": 1,
+            "reinforcements": 7
+          }
+        },
+        {
+          "seconds": 362.93,
+          "wave": 10,
+          "troops": 133,
+          "points": 18365,
+          "power": 14,
+          "armor": 9,
+          "upgrades": {
+            "heavyOrdnance": 5,
+            "piercing": 3,
+            "criticalChance": 2,
+            "armor": 2,
+            "extraLife": 1,
+            "reinforcements": 8
+          }
+        },
+        {
+          "seconds": 403.12,
+          "wave": 11,
+          "troops": 157,
+          "points": 14821,
+          "power": 14,
+          "armor": 6,
+          "upgrades": {
+            "heavyOrdnance": 5,
+            "piercing": 3,
+            "criticalChance": 2,
+            "armor": 2,
+            "extraLife": 1,
+            "reinforcements": 10
+          }
+        },
+        {
+          "seconds": 452.07,
+          "wave": 12,
+          "troops": 183,
+          "points": 9222,
+          "power": 14,
+          "armor": 4,
+          "upgrades": {
+            "heavyOrdnance": 5,
+            "piercing": 3,
+            "criticalChance": 2,
+            "armor": 2,
+            "extraLife": 1,
+            "reinforcements": 12
+          }
+        },
+        {
+          "seconds": 529.2,
+          "wave": 13,
+          "troops": 191,
+          "points": 27446,
+          "power": 14,
+          "armor": 2,
+          "upgrades": {
+            "heavyOrdnance": 5,
+            "piercing": 3,
+            "criticalChance": 3,
+            "armor": 3,
+            "extraLife": 1,
+            "reinforcements": 13
+          }
+        },
+        {
+          "seconds": 563.02,
+          "wave": 14,
+          "troops": 211,
+          "points": 17127,
+          "power": 14,
+          "armor": 1,
+          "upgrades": {
+            "heavyOrdnance": 5,
+            "piercing": 3,
+            "criticalChance": 3,
+            "armor": 3,
+            "extraLife": 1,
+            "reinforcements": 15
+          }
+        },
+        {
+          "seconds": 605.3,
+          "wave": 15,
+          "troops": 223,
+          "points": 4479,
+          "power": 14,
+          "armor": 0,
+          "upgrades": {
+            "heavyOrdnance": 5,
+            "piercing": 3,
+            "criticalChance": 3,
+            "armor": 3,
+            "extraLife": 1,
+            "reinforcements": 17
+          }
+        },
+        {
+          "seconds": 691.22,
+          "wave": 16,
+          "troops": 235,
+          "points": 23888,
+          "power": 14,
+          "armor": 4,
+          "upgrades": {
+            "heavyOrdnance": 5,
+            "piercing": 4,
+            "criticalChance": 3,
+            "armor": 4,
+            "extraLife": 1,
+            "reinforcements": 18
+          }
+        },
+        {
+          "seconds": 735.92,
+          "wave": 17,
+          "troops": 175,
+          "points": 5411,
+          "power": 14,
+          "armor": 0,
+          "upgrades": {
+            "heavyOrdnance": 5,
+            "piercing": 4,
+            "criticalChance": 3,
+            "armor": 4,
+            "extraLife": 1,
+            "reinforcements": 20
+          }
+        }
+      ],
+      "invalid": [],
+      "waveMetrics": null
+    },
+    {
+      "variant": "siege",
+      "seed": 5,
+      "policySeed": 5,
+      "difficulty": "veteran",
+      "policy": "critPierce",
+      "priorities": [
+        "criticalChance",
+        "piercing",
+        "damage",
+        "projectileSpeed"
+      ],
+      "starting": {
+        "troops": 14,
+        "power": 1,
+        "armor": 2,
+        "points": 0,
+        "lives": 0
+      },
+      "seconds": 681.65,
+      "state": "game-over",
+      "censored": false,
+      "wave": 15,
+      "kills": 3471,
+      "score": 419759,
+      "points": 72765,
+      "troops": 0,
+      "lives": 0,
+      "recoveries": 2,
+      "volleyDrops": 0,
+      "boatsDeliveredTroops": 116,
+      "onScreenKills": 3471,
+      "recordedKills": 3471,
+      "meanVisibleLife": 2.127259195235788,
+      "bossHistory": [
+        {
+          "wave": 3,
+          "archetype": "juggernaut",
+          "maxHp": 5000,
+          "startedAt": 90.0833333333295,
+          "duration": 15.600000000000355,
+          "outcome": "defeated",
+          "damageApplied": 5000.000000000437,
+          "hits": 4403,
+          "firstHitAt": 0.15,
+          "warnings": 10,
+          "shots": 9,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 2.6999999999999953
+            },
+            {
+              "phase": 3,
+              "time": 8.766666666666682
+            }
+          ],
+          "physicalHits": 4403
+        },
+        {
+          "wave": 6,
+          "archetype": "reaper",
+          "maxHp": 19800,
+          "startedAt": 193.06666666671245,
+          "duration": 23.79999999999993,
+          "outcome": "defeated",
+          "damageApplied": 19800.00000000072,
+          "hits": 5601,
+          "firstHitAt": 0.19999999999999998,
+          "warnings": 17,
+          "shots": 17,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 8.800000000000017
+            },
+            {
+              "phase": 3,
+              "time": 17.033333333333648
+            }
+          ],
+          "physicalHits": 5601
+        },
+        {
+          "wave": 9,
+          "archetype": "marshal",
+          "maxHp": 65340,
+          "startedAt": 324.31666666670037,
+          "duration": 25.799999999999816,
+          "outcome": "defeated",
+          "damageApplied": 65340.000000004635,
+          "hits": 7935,
+          "firstHitAt": 0.19999999999999998,
+          "warnings": 18,
+          "shots": 16,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 11.666666666666826
+            },
+            {
+              "phase": 3,
+              "time": 23.166666666666632
+            }
+          ],
+          "physicalHits": 7935
+        },
+        {
+          "wave": 12,
+          "archetype": "engine",
+          "maxHp": 215622,
+          "startedAt": 498.9499999998749,
+          "duration": 73.58333333333044,
+          "outcome": "defeated",
+          "damageApplied": 215621.99999996854,
+          "hits": 23410,
+          "firstHitAt": 0.09999999999999999,
+          "warnings": 56,
+          "shots": 54,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 39.0333333333324
+            },
+            {
+              "phase": 3,
+              "time": 62.31666666666441
+            }
+          ],
+          "physicalHits": 23410
+        }
+      ],
+      "firing": {
+        "due": 3665,
+        "started": 3665,
+        "completed": 3665,
+        "debt": 0,
+        "debtGroups": 0,
+        "cancelled": 0,
+        "roundsEmitted": 312541,
+        "bodyRoundsEmitted": 722886.0000001737,
+        "peakDebt": 1,
+        "maxPacketMultiplicity": 1,
+        "workPeak": 156,
+        "collisionWorkPeak": 121,
+        "maxDeliveryLag": 0.016661607705145798,
+        "activeRounds": 0,
+        "pendingTrajectories": 0,
+        "pendingTrajectoryRounds": 0,
+        "peakPendingTrajectories": 0,
+        "cancelledTrajectoryRounds": 0,
+        "maxTrajectoryDeliveryLag": 0,
+        "maxCollisionDeliveryLag": 0,
+        "oldestPendingSeconds": 0,
+        "returnsDue": 1587,
+        "returnsEmitted": 1578,
+        "returnsRejectedCapacity": 9,
+        "bossHits": 41349
+      },
+      "purchases": [
+        {
+          "wave": 1,
+          "id": "criticalChance",
+          "free": false,
+          "cost": 380,
+          "tier": 1
+        },
+        {
+          "wave": 1,
+          "id": "piercing",
+          "free": false,
+          "cost": 540,
+          "tier": 1
+        },
+        {
+          "wave": 2,
+          "id": "criticalChance",
+          "free": false,
+          "cost": 1235,
+          "tier": 2
+        },
+        {
+          "wave": 2,
+          "id": "damage",
+          "free": false,
+          "cost": 320,
+          "tier": 1
+        },
+        {
+          "wave": 3,
+          "id": "damage",
+          "free": true,
+          "cost": 0,
+          "tier": 2
+        },
+        {
+          "wave": 3,
+          "id": "piercing",
+          "free": false,
+          "cost": 2015,
+          "tier": 2
+        },
+        {
+          "wave": 3,
+          "id": "criticalChance",
+          "free": false,
+          "cost": 2460,
+          "tier": 3
+        },
+        {
+          "wave": 4,
+          "id": "extraLife",
+          "free": false,
+          "cost": 950,
+          "tier": 1
+        },
+        {
+          "wave": 4,
+          "id": "projectileSpeed",
+          "free": false,
+          "cost": 300,
+          "tier": 1
+        },
+        {
+          "wave": 5,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 240,
+          "tier": 1
+        },
+        {
+          "wave": 5,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 612,
+          "tier": 2
+        },
+        {
+          "wave": 6,
+          "id": "piercing",
+          "free": true,
+          "cost": 0,
+          "tier": 3
+        },
+        {
+          "wave": 6,
+          "id": "criticalChance",
+          "free": false,
+          "cost": 4011,
+          "tier": 4
+        },
+        {
+          "wave": 6,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 1058,
+          "tier": 3
+        },
+        {
+          "wave": 7,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 1560,
+          "tier": 4
+        },
+        {
+          "wave": 7,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 2108,
+          "tier": 5
+        },
+        {
+          "wave": 8,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 2696,
+          "tier": 6
+        },
+        {
+          "wave": 8,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 3320,
+          "tier": 7
+        },
+        {
+          "wave": 9,
+          "id": "piercing",
+          "free": true,
+          "cost": 0,
+          "tier": 4
+        },
+        {
+          "wave": 9,
+          "id": "projectileSpeed",
+          "free": false,
+          "cost": 975,
+          "tier": 2
+        },
+        {
+          "wave": 9,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 3975,
+          "tier": 8
+        },
+        {
+          "wave": 10,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 4661,
+          "tier": 9
+        },
+        {
+          "wave": 10,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 5373,
+          "tier": 10
+        },
+        {
+          "wave": 11,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 6111,
+          "tier": 11
+        },
+        {
+          "wave": 11,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 6872,
+          "tier": 12
+        },
+        {
+          "wave": 12,
+          "id": "damage",
+          "free": true,
+          "cost": 0,
+          "tier": 3
+        },
+        {
+          "wave": 12,
+          "id": "criticalChance",
+          "free": false,
+          "cost": 5862,
+          "tier": 5
+        },
+        {
+          "wave": 12,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 7657,
+          "tier": 13
+        },
+        {
+          "wave": 13,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 8462,
+          "tier": 14
+        },
+        {
+          "wave": 13,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 9288,
+          "tier": 15
+        },
+        {
+          "wave": 14,
+          "id": "extraLife",
+          "free": false,
+          "cost": 3087,
+          "tier": 2
+        },
+        {
+          "wave": 14,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 10134,
+          "tier": 16
+        }
+      ],
+      "gateChoices": [
+        {
+          "pair": 1,
+          "wave": 1,
+          "lane": 1
+        },
+        {
+          "pair": 2,
+          "wave": 2,
+          "lane": 2
+        },
+        {
+          "pair": 3,
+          "wave": 3,
+          "lane": 1
+        },
+        {
+          "pair": 4,
+          "wave": 4,
+          "lane": 2
+        },
+        {
+          "pair": 5,
+          "wave": 5,
+          "lane": 1
+        },
+        {
+          "pair": 6,
+          "wave": 6,
+          "lane": 1
+        },
+        {
+          "pair": 7,
+          "wave": 9,
+          "lane": 2
+        },
+        {
+          "pair": 8,
+          "wave": 11,
+          "lane": 2
+        },
+        {
+          "pair": 9,
+          "wave": 12,
+          "lane": 1
+        },
+        {
+          "pair": 10,
+          "wave": 14,
+          "lane": 0
+        }
+      ],
+      "samples": [
+        {
+          "seconds": 0,
+          "wave": 1,
+          "troops": 14,
+          "points": 0,
+          "power": 1,
+          "armor": 2,
+          "upgrades": {}
+        },
+        {
+          "seconds": 26.02,
+          "wave": 2,
+          "troops": 27,
+          "points": 599,
+          "power": 1,
+          "armor": 2,
+          "upgrades": {
+            "criticalChance": 1,
+            "piercing": 1
+          }
+        },
+        {
+          "seconds": 62.77,
+          "wave": 3,
+          "troops": 31,
+          "points": 898,
+          "power": 2,
+          "armor": 5,
+          "upgrades": {
+            "criticalChance": 2,
+            "piercing": 1,
+            "damage": 1
+          }
+        },
+        {
+          "seconds": 107.2,
+          "wave": 4,
+          "troops": 32,
+          "points": 9715,
+          "power": 3,
+          "armor": 13,
+          "upgrades": {
+            "criticalChance": 3,
+            "piercing": 2,
+            "damage": 2
+          }
+        },
+        {
+          "seconds": 135.17,
+          "wave": 5,
+          "troops": 34,
+          "points": 10579,
+          "power": 3,
+          "armor": 14,
+          "upgrades": {
+            "criticalChance": 3,
+            "piercing": 2,
+            "damage": 2,
+            "extraLife": 1,
+            "projectileSpeed": 1
+          }
+        },
+        {
+          "seconds": 163.8,
+          "wave": 6,
+          "troops": 53,
+          "points": 13160,
+          "power": 4,
+          "armor": 14,
+          "upgrades": {
+            "criticalChance": 3,
+            "piercing": 2,
+            "damage": 2,
+            "extraLife": 1,
+            "projectileSpeed": 1,
+            "reinforcements": 2
+          }
+        },
+        {
+          "seconds": 218.38,
+          "wave": 7,
+          "troops": 69,
+          "points": 25368,
+          "power": 5,
+          "armor": 13,
+          "upgrades": {
+            "criticalChance": 4,
+            "piercing": 3,
+            "damage": 2,
+            "extraLife": 1,
+            "projectileSpeed": 1,
+            "reinforcements": 3
+          }
+        },
+        {
+          "seconds": 262.53,
+          "wave": 8,
+          "troops": 93,
+          "points": 25697,
+          "power": 5,
+          "armor": 12,
+          "upgrades": {
+            "criticalChance": 4,
+            "piercing": 3,
+            "damage": 2,
+            "extraLife": 1,
+            "projectileSpeed": 1,
+            "reinforcements": 5
+          }
+        },
+        {
+          "seconds": 293.1,
+          "wave": 9,
+          "troops": 113,
+          "points": 25385,
+          "power": 5,
+          "armor": 13,
+          "upgrades": {
+            "criticalChance": 4,
+            "piercing": 3,
+            "damage": 2,
+            "extraLife": 1,
+            "projectileSpeed": 1,
+            "reinforcements": 7
+          }
+        },
+        {
+          "seconds": 351.63,
+          "wave": 10,
+          "troops": 137,
+          "points": 45964,
+          "power": 5,
+          "armor": 0,
+          "upgrades": {
+            "criticalChance": 4,
+            "piercing": 4,
+            "damage": 2,
+            "extraLife": 1,
+            "projectileSpeed": 2,
+            "reinforcements": 8
+          }
+        },
+        {
+          "seconds": 400.52,
+          "wave": 11,
+          "troops": 159,
+          "points": 42971,
+          "power": 5,
+          "armor": 0,
+          "upgrades": {
+            "criticalChance": 4,
+            "piercing": 4,
+            "damage": 2,
+            "extraLife": 1,
+            "projectileSpeed": 2,
+            "reinforcements": 10
+          }
+        },
+        {
+          "seconds": 448.55,
+          "wave": 12,
+          "troops": 182,
+          "points": 37271,
+          "power": 5,
+          "armor": 7,
+          "upgrades": {
+            "criticalChance": 4,
+            "piercing": 4,
+            "damage": 2,
+            "extraLife": 1,
+            "projectileSpeed": 2,
+            "reinforcements": 12
+          }
+        },
+        {
+          "seconds": 574.05,
+          "wave": 13,
+          "troops": 197,
+          "points": 87788,
+          "power": 6,
+          "armor": 2,
+          "upgrades": {
+            "criticalChance": 5,
+            "piercing": 4,
+            "damage": 3,
+            "extraLife": 1,
+            "projectileSpeed": 2,
+            "reinforcements": 13
+          }
+        },
+        {
+          "seconds": 610.58,
+          "wave": 14,
+          "troops": 213,
+          "points": 77063,
+          "power": 6,
+          "armor": 0,
+          "upgrades": {
+            "criticalChance": 5,
+            "piercing": 4,
+            "damage": 3,
+            "extraLife": 1,
+            "projectileSpeed": 2,
+            "reinforcements": 15
+          }
+        },
+        {
+          "seconds": 656.05,
+          "wave": 15,
+          "troops": 36,
+          "points": 70746,
+          "power": 6,
+          "armor": 0,
+          "upgrades": {
+            "criticalChance": 5,
+            "piercing": 4,
+            "damage": 3,
+            "extraLife": 2,
+            "projectileSpeed": 2,
+            "reinforcements": 16
+          }
+        }
+      ],
+      "invalid": [],
+      "waveMetrics": null
+    },
+    {
+      "variant": "siege",
+      "seed": 7,
+      "policySeed": 7,
+      "difficulty": "veteran",
+      "policy": "elemental",
+      "priorities": [
+        "shock",
+        "frost",
+        "multishot",
+        "damage"
+      ],
+      "starting": {
+        "troops": 14,
+        "power": 1,
+        "armor": 2,
+        "points": 0,
+        "lives": 0
+      },
+      "seconds": 866.717,
+      "state": "game-over",
+      "censored": false,
+      "wave": 17,
+      "kills": 4593,
+      "score": 880383,
+      "points": 348885,
+      "troops": 0,
+      "lives": 0,
+      "recoveries": 1,
+      "volleyDrops": 0,
+      "boatsDeliveredTroops": 158,
+      "onScreenKills": 4593,
+      "recordedKills": 4593,
+      "meanVisibleLife": 2.376870600187226,
+      "bossHistory": [
+        {
+          "wave": 3,
+          "archetype": "juggernaut",
+          "maxHp": 5000,
+          "startedAt": 89.0166666666629,
+          "duration": 40.499999999998984,
+          "outcome": "defeated",
+          "damageApplied": 4999.999999999906,
+          "hits": 16845,
+          "firstHitAt": 0.08333333333333333,
+          "warnings": 26,
+          "shots": 24,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 15.850000000000367
+            },
+            {
+              "phase": 3,
+              "time": 31.149999999999512
+            }
+          ],
+          "physicalHits": 16845
+        },
+        {
+          "wave": 6,
+          "archetype": "reaper",
+          "maxHp": 19800,
+          "startedAt": 216.88333333339807,
+          "duration": 23.199999999999964,
+          "outcome": "defeated",
+          "damageApplied": 19800.000000005835,
+          "hits": 15747,
+          "firstHitAt": 0.016666666666666666,
+          "warnings": 18,
+          "shots": 16,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 8.24999999999999
+            },
+            {
+              "phase": 3,
+              "time": 16.416666666667016
+            }
+          ],
+          "physicalHits": 15747
+        },
+        {
+          "wave": 9,
+          "archetype": "marshal",
+          "maxHp": 65340,
+          "startedAt": 378.7833333333175,
+          "duration": 23.99999999999992,
+          "outcome": "defeated",
+          "damageApplied": 65339.99999999098,
+          "hits": 14485,
+          "firstHitAt": 0.18333333333333332,
+          "warnings": 19,
+          "shots": 17,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 7.766666666666644
+            },
+            {
+              "phase": 3,
+              "time": 16.216666666667027
+            }
+          ],
+          "physicalHits": 14485
+        },
+        {
+          "wave": 12,
+          "archetype": "engine",
+          "maxHp": 215622,
+          "startedAt": 513.4999999998616,
+          "duration": 26.699999999999765,
+          "outcome": "defeated",
+          "damageApplied": 215622.0000000305,
+          "hits": 24806,
+          "firstHitAt": 0.2333333333333333,
+          "warnings": 20,
+          "shots": 20,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 11.250000000000139
+            },
+            {
+              "phase": 3,
+              "time": 21.766666666666712
+            }
+          ],
+          "physicalHits": 24806
+        },
+        {
+          "wave": 15,
+          "archetype": "juggernaut",
+          "maxHp": 711553,
+          "startedAt": 667.5666666663882,
+          "duration": 96.5999999999958,
+          "outcome": "defeated",
+          "damageApplied": 711552.9999994246,
+          "hits": 118005,
+          "firstHitAt": 0.15,
+          "warnings": 64,
+          "shots": 64,
+          "firstWarningAt": 1.0500000000000012,
+          "firstShotAt": 1.9833333333333312,
+          "phases": [
+            {
+              "phase": 1,
+              "time": 0
+            },
+            {
+              "phase": 2,
+              "time": 39.96666666666568
+            },
+            {
+              "phase": 3,
+              "time": 74.31666666666374
+            }
+          ],
+          "physicalHits": 118005
+        }
+      ],
+      "firing": {
+        "due": 4280,
+        "started": 4274,
+        "completed": 4268,
+        "debt": 0,
+        "debtGroups": 0,
+        "cancelled": 12,
+        "roundsEmitted": 995880,
+        "bodyRoundsEmitted": 3549194.3969615255,
+        "peakDebt": 3,
+        "maxPacketMultiplicity": 3,
+        "workPeak": 416,
+        "collisionWorkPeak": 206,
+        "maxDeliveryLag": 0.7208827067079255,
+        "activeRounds": 12,
+        "pendingTrajectories": 0,
+        "pendingTrajectoryRounds": 0,
+        "peakPendingTrajectories": 0,
+        "cancelledTrajectoryRounds": 0,
+        "maxTrajectoryDeliveryLag": 0,
+        "maxCollisionDeliveryLag": 0,
+        "oldestPendingSeconds": 0,
+        "returnsDue": 2897,
+        "returnsEmitted": 2897,
+        "returnsRejectedCapacity": 0,
+        "bossHits": 189888
+      },
+      "purchases": [
+        {
+          "wave": 1,
+          "id": "shock",
+          "free": false,
+          "cost": 520,
+          "tier": 1
+        },
+        {
+          "wave": 1,
+          "id": "frost",
+          "free": false,
+          "cost": 480,
+          "tier": 1
+        },
+        {
+          "wave": 2,
+          "id": "shock",
+          "free": false,
+          "cost": 1689,
+          "tier": 2
+        },
+        {
+          "wave": 2,
+          "id": "multishot",
+          "free": false,
+          "cost": 720,
+          "tier": 1
+        },
+        {
+          "wave": 3,
+          "id": "multishot",
+          "free": true,
+          "cost": 0,
+          "tier": 2
+        },
+        {
+          "wave": 3,
+          "id": "frost",
+          "free": false,
+          "cost": 1560,
+          "tier": 2
+        },
+        {
+          "wave": 3,
+          "id": "shock",
+          "free": false,
+          "cost": 3366,
+          "tier": 3
+        },
+        {
+          "wave": 4,
+          "id": "extraLife",
+          "free": false,
+          "cost": 950,
+          "tier": 1
+        },
+        {
+          "wave": 4,
+          "id": "damage",
+          "free": false,
+          "cost": 320,
+          "tier": 1
+        },
+        {
+          "wave": 5,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 240,
+          "tier": 1
+        },
+        {
+          "wave": 5,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 612,
+          "tier": 2
+        },
+        {
+          "wave": 6,
+          "id": "frost",
+          "free": true,
+          "cost": 0,
+          "tier": 3
+        },
+        {
+          "wave": 6,
+          "id": "damage",
+          "free": false,
+          "cost": 1280,
+          "tier": 2
+        },
+        {
+          "wave": 6,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 1058,
+          "tier": 3
+        },
+        {
+          "wave": 7,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 1560,
+          "tier": 4
+        },
+        {
+          "wave": 7,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 2108,
+          "tier": 5
+        },
+        {
+          "wave": 8,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 2696,
+          "tier": 6
+        },
+        {
+          "wave": 8,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 3320,
+          "tier": 7
+        },
+        {
+          "wave": 9,
+          "id": "multishot",
+          "free": true,
+          "cost": 0,
+          "tier": 3
+        },
+        {
+          "wave": 9,
+          "id": "damage",
+          "free": false,
+          "cost": 2880,
+          "tier": 3
+        },
+        {
+          "wave": 9,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 3975,
+          "tier": 8
+        },
+        {
+          "wave": 10,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 4661,
+          "tier": 9
+        },
+        {
+          "wave": 10,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 5373,
+          "tier": 10
+        },
+        {
+          "wave": 11,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 6111,
+          "tier": 11
+        },
+        {
+          "wave": 11,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 6872,
+          "tier": 12
+        },
+        {
+          "wave": 12,
+          "id": "multishot",
+          "free": true,
+          "cost": 0,
+          "tier": 4
+        },
+        {
+          "wave": 12,
+          "id": "damage",
+          "free": false,
+          "cost": 5120,
+          "tier": 4
+        },
+        {
+          "wave": 12,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 7657,
+          "tier": 13
+        },
+        {
+          "wave": 13,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 8462,
+          "tier": 14
+        },
+        {
+          "wave": 13,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 9288,
+          "tier": 15
+        },
+        {
+          "wave": 14,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 10134,
+          "tier": 16
+        },
+        {
+          "wave": 14,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 10998,
+          "tier": 17
+        },
+        {
+          "wave": 15,
+          "id": "damage",
+          "free": true,
+          "cost": 0,
+          "tier": 5
+        },
+        {
+          "wave": 15,
+          "id": "multishot",
+          "free": false,
+          "cost": 2339,
+          "tier": 5
+        },
+        {
+          "wave": 15,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 11880,
+          "tier": 18
+        },
+        {
+          "wave": 16,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 12780,
+          "tier": 19
+        },
+        {
+          "wave": 16,
+          "id": "reinforcements",
+          "free": false,
+          "cost": 13696,
+          "tier": 20
+        }
+      ],
+      "gateChoices": [
+        {
+          "pair": 1,
+          "wave": 1,
+          "lane": 1
+        },
+        {
+          "pair": 2,
+          "wave": 2,
+          "lane": 1
+        },
+        {
+          "pair": 3,
+          "wave": 3,
+          "lane": 2
+        },
+        {
+          "pair": 4,
+          "wave": 4,
+          "lane": 1
+        },
+        {
+          "pair": 5,
+          "wave": 7,
+          "lane": 1
+        },
+        {
+          "pair": 6,
+          "wave": 8,
+          "lane": 1
+        },
+        {
+          "pair": 7,
+          "wave": 10,
+          "lane": 2
+        },
+        {
+          "pair": 8,
+          "wave": 12,
+          "lane": 1
+        },
+        {
+          "pair": 9,
+          "wave": 14,
+          "lane": 2
+        },
+        {
+          "pair": 10,
+          "wave": 15,
+          "lane": 0
+        },
+        {
+          "pair": 11,
+          "wave": 16,
+          "lane": 0
+        },
+        {
+          "pair": 12,
+          "wave": 17,
+          "lane": 0
+        }
+      ],
+      "samples": [
+        {
+          "seconds": 0,
+          "wave": 1,
+          "troops": 14,
+          "points": 0,
+          "power": 1,
+          "armor": 2,
+          "upgrades": {}
+        },
+        {
+          "seconds": 26.02,
+          "wave": 2,
+          "troops": 27,
+          "points": 528,
+          "power": 1,
+          "armor": 2,
+          "upgrades": {
+            "shock": 1,
+            "frost": 1
+          }
+        },
+        {
+          "seconds": 52.68,
+          "wave": 3,
+          "troops": 46,
+          "points": 299,
+          "power": 1,
+          "armor": 2,
+          "upgrades": {
+            "shock": 2,
+            "frost": 1,
+            "multishot": 1
+          }
+        },
+        {
+          "seconds": 131.03,
+          "wave": 4,
+          "troops": 53,
+          "points": 32786,
+          "power": 1,
+          "armor": 8,
+          "upgrades": {
+            "shock": 3,
+            "frost": 2,
+            "multishot": 2
+          }
+        },
+        {
+          "seconds": 159,
+          "wave": 5,
+          "troops": 59,
+          "points": 33652,
+          "power": 3,
+          "armor": 7,
+          "upgrades": {
+            "shock": 3,
+            "frost": 2,
+            "multishot": 2,
+            "extraLife": 1,
+            "damage": 1
+          }
+        },
+        {
+          "seconds": 187.62,
+          "wave": 6,
+          "troops": 78,
+          "points": 35532,
+          "power": 3,
+          "armor": 8,
+          "upgrades": {
+            "shock": 3,
+            "frost": 2,
+            "multishot": 2,
+            "extraLife": 1,
+            "damage": 1,
+            "reinforcements": 2
+          }
+        },
+        {
+          "seconds": 241.6,
+          "wave": 7,
+          "troops": 94,
+          "points": 69061,
+          "power": 4,
+          "armor": 8,
+          "upgrades": {
+            "shock": 3,
+            "frost": 3,
+            "multishot": 2,
+            "extraLife": 1,
+            "damage": 2,
+            "reinforcements": 3
+          }
+        },
+        {
+          "seconds": 302.18,
+          "wave": 8,
+          "troops": 120,
+          "points": 71011,
+          "power": 4,
+          "armor": 11,
+          "upgrades": {
+            "shock": 3,
+            "frost": 3,
+            "multishot": 2,
+            "extraLife": 1,
+            "damage": 2,
+            "reinforcements": 5
+          }
+        },
+        {
+          "seconds": 337.63,
+          "wave": 9,
+          "troops": 156,
+          "points": 70092,
+          "power": 4,
+          "armor": 9,
+          "upgrades": {
+            "shock": 3,
+            "frost": 3,
+            "multishot": 2,
+            "extraLife": 1,
+            "damage": 2,
+            "reinforcements": 7
+          }
+        },
+        {
+          "seconds": 404.3,
+          "wave": 10,
+          "troops": 135,
+          "points": 99662,
+          "power": 5,
+          "armor": 0,
+          "upgrades": {
+            "shock": 3,
+            "frost": 3,
+            "multishot": 3,
+            "extraLife": 1,
+            "damage": 3,
+            "reinforcements": 8
+          }
+        },
+        {
+          "seconds": 436.17,
+          "wave": 11,
+          "troops": 155,
+          "points": 96033,
+          "power": 6,
+          "armor": 1,
+          "upgrades": {
+            "shock": 3,
+            "frost": 3,
+            "multishot": 3,
+            "extraLife": 1,
+            "damage": 3,
+            "reinforcements": 10
+          }
+        },
+        {
+          "seconds": 469.53,
+          "wave": 12,
+          "troops": 176,
+          "points": 89779,
+          "power": 6,
+          "armor": 3,
+          "upgrades": {
+            "shock": 3,
+            "frost": 3,
+            "multishot": 3,
+            "extraLife": 1,
+            "damage": 3,
+            "reinforcements": 12
+          }
+        },
+        {
+          "seconds": 541.72,
+          "wave": 13,
+          "troops": 202,
+          "points": 135751,
+          "power": 7,
+          "armor": 11,
+          "upgrades": {
+            "shock": 3,
+            "frost": 3,
+            "multishot": 4,
+            "extraLife": 1,
+            "damage": 4,
+            "reinforcements": 13
+          }
+        },
+        {
+          "seconds": 580.43,
+          "wave": 14,
+          "troops": 223,
+          "points": 124224,
+          "power": 7,
+          "armor": 1,
+          "upgrades": {
+            "shock": 3,
+            "frost": 3,
+            "multishot": 4,
+            "extraLife": 1,
+            "damage": 4,
+            "reinforcements": 15
+          }
+        },
+        {
+          "seconds": 625.35,
+          "wave": 15,
+          "troops": 249,
+          "points": 115978,
+          "power": 8,
+          "armor": 3,
+          "upgrades": {
+            "shock": 3,
+            "frost": 3,
+            "multishot": 4,
+            "extraLife": 1,
+            "damage": 4,
+            "reinforcements": 17
+          }
+        },
+        {
+          "seconds": 765.68,
+          "wave": 16,
+          "troops": 285,
+          "points": 357637,
+          "power": 9,
+          "armor": 15,
+          "upgrades": {
+            "shock": 3,
+            "frost": 3,
+            "multishot": 5,
+            "extraLife": 1,
+            "damage": 5,
+            "reinforcements": 18
+          }
+        },
+        {
+          "seconds": 808.53,
+          "wave": 17,
+          "troops": 292,
+          "points": 342306,
+          "power": 9,
+          "armor": 0,
+          "upgrades": {
+            "shock": 3,
+            "frost": 3,
+            "multishot": 5,
+            "extraLife": 1,
+            "damage": 5,
+            "reinforcements": 20
+          }
+        }
+      ],
+      "invalid": [],
+      "waveMetrics": null
+    }
+  ],
+  "errors": [],
+  "browser": "159.0.8154.6",
+  "changedOnDisk": []
+}

@@ -1,0 +1,1245 @@
+{
+  "name": "01-recruit-balanced-keyboard",
+  "difficulty": "recruit",
+  "policy": "balanced",
+  "input": "keyboard",
+  "viewport": {
+    "width": 1365,
+    "height": 768
+  },
+  "starting": {
+    "seed": 1457385661,
+    "troops": 14,
+    "power": 1,
+    "lives": 0,
+    "upgrades": {}
+  },
+  "wallSeconds": 637.595,
+  "combatSeconds": 585.2833333331297,
+  "state": "game-over",
+  "censored": false,
+  "wave": 14,
+  "troops": 0,
+  "points": 29848,
+  "kills": 1955,
+  "recoveries": 1,
+  "bossHistory": [
+    {
+      "wave": 3,
+      "archetype": "juggernaut",
+      "maxHp": 2947,
+      "startedAt": 100.1999999999956,
+      "duration": 8.083333333333314,
+      "outcome": "defeated",
+      "damageApplied": 2947,
+      "hits": 1504,
+      "firstHitAt": 0.03333333333333333,
+      "warnings": 5,
+      "shots": 5,
+      "firstWarningAt": 1.0500000000000012,
+      "firstShotAt": 1.9833333333333312,
+      "phases": [
+        {
+          "phase": 1,
+          "time": 0
+        },
+        {
+          "phase": 2,
+          "time": 2.933333333333328
+        },
+        {
+          "phase": 3,
+          "time": 5.899999999999984
+        }
+      ],
+      "physicalHits": 1504
+    },
+    {
+      "wave": 6,
+      "archetype": "reaper",
+      "maxHp": 14147,
+      "startedAt": 195.65000000004784,
+      "duration": 11.133333333333466,
+      "outcome": "defeated",
+      "damageApplied": 14147.00000000023,
+      "hits": 3074,
+      "firstHitAt": 0.13333333333333333,
+      "warnings": 7,
+      "shots": 7,
+      "firstWarningAt": 1.0500000000000012,
+      "firstShotAt": 1.9833333333333312,
+      "phases": [
+        {
+          "phase": 1,
+          "time": 0
+        },
+        {
+          "phase": 2,
+          "time": 4.233333333333324
+        },
+        {
+          "phase": 3,
+          "time": 8.11666666666665
+        }
+      ],
+      "physicalHits": 3074
+    },
+    {
+      "wave": 9,
+      "archetype": "marshal",
+      "maxHp": 33952,
+      "startedAt": 346.3666666666803,
+      "duration": 12.30000000000019,
+      "outcome": "defeated",
+      "damageApplied": 33951.99999999884,
+      "hits": 3507,
+      "firstHitAt": 0.13333333333333333,
+      "warnings": 7,
+      "shots": 7,
+      "firstWarningAt": 1.0500000000000012,
+      "firstShotAt": 1.9833333333333312,
+      "phases": [
+        {
+          "phase": 1,
+          "time": 0
+        },
+        {
+          "phase": 2,
+          "time": 4.24999999999999
+        },
+        {
+          "phase": 3,
+          "time": 8.38333333333333
+        }
+      ],
+      "physicalHits": 3507
+    },
+    {
+      "wave": 12,
+      "archetype": "engine",
+      "maxHp": 81484,
+      "startedAt": 499.68333333320754,
+      "duration": 20.700000000000106,
+      "outcome": "defeated",
+      "damageApplied": 81483.99999998939,
+      "hits": 6972,
+      "firstHitAt": 0.09999999999999999,
+      "warnings": 12,
+      "shots": 12,
+      "firstWarningAt": 1.0500000000000012,
+      "firstShotAt": 1.9833333333333312,
+      "phases": [
+        {
+          "phase": 1,
+          "time": 0
+        },
+        {
+          "phase": 2,
+          "time": 8.483333333333334
+        },
+        {
+          "phase": 3,
+          "time": 16.98333333333365
+        }
+      ],
+      "physicalHits": 6972
+    }
+  ],
+  "firing": {
+    "due": 3870,
+    "started": 3870,
+    "completed": 3870,
+    "debt": 0,
+    "debtGroups": 0,
+    "cancelled": 0,
+    "roundsEmitted": 321535,
+    "bodyRoundsEmitted": 652511.0000008409,
+    "peakDebt": 1,
+    "maxPacketMultiplicity": 1,
+    "workPeak": 156,
+    "collisionWorkPeak": 123,
+    "maxDeliveryLag": 0.016664425100543667,
+    "activeRounds": 11,
+    "pendingTrajectories": 0,
+    "pendingTrajectoryRounds": 0,
+    "peakPendingTrajectories": 0,
+    "cancelledTrajectoryRounds": 0,
+    "maxTrajectoryDeliveryLag": 0,
+    "maxCollisionDeliveryLag": 0,
+    "oldestPendingSeconds": 0,
+    "returnsDue": 701,
+    "returnsEmitted": 701,
+    "returnsRejectedCapacity": 0,
+    "bossHits": 15057
+  },
+  "purchases": [
+    {
+      "wave": 1,
+      "id": "damage",
+      "free": false,
+      "cost": 320,
+      "tier": 1
+    },
+    {
+      "wave": 1,
+      "id": "fireRate",
+      "free": false,
+      "cost": 300,
+      "tier": 1
+    },
+    {
+      "wave": 2,
+      "id": "damage",
+      "free": false,
+      "cost": 1280,
+      "tier": 2
+    },
+    {
+      "wave": 2,
+      "id": "piercing",
+      "free": false,
+      "cost": 540,
+      "tier": 1
+    },
+    {
+      "wave": 3,
+      "id": "piercing",
+      "free": true,
+      "cost": 0,
+      "tier": 2
+    },
+    {
+      "wave": 3,
+      "id": "fireRate",
+      "free": false,
+      "cost": 1045,
+      "tier": 2
+    },
+    {
+      "wave": 3,
+      "id": "damage",
+      "free": false,
+      "cost": 2880,
+      "tier": 3
+    },
+    {
+      "wave": 4,
+      "id": "extraLife",
+      "free": false,
+      "cost": 950,
+      "tier": 1
+    },
+    {
+      "wave": 4,
+      "id": "armor",
+      "free": false,
+      "cost": 260,
+      "tier": 1
+    },
+    {
+      "wave": 5,
+      "id": "reinforcements",
+      "free": false,
+      "cost": 240,
+      "tier": 1
+    },
+    {
+      "wave": 5,
+      "id": "reinforcements",
+      "free": false,
+      "cost": 612,
+      "tier": 2
+    },
+    {
+      "wave": 6,
+      "id": "armor",
+      "free": true,
+      "cost": 0,
+      "tier": 2
+    },
+    {
+      "wave": 6,
+      "id": "fireRate",
+      "free": false,
+      "cost": 2167,
+      "tier": 3
+    },
+    {
+      "wave": 6,
+      "id": "reinforcements",
+      "free": false,
+      "cost": 1058,
+      "tier": 3
+    },
+    {
+      "wave": 7,
+      "id": "reinforcements",
+      "free": false,
+      "cost": 1560,
+      "tier": 4
+    },
+    {
+      "wave": 7,
+      "id": "reinforcements",
+      "free": false,
+      "cost": 2108,
+      "tier": 5
+    },
+    {
+      "wave": 8,
+      "id": "reinforcements",
+      "free": false,
+      "cost": 2696,
+      "tier": 6
+    },
+    {
+      "wave": 8,
+      "id": "reinforcements",
+      "free": false,
+      "cost": 3320,
+      "tier": 7
+    },
+    {
+      "wave": 9,
+      "id": "piercing",
+      "free": true,
+      "cost": 0,
+      "tier": 3
+    },
+    {
+      "wave": 9,
+      "id": "damage",
+      "free": false,
+      "cost": 5120,
+      "tier": 4
+    },
+    {
+      "wave": 9,
+      "id": "reinforcements",
+      "free": false,
+      "cost": 3975,
+      "tier": 8
+    },
+    {
+      "wave": 10,
+      "id": "reinforcements",
+      "free": false,
+      "cost": 4661,
+      "tier": 9
+    },
+    {
+      "wave": 10,
+      "id": "reinforcements",
+      "free": false,
+      "cost": 5373,
+      "tier": 10
+    },
+    {
+      "wave": 11,
+      "id": "reinforcements",
+      "free": false,
+      "cost": 6111,
+      "tier": 11
+    },
+    {
+      "wave": 11,
+      "id": "reinforcements",
+      "free": false,
+      "cost": 6872,
+      "tier": 12
+    },
+    {
+      "wave": 12,
+      "id": "damage",
+      "free": true,
+      "cost": 0,
+      "tier": 5
+    },
+    {
+      "wave": 12,
+      "id": "fireRate",
+      "free": false,
+      "cost": 3638,
+      "tier": 4
+    },
+    {
+      "wave": 12,
+      "id": "reinforcements",
+      "free": false,
+      "cost": 7657,
+      "tier": 13
+    },
+    {
+      "wave": 13,
+      "id": "reinforcements",
+      "free": false,
+      "cost": 8462,
+      "tier": 14
+    },
+    {
+      "wave": 13,
+      "id": "reinforcements",
+      "free": false,
+      "cost": 9288,
+      "tier": 15
+    }
+  ],
+  "transitions": [
+    {
+      "wallSeconds": 0,
+      "combatSeconds": 0.117,
+      "state": "playing",
+      "wave": 1,
+      "playerX": 0,
+      "target": 0,
+      "troops": 14,
+      "points": 0,
+      "kills": 0,
+      "lives": 0,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 14
+    },
+    {
+      "wallSeconds": 34.724,
+      "combatSeconds": 34.7,
+      "state": "armory",
+      "wave": 1,
+      "playerX": 0.4628157822040815,
+      "target": 0.58,
+      "troops": 27,
+      "points": 1732,
+      "kills": 62,
+      "lives": 0,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 148
+    },
+    {
+      "wallSeconds": 37.727,
+      "combatSeconds": 34.7,
+      "state": "playing",
+      "wave": 2,
+      "playerX": 0,
+      "target": 0,
+      "troops": 27,
+      "points": 1112,
+      "kills": 62,
+      "lives": 0,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 0
+    },
+    {
+      "wallSeconds": 64.508,
+      "combatSeconds": 61.367,
+      "state": "armory",
+      "wave": 2,
+      "playerX": -0.3972921065180531,
+      "target": -0.58,
+      "troops": 30,
+      "points": 4075,
+      "kills": 200,
+      "lives": 0,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 150
+    },
+    {
+      "wallSeconds": 67.636,
+      "combatSeconds": 61.367,
+      "state": "playing",
+      "wave": 3,
+      "playerX": 0,
+      "target": 0,
+      "troops": 30,
+      "points": 2255,
+      "kills": 200,
+      "lives": 0,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 0
+    },
+    {
+      "wallSeconds": 106.81,
+      "combatSeconds": 100.367,
+      "state": "boss",
+      "wave": 3,
+      "playerX": 0.4819381585808475,
+      "target": 0,
+      "troops": 34,
+      "points": 5327,
+      "kills": 341,
+      "lives": 0,
+      "boss": {
+        "hp": 2929.3599999999997,
+        "phase": 1
+      },
+      "enemies": 0,
+      "bullets": 25
+    },
+    {
+      "wallSeconds": 116.888,
+      "combatSeconds": 109.8,
+      "state": "armory",
+      "wave": 3,
+      "playerX": -0.03776835388934709,
+      "target": 0,
+      "troops": 34,
+      "points": 9287,
+      "kills": 341,
+      "lives": 0,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 183
+    },
+    {
+      "wallSeconds": 120.329,
+      "combatSeconds": 109.8,
+      "state": "playing",
+      "wave": 4,
+      "playerX": 0,
+      "target": 0,
+      "troops": 34,
+      "points": 5362,
+      "kills": 341,
+      "lives": 0,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 0
+    },
+    {
+      "wallSeconds": 148.695,
+      "combatSeconds": 137.767,
+      "state": "armory",
+      "wave": 4,
+      "playerX": 0.4717307648353885,
+      "target": 0.58,
+      "troops": 36,
+      "points": 7892,
+      "kills": 434,
+      "lives": 0,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 158
+    },
+    {
+      "wallSeconds": 151.897,
+      "combatSeconds": 137.817,
+      "state": "playing",
+      "wave": 5,
+      "playerX": 0,
+      "target": 0,
+      "troops": 36,
+      "points": 6682,
+      "kills": 434,
+      "lives": 1,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 0
+    },
+    {
+      "wallSeconds": 180.95,
+      "combatSeconds": 166.383,
+      "state": "armory",
+      "wave": 5,
+      "playerX": 0.35845960698248497,
+      "target": 0.58,
+      "troops": 39,
+      "points": 11107,
+      "kills": 597,
+      "lives": 1,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 185
+    },
+    {
+      "wallSeconds": 183.654,
+      "combatSeconds": 166.433,
+      "state": "playing",
+      "wave": 6,
+      "playerX": 0,
+      "target": 0,
+      "troops": 55,
+      "points": 10255,
+      "kills": 597,
+      "lives": 1,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 0
+    },
+    {
+      "wallSeconds": 213.34,
+      "combatSeconds": 196.1,
+      "state": "boss",
+      "wave": 6,
+      "playerX": 0.04503858955415708,
+      "target": 0,
+      "troops": 59,
+      "points": 14875,
+      "kills": 805,
+      "lives": 1,
+      "boss": {
+        "hp": 13834.718439716322,
+        "phase": 1
+      },
+      "enemies": 0,
+      "bullets": 26
+    },
+    {
+      "wallSeconds": 225.918,
+      "combatSeconds": 208.3,
+      "state": "armory",
+      "wave": 6,
+      "playerX": -0.38216466867323395,
+      "target": -0.58,
+      "troops": 63,
+      "points": 22157,
+      "kills": 806,
+      "lives": 1,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 235
+    },
+    {
+      "wallSeconds": 229.542,
+      "combatSeconds": 208.367,
+      "state": "playing",
+      "wave": 7,
+      "playerX": 0,
+      "target": 0,
+      "troops": 71,
+      "points": 18932,
+      "kills": 806,
+      "lives": 1,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 0
+    },
+    {
+      "wallSeconds": 264.885,
+      "combatSeconds": 243.183,
+      "state": "armory",
+      "wave": 7,
+      "playerX": 0.37202508067451534,
+      "target": 0,
+      "troops": 75,
+      "points": 23249,
+      "kills": 904,
+      "lives": 1,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 233
+    },
+    {
+      "wallSeconds": 267.902,
+      "combatSeconds": 243.267,
+      "state": "playing",
+      "wave": 8,
+      "playerX": 0,
+      "target": 0,
+      "troops": 91,
+      "points": 19581,
+      "kills": 904,
+      "lives": 1,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 0
+    },
+    {
+      "wallSeconds": 317.335,
+      "combatSeconds": 292.483,
+      "state": "armory",
+      "wave": 8,
+      "playerX": -0.45647067689795895,
+      "target": -0.58,
+      "troops": 99,
+      "points": 25709,
+      "kills": 1034,
+      "lives": 1,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 259
+    },
+    {
+      "wallSeconds": 320.254,
+      "combatSeconds": 292.483,
+      "state": "playing",
+      "wave": 9,
+      "playerX": 0,
+      "target": 0,
+      "troops": 115,
+      "points": 19693,
+      "kills": 1034,
+      "lives": 1,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 0
+    },
+    {
+      "wallSeconds": 374.534,
+      "combatSeconds": 346.783,
+      "state": "boss",
+      "wave": 9,
+      "playerX": -0.021862656435374304,
+      "target": -0.58,
+      "troops": 139,
+      "points": 28323,
+      "kills": 1211,
+      "lives": 1,
+      "boss": {
+        "hp": 33101.934807692254,
+        "phase": 1
+      },
+      "enemies": 0,
+      "bullets": 27
+    },
+    {
+      "wallSeconds": 391.727,
+      "combatSeconds": 360.183,
+      "state": "armory",
+      "wave": 9,
+      "playerX": 0.4564706768926331,
+      "target": 0.58,
+      "troops": 103,
+      "points": 36753,
+      "kills": 1213,
+      "lives": 1,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 233
+    },
+    {
+      "wallSeconds": 395.45,
+      "combatSeconds": 360.183,
+      "state": "playing",
+      "wave": 10,
+      "playerX": 0,
+      "target": 0,
+      "troops": 111,
+      "points": 27658,
+      "kills": 1213,
+      "lives": 1,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 0
+    },
+    {
+      "wallSeconds": 455.868,
+      "combatSeconds": 419.6,
+      "state": "armory",
+      "wave": 10,
+      "playerX": -0.45647067689795895,
+      "target": -0.58,
+      "troops": 110,
+      "points": 38122,
+      "kills": 1438,
+      "lives": 1,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 224
+    },
+    {
+      "wallSeconds": 459.349,
+      "combatSeconds": 419.6,
+      "state": "playing",
+      "wave": 11,
+      "playerX": 0,
+      "target": 0,
+      "troops": 126,
+      "points": 28088,
+      "kills": 1438,
+      "lives": 1,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 0
+    },
+    {
+      "wallSeconds": 492.542,
+      "combatSeconds": 452.117,
+      "state": "armory",
+      "wave": 11,
+      "playerX": -0.021862656435374304,
+      "target": 0,
+      "troops": 135,
+      "points": 35295,
+      "kills": 1570,
+      "lives": 1,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 233
+    },
+    {
+      "wallSeconds": 495.657,
+      "combatSeconds": 452.183,
+      "state": "playing",
+      "wave": 12,
+      "playerX": 0,
+      "target": 0,
+      "troops": 151,
+      "points": 22312,
+      "kills": 1570,
+      "lives": 1,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 0
+    },
+    {
+      "wallSeconds": 543.618,
+      "combatSeconds": 499.917,
+      "state": "boss",
+      "wave": 12,
+      "playerX": 0.021862656435374304,
+      "target": 0,
+      "troops": 155,
+      "points": 31552,
+      "kills": 1737,
+      "lives": 1,
+      "boss": {
+        "hp": 81042.84615384611,
+        "phase": 1
+      },
+      "enemies": 0,
+      "bullets": 15
+    },
+    {
+      "wallSeconds": 565.967,
+      "combatSeconds": 521.9,
+      "state": "armory",
+      "wave": 12,
+      "playerX": 0.4564706735796819,
+      "target": 0.58,
+      "troops": 160,
+      "points": 47474,
+      "kills": 1743,
+      "lives": 1,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 750
+    },
+    {
+      "wallSeconds": 569.466,
+      "combatSeconds": 521.9,
+      "state": "playing",
+      "wave": 13,
+      "playerX": 0,
+      "target": 0,
+      "troops": 168,
+      "points": 36179,
+      "kills": 1743,
+      "lives": 1,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 0
+    },
+    {
+      "wallSeconds": 609.668,
+      "combatSeconds": 561.417,
+      "state": "armory",
+      "wave": 13,
+      "playerX": 0.45647067689795856,
+      "target": 0.58,
+      "troops": 159,
+      "points": 43860,
+      "kills": 1879,
+      "lives": 1,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 224
+    },
+    {
+      "wallSeconds": 612.798,
+      "combatSeconds": 561.483,
+      "state": "playing",
+      "wave": 14,
+      "playerX": 0,
+      "target": 0,
+      "troops": 175,
+      "points": 26110,
+      "kills": 1879,
+      "lives": 1,
+      "boss": null,
+      "enemies": 0,
+      "bullets": 0
+    },
+    {
+      "wallSeconds": 627.648,
+      "combatSeconds": 575.8,
+      "state": "recovery",
+      "wave": 14,
+      "playerX": -0.35631890134651684,
+      "target": 0.58,
+      "troops": 16,
+      "points": 29550,
+      "kills": 1950,
+      "lives": 0,
+      "boss": null,
+      "enemies": 60,
+      "bullets": 454
+    },
+    {
+      "wallSeconds": 630.566,
+      "combatSeconds": 578.75,
+      "state": "playing",
+      "wave": 14,
+      "playerX": -0.17555399368334906,
+      "target": 0.58,
+      "troops": 16,
+      "points": 29550,
+      "kills": 1950,
+      "lives": 0,
+      "boss": null,
+      "enemies": 60,
+      "bullets": 320
+    },
+    {
+      "wallSeconds": 637.595,
+      "combatSeconds": 585.283,
+      "state": "game-over",
+      "wave": 14,
+      "playerX": 0.033354260350069304,
+      "target": 0,
+      "troops": 0,
+      "points": 29848,
+      "kills": 1955,
+      "lives": 0,
+      "boss": null,
+      "enemies": 86,
+      "bullets": 12
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "000-home.png",
+      "wallSeconds": 0
+    },
+    {
+      "file": "001-wave-1-playing.png",
+      "wallSeconds": 0
+    },
+    {
+      "file": "002-gate-wave-1.png",
+      "wallSeconds": 11.551
+    },
+    {
+      "file": "003-frenzy-wave-1.png",
+      "wallSeconds": 22.277
+    },
+    {
+      "file": "004-wave-1-armory.png",
+      "wallSeconds": 34.724
+    },
+    {
+      "file": "005-wave-2-playing.png",
+      "wallSeconds": 37.727
+    },
+    {
+      "file": "006-frenzy-wave-2.png",
+      "wallSeconds": 44.923
+    },
+    {
+      "file": "007-gate-wave-2.png",
+      "wallSeconds": 51.078
+    },
+    {
+      "file": "008-wave-2-armory.png",
+      "wallSeconds": 64.508
+    },
+    {
+      "file": "009-wave-3-playing.png",
+      "wallSeconds": 67.636
+    },
+    {
+      "file": "010-frenzy-wave-3.png",
+      "wallSeconds": 74.555
+    },
+    {
+      "file": "011-gate-wave-3.png",
+      "wallSeconds": 82.94
+    },
+    {
+      "file": "012-wave-3-boss.png",
+      "wallSeconds": 106.81
+    },
+    {
+      "file": "013-boss-wave-3-phase-1.png",
+      "wallSeconds": 106.81
+    },
+    {
+      "file": "014-boss-wave-3-phase-2.png",
+      "wallSeconds": 109.699
+    },
+    {
+      "file": "015-boss-wave-3-phase-3.png",
+      "wallSeconds": 112.798
+    },
+    {
+      "file": "016-wave-3-armory.png",
+      "wallSeconds": 116.888
+    },
+    {
+      "file": "017-wave-4-playing.png",
+      "wallSeconds": 120.329
+    },
+    {
+      "file": "018-frenzy-wave-4.png",
+      "wallSeconds": 128.074
+    },
+    {
+      "file": "019-gate-wave-4.png",
+      "wallSeconds": 143.882
+    },
+    {
+      "file": "020-wave-4-armory.png",
+      "wallSeconds": 148.695
+    },
+    {
+      "file": "021-wave-5-playing.png",
+      "wallSeconds": 151.897
+    },
+    {
+      "file": "022-frenzy-wave-5.png",
+      "wallSeconds": 155.589
+    },
+    {
+      "file": "023-gate-wave-5.png",
+      "wallSeconds": 166.809
+    },
+    {
+      "file": "024-wave-5-armory.png",
+      "wallSeconds": 180.95
+    },
+    {
+      "file": "025-wave-6-playing.png",
+      "wallSeconds": 183.654
+    },
+    {
+      "file": "026-frenzy-wave-6.png",
+      "wallSeconds": 187.82
+    },
+    {
+      "file": "027-gate-wave-6.png",
+      "wallSeconds": 197.885
+    },
+    {
+      "file": "028-wave-6-boss.png",
+      "wallSeconds": 213.34
+    },
+    {
+      "file": "029-boss-wave-6-phase-1.png",
+      "wallSeconds": 213.34
+    },
+    {
+      "file": "030-boss-wave-6-phase-2.png",
+      "wallSeconds": 217.266
+    },
+    {
+      "file": "031-boss-wave-6-phase-3.png",
+      "wallSeconds": 221.397
+    },
+    {
+      "file": "032-wave-6-armory.png",
+      "wallSeconds": 225.918
+    },
+    {
+      "file": "033-wave-7-playing.png",
+      "wallSeconds": 229.542
+    },
+    {
+      "file": "034-frenzy-wave-7.png",
+      "wallSeconds": 236.227
+    },
+    {
+      "file": "035-wave-7-armory.png",
+      "wallSeconds": 264.885
+    },
+    {
+      "file": "036-wave-8-playing.png",
+      "wallSeconds": 267.902
+    },
+    {
+      "file": "037-frenzy-wave-8.png",
+      "wallSeconds": 275.203
+    },
+    {
+      "file": "038-wave-8-armory.png",
+      "wallSeconds": 317.335
+    },
+    {
+      "file": "039-wave-9-playing.png",
+      "wallSeconds": 320.254
+    },
+    {
+      "file": "040-frenzy-wave-9.png",
+      "wallSeconds": 329.354
+    },
+    {
+      "file": "041-gate-wave-9.png",
+      "wallSeconds": 339.707
+    },
+    {
+      "file": "042-wave-9-boss.png",
+      "wallSeconds": 374.534
+    },
+    {
+      "file": "043-boss-wave-9-phase-1.png",
+      "wallSeconds": 374.534
+    },
+    {
+      "file": "044-boss-wave-9-phase-2.png",
+      "wallSeconds": 379.438
+    },
+    {
+      "file": "045-boss-wave-9-phase-3.png",
+      "wallSeconds": 385.512
+    },
+    {
+      "file": "046-wave-9-armory.png",
+      "wallSeconds": 391.727
+    },
+    {
+      "file": "047-wave-10-playing.png",
+      "wallSeconds": 395.45
+    },
+    {
+      "file": "048-dense-wave-10.png",
+      "wallSeconds": 399.715
+    },
+    {
+      "file": "049-frenzy-wave-10.png",
+      "wallSeconds": 403.494
+    },
+    {
+      "file": "050-gate-wave-10.png",
+      "wallSeconds": 415.42
+    },
+    {
+      "file": "051-wave-10-armory.png",
+      "wallSeconds": 455.868
+    },
+    {
+      "file": "052-wave-11-playing.png",
+      "wallSeconds": 459.349
+    },
+    {
+      "file": "053-dense-wave-11.png",
+      "wallSeconds": 465.149
+    },
+    {
+      "file": "054-frenzy-wave-11.png",
+      "wallSeconds": 469.15
+    },
+    {
+      "file": "055-gate-wave-11.png",
+      "wallSeconds": 484.689
+    },
+    {
+      "file": "056-wave-11-armory.png",
+      "wallSeconds": 492.542
+    },
+    {
+      "file": "057-wave-12-playing.png",
+      "wallSeconds": 495.657
+    },
+    {
+      "file": "058-dense-wave-12.png",
+      "wallSeconds": 499.806
+    },
+    {
+      "file": "059-frenzy-wave-12.png",
+      "wallSeconds": 506.054
+    },
+    {
+      "file": "060-wave-12-boss.png",
+      "wallSeconds": 543.618
+    },
+    {
+      "file": "061-boss-wave-12-phase-1.png",
+      "wallSeconds": 543.618
+    },
+    {
+      "file": "062-boss-wave-12-phase-2.png",
+      "wallSeconds": 552.063
+    },
+    {
+      "file": "063-boss-wave-12-phase-3.png",
+      "wallSeconds": 560.575
+    },
+    {
+      "file": "064-wave-12-armory.png",
+      "wallSeconds": 565.967
+    },
+    {
+      "file": "065-wave-13-playing.png",
+      "wallSeconds": 569.466
+    },
+    {
+      "file": "066-frenzy-wave-13.png",
+      "wallSeconds": 569.466
+    },
+    {
+      "file": "067-dense-wave-13.png",
+      "wallSeconds": 581.736
+    },
+    {
+      "file": "068-wave-13-armory.png",
+      "wallSeconds": 609.668
+    },
+    {
+      "file": "069-wave-14-playing.png",
+      "wallSeconds": 612.798
+    },
+    {
+      "file": "070-dense-wave-14.png",
+      "wallSeconds": 616.639
+    },
+    {
+      "file": "071-frenzy-wave-14.png",
+      "wallSeconds": 622.36
+    },
+    {
+      "file": "072-wave-14-recovery.png",
+      "wallSeconds": 627.648
+    },
+    {
+      "file": "073-wave-14-playing.png",
+      "wallSeconds": 630.566
+    },
+    {
+      "file": "074-wave-14-game-over.png",
+      "wallSeconds": 637.595
+    },
+    {
+      "file": "075-retry.png",
+      "wallSeconds": 637.595
+    },
+    {
+      "file": "076-returned-home.png",
+      "wallSeconds": 637.595
+    }
+  ],
+  "motion": {
+    "frames": 4475,
+    "observedSeconds": 641.1076879501343,
+    "video": null,
+    "error": "[vost#0:0/libx264 @ 0x5b943cd310c0] Error submitting a packet to the muxer: Immediate exit requested\n[out#0/mp4 @ 0x5b943cd2f8c0] Error muxing a packet\n[out#0/mp4 @ 0x5b943cd2f8c0] Error writing trailer: Immediate exit requested\n[out#0/mp4 @ 0x5b943cd2f8c0] Error closing file: Immediate exit requested\n"
+  },
+  "frames": {
+    "samples": 3600,
+    "p50": 16.699999999953434,
+    "p95": 33.40000000002328,
+    "over50": 0.006388888888888889,
+    "max": 100
+  },
+  "retry": {
+    "state": "playing",
+    "wave": 1,
+    "power": 1,
+    "upgradeTiers": {},
+    "pass": true
+  },
+  "errors": [],
+  "invalid": [],
+  "uninterrupted": true,
+  "qaMutations": 0
+}

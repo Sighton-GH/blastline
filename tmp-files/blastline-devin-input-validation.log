@@ -1,0 +1,10 @@
+npm notice run validate:functional
+npm notice run node tools/final-browser-validation.mjs --functional-only
+{
+  "pass": true,
+  "automatedFullMatrixPassed": false,
+  "revision": "141a7e6ef0c267c0f0a52e3b3fb8462a60b0279d",
+  "failures": [],
+  "performance": {},
+  "output": "/media/bryan/OptiData1/VS Code/Personal Projects/blastline/docs/visual-audit/recovery-2026-12-07/devin-input-2026-12-08T20-03-53-567Z-141a7e6ef0c2-dirty"
+}

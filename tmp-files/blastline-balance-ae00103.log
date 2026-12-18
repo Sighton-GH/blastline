@@ -1,0 +1,355 @@
+5/30 policies: latest recruit/power seed 2, wave 15, 657.65s, game-over
+10/30 policies: latest veteran/spread seed 4, wave 14, 582.783s, game-over
+15/30 policies: latest veteran/critPierce seed 5, wave 12, 504.667s, game-over
+20/30 policies: latest veteran/elemental seed 7, wave 12, 460.733s, game-over
+25/30 policies: latest recruit/random seed 9, wave 12, 549.467s, game-over
+30/30 policies: latest elite/random seed 9, wave 12, 509.633s, game-over
+{
+  "output": "/tmp/blastline-balance-ae00103",
+  "completed": 30,
+  "failures": 0,
+  "matrix": {
+    "recruit": {
+      "overall": {
+        "runs": 9,
+        "medianSeconds": 549.467,
+        "medianWave": 14,
+        "minSeconds": 452.25,
+        "maxSeconds": 657.65,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1
+      },
+      "policies": {
+        "balanced": {
+          "runs": 1,
+          "medianSeconds": 452.25,
+          "medianWave": 12,
+          "minSeconds": 452.25,
+          "maxSeconds": 452.25,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "power": {
+          "runs": 1,
+          "medianSeconds": 657.65,
+          "medianWave": 15,
+          "minSeconds": 657.65,
+          "maxSeconds": 657.65,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "ordnance": {
+          "runs": 1,
+          "medianSeconds": 544.45,
+          "medianWave": 14,
+          "minSeconds": 544.45,
+          "maxSeconds": 544.45,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "spread": {
+          "runs": 1,
+          "medianSeconds": 604.767,
+          "medianWave": 15,
+          "minSeconds": 604.767,
+          "maxSeconds": 604.767,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "critPierce": {
+          "runs": 1,
+          "medianSeconds": 619.367,
+          "medianWave": 14,
+          "minSeconds": 619.367,
+          "maxSeconds": 619.367,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "defense": {
+          "runs": 1,
+          "medianSeconds": 582.8,
+          "medianWave": 14,
+          "minSeconds": 582.8,
+          "maxSeconds": 582.8,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "elemental": {
+          "runs": 1,
+          "medianSeconds": 545.7,
+          "medianWave": 14,
+          "minSeconds": 545.7,
+          "maxSeconds": 545.7,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "economy": {
+          "runs": 1,
+          "medianSeconds": 452.617,
+          "medianWave": 9,
+          "minSeconds": 452.617,
+          "maxSeconds": 452.617,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "random": {
+          "runs": 1,
+          "medianSeconds": 549.467,
+          "medianWave": 12,
+          "minSeconds": 549.467,
+          "maxSeconds": 549.467,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "weak": {
+          "runs": 1,
+          "medianSeconds": 18.567,
+          "medianWave": 1,
+          "minSeconds": 18.567,
+          "maxSeconds": 18.567,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 0
+        }
+      }
+    },
+    "veteran": {
+      "overall": {
+        "runs": 9,
+        "medianSeconds": 504.667,
+        "medianWave": 12,
+        "minSeconds": 401.567,
+        "maxSeconds": 584.15,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1.1111111111111112
+      },
+      "policies": {
+        "balanced": {
+          "runs": 1,
+          "medianSeconds": 476.567,
+          "medianWave": 12,
+          "minSeconds": 476.567,
+          "maxSeconds": 476.567,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "power": {
+          "runs": 1,
+          "medianSeconds": 444,
+          "medianWave": 12,
+          "minSeconds": 444,
+          "maxSeconds": 444,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "ordnance": {
+          "runs": 1,
+          "medianSeconds": 555.083,
+          "medianWave": 14,
+          "minSeconds": 555.083,
+          "maxSeconds": 555.083,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "spread": {
+          "runs": 1,
+          "medianSeconds": 582.783,
+          "medianWave": 14,
+          "minSeconds": 582.783,
+          "maxSeconds": 582.783,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "critPierce": {
+          "runs": 1,
+          "medianSeconds": 504.667,
+          "medianWave": 12,
+          "minSeconds": 504.667,
+          "maxSeconds": 504.667,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "defense": {
+          "runs": 1,
+          "medianSeconds": 517.067,
+          "medianWave": 12,
+          "minSeconds": 517.067,
+          "maxSeconds": 517.067,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "elemental": {
+          "runs": 1,
+          "medianSeconds": 460.733,
+          "medianWave": 12,
+          "minSeconds": 460.733,
+          "maxSeconds": 460.733,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "economy": {
+          "runs": 1,
+          "medianSeconds": 401.567,
+          "medianWave": 10,
+          "minSeconds": 401.567,
+          "maxSeconds": 401.567,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "random": {
+          "runs": 1,
+          "medianSeconds": 584.15,
+          "medianWave": 14,
+          "minSeconds": 584.15,
+          "maxSeconds": 584.15,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 2
+        },
+        "weak": {
+          "runs": 1,
+          "medianSeconds": 33.767,
+          "medianWave": 1,
+          "minSeconds": 33.767,
+          "maxSeconds": 33.767,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 0
+        }
+      }
+    },
+    "elite": {
+      "overall": {
+        "runs": 9,
+        "medianSeconds": 427.75,
+        "medianWave": 11,
+        "minSeconds": 406.433,
+        "maxSeconds": 509.633,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1
+      },
+      "policies": {
+        "balanced": {
+          "runs": 1,
+          "medianSeconds": 427.75,
+          "medianWave": 11,
+          "minSeconds": 427.75,
+          "maxSeconds": 427.75,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "power": {
+          "runs": 1,
+          "medianSeconds": 446.65,
+          "medianWave": 12,
+          "minSeconds": 446.65,
+          "maxSeconds": 446.65,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "ordnance": {
+          "runs": 1,
+          "medianSeconds": 427.033,
+          "medianWave": 11,
+          "minSeconds": 427.033,
+          "maxSeconds": 427.033,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "spread": {
+          "runs": 1,
+          "medianSeconds": 417.217,
+          "medianWave": 12,
+          "minSeconds": 417.217,
+          "maxSeconds": 417.217,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "critPierce": {
+          "runs": 1,
+          "medianSeconds": 491.733,
+          "medianWave": 12,
+          "minSeconds": 491.733,
+          "maxSeconds": 491.733,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "defense": {
+          "runs": 1,
+          "medianSeconds": 406.433,
+          "medianWave": 10,
+          "minSeconds": 406.433,
+          "maxSeconds": 406.433,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "elemental": {
+          "runs": 1,
+          "medianSeconds": 432.933,
+          "medianWave": 11,
+          "minSeconds": 432.933,
+          "maxSeconds": 432.933,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "economy": {
+          "runs": 1,
+          "medianSeconds": 421.133,
+          "medianWave": 10,
+          "minSeconds": 421.133,
+          "maxSeconds": 421.133,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "random": {
+          "runs": 1,
+          "medianSeconds": 509.633,
+          "medianWave": 12,
+          "minSeconds": 509.633,
+          "maxSeconds": 509.633,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "weak": {
+          "runs": 1,
+          "medianSeconds": 18.217,
+          "medianWave": 1,
+          "minSeconds": 18.217,
+          "maxSeconds": 18.217,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 0
+        }
+      }
+    }
+  }
+}

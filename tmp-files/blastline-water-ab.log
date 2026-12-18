@@ -1,0 +1,79 @@
+{
+  "errors": [],
+  "trials": [
+    {
+      "kind": "control",
+      "p95": 116.59999999999991,
+      "over50": 1,
+      "ratio": 1
+    },
+    {
+      "kind": "cache",
+      "p95": 133.29999999999927,
+      "over50": 1,
+      "ratio": 1
+    },
+    {
+      "kind": "cache",
+      "p95": 116.59999999999991,
+      "over50": 1,
+      "ratio": 1
+    },
+    {
+      "kind": "control",
+      "p95": 116.69999999999982,
+      "over50": 1,
+      "ratio": 1
+    }
+  ],
+  "pixels": [
+    {
+      "dpr": 1,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "mask": {
+        "maxDeckAlpha": 0,
+        "minWaterAlpha": 255
+      },
+      "equal": true
+    },
+    {
+      "dpr": 1,
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "mask": {
+        "maxDeckAlpha": 0,
+        "minWaterAlpha": 255
+      },
+      "equal": true
+    },
+    {
+      "dpr": 2,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "mask": {
+        "maxDeckAlpha": 0,
+        "minWaterAlpha": 255
+      },
+      "equal": true
+    },
+    {
+      "dpr": 2,
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "mask": {
+        "maxDeckAlpha": 0,
+        "minWaterAlpha": 255
+      },
+      "equal": true
+    }
+  ]
+}

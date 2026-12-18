@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: frozen original functions reproduce one centered veteran flash and the missing moving core
+ok 1 - frozen original functions reproduce one centered veteran flash and the missing moving core
+  ---
+  duration_ms: 14.981659
+  type: 'test'
+  ...
+# Subtest: actual drawPlayer core and halo share each emitted barrel through lean, animation and viewport changes
+ok 2 - actual drawPlayer core and halo share each emitted barrel through lean, animation and viewport changes
+  ---
+  duration_ms: 122.750947
+  type: 'test'
+  ...
+# Subtest: old ordinary rounds on a current veteran refresh only the barrel that actually emitted
+ok 3 - old ordinary rounds on a current veteran refresh only the barrel that actually emitted
+  ---
+  duration_ms: 4.073663
+  type: 'test'
+  ...
+# Subtest: barrel expiry stays independent, rejects impossible barrels and clears a changed visible role
+ok 4 - barrel expiry stays independent, rejects impossible barrels and clears a changed visible role
+  ---
+  duration_ms: 0.286027
+  type: 'test'
+  ...
+# Subtest: saturated volleys create no phantom flash and rendering caches remain bounded at sixty actors
+ok 5 - saturated volleys create no phantom flash and rendering caches remain bounded at sixty actors
+  ---
+  duration_ms: 245.200625
+  type: 'test'
+  ...
+# Subtest: fallback soldier keeps shooting recoil and delegates flashes to the same projected barrels
+ok 6 - fallback soldier keeps shooting recoil and delegates flashes to the same projected barrels
+  ---
+  duration_ms: 2.575099
+  type: 'test'
+  ...
+# Subtest: actual player image selection uses one prepared veteran sprite at each LOD without changing ordinary art
+ok 7 - actual player image selection uses one prepared veteran sprite at each LOD without changing ordinary art
+  ---
+  duration_ms: 2.025606
+  type: 'test'
+  ...
+# Subtest: small nonzero steering leans rotate the body and its actual muzzle together
+ok 8 - small nonzero steering leans rotate the body and its actual muzzle together
+  ---
+  duration_ms: 10.957404
+  type: 'test'
+  ...
+# Subtest: missing-image veteran equipment uses the same body baseline and lean as its emitted tips
+ok 9 - missing-image veteran equipment uses the same body baseline and lean as its emitted tips
+  ---
+  duration_ms: 3.044758
+  type: 'test'
+  ...
+# Subtest: actual original and repaired firing preserve complete gameplay state, RNG and audio order
+ok 10 - actual original and repaired firing preserve complete gameplay state, RNG and audio order
+  ---
+  duration_ms: 178.692713
+  type: 'test'
+  ...
+# Subtest: native translation rounding is explicit and the raw residual remains visible
+ok 11 - native translation rounding is explicit and the raw residual remains visible
+  ---
+  duration_ms: 0.74937
+  type: 'test'
+  ...
+# Subtest: independent exact and float32 models cover DPR1, fractional and DPR2 poses
+ok 12 - independent exact and float32 models cover DPR1, fractional and DPR2 poses
+  ---
+  duration_ms: 0.978412
+  type: 'test'
+  ...
+# Subtest: coherent0.01px drift, wrong lean, swapped bores and one-port drift are rejected
+ok 13 - coherent0.01px drift, wrong lean, swapped bores and one-port drift are rejected
+  ---
+  duration_ms: 1.102582
+  type: 'test'
+  ...
+# Subtest: one shared rounding model is required for both axes, and shear cannot be fitted away
+ok 14 - one shared rounding model is required for both axes, and shear cannot be fitted away
+  ---
+  duration_ms: 0.120705
+  type: 'test'
+  ...
+# Subtest: invalid dimensions, scales and nonfinite values fail closed
+ok 15 - invalid dimensions, scales and nonfinite values fail closed
+  ---
+  duration_ms: 0.135771
+  type: 'test'
+  ...
+# Subtest: equipped frames preserve every body pixel placement and the original height/pivot at all LODs
+ok 16 - equipped frames preserve every body pixel placement and the original height/pivot at all LODs
+  ---
+  duration_ms: 2.00266
+  type: 'test'
+  ...
+# Subtest: painted bore centres match the actual runtime squadMuzzle transform through animation and lean
+ok 17 - painted bore centres match the actual runtime squadMuzzle transform through animation and lean
+  ---
+  duration_ms: 12.787838
+  type: 'test'
+  ...
+# Subtest: missing-image equipment keeps both real bore centres inside all four bounded fallback surfaces
+ok 18 - missing-image equipment keeps both real bore centres inside all four bounded fallback surfaces
+  ---
+  duration_ms: 0.329466
+  type: 'test'
+  ...
+# Subtest: the carry grip stays behind the hand and its contact shadow cannot paint transparent space
+ok 19 - the carry grip stays behind the hand and its contact shadow cannot paint transparent space
+  ---
+  duration_ms: 0.141889
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 641.547638

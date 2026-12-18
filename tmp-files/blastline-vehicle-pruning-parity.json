@@ -1,0 +1,26 @@
+{
+  "samples": 60000,
+  "contacts": 23555,
+  "trials": [
+    {
+      "name": "baseline",
+      "durationMs": 127.90266699999995,
+      "total": 36484.79645573092
+    },
+    {
+      "name": "candidate",
+      "durationMs": 121.650488,
+      "total": 36484.79645573092
+    },
+    {
+      "name": "candidate",
+      "durationMs": 121.030935,
+      "total": 36484.79645573092
+    },
+    {
+      "name": "baseline",
+      "durationMs": 192.753605,
+      "total": 36484.79645573092
+    }
+  ]
+}

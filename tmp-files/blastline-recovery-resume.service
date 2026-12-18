@@ -1,0 +1,7 @@
+[Unit]
+Description=Check Codex availability for BLASTLINE recovery
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.local/share/blastline-recovery/hourly-resume.py
+TimeoutStartSec=65s

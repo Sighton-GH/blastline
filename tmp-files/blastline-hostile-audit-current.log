@@ -1,0 +1,31 @@
+PASS portrait:natural keyboard, pointer, pause and resume
+PASS portrait:releasing a steering key after a modifier change stops steering
+PASS portrait:a second touch neither steals nor ends active steering
+PASS portrait:fixture visible tracers at zero, half and full interpolation
+PASS portrait:fixture kinetic damage, shield and near miss
+PASS portrait:fixture ordinary torso and vehicle armour above feet take real damage
+PASS portrait:fixture large hostile shell actually damages the squad
+PASS portrait:fixture frame-aligned hostile and converted-vehicle muzzles
+PASS portrait:fixture reverse ricochet lifetime
+PASS portrait:fixture saturated 1920 rounds complete without starvation
+PASS portrait:fixture adjacent fire-rate upgrades change delivered cadence
+PASS portrait:fixture boss missile follows the warned lane
+PASS portrait:fixture boss visible hull takes real damage above its feet
+PASS portrait:fixture pooled enemies return without stale charm
+PASS portrait:genuine ordered massive-shell motion frames
+PASS landscape:natural keyboard, pointer, pause and resume
+PASS landscape:releasing a steering key after a modifier change stops steering
+PASS landscape:a second touch neither steals nor ends active steering
+PASS landscape:fixture visible tracers at zero, half and full interpolation
+PASS landscape:fixture kinetic damage, shield and near miss
+PASS landscape:fixture ordinary torso and vehicle armour above feet take real damage
+PASS landscape:fixture large hostile shell actually damages the squad
+PASS landscape:fixture frame-aligned hostile and converted-vehicle muzzles
+PASS landscape:fixture reverse ricochet lifetime
+PASS landscape:fixture saturated 1920 rounds complete without starvation
+PASS landscape:fixture adjacent fire-rate upgrades change delivered cadence
+PASS landscape:fixture boss missile follows the warned lane
+PASS landscape:fixture boss visible hull takes real damage above its feet
+PASS landscape:fixture pooled enemies return without stale charm
+PASS landscape:genuine ordered massive-shell motion frames
+{"pass":true,"passed":30,"total":30,"errors":[],"output":"/tmp/blastline-joint-01a256bd/docs/visual-audit/recovery-2026-12-07/combat-2026-12-08T23-08-26-372Z-141a7e6ef0c2"}

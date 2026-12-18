@@ -1,0 +1,110 @@
+{
+  "control-dpr1": {
+    "before": {
+      "supported": true,
+      "generation": 1,
+      "ready": true,
+      "converted": 1,
+      "failed": 0,
+      "scale": 1
+    },
+    "after": {
+      "supported": true,
+      "generation": 2,
+      "ready": true,
+      "converted": 2,
+      "failed": 0,
+      "scale": 0.72
+    },
+    "rotated": {
+      "supported": true,
+      "generation": 3,
+      "ready": true,
+      "converted": 3,
+      "failed": 0,
+      "maxDeckAlpha": 0,
+      "minWaterAlpha": 255
+    }
+  },
+  "control-dpr2": {
+    "before": {
+      "supported": true,
+      "generation": 1,
+      "ready": true,
+      "converted": 1,
+      "failed": 0,
+      "scale": 1.5
+    },
+    "after": {
+      "supported": true,
+      "generation": 2,
+      "ready": true,
+      "converted": 2,
+      "failed": 0,
+      "scale": 1.08
+    },
+    "rotated": {
+      "supported": true,
+      "generation": 3,
+      "ready": true,
+      "converted": 3,
+      "failed": 0,
+      "maxDeckAlpha": 0,
+      "minWaterAlpha": 255
+    }
+  },
+  "candidate-dpr1": {
+    "before": {
+      "supported": true,
+      "generation": 1,
+      "ready": true,
+      "converted": 1,
+      "failed": 0,
+      "scale": 1
+    },
+    "after": {
+      "supported": true,
+      "generation": 1,
+      "ready": true,
+      "converted": 1,
+      "failed": 0,
+      "scale": 0.72
+    },
+    "rotated": {
+      "supported": true,
+      "generation": 2,
+      "ready": true,
+      "converted": 2,
+      "failed": 0,
+      "maxDeckAlpha": 0,
+      "minWaterAlpha": 255
+    }
+  },
+  "candidate-dpr2": {
+    "before": {
+      "supported": true,
+      "generation": 1,
+      "ready": true,
+      "converted": 1,
+      "failed": 0,
+      "scale": 1.5
+    },
+    "after": {
+      "supported": true,
+      "generation": 1,
+      "ready": true,
+      "converted": 1,
+      "failed": 0,
+      "scale": 1.08
+    },
+    "rotated": {
+      "supported": true,
+      "generation": 2,
+      "ready": true,
+      "converted": 2,
+      "failed": 0,
+      "maxDeckAlpha": 0,
+      "minWaterAlpha": 255
+    }
+  }
+}

@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: vehicle body uses one bounded immutable concave outline inside the unchanged maximum footprint
+ok 1 - vehicle body uses one bounded immutable concave outline inside the unchanged maximum footprint
+  ---
+  duration_ms: 4.358656
+  type: 'test'
+  ...
+# Subtest: all 31 retained opaque body-edge failures now meet the unchanged .45px core
+ok 2 - all 31 retained opaque body-edge failures now meet the unchanged .45px core
+  ---
+  duration_ms: 1.445973
+  type: 'test'
+  ...
+# Subtest: the three retained subpixel raster failures agree with the unchanged thin core
+ok 3 - the three retained subpixel raster failures agree with the unchanged thin core
+  ---
+  duration_ms: 0.509777
+  type: 'test'
+  ...
+# Subtest: initial-overlap row search agrees with an independent ray-crossing body oracle
+ok 4 - initial-overlap row search agrees with an independent ray-crossing body oracle
+  ---
+  duration_ms: 45.952011
+  type: 'test'
+  ...
+# Subtest: a swept core passes through a real concave notch instead of the enclosing convex hull
+ok 5 - a swept core passes through a real concave notch instead of the enclosing convex hull
+  ---
+  duration_ms: 0.437255
+  type: 'test'
+  ...
+# Subtest: the real technical cab alpha-gap witness misses while its visible center still hits
+ok 6 - the real technical cab alpha-gap witness misses while its visible center still hits
+  ---
+  duration_ms: 0.149075
+  type: 'test'
+  ...
+# Subtest: rounded corners reject empty square padding and return the exact circular entry
+ok 7 - rounded corners reject empty square padding and return the exact circular entry
+  ---
+  duration_ms: 0.251947
+  type: 'test'
+  ...
+# Subtest: depth growth and relative target motion are resolved at their actual interpolated height
+ok 8 - depth growth and relative target motion are resolved at their actual interpolated height
+  ---
+  duration_ms: 0.128685
+  type: 'test'
+  ...
+# Subtest: analytic body sweep agrees with independent point-to-segment distance under changing scale
+ok 9 - analytic body sweep agrees with independent point-to-segment distance under changing scale
+  ---
+  duration_ms: 209.392902
+  type: 'test'
+  ...
+# Subtest: production vehicle shapes preserve body hits, reverse order, and transparent-corner misses in every projection
+ok 10 - production vehicle shapes preserve body hits, reverse order, and transparent-corner misses in every projection
+  ---
+  duration_ms: 4.381839
+  type: 'test'
+  ...
+# Subtest: the conservative outer-box rejection preserves the exact vehicle sweep result
+ok 11 - the conservative outer-box rejection preserves the exact vehicle sweep result
+  ---
+  duration_ms: 5.07558
+  type: 'test'
+  ...
+# Subtest: pooled geometry clears vehicle shape state on reuse and keeps the old broad phase and aim center
+ok 12 - pooled geometry clears vehicle shape state on reuse and keeps the old broad phase and aim center
+  ---
+  duration_ms: 0.342398
+  type: 'test'
+  ...
+# Subtest: actual missing-art renderer clips solid plates to the same body while retaining weapon tips
+ok 13 - actual missing-art renderer clips solid plates to the same body while retaining weapon tips
+  ---
+  duration_ms: 6.411876
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 295.614856

@@ -1,0 +1,46 @@
+TAP version 13
+# Subtest: vehicle art uses uniform scale and the established body/tire footprint at every LOD
+ok 1 - vehicle art uses uniform scale and the established body/tire footprint at every LOD
+  ---
+  duration_ms: 2.244036
+  type: 'test'
+  ...
+# Subtest: actual rendered barrels terminate at the unchanged gameplay muzzle through bob and conversion
+ok 2 - actual rendered barrels terminate at the unchanged gameplay muzzle through bob and conversion
+  ---
+  duration_ms: 6.983781
+  type: 'test'
+  ...
+# Subtest: actual vehicle draw preserves wreck fade and confines live status overlays to cached sprite masks
+ok 3 - actual vehicle draw preserves wreck fade and confines live status overlays to cached sprite masks
+  ---
+  duration_ms: 1.126558
+  type: 'test'
+  ...
+# Subtest: generated vehicle runtime assets retain exact provenance, alpha, and the production size budget
+ok 4 - generated vehicle runtime assets retain exact provenance, alpha, and the production size budget
+  ---
+  duration_ms: 0.968528
+  type: 'test'
+  ...
+# Subtest: technical original master matches its recorded checksum
+ok 5 - technical original master matches its recorded checksum # SKIP Original master PNG has not been recovered
+  ---
+  duration_ms: 0.301724
+  type: 'test'
+  ...
+# Subtest: transport original master matches its recorded checksum
+ok 6 - transport original master matches its recorded checksum # SKIP Original master PNG has not been recovered
+  ---
+  duration_ms: 0.11232
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 2
+# todo 0
+# duration_ms 27.497008

@@ -1,0 +1,162 @@
+{
+  "baselineRevision": "5b0e084deea9051cf8b0b7637bb35f9fdfe0bad8",
+  "scope": "Deterministic pure production geometry reproduction. No browser or performance claim. Full-width140px HUD plus18px margin used for conservative visible-body eligibility.",
+  "cases": [
+    {
+      "width": 1365,
+      "height": 768,
+      "cell": 15,
+      "clock": 1,
+      "previousClock": 0.9833333333333333,
+      "enemy": {
+        "id": 1,
+        "type": "grunt",
+        "x": 0,
+        "previousX": 0,
+        "y": 0.5738041785333527,
+        "previousY": 0.5718041785333527,
+        "bob": 0
+      },
+      "bullet": {
+        "previousX": 0,
+        "x": 0,
+        "previousY": 0.46725628384259654,
+        "y": 0.4472562838425965,
+        "radius": 0.004,
+        "lastHitId": -1
+      },
+      "previousRadiusExpansionPixels": 0.06517759370106546,
+      "oldEnemyMinY": 0.46875000099999997,
+      "oldBulletMaxY": 0.4686625675915911,
+      "visibility": {
+        "alpha": 1,
+        "left": 670.7726279159784,
+        "right": 694.2273720840216,
+        "top": 169.20410683572064,
+        "bottom": 213.40727853703274,
+        "bodyClear": true,
+        "visible": true,
+        "damageEligible": true
+      },
+      "expectedContactTime": 0,
+      "actualContactsBefore": 0
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "cell": 2,
+      "clock": 1,
+      "previousClock": 0.9833333333333333,
+      "enemy": {
+        "id": 1,
+        "type": "grunt",
+        "x": 0,
+        "previousX": 0,
+        "y": 0.24640104024876103,
+        "previousY": 0.24440104024876103,
+        "bob": 0
+      },
+      "bullet": {
+        "previousX": 0,
+        "x": 0,
+        "previousY": 0.06037089533928786,
+        "y": 0.040370895339287866,
+        "radius": 0.004,
+        "lastHitId": -1
+      },
+      "previousRadiusExpansionPixels": 0.03463629469605678,
+      "oldEnemyMinY": 0.06250000100000024,
+      "oldBulletMaxY": 0.062421207561716374,
+      "visibility": {
+        "alpha": 1,
+        "left": 182.9515113388759,
+        "right": 207.0484886611241,
+        "top": 311.79702800522625,
+        "bottom": 357.2105621894633,
+        "bodyClear": true,
+        "visible": true,
+        "damageEligible": true
+      },
+      "expectedContactTime": 0,
+      "actualContactsBefore": 0
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "cell": 2,
+      "clock": 1,
+      "previousClock": 0.9833333333333333,
+      "enemy": {
+        "id": 1,
+        "type": "grunt",
+        "x": 0,
+        "previousX": 0,
+        "y": 0.28627606040910714,
+        "previousY": 0.28427606040910713,
+        "bob": 0
+      },
+      "bullet": {
+        "previousX": 0,
+        "x": 0,
+        "previousY": 0.05934908709471283,
+        "y": 0.039349087094712826,
+        "radius": 0.004,
+        "lastHitId": -1
+      },
+      "previousRadiusExpansionPixels": 0.03023174904794601,
+      "oldEnemyMinY": 0.06250000100000049,
+      "oldBulletMaxY": 0.0623978076074478,
+      "visibility": {
+        "alpha": 1,
+        "left": 149.80348908832804,
+        "right": 170.19651091167196,
+        "top": 209.8450576400579,
+        "bottom": 248.2780603071291,
+        "bodyClear": true,
+        "visible": true,
+        "damageEligible": true
+      },
+      "expectedContactTime": 0,
+      "actualContactsBefore": 0
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "cell": 15,
+      "clock": 1,
+      "previousClock": 0.9833333333333333,
+      "enemy": {
+        "id": 1,
+        "type": "grunt",
+        "x": 0,
+        "previousX": 0,
+        "y": 0.614605434361378,
+        "previousY": 0.612605434361378,
+        "bob": 0
+      },
+      "bullet": {
+        "previousX": 0,
+        "x": 0,
+        "previousY": 0.4662700938019695,
+        "y": 0.44627009380196947,
+        "radius": 0.004,
+        "lastHitId": -1
+      },
+      "previousRadiusExpansionPixels": 0.04203848157451162,
+      "oldEnemyMinY": 0.46875000100000025,
+      "oldBulletMaxY": 0.4686396206451844,
+      "visibility": {
+        "alpha": 1,
+        "left": 413.38972165513843,
+        "right": 430.61027834486157,
+        "top": 159.2761451294411,
+        "bottom": 191.7302711985347,
+        "bodyClear": true,
+        "visible": true,
+        "damageEligible": true
+      },
+      "expectedContactTime": 0,
+      "actualContactsBefore": 0
+    }
+  ]
+}

@@ -1,0 +1,282 @@
+{
+  "output": "/tmp/blastline-joint-01a256bd/docs/visual-audit/recovery-2026-12-07/layer-diagnostic-2026-12-08T23-04-47-769Z-141a7e6ef0c2",
+  "acceptanceEligible": false,
+  "errors": [],
+  "trials": [
+    {
+      "index": 0,
+      "suppressed": null,
+      "diagnosticDrawP95": 116.69999999999982,
+      "traceHighlights": [
+        {
+          "thread": "CrRendererMain",
+          "event": "CanvasRenderingContext2D::FinalizeFrame",
+          "count": 13,
+          "totalMs": 1032.798,
+          "threadCpuMs": 999.529,
+          "maxMs": 98.295,
+          "meanMs": 79.446
+        },
+        {
+          "thread": "CrRendererMain",
+          "event": "FireAnimationFrame",
+          "count": 13,
+          "totalMs": 304.506,
+          "threadCpuMs": 293.82899999999995,
+          "maxMs": 30.43,
+          "meanMs": 23.42353846153846
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "suppressed": "enemies",
+      "diagnosticDrawP95": 99.89999999999964,
+      "traceHighlights": [
+        {
+          "thread": "CrRendererMain",
+          "event": "CanvasRenderingContext2D::FinalizeFrame",
+          "count": 21,
+          "totalMs": 1013.1190000000001,
+          "threadCpuMs": 1012.2579999999999,
+          "maxMs": 58.846,
+          "meanMs": 48.24376190476191
+        },
+        {
+          "thread": "CrRendererMain",
+          "event": "FireAnimationFrame",
+          "count": 22,
+          "totalMs": 314.383,
+          "threadCpuMs": 313.05,
+          "maxMs": 18.054,
+          "meanMs": 14.290136363636362
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "suppressed": "furniture",
+      "diagnosticDrawP95": 66.70000000000073,
+      "traceHighlights": [
+        {
+          "thread": "CrRendererMain",
+          "event": "CanvasRenderingContext2D::FinalizeFrame",
+          "count": 22,
+          "totalMs": 1058.568,
+          "threadCpuMs": 1061.021,
+          "maxMs": 62.988,
+          "meanMs": 48.116727272727275
+        },
+        {
+          "thread": "CrRendererMain",
+          "event": "FireAnimationFrame",
+          "count": 23,
+          "totalMs": 297.13100000000003,
+          "threadCpuMs": 296.78900000000004,
+          "maxMs": 19.483,
+          "meanMs": 12.918739130434783
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "suppressed": null,
+      "diagnosticDrawP95": 83.40000000000146,
+      "traceHighlights": [
+        {
+          "thread": "CrRendererMain",
+          "event": "CanvasRenderingContext2D::FinalizeFrame",
+          "count": 18,
+          "totalMs": 1034.5269999999998,
+          "threadCpuMs": 1036.0980000000002,
+          "maxMs": 66.555,
+          "meanMs": 57.473722222222214
+        },
+        {
+          "thread": "CrRendererMain",
+          "event": "FireAnimationFrame",
+          "count": 19,
+          "totalMs": 331.3210000000001,
+          "threadCpuMs": 330.87799999999993,
+          "maxMs": 20.039,
+          "meanMs": 17.437947368421057
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "suppressed": "player",
+      "diagnosticDrawP95": 83.29999999999927,
+      "traceHighlights": [
+        {
+          "thread": "CrRendererMain",
+          "event": "CanvasRenderingContext2D::FinalizeFrame",
+          "count": 21,
+          "totalMs": 1068.099,
+          "threadCpuMs": 1069.8220000000001,
+          "maxMs": 74.444,
+          "meanMs": 50.86185714285714
+        },
+        {
+          "thread": "CrRendererMain",
+          "event": "FireAnimationFrame",
+          "count": 21,
+          "totalMs": 300.39099999999996,
+          "threadCpuMs": 300.07499999999993,
+          "maxMs": 16.784,
+          "meanMs": 14.304333333333332
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "suppressed": "playerProjectiles",
+      "diagnosticDrawP95": 83.40000000000146,
+      "traceHighlights": [
+        {
+          "thread": "CrRendererMain",
+          "event": "CanvasRenderingContext2D::FinalizeFrame",
+          "count": 20,
+          "totalMs": 1049.364,
+          "threadCpuMs": 1051.451,
+          "maxMs": 58.724,
+          "meanMs": 52.4682
+        },
+        {
+          "thread": "CrRendererMain",
+          "event": "FireAnimationFrame",
+          "count": 21,
+          "totalMs": 322.596,
+          "threadCpuMs": 321.992,
+          "maxMs": 20.842,
+          "meanMs": 15.361714285714285
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "suppressed": "hostileProjectiles",
+      "diagnosticDrawP95": 83.40000000000146,
+      "traceHighlights": [
+        {
+          "thread": "CrRendererMain",
+          "event": "CanvasRenderingContext2D::FinalizeFrame",
+          "count": 18,
+          "totalMs": 1007.4340000000001,
+          "threadCpuMs": 1009.2170000000001,
+          "maxMs": 69.832,
+          "meanMs": 55.96855555555556
+        },
+        {
+          "thread": "CrRendererMain",
+          "event": "FireAnimationFrame",
+          "count": 19,
+          "totalMs": 330.981,
+          "threadCpuMs": 330.61100000000005,
+          "maxMs": 20.395,
+          "meanMs": 17.420052631578947
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "suppressed": "effects",
+      "diagnosticDrawP95": 100.09999999999854,
+      "traceHighlights": [
+        {
+          "thread": "CrRendererMain",
+          "event": "CanvasRenderingContext2D::FinalizeFrame",
+          "count": 18,
+          "totalMs": 1017.2,
+          "threadCpuMs": 1018.757,
+          "maxMs": 67.392,
+          "meanMs": 56.51111111111111
+        },
+        {
+          "thread": "CrRendererMain",
+          "event": "FireAnimationFrame",
+          "count": 19,
+          "totalMs": 294.2339999999999,
+          "threadCpuMs": 293.814,
+          "maxMs": 19.694,
+          "meanMs": 15.485999999999995
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "suppressed": "background",
+      "diagnosticDrawP95": null,
+      "traceHighlights": [
+        {
+          "thread": "CrRendererMain",
+          "event": "CanvasRenderingContext2D::FinalizeFrame",
+          "count": 21,
+          "totalMs": 974.8210000000001,
+          "threadCpuMs": 975.9679999999998,
+          "maxMs": 51.831,
+          "meanMs": 46.42004761904762
+        },
+        {
+          "thread": "CrRendererMain",
+          "event": "FireAnimationFrame",
+          "count": 22,
+          "totalMs": 366.09700000000004,
+          "threadCpuMs": 366.35800000000006,
+          "maxMs": 19.673,
+          "meanMs": 16.64077272727273
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "suppressed": "environmentMotion",
+      "diagnosticDrawP95": 66.70000000000437,
+      "traceHighlights": [
+        {
+          "thread": "CrRendererMain",
+          "event": "CanvasRenderingContext2D::FinalizeFrame",
+          "count": 24,
+          "totalMs": 1032.5400000000002,
+          "threadCpuMs": 1034.067,
+          "maxMs": 49.429,
+          "meanMs": 43.02250000000001
+        },
+        {
+          "thread": "CrRendererMain",
+          "event": "FireAnimationFrame",
+          "count": 25,
+          "totalMs": 297.516,
+          "threadCpuMs": 297.233,
+          "maxMs": 14.499,
+          "meanMs": 11.900640000000001
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "suppressed": null,
+      "diagnosticDrawP95": 83.40000000000146,
+      "traceHighlights": [
+        {
+          "thread": "CrRendererMain",
+          "event": "CanvasRenderingContext2D::FinalizeFrame",
+          "count": 18,
+          "totalMs": 1049.305,
+          "threadCpuMs": 1049.281,
+          "maxMs": 76.458,
+          "meanMs": 58.29472222222223
+        },
+        {
+          "thread": "CrRendererMain",
+          "event": "FireAnimationFrame",
+          "count": 19,
+          "totalMs": 313.00300000000004,
+          "threadCpuMs": 312.65199999999993,
+          "maxMs": 22.619,
+          "meanMs": 16.47384210526316
+        }
+      ]
+    }
+  ]
+}

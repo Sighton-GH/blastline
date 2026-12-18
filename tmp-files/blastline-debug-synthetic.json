@@ -1,0 +1,28 @@
+[
+  {
+    "time": "2026-12-08T17:46:27.641Z",
+    "kind": "measurement-start"
+  },
+  {
+    "time": "2026-12-08T17:46:35.934Z",
+    "kind": "completed",
+    "p95": 333.2000000000007,
+    "frames": 39,
+    "simulation": {
+      "before": {
+        "state": "boss",
+        "wave": 24,
+        "waveTime": 0,
+        "bossTime": 1.0500000000000012,
+        "simulationTime": null
+      },
+      "after": {
+        "state": "boss",
+        "wave": 24,
+        "waveTime": 0,
+        "bossTime": 4.966666666666654,
+        "simulationTime": null
+      }
+    }
+  }
+]

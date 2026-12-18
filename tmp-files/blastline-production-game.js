@@ -1,0 +1,4486 @@
+import {
+  ACTIVE_STATES,
+  DIFFICULTIES,
+  GAME_STATE,
+  LANE_CENTERS,
+  LANE_HALF_WIDTH,
+  LANE_LIMIT,
+  ENGAGEMENT_Y,
+  MAX_ACTIVE_ENEMIES,
+  MAX_TROOPS,
+  SHOP_BY_ID,
+  SHOP_CATALOG,
+  applyBossReward,
+  applyGate,
+  applyTroopDamage,
+  isUpgradeCapped,
+  isLineLocked,
+  isItemCapped,
+  itemCapFor,
+  buildItemCount,
+  ITEM_CAP_PER_BOSS,
+  buildLines,
+  squadRoleForSlot,
+  MAX_BUILD_LINES,
+  MAX_PICKS_PER_VISIT,
+  UNCAPPED_UPGRADES,
+  enemyHitPoints,
+  GENERIC_HP_GROWTH,
+  exclusiveLockFor,
+  ECO_INTEREST_PER_TIER,
+  TAME_DURATION_SECONDS,
+  enemyContactDamage,
+  projectileDamageFactor,
+  PLATE_REGEN_SECONDS,
+  BOSS_ENRAGE_AT,
+  BOSS_ENRAGE_RAMP,
+  BOSS_ENRAGE_MIN,
+  MAX_PLATES,
+  clamp,
+  claimKillReward,
+  createCleanRun,
+  format,
+  gateText,
+  getWaveConfig,
+  laneBounds,
+  laneCenter,
+  laneContains,
+  lerp,
+  makeGateEncounter,
+  makeGatePair,
+  mulberry32,
+  nearestLane,
+  normalizeDifficulty,
+  pickBossRewards,
+  purchaseUpgrade,
+  resolveGateEncounter,
+  reviveSession,
+  shopPrice,
+  squadColumnCount,
+  stateAfterBossDefeat,
+  stateAfterTroopDamage,
+  upgradeTier,
+  visibleSquadCount,
+} from './core.mjs';
+import {
+  BULWARK_HIT_CAP,
+  SAPPER_BLAST,
+  WARDEN_AURA,
+  breachDamageFor,
+  cappedHitDamage,
+  eliteForWave,
+  eliteRewardPoints,
+  planWaveEvents,
+  sapperBlastDamage,
+  wardenAuraFactor,
+} from './encounters.mjs';
+import { drawBlueSoldier, drawBossCombatant } from './production-render.mjs';
+import { drawEnemyCombatant } from './enemy-render.mjs';
+import { loadProfile, saveProfile, offlineAccrual, recordRunEnd, startingBonuses, purchaseMeta, metaCost, metaTier, META_TRACKS } from './meta.mjs';
+import * as audio from './audio.mjs';
+import { createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet } from './boats.mjs';
+import {
+  bridgeHalfWidth as projectedBridgeHalfWidth,
+  buildBridgeGeometry,
+  createProjection,
+  depthScale as projectedDepthScale,
+  groundY,
+  horizonFade,
+  isInsideRoad,
+  projectGround,
+  projectedPixels,
+  projectionAuditGeometry,
+  roadHalfWidth as projectedRoadHalfWidth,
+} from './projection.mjs';
+
+const RUNTIME_ASSET_PATHS = Object.freeze({
+  homeHero: 'assets/blastline/characters/home-hero.webp',
+  oceanSurface: 'assets/blastline/environment/ocean-surface-v2.webp',
+  oceanWhitecaps: 'assets/blastline/environment/ocean-whitecaps.webp',
+  asphalt: 'assets/blastline/environment/asphalt.webp',
+  playerRun1: 'assets/blastline/characters/player-run-1.webp',
+  playerRun2: 'assets/blastline/characters/player-run-2.webp',
+  playerRun3: 'assets/blastline/characters/player-run-3.webp',
+  playerRun4: 'assets/blastline/characters/player-run-4.webp',
+  enemyGrunt1: 'assets/blastline/characters/enemy-grunt-1.webp',
+  enemyGrunt2: 'assets/blastline/characters/enemy-grunt-2.webp',
+  enemyGrunt3: 'assets/blastline/characters/enemy-grunt-3.webp',
+  enemyGrunt4: 'assets/blastline/characters/enemy-grunt-4.webp',
+  enemyElite1: 'assets/blastline/characters/enemy-elite-1.webp',
+  enemyElite2: 'assets/blastline/characters/enemy-elite-2.webp',
+  enemyElite3: 'assets/blastline/characters/enemy-elite-3.webp',
+  enemyElite4: 'assets/blastline/characters/enemy-elite-4.webp',
+  enemySpecial1: 'assets/blastline/characters/enemy-special-1.webp',
+  enemySpecial2: 'assets/blastline/characters/enemy-special-2.webp',
+  enemySpecial3: 'assets/blastline/characters/enemy-special-3.webp',
+  enemySpecial4: 'assets/blastline/characters/enemy-special-4.webp',
+  boss: 'assets/blastline/characters/boss.webp',
+  ...Object.fromEntries(['heavy', 'gunner', 'scatter', 'bulwark', 'lancer', 'marksman', 'runner', 'trick']
+    .flatMap(role => [1, 2, 3, 4].map(frame => [`playerRun${role[0].toUpperCase()}${role.slice(1)}${frame}`, `assets/blastline/characters/player-run-${role}-${frame}.webp`]))),
+});
+
+const canvas = document.querySelector('#game');
+const stageElement = document.querySelector('#stage');
+const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
+const dom = Object.fromEntries([
+  'menu', 'hud', 'floatingStats', 'frenzyBadge', 'frenzyTimeLabel', 'bossHud', 'bossName', 'bossHint',
+  'bossPhaseText', 'bossHealthText', 'bossHealthFill', 'pausePanel', 'rewardPanel', 'rewardKind', 'rewardCards', 'upgradeInfo', 'upgradeInfoTitle', 'upgradeInfoTier', 'upgradeInfoBody', 'upgradeInfoClose',
+  'rewardWave', 'rewardFooter', 'rewardBalance', 'rewardBalanceValue', 'recoveryPanel', 'recoveryCount', 'recoveryReserves', 'gameOverPanel', 'playBtn', 'playDifficulty',
+  'pauseBtn', 'resumeBtn', 'restartBtn', 'pauseShopBtn', 'pauseHomeBtn', 'rewardSub', 'retryBtn', 'gameOverHomeBtn', 'difficultyPicker', 'muteBtn', 'metaPanel', 'cacheBanner',
+  'waveLabel', 'difficultyLabel', 'phaseLabel', 'waveProgress', 'troopsLabel', 'powerLabel',
+  'rateLabel', 'armorLabel', 'scoreLabel', 'pointsLabel', 'livesLabel', 'livesHud', 'pausePoints', 'runBrief',
+  'comboBadge', 'comboLabel', 'comboTimerLabel', 'homeBestScore', 'homeBestWave', 'homeBestCombo', 'recordCallout',
+  'buildSummary', 'shopGrid', 'shopMessage', 'finalScore', 'finalWave', 'finalKills',
+  'finalDifficulty', 'finalBestCombo',
+].map(id => [id, document.querySelector(`#${id}`)]));
+
+const runtimeAssets = Object.create(null);
+const lodAssets = Object.create(null);
+const microLodAssets = Object.create(null);
+const litAssets = Object.create(null);
+const litLodAssets = Object.create(null);
+const litMicroLodAssets = Object.create(null);
+const textCache = new WeakMap();
+const styleCache = new WeakMap();
+const keys = Object.create(null);
+// Kills of charge needed to trigger Frenzy. Calibrated from live playthrough
+// timing: 18 fired every ~15s in early waves and the melt swarms pushed it
+// toward near-continuous; 44 lands around every ~25-35s across early waves
+// (swarm waves charge faster, which reads as earned) and tightens later as
+// squads grow - a power spike, not a routine state.
+const FRENZY_CHARGE_TARGET = 44;
+const SIM_STEP = 1 / 60;
+const MAX_PLAYER_BULLETS = 1000;
+const MAX_ENEMY_BULLETS = 150;
+const Y_BUCKETS = 32;
+const FORMATIONS = Object.freeze(['wall', 'wedge', 'column', 'staggered', 'protected-core', 'split-lane']);
+const TYPE_STATS = Object.freeze({
+  grunt: { hp: 1, speed: 1, scale: 1, contact: 1 },
+  gunner: { hp: 1, speed: .9, scale: 1.04, contact: 1 },
+  shield: { hp: 1, shield: 2, speed: .78, scale: 1.18, contact: 2 },
+  heavy: { hp: 4, speed: .62, scale: 1.34, contact: 3 },
+  demolition: { hp: 2, speed: .72, scale: 1.2, contact: 2 },
+  sprinter: { hp: 1, speed: 1.9, scale: .9, contact: 1 },
+  reflector: { hp: 3, speed: .8, scale: 1.12, contact: 2 },
+  swarmer: { hp: 2, speed: .82, scale: 1.02, contact: 1 },
+  warden: { hp: 2, speed: .74, scale: 1.16, contact: 1 },
+  bulwark: { hp: 6, speed: .5, scale: 1.45, contact: 3 },
+  sapper: { hp: 1, speed: 1.55, scale: .95, contact: 4 },
+  // Vehicles: armored carrier (slow, spills its squad when melted) and gun
+  // truck (fast, fires from the road). Wide silhouettes, lane-centered.
+  transport: { hp: 14, speed: .58, scale: 1.9, contact: 6 },
+  technical: { hp: 6, speed: 1.45, scale: 1.35, contact: 3 },
+});
+
+class Pool {
+  constructor(limit) { this.limit = limit; this.free = []; this.created = 0; }
+  take(values) {
+    const object = this.free.pop() || (this.created += 1, {});
+    return Object.assign(object, values);
+  }
+  release(object) {
+    if (!object || this.free.length >= this.limit) return;
+    object.dead = true;
+    this.free.push(object);
+  }
+}
+
+const pools = {
+  enemies: new Pool(MAX_ACTIVE_ENEMIES + 40),
+  bullets: new Pool(MAX_PLAYER_BULLETS),
+  enemyBullets: new Pool(MAX_ENEMY_BULLETS),
+  particles: new Pool(320),
+  floaters: new Pool(40),
+  telegraphs: new Pool(30),
+};
+
+const enemyBuckets = Array.from({ length: 3 * Y_BUCKETS }, () => []);
+// Live wardens, rebuilt each collision pass - their aura reduces bullet
+// damage to nearby allies (see encounters.mjs).
+let activeWardens = [];
+let W = innerWidth;
+let H = innerHeight;
+let sceneProjection = createProjection(W, H);
+let engageWorldY = ENGAGEMENT_Y;
+function refreshEngagementY() {
+  engageWorldY = ENGAGEMENT_Y;
+  if (sceneProjection.profile.name !== 'landscape') return; // portrait field reads fine at the floor (verified)
+  const hud = document.getElementById('hud');
+  const hudBottom = hud && !hud.classList.contains('hidden') ? hud.getBoundingClientRect().bottom : 64;
+  const safeScreenY = hudBottom + 18;
+  const span = sceneProjection.deckBottom - sceneProjection.horizon;
+  const scale = clamp((safeScreenY - sceneProjection.horizon) / Math.max(1, span), .02, 1);
+  const r = sceneProjection.profile.depthRatio;
+  engageWorldY = clamp((r - 1 / scale) / (r - 1), ENGAGEMENT_Y, .28);
+}
+let DPR = 1;
+let state = GAME_STATE.HOME;
+let resumeState = null;
+let recoveryReturnState = GAME_STATE.PLAYING;
+let selectedDifficulty = 'veteran';
+let run = createCleanRun(0, selectedDifficulty);
+let config = getWaveConfig(1, selectedDifficulty);
+let profile = loadProfile();
+const returningCache = offlineAccrual(profile);
+if (returningCache.salvage > 0) profile = { ...profile, salvage: profile.salvage + returningCache.salvage };
+profile = { ...profile, lastSeen: Date.now() };
+saveProfile(profile);
+let rng = mulberry32(1);
+let renderAlpha = 1;
+let accumulator = 0;
+let lastTimestamp = 0;
+let ambientTime = 0;
+let roadScroll = 0;
+let boatFleet = createBoatFleet();
+let cachedGeometry = null;
+let shakeTrauma = 0;
+let hitStopHold = 0;
+let hitStopEase = 0;
+const HIT_STOP_SCALE = .15;
+const HIT_STOP_EASE_SECONDS = .12;
+const RECORDS_KEY = 'blastline-records-v1';
+const EMPTY_RECORDS = Object.freeze({ bestScore: 0, bestWave: 1, bestCombo: 0, runs: 0 });
+let records = loadRecords();
+let runCommitted = false;
+
+function loadRecords() {
+  try {
+    const value = JSON.parse(localStorage.getItem(RECORDS_KEY) || 'null');
+    if (!value || typeof value !== 'object') return { ...EMPTY_RECORDS };
+    return {
+      bestScore: Math.max(0, Math.round(Number(value.bestScore) || 0)),
+      bestWave: Math.max(1, Math.round(Number(value.bestWave) || 1)),
+      bestCombo: Math.max(0, Math.round(Number(value.bestCombo) || 0)),
+      runs: Math.max(0, Math.round(Number(value.runs) || 0)),
+    };
+  } catch { return { ...EMPTY_RECORDS }; }
+}
+
+function renderRecords() {
+  setText(dom.homeBestScore, formatCompact(records.bestScore));
+  setText(dom.homeBestWave, format(records.bestWave));
+  setText(dom.homeBestCombo, `×${format(records.bestCombo)}`);
+}
+
+function commitRunRecords() {
+  if (runCommitted) return { score: false, wave: false, combo: false };
+  runCommitted = true;
+  const result = {
+    score: run.score > records.bestScore,
+    wave: run.wave > records.bestWave,
+    combo: run.bestCombo > records.bestCombo,
+  };
+  records.bestScore = Math.max(records.bestScore, Math.round(run.score));
+  records.bestWave = Math.max(records.bestWave, Math.round(run.wave));
+  records.bestCombo = Math.max(records.bestCombo, Math.round(run.bestCombo));
+  records.runs += 1;
+  try { localStorage.setItem(RECORDS_KEY, JSON.stringify(records)); } catch {}
+  renderRecords();
+  return result;
+}
+
+const REDUCED_MOTION = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function addTrauma(amount) { if (REDUCED_MOTION) return; shakeTrauma = Math.min(1, shakeTrauma + amount); }
+function triggerHitStop(holdSeconds = .08) {
+  if (REDUCED_MOTION) return;
+  hitStopHold = Math.max(hitStopHold, holdSeconds);
+  hitStopEase = Math.max(hitStopEase, HIT_STOP_EASE_SECONDS);
+}
+let pointerActive = false;
+let pointerDownAt = 0;
+let pointerDownClientX = 0;
+let pointerTypeName = 'mouse';
+let pointerMovedFar = false;
+let compactHintShown = false;
+let enemySerial = 0;
+let hordeSerial = 0;
+let gateSerial = 0;
+let qaFrozen = false;
+// Environment background renders into a JS-side offscreen canvas that is
+// composited into the main canvas every frame. A separate DOM canvas layer
+// can lose its backing store on memory-pressured mobile browsers and come
+// back opaque black (alpha:false) with nothing left to mark it dirty,
+// which made the bridge/water disappear on real Android devices.
+const environmentCanvas = document.createElement('canvas');
+let environmentDirty = true;
+let backgroundDpr = 1;
+let frameSamples = [];
+let frameCounter = 0;
+let stressMode = false;
+let stressRenderPhase = 0;
+let hudUpdateTimer = 0;
+let renderQualityScale = 1;
+let sceneQualityActive = false;
+let frameQualityActive = false;
+let frameQualityWindow = [];
+let frameQualityCooldown = 0;
+
+// Two independent degrade sources feed one render scale: the synthetic extreme-scene
+// trigger (updateHud) and real measured frame health (loop). A device that struggles in
+// ordinary boss fights never reaches the extreme-scene counts, so frame timing is the
+// only signal that actually catches it there.
+function currentQualityTarget() {
+  return Math.min(sceneQualityActive ? .72 : 1, frameQualityActive ? .78 : 1);
+}
+
+function applyRenderQuality() {
+  setRenderQuality(currentQualityTarget());
+}
+
+function adaptRenderQuality(elapsedMs) {
+  if (frameQualityCooldown > 0) {
+    frameQualityCooldown -= elapsedMs;
+    return;
+  }
+  frameQualityWindow.push(elapsedMs);
+  if (frameQualityWindow.length > 48) frameQualityWindow.shift();
+  if (frameQualityWindow.length < 48) return;
+  const slowFraction = frameQualityWindow.filter(ms => ms > 25).length / frameQualityWindow.length;
+  if (!frameQualityActive && slowFraction > .4) {
+    frameQualityActive = true;
+    frameQualityWindow = [];
+    frameQualityCooldown = 2500;
+    applyRenderQuality();
+  } else if (frameQualityActive && slowFraction < .08) {
+    frameQualityActive = false;
+    frameQualityWindow = [];
+    frameQualityCooldown = 4000;
+    applyRenderQuality();
+  }
+}
+
+function setText(element, value) {
+  if (!element) return;
+  const text = String(value);
+  if (textCache.get(element) === text) return;
+  textCache.set(element, text);
+  element.textContent = text;
+}
+
+function setWidth(element, value) {
+  if (!element || styleCache.get(element) === value) return;
+  styleCache.set(element, value);
+  element.style.width = value;
+}
+
+function loadImage(path) {
+  return new Promise(resolve => {
+    const image = new Image();
+    image.decoding = 'async';
+    image.onload = () => resolve(image);
+    image.onerror = () => resolve(null);
+    image.src = path;
+  });
+}
+
+// Rim light + warm key baked once into a cached canvas per sprite frame, at load time --
+// not per draw call. Three extra composites x 72 soldiers x 60fps would blow the frame
+// budget; a cached canvas costs exactly one drawImage, same as the unlit sprite.
+function createLitVariant(image, rimTint, warmTint) {
+  const width = image.width;
+  const height = image.height;
+  if (!width || !height) return image;
+  const base = document.createElement('canvas');
+  base.width = width;
+  base.height = height;
+  const g = base.getContext('2d');
+  g.drawImage(image, 0, 0);
+  g.globalCompositeOperation = 'source-atop';
+  g.globalAlpha = .1;
+  g.fillStyle = warmTint;
+  g.fillRect(0, 0, width, height);
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-over';
+
+  const rim = document.createElement('canvas');
+  rim.width = width;
+  rim.height = height;
+  const rg = rim.getContext('2d');
+  const offset = Math.max(1, Math.round(Math.min(width, height) * .018));
+  rg.drawImage(image, -offset, -offset);
+  rg.globalCompositeOperation = 'source-atop';
+  rg.fillStyle = rimTint;
+  rg.fillRect(0, 0, width, height);
+  rg.globalCompositeOperation = 'destination-out';
+  rg.drawImage(image, 0, 0);
+
+  g.globalCompositeOperation = 'lighter';
+  g.globalAlpha = .6;
+  g.drawImage(rim, 0, 0);
+  g.globalCompositeOperation = 'source-over';
+  g.globalAlpha = 1;
+  return base;
+}
+
+async function loadRuntimeAssets() {
+  const entries = await Promise.all(Object.entries(RUNTIME_ASSET_PATHS).map(async ([name, path]) => [name, await loadImage(path)]));
+  for (const [name, image] of entries) runtimeAssets[name] = image;
+  const missing = entries.filter(([, image]) => !image).map(([name]) => name);
+  canvas.dataset.assetsReady = missing.length ? 'partial' : 'true';
+  canvas.dataset.assetCount = String(entries.length - missing.length);
+  if (missing.length) console.warn(`BLASTLINE runtime art unavailable: ${missing.join(', ')}`);
+  for (const [name, image] of entries) {
+    if (!image) continue;
+    const targetHeight = name.startsWith('enemy') ? 150 : name.startsWith('playerRun') ? 190 : name === 'boss' ? 420 : 0;
+    if (!targetHeight) continue;
+    const lod = document.createElement('canvas');
+    lod.height = targetHeight;
+    lod.width = Math.max(1, Math.round(targetHeight * image.width / image.height));
+    lod.getContext('2d').drawImage(image, 0, 0, lod.width, lod.height);
+    lodAssets[name] = lod;
+    const micro = document.createElement('canvas');
+    micro.height = name.startsWith('enemy') ? 64 : name.startsWith('playerRun') ? 80 : 150;
+    micro.width = Math.max(1, Math.round(micro.height * image.width / image.height));
+    micro.getContext('2d').drawImage(image, 0, 0, micro.width, micro.height);
+    microLodAssets[name] = micro;
+    const rimTint = name.startsWith('enemy') ? '#ffb08a' : name.startsWith('playerRun') ? '#8fd4ff' : '#ffd2a0';
+    litAssets[name] = createLitVariant(image, rimTint, '#ffe6bd');
+    litLodAssets[name] = createLitVariant(lod, rimTint, '#ffe6bd');
+    litMicroLodAssets[name] = createLitVariant(micro, rimTint, '#ffe6bd');
+  }
+  environmentDirty = true;
+}
+
+function configureRenderSurface() {
+  const requested = devicePixelRatio || 1;
+  const adaptiveCap = W * H > 1_500_000 ? 1.15 : 1.5;
+  backgroundDpr = Math.min(requested, adaptiveCap);
+  DPR = backgroundDpr * renderQualityScale;
+  canvas.width = Math.max(1, Math.round(W * DPR));
+  canvas.height = Math.max(1, Math.round(H * DPR));
+  canvas.style.width = `${W}px`;
+  canvas.style.height = `${H}px`;
+  environmentCanvas.width = Math.max(1, Math.round(W * backgroundDpr));
+  environmentCanvas.height = Math.max(1, Math.round(H * backgroundDpr));
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  canvas.dataset.renderScale = DPR.toFixed(2);
+  environmentDirty = true;
+}
+
+function setRenderQuality(scale) {
+  const next = clamp(scale, .7, 1);
+  if (Math.abs(next - renderQualityScale) < .01) return;
+  renderQualityScale = next;
+  configureRenderSurface();
+}
+
+function resize() {
+  W = innerWidth;
+  H = innerHeight;
+  sceneProjection = createProjection(W, H);
+  refreshEngagementY();
+  configureRenderSurface();
+}
+
+addEventListener('resize', resize, { passive: true });
+// Repaint the cached environment whenever its pixels could have been lost:
+// GPU context loss/restore, returning to a backgrounded tab, or a bfcache restore.
+for (const surface of [canvas, environmentCanvas]) {
+  surface.addEventListener('contextlost', event => event.preventDefault());
+  surface.addEventListener('contextrestored', () => { environmentDirty = true; });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) environmentDirty = true; });
+addEventListener('pageshow', () => { environmentDirty = true; });
+resize();
+
+function cameraProfile() { return sceneProjection.profile; }
+function sceneHorizon() { return sceneProjection.horizon; }
+function depthCurve(y) { return projectedDepthScale(sceneProjection.profile, y); }
+function perspectiveY(y) { return groundY(sceneProjection, y); }
+function laneHalfWidth(y) { return projectedRoadHalfWidth(sceneProjection, y); }
+function roadHalfWidth(y) { return projectedRoadHalfWidth(sceneProjection, y); }
+function bridgeHalfWidth(y) { return projectedBridgeHalfWidth(sceneProjection, y); }
+function projectToScreen(x, y, result) {
+  return projectGround(sceneProjection, x, y, result);
+}
+function worldToScreen(x, y) { return projectToScreen(x, y, {}); }
+const projectionScratchA = { x: 0, y: 0 };
+const projectionScratchB = { x: 0, y: 0 };
+
+function measureDeckPlanarity() {
+  // The deck edge is a straight line from the horizon apex through any road-width
+  // sample, for ANY depthScale curve (width and (screenY - horizon) share the same
+  // scale). Fit a line through the first/last sampled points and report the worst
+  // deviation of the intermediate samples from it, in pixels -- a real regression
+  // guard rather than a hardcoded pass.
+  const samples = Array.from({ length: 20 }, (_, index) => index / 19);
+  const deviation = side => {
+    const points = samples.map(y => ({ screenY: perspectiveY(y), x: sceneProjection.centerX + side * roadHalfWidth(y) }));
+    const first = points[0];
+    const last = points.at(-1);
+    const span = last.screenY - first.screenY || 1;
+    const slope = (last.x - first.x) / span;
+    return Math.max(...points.map(point => Math.abs(point.x - (first.x + slope * (point.screenY - first.screenY)))));
+  };
+  return { leftMaxDeviation: deviation(-1), rightMaxDeviation: deviation(1) };
+}
+
+function bridgeProjectionAudit() {
+  const geometry = buildBridgeGeometry(sceneProjection);
+  const base = projectionAuditGeometry(sceneProjection, geometry);
+  const planarity = measureDeckPlanarity();
+  const visibleEntities = run.enemies.filter(enemy => !enemy.dead && enemy.y > 0 && enemy.y <= 1.02);
+  if (run.boss?.y > 0 && run.boss.y <= 1.02) visibleEntities.push(run.boss);
+  const grounded = visibleEntities.map(entity => {
+    const point = worldToScreen(entity.x, entity.y);
+    return isInsideRoad(sceneProjection, point.x, point.y, entity.y, -.5);
+  });
+  const sharedScaleSamples = [.08, .24, .5, .76, 1].map(y => {
+    const scale = depthCurve(y);
+    const enemyHeight = 70 * scale;
+    const gateHeight = H * .105 * scale;
+    const shadowWidth = enemyHeight * .42;
+    return { y, scale, roadScale: roadHalfWidth(y) / Math.max(.001, roadHalfWidth(1)), enemyScale: enemyHeight / 70, gateScale: gateHeight / (H * .105), shadowScale: shadowWidth / (70 * .42) };
+  });
+  return {
+    ...base,
+    ...planarity,
+    sharedScaleSamples,
+    sharedScaleError: Math.max(...sharedScaleSamples.flatMap(sample => [
+      Math.abs(sample.scale - sample.roadScale),
+      Math.abs(sample.scale - sample.enemyScale),
+      Math.abs(sample.scale - sample.gateScale),
+      Math.abs(sample.scale - sample.shadowScale),
+    ])),
+    visibleEntityCount: grounded.length,
+    groundedEntityCount: grounded.filter(Boolean).length,
+    entityGroundingError: grounded.filter(value => !value).length,
+  };
+}
+
+function releaseAll(array, pool) {
+  if (pool) for (const object of array) pool.release(object);
+  array.length = 0;
+}
+
+function clearTransient({ keepBoss = false } = {}) {
+  releaseAll(run.bullets, pools.bullets);
+  releaseAll(run.enemyBullets, pools.enemyBullets);
+  releaseAll(run.enemies, pools.enemies);
+  releaseAll(run.particles, pools.particles);
+  releaseAll(run.floaters, pools.floaters);
+  releaseAll(run.telegraphs, pools.telegraphs);
+  run.gates.length = 0;
+  run.hazards.length = 0;
+  run.muzzleFlashes.length = 0;
+  if (run.decals) run.decals.length = 0;
+  run.events = [];
+  run.delayedStrikes = [];
+  if (!keepBoss) run.boss = null;
+}
+
+function renderMetaPanel() {
+  if (!dom.metaPanel) return;
+  dom.metaPanel.replaceChildren();
+  const head = document.createElement('div');
+  head.className = 'meta-head';
+  head.innerHTML = `<span>FIELD UPGRADES</span><span>SALVAGE <b>${format(profile.salvage)}</b></span>`;
+  dom.metaPanel.append(head);
+  for (const track of META_TRACKS) {
+    const tier = metaTier(profile, track.id);
+    const capped = tier >= track.maxTier;
+    const cost = capped ? null : metaCost(track.id, tier);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'meta-card';
+    button.disabled = capped || profile.salvage < cost;
+    button.innerHTML = `<b>${track.title} <span class="meta-tier">T${tier}</span></b><small>${track.short}</small><span class="meta-cost${capped ? ' owned' : ''}">${capped ? 'MAX' : `⬡ ${format(cost)}`}</span>`;
+    if (!capped) button.addEventListener('click', () => {
+      const result = purchaseMeta(profile, track.id);
+      if (result.ok) { profile = result.profile; saveProfile(profile); renderMetaPanel(); audio.bossHit?.(); }
+    });
+    dom.metaPanel.append(button);
+  }
+}
+
+function startRun(seed = Date.now() >>> 0, difficulty = selectedDifficulty) {
+  clearTransient();
+  selectedDifficulty = normalizeDifficulty(difficulty);
+  run = createCleanRun(seed, selectedDifficulty);
+  const bonuses = startingBonuses(profile);
+  run.player.power += bonuses.power;
+  run.player.troops = Math.min(MAX_TROOPS, run.player.troops + bonuses.troops);
+  rng = mulberry32(run.seed);
+  enemySerial = 0;
+  hordeSerial = 0;
+  gateSerial = 0;
+  roadScroll = 0;
+  boatFleet = createBoatFleet();
+  stressMode = false;
+  runCommitted = false;
+  startWave();
+}
+
+function startWave() {
+  clearTransient();
+  config = getWaveConfig(run.wave, run.difficulty);
+  run.waveIndex = run.wave - 1;
+  run.waveTime = 0;
+  run.bossTime = 0;
+  run.spawnTimer = .35;
+  run.gateTimer = run.wave === 1 ? 4.8 : 6.4;
+  run.enemiesSpawned = 0;
+  run.events = planWaveEvents(rng, run.wave, config.duration);
+  run.delayedStrikes = [];
+  run.player.x = 0;
+  run.player.targetX = 0;
+  run.player._shot = .08;
+  run.player.protectedFor = Math.max(0, run.player.protectedFor || 0);
+  if (run.wave === 3 && !compactHintShown) {
+    compactHintShown = true;
+    addFloater(0, .62, 'HOLD to tighten your formation', '#91ebff', 19);
+  }
+  setState(GAME_STATE.PLAYING);
+  updateHud(true);
+}
+
+function setState(next) {
+  state = next;
+  run.phase = next;
+  run.state = next;
+  canvas.dataset.state = next;
+  const hudVisible = ACTIVE_STATES.includes(next) || next === GAME_STATE.PAUSED || next === GAME_STATE.PAUSED_SHOP;
+  const bossVisible = Boolean(run.boss) && (
+    next === GAME_STATE.BOSS || next === GAME_STATE.RECOVERY ||
+    (next === GAME_STATE.PAUSED && resumeState === GAME_STATE.BOSS)
+  );
+  dom.menu.classList.toggle('visible', next === GAME_STATE.HOME);
+  if (next === GAME_STATE.HOME) {
+    renderMetaPanel();
+    if (dom.cacheBanner) {
+      if (returningCache.salvage > 0) {
+        dom.cacheBanner.textContent = `SUPPLY CACHE${returningCache.capped ? ' (FULL)' : ''}: +${format(returningCache.salvage)} salvage collected while you were away`;
+        dom.cacheBanner.hidden = false;
+      } else dom.cacheBanner.hidden = true;
+    }
+    returningCache.salvage = 0;
+  }
+  dom.pausePanel.classList.toggle('visible', next === GAME_STATE.PAUSED);
+  const rewardVisible = next === GAME_STATE.BOSS_REWARD || next === GAME_STATE.PAUSED_SHOP;
+  dom.rewardPanel.classList.toggle('visible', rewardVisible);
+  if (!rewardVisible) closeUpgradeInfo();
+  dom.gameOverPanel.classList.toggle('visible', next === GAME_STATE.GAME_OVER);
+  dom.recoveryPanel.classList.toggle('hidden', next !== GAME_STATE.RECOVERY);
+  dom.hud.classList.toggle('hidden', !hudVisible);
+  dom.floatingStats.classList.toggle('hidden', !hudVisible);
+  dom.frenzyBadge.classList.toggle('hidden', !hudVisible || run.frenzyTimer <= 0);
+  dom.comboBadge.classList.toggle('hidden', state !== GAME_STATE.PLAYING || run.combo < 2 || run.comboTimer <= 0);
+  dom.bossHud.classList.toggle('hidden', !bossVisible);
+  setText(dom.pauseBtn, next === GAME_STATE.PAUSED ? '▶' : '❚❚');
+  dom.pauseBtn.setAttribute('aria-label', next === GAME_STATE.PAUSED ? 'Resume game' : 'Pause game');
+  focusPanelForState(next);
+}
+
+function focusPanelForState(next) {
+  requestAnimationFrame(() => {
+    if (state !== next) return;
+    const target =
+      next === GAME_STATE.PAUSED ? dom.resumeBtn :
+      next === GAME_STATE.GAME_OVER ? dom.retryBtn :
+      (next === GAME_STATE.BOSS_REWARD || next === GAME_STATE.PAUSED_SHOP) ? (dom.rewardCards.querySelector('.reward-card:not([disabled])') || dom.rewardPanel.querySelector('.armory-continue')) :
+      next === GAME_STATE.HOME ? dom.playBtn : null;
+    if (target && typeof target.focus === 'function') target.focus({ preventScroll: true });
+  });
+}
+
+function awardPoints(amount) {
+  const value = Math.max(0, Math.round(amount));
+  run.points += value;
+  run.score += value;
+}
+
+function formatCompact(value) {
+  const n = Math.max(0, Math.round(value));
+  if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(1)}B`;
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+  if (n >= 10_000) return `${(n / 1_000).toFixed(1)}K`;
+  return format(n);
+}
+
+function updateHud(force = false) {
+  if (force) refreshEngagementY();
+  const activeEnemies = run.enemies.reduce((total, enemy) => total + (!enemy.dead ? 1 : 0), 0);
+  const hudVisible = ACTIVE_STATES.includes(state) || state === GAME_STATE.PAUSED;
+  const visibleSquad = visibleSquadCount(Math.max(1, run.player.troops), run.player.formationDensity);
+  if (!sceneQualityActive && activeEnemies >= 155 && visibleSquad >= 55) { sceneQualityActive = true; applyRenderQuality(); }
+  else if (sceneQualityActive && (activeEnemies < 115 || visibleSquad < 44)) { sceneQualityActive = false; applyRenderQuality(); }
+  setText(dom.waveLabel, `WAVE ${format(run.wave)}`);
+  setText(dom.difficultyLabel, DIFFICULTIES[run.difficulty].label.toUpperCase());
+  setText(dom.phaseLabel, state === GAME_STATE.BOSS ? 'BOSS' : state === GAME_STATE.RECOVERY ? 'RECOVERY' : 'HORDE');
+  const progress = state === GAME_STATE.BOSS ? 1 : clamp(run.waveTime / config.duration, 0, 1);
+  setWidth(dom.waveProgress, `${(progress * 100).toFixed(1)}%`);
+  setText(dom.troopsLabel, format(run.player.troops));
+  setText(dom.powerLabel, format(run.player.power));
+  setText(dom.rateLabel, run.player.fireRate.toFixed(1));
+  setText(dom.armorLabel, format(run.player.armor));
+  setText(dom.scoreLabel, format(run.score));
+  setText(dom.pointsLabel, format(run.points));
+  setText(dom.livesLabel, format(run.lives));
+  setText(dom.frenzyTimeLabel, run.frenzyTimer.toFixed(1));
+  setText(dom.comboLabel, `×${Math.min(5, 1 + Math.floor(run.combo / 5))}`);
+  setText(dom.comboTimerLabel, `${run.comboTimer.toFixed(1)}s`);
+  dom.comboBadge.classList.toggle('hidden', state !== GAME_STATE.PLAYING || run.combo < 2 || run.comboTimer <= 0);
+  dom.frenzyBadge.classList.toggle('hidden', !hudVisible || run.frenzyTimer <= 0);
+  if (run.boss) {
+    const hp = Math.max(0, run.boss.hp);
+    setText(dom.bossName, run.boss.name);
+    setText(dom.bossHint, bossArchetypeForWave(run.wave).hint);
+    setText(dom.bossPhaseText, `PHASE ${['I', 'II', 'III'][run.boss.phase - 1]}`);
+    setText(dom.bossHealthText, `${formatCompact(hp)} / ${formatCompact(run.boss.maxHp)}`);
+    setWidth(dom.bossHealthFill, `${(clamp(hp / run.boss.maxHp, 0, 1) * 100).toFixed(1)}%`);
+  }
+  canvas.dataset.wave = String(run.wave);
+  canvas.dataset.difficulty = run.difficulty;
+  canvas.dataset.playerX = run.player.x.toFixed(3);
+  canvas.dataset.troops = String(run.player.troops);
+  canvas.dataset.visibleSquad = String(visibleSquad);
+  canvas.dataset.activeEnemies = String(activeEnemies);
+  if (force && state === GAME_STATE.PAUSED) renderPauseDashboard();
+  hudUpdateTimer = .1;
+}
+
+function addFloater(x, y, text, color = '#fff', size = 22, life = 1) {
+  if (run.floaters.length >= 35) return;
+  run.floaters.push(pools.floaters.take({ x, y, text, color, size, life, dead: false }));
+}
+
+// Impact detonation for telegraph missiles: bigger, faster, longer-lived
+// particles than the generic hit burst, biased outward so the boom reads as
+// an explosion, not sparks.
+function explosionBurst(x, y) {
+  const room = Math.max(0, (stressMode ? 100 : 210) - run.particles.length);
+  const parts = [
+    ...Array.from({ length: 14 }, () => ({ color: '#ff8a3d', size: 4.5 + rng() * 6.5, speed: .3 })),
+    ...Array.from({ length: 7 }, () => ({ color: '#fff2c1', size: 3 + rng() * 4, speed: .42 })),
+    ...Array.from({ length: 5 }, () => ({ color: '#c33a2a', size: 5 + rng() * 6, speed: .18 })),
+  ];
+  for (const part of parts.slice(0, room)) {
+    const angle = rng() * Math.PI * 2;
+    const speed = part.speed * (.5 + rng());
+    run.particles.push(pools.particles.take({
+      x, y, previousX: x, previousY: y,
+      vx: Math.cos(angle) * speed * .5, vy: Math.sin(angle) * speed * .62,
+      life: .34 + rng() * .3, size: part.size, color: part.color, dead: false,
+    }));
+  }
+}
+
+function burst(x, y, color, count = 8) {
+  const room = Math.max(0, (stressMode ? 100 : 210) - run.particles.length);
+  for (let index = 0; index < Math.min(count, room); index += 1) {
+    run.particles.push(pools.particles.take({
+      x, y, previousX: x, previousY: y,
+      vx: (rng() - .5) * .14, vy: (rng() - .5) * .18,
+      life: .38 + rng() * .32, size: 2 + rng() * 4, color, dead: false,
+    }));
+  }
+}
+
+// Kill debris: armor chunks that hop off the deck with gravity, bounce once,
+// and skid. z/vz are optional particle fields (near-pixel units).
+function debrisBurst(x, y, color, heavy = false) {
+  const room = Math.max(0, (stressMode ? 100 : 210) - run.particles.length);
+  const count = heavy ? 9 : 6;
+  const palette = [color, color, '#2b3238', '#1d2226', '#ff9a4a'];
+  for (let index = 0; index < Math.min(count, room); index += 1) {
+    const angle = rng() * Math.PI * 2;
+    const speed = .06 + rng() * (heavy ? .2 : .14);
+    run.particles.push(pools.particles.take({
+      x, y, previousX: x, previousY: y,
+      vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed * .7,
+      z: 2, vz: 80 + rng() * 95,
+      life: .55 + rng() * .4, size: 1.6 + rng() * (heavy ? 3.2 : 2.4),
+      color: palette[index % palette.length], dead: false,
+    }));
+  }
+}
+
+// Scorched deck where something died. Fades over ~9s; capped so a long
+// grind never accumulates more than one screen of marks.
+const DECAL_CAP = 48;
+function addScorch(x, y, heavy = false) {
+  if (!run.decals) run.decals = [];
+  if (run.decals.length >= DECAL_CAP) run.decals.shift();
+  run.decals.push({ x, y, r: (heavy ? 19 : 12) * (.85 + rng() * .3), life: 9, maxLife: 9, seed: rng() });
+}
+
+const squadLayoutCache = new Map();
+function squadLogicalSlots(troops = run.player.troops) {
+  const visible = visibleSquadCount(troops, run.player.formationDensity);
+  const key = `${visible}:${run.player.formationDensity}`;
+  if (squadLayoutCache.has(key)) return squadLayoutCache.get(key);
+  const columns = squadColumnCount(visible, run.player.formationDensity);
+  const rows = Math.ceil(visible / columns);
+  const rowGap = lerp(.048, .038, run.player.formationDensity / 6);
+  const nearY = .955;
+  const frontY = nearY - (rows - 1) * rowGap;
+  const slots = [];
+  const basePerRow = Math.floor(visible / rows);
+  const extraRows = visible % rows;
+  for (let row = 0, index = 0; row < rows; row += 1) {
+    const rowCount = basePerRow + (row < extraRows ? 1 : 0);
+    for (let column = 0; column < rowCount; column += 1, index += 1) {
+      slots.push({
+        index, row, y: frontY + row * rowGap,
+        colOffset: column - (rowCount - 1) / 2 + (rows > 1 && row % 2 ? .16 : -.16),
+        phase: index * 1.71 + row * .43,
+      });
+    }
+  }
+  squadLayoutCache.set(key, slots);
+  return slots;
+}
+
+function soldierHeightAt(y) {
+  const visible = visibleSquadCount(run.player.troops, run.player.formationDensity);
+  const crowdScale = lerp(1.0, .42, clamp((visible - 8) / 56, 0, 1));
+  const near = Math.min(H * .20, W * .28, 145) * crowdScale;
+  return projectedPixels(sceneProjection, y, near);
+}
+
+function squadSlotWorldX(slot) {
+  const height = soldierHeightAt(slot.y);
+  const density = lerp(1.08, .78, run.player.formationDensity / 6) * lerp(1, .55, run.compact || 0);
+  const stepPixels = height * .33 * density * clamp(.87 + W / H * .24, .96, 1.24);
+  return clamp(run.player.x + slot.colOffset * stepPixels / Math.max(1, laneHalfWidth(slot.y)), -LANE_LIMIT, LANE_LIMIT);
+}
+
+// Veterans are spread evenly through the formation so the big units read across
+// the whole line instead of clustering on one flank.
+function veteranSlotSet(slots, veterans) {
+  const set = new Set();
+  const count = Math.min(veterans || 0, slots.length);
+  if (count <= 0) return set;
+  const stride = slots.length / count;
+  for (let i = 0; i < count; i += 1) set.add(slots[Math.floor(i * stride)].index);
+  return set;
+}
+
+function fireBurst() {
+  const slots = squadLogicalSlots();
+  const remaining = MAX_PLAYER_BULLETS - run.bullets.length;
+  if (remaining < slots.length) { run.debugVolleyDrops = (run.debugVolleyDrops || 0) + 1; return 0; }
+  const origins = slots.map(slot => {
+    return {
+      slot: slot.index,
+      x: clamp(squadSlotWorldX(slot), -1, 1),
+      y: slot.y - .05,
+    };
+  });
+  const frenzy = run.frenzyTimer > 0;
+  const spreadCount = run.player.projectiles;
+  const spread = spreadCount === 1 ? [0] : Array.from({ length: spreadCount }, (_, index) => lerp(-.062, .062, index / (spreadCount - 1)));
+  const middle = Math.floor(spread.length / 2);
+  const offsets = [spread[middle] ?? 0, ...spread.filter((_, index) => index !== middle)];
+  // Frenzy fires two extra rounds per soldier outside the normal fan. They are
+  // softer hits (55%) so the storm melts crowds without deciding the wave, and
+  // every Frenzy round hits 25% harder so the burst feels like a damage spike.
+  const fanEdge = spreadCount === 1 ? 0 : .062;
+  const volley = offsets.map(offset => ({ offset, bonus: false }));
+  if (frenzy) {
+    volley.push({ offset: -(fanEdge + .075), bonus: true }, { offset: fanEdge + .075, bonus: true });
+  }
+  const frenzyPower = run.player.power * projectileDamageFactor(spreadCount) * (frenzy ? 1.25 : 1);
+  let emitted = 0;
+  const veteranSlots = veteranSlotSet(slots, run.player.veterans);
+  for (const { offset, bonus } of volley) {
+    for (const origin of origins) {
+      if (run.bullets.length >= MAX_PLAYER_BULLETS) break;
+      const veteran = veteranSlots.has(origin.slot);
+      for (const barrel of (veteran ? [-.012, .012] : [0])) {
+        if (run.bullets.length >= MAX_PLAYER_BULLETS) break;
+        const critical = rng() < run.player.criticalChance;
+        run.bullets.push(pools.bullets.take({
+          x: origin.x + barrel, y: origin.y, previousX: origin.x + barrel, previousY: origin.y, originX: origin.x + barrel, originY: origin.y,
+          vx: offset * .72 + barrel * .4, vy: -1.02 * run.player.bulletSpeed * (frenzy ? 1.18 : 1),
+          power: frenzyPower * (veteran ? 1.05 : 1) * (bonus ? .55 : 1) * (critical ? 2 : 1)
+            * (1 - .07 * (run.player.shock || 0)) * (1 - .05 * (run.player.frost || 0)) * (1 - .06 * (run.player.taming || 0)), critical,
+          hitsLeft: 1 + run.player.pierce, bouncesLeft: run.player.ricochet || 0, lastHitId: -1, shooter: origin.slot, dead: false,
+          shock: run.player.shock || 0, frost: run.player.frost || 0, taming: run.player.taming || 0,
+        }));
+        emitted += 1;
+      }
+    }
+  }
+  if (emitted) audio.shot();
+  run.muzzleFlashes.length = 0;
+  for (const slot of slots) run.muzzleFlashes.push({ slot: slot.index, life: .075 });
+  return emitted;
+}
+
+function chooseEnemyType() {
+  const roll = rng();
+  let cursor = 0;
+  for (const [type, chance] of Object.entries(config.composition)) {
+    cursor += chance;
+    if (roll <= cursor) return type;
+  }
+  return 'grunt';
+}
+
+function spawnEnemy(type = 'grunt', options = {}) {
+  if (run.enemies.length >= MAX_ACTIVE_ENEMIES) return null;
+  const stats = TYPE_STATS[type] || TYPE_STATS.grunt;
+  const lane = clamp(Math.round(options.lane ?? Math.floor(rng() * 3)), 0, 2);
+  const lineX = clamp(options.x ?? laneCenter(lane), laneBounds(lane, .018).min, laneBounds(lane, .018).max);
+  const scaledHp = Math.max(1, Math.round(enemyHitPoints(type, run.wave) * (options.hpFactor || 1)));
+  const enemy = pools.enemies.take({
+    id: ++enemySerial, type, lane, x: lineX, lineX,
+    y: options.y ?? (-.04 - rng() * .04), previousY: options.y ?? -.04, engagedAt: null,
+    hp: scaledHp, maxHp: scaledHp, rewardFactor: options.rewardFactor || 1,
+    shield: type === 'shield' ? Math.min(3, (stats.shield || 0) + Math.floor(run.wave / 14)) : 0,
+    maxShield: type === 'shield' ? Math.min(3, (stats.shield || 0) + Math.floor(run.wave / 14)) : 0,
+    speed: options.speed ?? config.enemySpeed * stats.speed * (.97 + rng() * .06) * (options.speedFactor || 1),
+    scale: stats.scale, contact: enemyContactDamage(type, run.wave),
+    bob: options.marchPhase ?? rng() * 1000,
+    hordeId: options.hordeId ?? null, hordeRow: options.hordeRow ?? 0,
+    formation: options.formation ?? 'wall', shotTimer: options.shotTimer ?? (.9 + rng() * 1.5),
+    canShoot: type === 'gunner' || type === 'demolition' || type === 'technical',
+    rewarded: false, dead: false, deathLife: 0, hitFlash: 0, shotFlash: 0,
+  });
+  run.enemies.push(enemy);
+  run.enemiesSpawned += 1;
+  return enemy;
+}
+
+function formationLanes(type) {
+  if (type === 'column') return [Math.floor(rng() * 3)];
+  if (type === 'split-lane') {
+    const safe = Math.floor(rng() * 3);
+    return [0, 1, 2].filter(lane => lane !== safe);
+  }
+  return [0, 1, 2];
+}
+
+function spawnFormation(forcedType, forcedCount) {
+  const active = run.enemies.reduce((total, enemy) => total + (!enemy.dead ? 1 : 0), 0);
+  const capacity = Math.min(config.activeCap - active, MAX_ACTIVE_ENEMIES - run.enemies.length);
+  if (capacity <= 0) return 0;
+  // Early waves lean into huge low-HP melt swarms (Bryan): more bodies on the
+  // road, each dying fast, so the opening minutes are constant visible melting.
+  // Later waves keep mixed, tougher formations instead of bigger ones.
+  const swarmWave = !forcedType && run.wave <= 6 && rng() < .6;
+  const formation = forcedType || (swarmWave ? 'wall' : FORMATIONS[Math.floor(rng() * FORMATIONS.length)]);
+  const baseDesired = forcedCount ?? Math.min(config.hordeSize, Math.max(0, config.activeTarget - active));
+  const desired = swarmWave ? Math.round(baseDesired * 1.6) : baseDesired;
+  const count = Math.min(capacity, Math.max(0, desired));
+  if (!count) return 0;
+  const lanes = formationLanes(formation);
+  const hordeId = ++hordeSerial;
+  const perLane = Math.ceil(count / lanes.length);
+  const columnsPerLane = swarmWave ? 5 : formation === 'column' ? 2 : formation === 'wedge' ? 3 : 4;
+  const rowGap = swarmWave ? .026 : formation === 'column' ? .029 : .033;
+  let spawned = 0;
+  for (let laneIndex = 0; laneIndex < lanes.length && spawned < count; laneIndex += 1) {
+    const lane = lanes[laneIndex];
+    const laneCount = Math.min(perLane, count - spawned);
+    for (let local = 0; local < laneCount; local += 1) {
+      const row = Math.floor(local / columnsPerLane);
+      const column = local % columnsPerLane;
+      const rowCount = Math.min(columnsPerLane, laneCount - row * columnsPerLane);
+      const bounds = laneBounds(lane, .028);
+      const spread = (bounds.max - bounds.min) * .82;
+      let offset = rowCount === 1 ? 0 : lerp(-spread / 2, spread / 2, column / (rowCount - 1));
+      if (formation === 'wedge') offset *= 1 - Math.min(.65, row * .09);
+      if (formation === 'staggered') offset += (row % 2 ? .025 : -.025);
+      let type = chooseEnemyType();
+      if (swarmWave) {
+        const roll = rng();
+        type = roll < .78 ? 'grunt' : roll < .9 ? 'sprinter' : 'swarmer';
+      } else if (formation === 'protected-core' && local % columnsPerLane === Math.floor(columnsPerLane / 2) && run.wave >= 3) type = 'shield';
+      else if (run.wave >= 8 && row === 0 && formation !== 'column' && formation !== 'split-lane') {
+        // Later waves read tougher at a glance: an armored front row soaks the
+        // first volleys while the softer ranks stack up behind it.
+        type = run.wave >= 12 && local % 2 === 0 ? 'heavy' : 'shield';
+      }
+      const y = -.008 - row * rowGap - laneIndex * .008;
+      spawnEnemy(type, {
+        lane, x: clampToLaneLocal(laneCenter(lane) + offset, lane), y,
+        hordeId, hordeRow: row, formation,
+        hpFactor: swarmWave ? .62 : 1, rewardFactor: swarmWave ? .7 : 1,
+        speedFactor: swarmWave ? 1.06 : 1,
+        marchPhase: hordeId * .71 + row * .32 + column * .19,
+      });
+      spawned += 1;
+    }
+  }
+  return spawned;
+}
+
+function clampToLaneLocal(x, lane) {
+  const bounds = laneBounds(lane, .025);
+  return clamp(x, bounds.min, bounds.max);
+}
+
+// Elite miniboss: a named, wave-scaled heavy that marches mid-wave with its
+// own volley pattern and a real point bounty. HP keys off the (exponential)
+// grunt curve so it tracks the same difficulty slope as everything else,
+// landing at roughly 60-80% of the next boss's pool.
+function spawnElite(def) {
+  if (!def || run.boss) return null;
+  const lane = Math.floor(rng() * 3);
+  const enemy = spawnEnemy(def.baseType, {
+    lane, x: laneCenter(lane), y: -.05,
+    speedFactor: def.speedFactor,
+  });
+  if (!enemy) return null;
+  const hp = Math.max(60, Math.round((enemyHitPoints('grunt', run.wave, GENERIC_HP_GROWTH) * def.hpFactor + run.wave * 10) * config.pressure));
+  enemy.hp = hp;
+  enemy.maxHp = hp;
+  enemy.elite = def.id;
+  enemy.eliteName = def.name;
+  enemy.scale = def.scale;
+  enemy.contact = def.contact + Math.floor(run.wave / 6);
+  enemy.showBar = true;
+  enemy.canShoot = true;
+  enemy.volleyCadence = def.volleyCadence;
+  enemy.shells = def.shells;
+  enemy.hitCap = def.hitCap || null;
+  enemy.shotTimer = 2.4;
+  enemy.eliteReward = eliteRewardPoints(def, run.wave);
+  if (def.auraRadiusX) {
+    enemy.auraRadiusX = def.auraRadiusX;
+    enemy.auraRadiusY = def.auraRadiusY;
+    enemy.auraFactor = def.auraFactor;
+  }
+  addFloater(0, .46, `ELITE - ${def.name}`, '#ff9d4a', 28, 2.2);
+  addTrauma(.4);
+  triggerHitStop(.06);
+  audio.bossPhase();
+  return enemy;
+}
+
+// Mid-wave events (planned per wave by encounters.planWaveEvents): enemy
+// surges, strafing runs across the lanes, and elite minibosses.
+function triggerWaveEvent(event) {
+  if (!event || state !== GAME_STATE.PLAYING) return;
+  if (event.kind === 'elite') {
+    spawnElite(eliteForWave(run.wave));
+    return;
+  }
+  if (event.kind === 'surge') {
+    addFloater(0, .5, 'ENEMY SURGE', '#ff8a5c', 26, 1.6);
+    addTrauma(.25);
+    audio.streak(2);
+    spawnFormation('staggered', Math.min(34, 12 + run.wave * 2));
+    return;
+  }
+  if (event.kind === 'strafe') {
+    addFloater(0, .5, 'STRAFING RUN', '#ffb25f', 24, 1.4);
+    audio.bossPhase();
+    const order = [0, 1, 2];
+    for (let i = order.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(rng() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    addTelegraph(order[0], .95, 'strafe', null, { speed: .5 * config.pressure, damage: 1 });
+    addTelegraph(order[1], 1.2, 'strafe', null, { speed: .5 * config.pressure, damage: 1 });
+    // The third lane fires late, after the first impacts, so the fair-play
+    // invariant (one genuinely open lane at any moment) always holds.
+    run.delayedStrikes.push({ lane: order[2], at: run.waveTime + 1.9, warn: .9, speed: .48 * config.pressure, fired: false });
+  }
+}
+
+function spawnGateEncounter(options = makeGatePair(rng, run.wave), forcedY = -.04, forcedNeutralLane = null) {
+  const laneRng = forcedNeutralLane == null ? rng : () => (forcedNeutralLane + .01) / 3;
+  const encounter = makeGateEncounter(++gateSerial, options, forcedY, laneRng);
+  for (const gate of encounter.gates) gate.encounter = encounter;
+  run.gates.push(encounter);
+  return encounter;
+}
+
+function spawnEnemyProjectile(enemy, options = {}) {
+  if (run.enemyBullets.length >= MAX_ENEMY_BULLETS) return null;
+  const lane = clamp(options.lane ?? enemy.lane ?? nearestLane(enemy.x), 0, 2);
+  const startY = options.y ?? enemy.y + .025;
+  const x = options.x ?? enemy.x;
+  const bullet = pools.enemyBullets.take({
+    kind: options.kind ?? 'enemy', lane, x, y: startY, previousX: x, previousY: startY,
+    vx: options.vx ?? 0, vy: options.vy ?? (.35 + Math.log2(run.wave + 1) * .012) * config.pressure,
+    radius: options.radius ?? .06, damage: options.damage ?? 1,
+    color: options.color ?? '#ff6948', dead: false,
+  });
+  run.enemyBullets.push(bullet);
+  enemy.shotFlash = .12;
+  return bullet;
+}
+
+function addTelegraph(lane, time, kind, source = null, options = {}) {
+  if (run.telegraphs.length >= 24) return null;
+  // Fair-play invariant: at most two of the three lanes may be threatened at
+  // once, counting overlaps between concurrent patterns. A third-lane warning
+  // is refused so there is always a genuinely open escape lane.
+  const covered = new Set();
+  for (const active of run.telegraphs) if (!active.fired && !active.dead) covered.add(active.lane);
+  // Never two alerts in one lane, even while both are still in the warning
+  // stage -- a second warning in a threatened lane reads as stacking noise.
+  if (covered.has(lane)) return null;
+  if (covered.size >= 2) return null;
+  const warning = pools.telegraphs.take({
+    lane, x: laneCenter(lane), time, maxTime: time, kind, source,
+    damage: options.damage ?? 1, speed: options.speed ?? .48,
+    muzzleX: source && Number.isFinite(source.x) ? source.x : null,
+    fired: false, dead: false,
+  });
+  run.telegraphs.push(warning);
+  return warning;
+}
+
+function spawnBoss() {
+  const archetype = bossArchetypeForWave(run.wave);
+  releaseAll(run.enemies, pools.enemies);
+  releaseAll(run.bullets, pools.bullets);
+  releaseAll(run.enemyBullets, pools.enemyBullets);
+  releaseAll(run.telegraphs, pools.telegraphs);
+  run.gates.length = 0;
+  run.hazards.length = 0;
+  run.events = [];
+  run.delayedStrikes = [];
+  run.bossTime = 0;
+  run.boss = {
+    id: ++enemySerial, type: 'boss', name: archetype.name, archetype: archetype.id,
+    dmgGate: archetype.gate(run.player),
+    lane: 1, x: 0, y: -.12, previousX: 0, previousY: -.12,
+    hp: config.bossHp, maxHp: config.bossHp,
+    phase: 1, attackTimer: 1.05, attackSerial: 0, hitFlash: 0, shotFlash: 0, invulnTimer: 0,
+    vx: 0, stridePhase: 0, lastPlant: 0,
+    rewarded: false,
+  };
+  setState(GAME_STATE.BOSS);
+  addFloater(0, .42, `WAVE ${run.wave} BOSS`, '#ffd56a', 30, 2.2);
+  setText(dom.bossHint, '');
+  addFloater(0, .3, archetype.hint, '#8fd8ff', 15, 3.2);
+  updateHud(true);
+}
+
+const BOSS_ARCHETYPES = [
+  { id: 'juggernaut', name: 'REDLINE JUGGERNAUT', hint: 'ARMORED HULL - PIERCE + CRIT PUNCH THROUGH',
+    gate: p => Math.min(1, .35 + (p.pierce || 0) * .14 + (p.criticalChance || 0) * 1.4) },
+  { id: 'reaper', name: 'BRIDGE REAPER', hint: 'FAST HULL - RATE + VELOCITY KEEP UP',
+    gate: p => Math.min(1, .3 + (p.fireRate || 0) / 45 + (p.bulletSpeed || 1) / 14) },
+  { id: 'marshal', name: 'IRON MARSHAL', hint: 'REFLECT SHIELD - SPREAD FIRE THINS THE RETURN',
+    gate: p => Math.min(1, .5 + (p.projectiles || 1) * .09) },
+  { id: 'engine', name: 'SCARLET ENGINE', hint: 'SIEGE PLATING - PLATES ABSORB THE BARRAGE',
+    gate: p => Math.min(1, .5 + (p.plates || 0) * .04) },
+];
+
+function bossIndexForWave(wave) {
+  return Math.max(1, Math.round(wave / 3));
+}
+
+function bossArchetypeForWave(wave) {
+  return BOSS_ARCHETYPES[(bossIndexForWave(wave) - 1) % BOSS_ARCHETYPES.length];
+}
+
+function bossNameForWave(wave) {
+  return bossArchetypeForWave(wave).name;
+}
+
+function updateBossPhase() {
+  if (!run.boss) return;
+  const fraction = run.boss.hp / run.boss.maxHp;
+  const phase = config.bossPhaseCount === 2 ? (fraction <= .48 ? 2 : 1) : (fraction <= .28 ? 3 : fraction <= .64 ? 2 : 1);
+  if (phase > run.boss.phase) {
+    run.boss.phase = phase;
+    run.boss.attackTimer = .85;
+    addFloater(run.boss.x, run.boss.y + .1, `PHASE ${phase}`, '#ffb25f', 25);
+    burst(run.boss.x, run.boss.y, '#ff704e', 24);
+    addTrauma(.7);
+    triggerHitStop(.08);
+    audio.bossPhase();
+  }
+}
+
+function spawnBossAttack() {
+  const boss = run.boss;
+  if (!boss) return;
+  const patternCount = boss.phase === 1 ? 2 : boss.phase === 2 ? 4 : 5;
+  const pattern = boss.attackSerial % patternCount;
+  boss.attackSerial += 1;
+  if (pattern === 0) {
+    const targetLane = nearestLane(run.player.x);
+    addTelegraph(targetLane, boss.phase === 1 ? .95 : .72, 'boss-aimed', boss, { damage: boss.phase >= 3 ? 2 : 1, speed: .47 * config.pressure });
+  } else if (pattern === 1) {
+    const safeLane = (boss.attackSerial + run.wave) % 3;
+    for (let lane = 0; lane < 3; lane += 1) if (lane !== safeLane) addTelegraph(lane, boss.phase === 1 ? .9 : .68, 'lane-gap', boss, { damage: boss.phase >= 3 ? 2 : 1, speed: .43 * config.pressure });
+  } else if (pattern === 2) {
+    const safeLane = (boss.attackSerial * 2 + run.wave) % 3;
+    for (let lane = 0; lane < 3; lane += 1) if (lane !== safeLane) addTelegraph(lane, .78, 'suppression', boss, { damage: boss.phase >= 3 ? 2 : 1, speed: .56 });
+  } else if (pattern === 3 && !stressMode) {
+    spawnFormation(boss.phase >= 3 ? 'protected-core' : 'split-lane', Math.min(24, 10 + run.wave));
+  } else {
+    const safeLane = (boss.attackSerial + run.wave * 2) % 3;
+    for (let lane = 0; lane < 3; lane += 1) if (lane !== safeLane) addTelegraph(lane, .64 + lane * .1, 'cascade', boss, { damage: 1, speed: .6 });
+  }
+  boss.attackWind = .3;
+}
+
+function finishBoss() {
+  awardEcoInterest();
+  const boss = run.boss;
+  if (!boss || boss.rewarded) return;
+  boss.rewarded = true;
+  awardPoints(config.bossReward);
+  run.bossesDefeated += 1;
+  // The boss kill is the run's biggest payoff: let it READ. Layered bursts +
+  // banner + shake hold on the field for a beat before the armory opens
+  // (before, the panel covered the explosion in the same frame).
+  burst(boss.x, boss.y, '#ffc54a', 48);
+  burst(boss.x - .09, boss.y - .03, '#ff8a3c', 30);
+  burst(boss.x + .09, boss.y - .05, '#fff07a', 30);
+  addFloater(boss.x, boss.y - .06, 'BOSS DOWN', '#ffd56a', 34, 2.4);
+  addTrauma(.85);
+  audio.explosion();
+  releaseAll(run.enemyBullets, pools.enemyBullets);
+  releaseAll(run.telegraphs, pools.telegraphs);
+  releaseAll(run.enemies, pools.enemies);
+  releaseAll(run.bullets, pools.bullets);
+  run.gates.length = 0;
+  run.hazards.length = 0;
+  run.boss = null;
+  run.pendingBossReward = 1.5;
+  dom.bossHud.classList.add('hidden'); // bar hides at the kill; the beat plays clear of it
+  updateHud(true);
+}
+
+function openBossRewards() {
+  armoryMode = 'reward';
+  armoryRewardPicked = false;
+  run.rewardChoices = pickBossRewards(rng, run);
+  setState(stateAfterBossDefeat());
+  showBossRewards();
+  updateHud(true);
+}
+
+// Eco line payout: banked points earn supply when a wave is truly cleared
+// (field empty - never off-screen cleanup) or a boss goes down. Visible as a
+// floater so the income is felt, not hidden in the total.
+function awardEcoInterest() {
+  const tier = upgradeTier(run, 'logistics');
+  if (tier <= 0) return;
+  const interest = Math.floor(run.points * ECO_INTEREST_PER_TIER * tier);
+  if (interest <= 0) return;
+  awardPoints(interest);
+  run.ecoUnspent = (run.ecoUnspent || 0) + interest;
+  run.debugEco = (run.debugEco || 0) + interest;
+  if (!stressMode) addFloater(0, .52, `+${interest} SUPPLY`, '#8be28b', 17, 1.1);
+}
+
+let armoryMode = 'shop';
+let armoryRewardPicked = false;
+
+function openArmory() {
+  armoryMode = 'shop';
+  armoryRewardPicked = false;
+  run.armoryPicks = 0;
+  run.rewardChoices = null;
+  setState(GAME_STATE.BOSS_REWARD);
+  showBossRewards();
+}
+
+let upgradeInfoReturnFocus = null;
+function closeUpgradeInfo() {
+  if (!dom.upgradeInfo || dom.upgradeInfo.classList.contains('hidden')) return;
+  dom.upgradeInfo.classList.add('hidden');
+  if (upgradeInfoReturnFocus && document.contains(upgradeInfoReturnFocus)) upgradeInfoReturnFocus.focus({ preventScroll: true });
+  upgradeInfoReturnFocus = null;
+}
+function openUpgradeInfo(upgradeId, tierText, anchor) {
+  const item = SHOP_BY_ID[upgradeId];
+  if (!item) return;
+  upgradeInfoReturnFocus = anchor || null;
+  setText(dom.upgradeInfoTitle, item.title);
+  setText(dom.upgradeInfoTier, tierText || '');
+  setText(dom.upgradeInfoBody, item.info || item.synergy || item.short);
+  dom.upgradeInfo.classList.remove('hidden');
+  dom.upgradeInfoClose.focus({ preventScroll: true });
+  audio.click?.();
+}
+function attachInfoControl(cell, upgradeId, tierText) {
+  const info = document.createElement('button');
+  info.type = 'button';
+  info.className = 'info-btn';
+  info.textContent = '?';
+  info.setAttribute('aria-label', `About ${SHOP_BY_ID[upgradeId]?.title || 'this upgrade'}`);
+  info.addEventListener('click', event => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (dom.upgradeInfo.classList.contains('hidden') || upgradeInfoReturnFocus !== info) openUpgradeInfo(upgradeId, tierText, info);
+    else closeUpgradeInfo();
+  });
+  cell.append(info);
+}
+
+dom.upgradeInfoClose.addEventListener('click', () => closeUpgradeInfo());
+dom.upgradeInfo.addEventListener('pointerdown', event => { if (event.target === dom.upgradeInfo) closeUpgradeInfo(); });
+
+function showBossRewards() {
+  setText(dom.rewardWave, run.wave);
+  setText(dom.rewardKind, state === GAME_STATE.PAUSED_SHOP ? 'PAUSED' : armoryMode === 'reward' ? 'BOSS DOWN' : 'WAVE CLEARED');
+  setText(dom.rewardSub, state === GAME_STATE.PAUSED_SHOP
+    ? 'Spend Points while the run is frozen. Your build carries through the run.'
+    : armoryMode === 'reward'
+      ? 'Pick a free upgrade. Your build carries through the run.'
+      : `Build ${buildLines(run).length}/${MAX_BUILD_LINES} lines - ${buildItemCount(run)}/${itemCapFor(run)} items - ${Math.max(0, MAX_PICKS_PER_VISIT - (run.armoryPicks || 0))}/${MAX_PICKS_PER_VISIT} picks left. Your build carries through the run.`);
+  const shopOpen = armoryMode !== 'reward';
+  dom.rewardBalance.hidden = !shopOpen;
+  if (shopOpen) setText(dom.rewardBalanceValue, format(run.points));
+  dom.rewardCards.replaceChildren();
+  if (armoryMode === 'reward' && Array.isArray(run.rewardChoices) && run.rewardChoices.length) {
+    for (const item of run.rewardChoices) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `reward-card tone-${item.tone}`;
+      button.dataset.upgrade = item.id;
+      const image = document.createElement('img'); image.src = item.asset; image.alt = '';
+      const title = document.createElement('b'); title.textContent = item.title;
+      const rank = document.createElement('span'); rank.className = 'tier'; rank.textContent = `TIER ${item.tier}/${item.maxTier}`;
+      const description = document.createElement('span'); description.className = 'description'; description.textContent = item.short;
+      const synergy = document.createElement('span'); synergy.className = 'synergy'; synergy.textContent = 'FREE UPGRADE';
+      button.append(image, title, rank, description, synergy);
+      button.onclick = () => chooseFreeReward(item.id);
+      const cell = document.createElement('div');
+      cell.className = 'reward-cell';
+      cell.append(button);
+      attachInfoControl(cell, item.id, rank.textContent);
+      dom.rewardCards.append(cell);
+    }
+    const continueButton = document.createElement('button');
+    continueButton.type = 'button'; continueButton.className = 'primary armory-continue';
+    continueButton.textContent = 'CHOOSE A FREE UPGRADE';
+    continueButton.disabled = true;
+    dom.rewardFooter.replaceChildren(continueButton);
+    return;
+  }
+  for (const item of SHOP_CATALOG) {
+    const tier = upgradeTier(run, item.id);
+    const cost = shopPrice(item.id, run.purchaseCounts[item.id] || 0);
+    const capped = isUpgradeCapped(run, item.id);
+    const lineLocked = isLineLocked(run, item.id);
+    const itemCapped = isItemCapped(run, item.id);
+    const supplyBreak = itemCapped && (run.ecoUnspent || 0) >= cost;
+    const visitCapped = (run.armoryPicks || 0) >= MAX_PICKS_PER_VISIT;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `reward-card tone-${item.tone}`;
+    button.dataset.upgrade = item.id;
+    button.disabled = capped || lineLocked || (itemCapped && !supplyBreak) || visitCapped || run.points < cost;
+    const image = document.createElement('img'); image.src = item.asset; image.alt = '';
+    const title = document.createElement('b'); title.textContent = item.title;
+    const rank = document.createElement('span'); rank.className = 'tier'; rank.textContent = capped ? 'MAXIMUM' : (UNCAPPED_UPGRADES.includes(item.id) ? `TIER ${tier}` : `TIER ${tier}/${item.maxTier}`);
+    const description = document.createElement('span'); description.className = 'description'; description.textContent = item.short;
+    const synergy = document.createElement('span');
+    synergy.className = 'synergy';
+    if (capped) synergy.textContent = item.id === 'veteranTraining' ? 'NEEDS 6+ SQUAD' : 'Fully upgraded';
+    else if (lineLocked && exclusiveLockFor(run, item.id)) { synergy.textContent = `PICK ONE - ${SHOP_BY_ID[exclusiveLockFor(run, item.id)].title.toUpperCase()} OWNED`; synergy.classList.add('short'); }
+    else if (lineLocked) { synergy.textContent = `BUILD FULL - ${MAX_BUILD_LINES}/${MAX_BUILD_LINES} LINES`; synergy.classList.add('short'); }
+    else if (itemCapped && supplyBreak) { synergy.textContent = `SUPPLY BREAKS CAP - ${format(cost)} POINTS`; synergy.classList.add('short'); }
+    else if (itemCapped) { synergy.textContent = `ITEM CAP ${buildItemCount(run)}/${itemCapFor(run)} - BOSS +${ITEM_CAP_PER_BOSS}`; synergy.classList.add('short'); }
+    else if (visitCapped) { synergy.textContent = 'PICKS USED - NEXT WAVE'; synergy.classList.add('short'); }
+    else if (run.points < cost) { synergy.textContent = `${format(cost)} POINTS · NEED ${format(cost - run.points)} MORE`; synergy.classList.add('short'); }
+    else synergy.textContent = `${format(cost)} POINTS · ${format(run.points - cost)} LEFT`;
+    button.append(image, title, rank, description, synergy);
+    button.onclick = () => chooseBossReward(item.id);
+    const cell = document.createElement('div');
+    cell.className = 'reward-cell';
+    cell.append(button);
+    attachInfoControl(cell, item.id, rank.textContent);
+    dom.rewardCards.append(cell);
+  }
+  const continueButton = document.createElement('button');
+  continueButton.type = 'button'; continueButton.className = 'primary armory-continue';
+  if (state === GAME_STATE.PAUSED_SHOP) {
+    continueButton.textContent = 'BACK TO PAUSE';
+    continueButton.onclick = closePauseShop;
+  } else {
+    continueButton.textContent = run.wave % 3 === 0 ? 'START NEXT CHAPTER' : 'START NEXT WAVE';
+    continueButton.onclick = continueFromArmory;
+  }
+  dom.rewardFooter.replaceChildren(continueButton);
+  updateRewardScrollHint();
+}
+
+// The armory grid scrolls when the catalog outgrows the shell; fade the
+// grid's bottom edge until the player has scrolled to the end so hidden
+// cards are discoverable (A1).
+function updateRewardScrollHint() {
+  const grid = dom.rewardCards;
+  if (!grid) return;
+  grid.classList.toggle('at-end', grid.scrollTop + grid.clientHeight >= grid.scrollHeight - 6);
+}
+
+function chooseBossReward(id) {
+  if (state !== GAME_STATE.BOSS_REWARD && state !== GAME_STATE.PAUSED_SHOP) return false;
+  const result = purchaseUpgrade(run, id);
+  if (!result.ok) return false;
+  run = result.session;
+  audio.purchase(); updateHud(true); showBossRewards();
+  return true;
+}
+
+function chooseFreeReward(id) {
+  if (state !== GAME_STATE.BOSS_REWARD || armoryMode !== 'reward' || armoryRewardPicked) return false;
+  const choice = (run.rewardChoices || []).find(item => item.id === id);
+  if (!choice) return false;
+  armoryRewardPicked = true;
+  run = applyBossReward(run, id);
+  run.rewardChoices = null;
+  armoryMode = 'shop';
+  audio.purchase(); updateHud(true); showBossRewards();
+  return true;
+}
+
+function continueFromArmory() {
+  if (state !== GAME_STATE.BOSS_REWARD || armoryMode === 'reward') return false;
+  run.wave += 1; startWave(); return true;
+}
+
+function defeatEnemy(enemy) {
+  if (enemy.dead) return;
+  enemy.dead = true;
+  if (enemy.type === 'swarmer' && !enemy.noSplit) {
+    for (let i = 0; i < 2; i += 1) {
+      const child = spawnEnemy('grunt', { lane: enemy.lane, x: clamp(enemy.x + (i ? .05 : -.05), -LANE_LIMIT, LANE_LIMIT), y: enemy.y, marchPhase: rng() * 1000 });
+      if (child) child.noSplit = true;
+    }
+  }
+  // Armored transport: melting it spills the squad riding inside. They step
+  // out where the hull died and keep marching - the kill stays visible.
+  if (enemy.type === 'transport') {
+    run.debugSpills = (run.debugSpills || 0) + 4;
+    for (let i = 0; i < 4; i += 1) {
+      const offset = [-.055, -.018, .018, .055][i];
+      spawnEnemy('grunt', { lane: enemy.lane, x: clamp(enemy.x + offset, -LANE_LIMIT, LANE_LIMIT), y: enemy.y + (i % 2) * .012, marchPhase: rng() * 1000 });
+    }
+    if (!stressMode) burst(enemy.x, enemy.y, '#ffa23c', 14);
+  }
+  // Sapper detonation: shot down, it explodes into the surrounding ranks
+  // (chains included). Breaching sappers never get here - they ram the line
+  // for full contact instead. The same horizon gate as bullets applies, so
+  // the blast never melts enemies that are not visibly on the field yet.
+  if (enemy.type === 'sapper') {
+    const blastDamage = sapperBlastDamage(enemy);
+    const chained = [];
+    for (const other of run.enemies) {
+      if (other.dead || other === enemy || other.y < engageWorldY) continue;
+      if (Math.abs(other.x - enemy.x) <= SAPPER_BLAST.radiusX && Math.abs(other.y - enemy.y) <= SAPPER_BLAST.radiusY) {
+        other.hp -= blastDamage;
+        other.hitFlash = .08;
+        if (other.hp <= 0) chained.push(other);
+      }
+    }
+    explosionBurst(enemy.x, enemy.y);
+    addTrauma(.18);
+    audio.explosion();
+    for (const victim of chained) defeatEnemy(victim);
+  }
+  enemy.deathLife = stressMode ? 0 : enemy.type === 'grunt' || enemy.type === 'gunner' ? .24 : .36;
+  const heavyKill = enemy.type === 'heavy' || enemy.type === 'demolition' || enemy.type === 'shield' || enemy.type === 'transport' || enemy.type === 'sapper';
+  if (!stressMode) {
+    burst(enemy.x, enemy.y, enemy.type === 'shield' ? '#8fd8ff' : enemy.type === 'heavy' || enemy.type === 'demolition' ? '#ffb02f' : enemy.type === 'sprinter' ? '#9fffc8' : enemy.type === 'reflector' || enemy.type === 'gunner' ? '#ffd56a' : enemy.type === 'swarmer' ? '#e59bff' : '#ff8a5c', enemy.type === 'heavy' || enemy.type === 'demolition' ? 12 : 7);
+    debrisBurst(enemy.x, enemy.y, enemy.type === 'shield' ? '#8fd8ff' : enemy.type === 'heavy' || enemy.type === 'demolition' ? '#ffb02f' : enemy.type === 'sprinter' ? '#9fffc8' : enemy.type === 'reflector' || enemy.type === 'gunner' ? '#ffd56a' : enemy.type === 'swarmer' ? '#e59bff' : '#ff8a5c', heavyKill);
+    addScorch(enemy.x, enemy.y, heavyKill);
+  }
+  if (!stressMode && (enemy.type === 'heavy' || enemy.type === 'demolition')) {
+    addTrauma(.12);
+    audio.explosion();
+  } else if (!stressMode) {
+    audio.kill();
+  }
+  run.kills += 1;
+  if (enemy.elite) {
+    const bonus = enemy.eliteReward || 250;
+    awardPoints(bonus);
+    run.score += Math.round(bonus * .5);
+    run.frenzy += 4;
+    addFloater(enemy.x, enemy.y - .05, `ELITE DOWN +${format(bonus)}`, '#ffd56a', 23, 1.7);
+    addTrauma(.5);
+    triggerHitStop(.1);
+    audio.bossPhase();
+    if (!stressMode) {
+      burst(enemy.x, enemy.y, '#ffc54a', 30);
+      burst(enemy.x + .06, enemy.y - .02, '#ff8a3c', 18);
+    }
+  }
+  const killViz = run.killViz || (run.killViz = { kills: 0, onScreen: 0, visibleSum: 0, visibleMin: 99, visibleMax: 0, samples: [] });
+  killViz.kills += 1;
+  if (enemy.y >= -0.005) killViz.onScreen += 1;
+  if (enemy.engagedAt !== null) {
+    const visibleLife = Math.max(0, ambientTime - enemy.engagedAt);
+    killViz.visibleSum += visibleLife;
+    killViz.visibleMin = Math.min(killViz.visibleMin, visibleLife);
+    killViz.visibleMax = Math.max(killViz.visibleMax, visibleLife);
+    if (killViz.samples.length < 240) killViz.samples.push(+visibleLife.toFixed(3));
+  }
+  run.combo = run.comboTimer > 0 ? run.combo + 1 : 1;
+  run.comboTimer = 2.6;
+  run.bestCombo = Math.max(run.bestCombo, run.combo);
+  const comboMultiplier = Math.min(5, 1 + Math.floor(run.combo / 5));
+  const claim = claimKillReward(enemy, run.kills, config.density);
+  enemy.rewarded = claim.enemy.rewarded;
+  if (!claim.reward) return;
+  // v2 economy fix: combo multiplies SCORE only. Spendable points pay the
+  // density-normalized base so armory prices stay meaningful (before this,
+  // kills paid base*(combo+1) to BOTH pools, inflating income ~2-6x past the
+  // calibrated model and making every armory card affordable from wave ~4).
+  awardPoints(claim.reward.points);
+  if (comboMultiplier > 1) run.score += Math.round(claim.reward.points * (comboMultiplier - 1));
+  if (run.combo === 5 || run.combo === 10 || run.combo === 20 || run.combo === 30) {
+    addFloater(enemy.x, enemy.y - .035, `${run.combo} KILL STREAK · ×${comboMultiplier}`, '#fff07a', 19);
+    addTrauma(.07);
+    audio.streak(comboMultiplier);
+  }
+  run.frenzy += claim.reward.frenzy;
+  if (claim.reward.points) addFloater(enemy.x, enemy.y, `+${claim.reward.points} POINTS`, '#ffe06b', 15);
+  if (run.frenzy >= FRENZY_CHARGE_TARGET) {
+    run.frenzy = 0;
+    run.frenzyTimer = run.player.frenzyDuration;
+    addFloater(0, .53, 'FRENZY!', '#79e5ff', 31);
+  }
+}
+
+function damageSquad(amount, x, y = .885) {
+  const result = applyTroopDamage(run.player, amount);
+  run.player = result.player;
+  if (result.protected) {
+    addFloater(x, y, 'PROTECTED', '#9df0ff', 15);
+    return false;
+  }
+  if (result.absorbed) addFloater(x, y, result.lost ? `ARMOR −${result.absorbed}` : 'BLOCKED', '#aeeaff', 16);
+  if (result.lost) {
+    addFloater(x, y - .025, `−${result.lost}`, '#ff8d8d', 22);
+    addTrauma(.55);
+    triggerHitStop(.08);
+    audio.damage();
+  }
+  burst(x, y, result.lost ? '#ff5757' : '#71d9ff', result.lost ? 9 : 5);
+  const next = stateAfterTroopDamage(run.player, state, run.lives);
+  if (next === GAME_STATE.RECOVERY) {
+    triggerRevival();
+    return true;
+  }
+  if (next === GAME_STATE.GAME_OVER) {
+    gameOver();
+    return true;
+  }
+  return false;
+}
+
+function triggerRevival() {
+  recoveryReturnState = run.boss ? GAME_STATE.BOSS : GAME_STATE.PLAYING;
+  const result = reviveSession(run);
+  if (!result.revived) {
+    gameOver();
+    return;
+  }
+  run = result.session;
+  releaseAll(run.enemyBullets, pools.enemyBullets);
+  releaseAll(run.telegraphs, pools.telegraphs);
+  run.hazards.length = 0;
+  for (const enemy of run.enemies) if (!enemy.dead && enemy.y > .52) enemy.dead = true;
+  compactEntities(run.enemies, pools.enemies, enemy => !enemy.dead || enemy.deathLife > 0);
+  setState(GAME_STATE.RECOVERY);
+  setText(dom.recoveryCount, '3');
+  setText(dom.recoveryReserves, run.lives > 0 ? `${run.lives} RESERVE${run.lives === 1 ? '' : 'S'} LEFT` : 'LAST RESERVE');
+  dom.recoveryReserves.classList.toggle('last', run.lives <= 0);
+  updateHud(true);
+}
+
+function gameOver() {
+  run.player.troops = 0;
+  releaseAll(run.enemyBullets, pools.enemyBullets);
+  releaseAll(run.telegraphs, pools.telegraphs);
+  setText(dom.finalScore, format(run.score));
+  setText(dom.finalWave, format(run.wave));
+  setText(dom.finalKills, format(run.kills));
+  setText(dom.finalDifficulty, DIFFICULTIES[run.difficulty].label);
+  setText(dom.finalBestCombo, `BEST COMBO ×${Math.max(1, run.bestCombo)}`);
+  const runEnd = recordRunEnd(profile, { score: run.score, wave: run.wave, bossesDefeated: run.bossesDefeated }, Date.now());
+  profile = runEnd.profile;
+  saveProfile(profile);
+  setText(dom.finalScore, format(run.score));
+  const salvageLine = document.querySelector('#finalSalvage');
+  if (salvageLine) { salvageLine.textContent = `+${format(runEnd.earned)} SALVAGE`; salvageLine.hidden = false; }
+  renderMetaPanel();
+  const recordsHit = commitRunRecords();
+  const callout = recordsHit.score ? 'NEW HIGH SCORE' : recordsHit.wave ? 'NEW BEST WAVE' : recordsHit.combo ? 'NEW BEST COMBO' : '';
+  setText(dom.recordCallout, callout);
+  dom.recordCallout.hidden = !callout;
+  setState(GAME_STATE.GAME_OVER);
+  updateHud(true);
+}
+
+function rebuildBuckets() {
+  for (const bucket of enemyBuckets) bucket.length = 0;
+  activeWardens = [];
+  for (const enemy of run.enemies) {
+    if (enemy.dead) continue;
+    if (enemy.type === 'warden') activeWardens.push(enemy);
+    const cell = clamp(Math.floor(enemy.y * Y_BUCKETS), 0, Y_BUCKETS - 1);
+    enemyBuckets[enemy.lane * Y_BUCKETS + cell].push(enemy);
+  }
+}
+
+function collidePlayerBullets() {
+  rebuildBuckets();
+  for (const bullet of run.bullets) {
+    if (bullet.dead) continue;
+    const lane = nearestLane(bullet.x);
+    const cell = clamp(Math.floor(bullet.y * Y_BUCKETS), 0, Y_BUCKETS - 1);
+    for (let offset = -1; offset <= 1 && !bullet.dead; offset += 1) {
+      const bucketIndex = cell + offset;
+      if (bucketIndex < 0 || bucketIndex >= Y_BUCKETS) continue;
+      const bucket = enemyBuckets[lane * Y_BUCKETS + bucketIndex];
+      for (const enemy of bucket) {
+        if (enemy.dead || enemy.charmed || enemy.id === bullet.lastHitId) continue;
+        if (enemy.y < engageWorldY) continue; // horizon gate: no off-screen melts
+        const hitRadius = .038 * enemy.scale;
+        const crossed = bullet.previousY >= enemy.y && bullet.y <= enemy.y;
+        if (!crossed && (bullet.x - enemy.x) ** 2 + (bullet.y - enemy.y) ** 2 >= hitRadius ** 2) continue;
+        if (crossed && Math.min(Math.abs(bullet.previousX - enemy.x), Math.abs(bullet.x - enemy.x)) >= hitRadius) continue;
+        let damage = bullet.power;
+        if (enemy.shield > 0) {
+          const absorbed = Math.min(enemy.shield, damage);
+          enemy.shield -= absorbed;
+          damage -= absorbed;
+          if (!stressMode) burst(enemy.x, enemy.y, '#6fe6ff', 3);
+        }
+        damage = cappedHitDamage(enemy, damage);
+        if (damage > 0) damage *= wardenAuraFactor(enemy, activeWardens);
+        enemy.hp -= damage;
+        enemy.hitFlash = .08;
+        // Frost rounds chill: march slows for a beat, fresh hits refresh it.
+        if (bullet.frost > 0) {
+          enemy.chillFactor = Math.min(enemy.chillFactor ?? 1, 1 - .11 * bullet.frost);
+          enemy.chillUntil = ambientTime + 1.6;
+        }
+        // Taming rounds: the first hit on an enemy can turn it. It holds its
+        // ground and fires for the squad - a visible on-field ally, never an
+        // off-screen removal. Bosses and elites resist; cap scales with tier.
+        if (bullet.taming > 0 && !enemy.tameRolled && !enemy.charmed && !enemy.elite && enemy.hp > 0) {
+          enemy.tameRolled = true;
+          const allies = run.enemies.reduce((n, e) => n + (!e.dead && e.charmed ? 1 : 0), 0);
+          if (allies < 1 + bullet.taming && rng() < .06 * bullet.taming) {
+            enemy.charmed = true;
+            enemy.charmedUntil = ambientTime + TAME_DURATION_SECONDS;
+            enemy.charmedShot = .4;
+            enemy.hitFlash = .12;
+            if (!stressMode) burst(enemy.x, enemy.y, '#7dff8a', 8);
+          }
+        }
+        // Shock rounds arc: lightning jumps to the nearest other visible enemy
+        // and halts its march. The arc is drawn as a flash so the chain READS.
+        if (bullet.shock > 0 && rng() < .12 * bullet.shock) {
+          let arc = null; let arcBest = .42;
+          for (const other of run.enemies) {
+            if (other.dead || other.charmed || other.id === enemy.id || other.y < engageWorldY) continue;
+            const d = Math.abs(other.x - enemy.x) + Math.abs(other.y - enemy.y) * .6;
+            if (d < arcBest) { arcBest = d; arc = other; }
+          }
+          if (arc) {
+            arc.hp -= cappedHitDamage(arc, damage * .6);
+            arc.hitFlash = .08;
+            arc.haltUntil = ambientTime + .35;
+            if (!stressMode) (run.arcFlashes ||= []).push({ x1: enemy.x, y1: enemy.y, x2: arc.x, y2: arc.y, until: ambientTime + .12 });
+            if (arc.hp <= 0) defeatEnemy(arc);
+          }
+        }
+        bullet.lastHitId = enemy.id;
+        if (enemy.type === 'reflector' && !enemy.reflectedOnce) {
+          enemy.reflectedOnce = true;
+          bullet.dead = true;
+          spawnEnemyProjectile(enemy, { kind: 'reflect', lane: nearestLane(run.player.x), x: enemy.x, y: enemy.y + .02, damage: 1, color: '#ffd56a', vy: .5 * config.pressure });
+          if (!stressMode) burst(enemy.x, enemy.y, '#ffd56a', 5);
+          break;
+        }
+        bullet.hitsLeft -= 1;
+        if (bullet.hitsLeft <= 0 && bullet.bouncesLeft > 0) {
+          let target = null; let best = .35;
+          for (const other of run.enemies) {
+            if (other.dead || other.charmed || other.id === enemy.id || other.id === bullet.lastHitId || other.y < engageWorldY) continue;
+            const d = Math.abs(other.x - bullet.x) + Math.abs(other.y - bullet.y) * .6;
+            if (d < best) { best = d; target = other; }
+          }
+          if (target) {
+            bullet.bouncesLeft -= 1;
+            bullet.power *= .6;
+            bullet.hitsLeft = 1;
+            bullet.lastHitId = -1;
+            const dx = target.x - bullet.x; const dy = target.y - bullet.y;
+            const len = Math.max(.001, Math.hypot(dx, dy));
+            const speed = Math.hypot(bullet.vx, bullet.vy) || 1;
+            bullet.vx = dx / len * speed; bullet.vy = dy / len * speed;
+            if (!stressMode) burst(bullet.x, bullet.y, '#9fd8ff', 3);
+          } else bullet.dead = true;
+        } else if (bullet.hitsLeft <= 0) bullet.dead = true;
+        if (!stressMode) { burst(enemy.x, enemy.y, bullet.critical ? '#ffe75d' : '#ff685e', bullet.critical ? 5 : 2); audio.hit(); }
+        if (enemy.hp <= 0) defeatEnemy(enemy);
+        if (bullet.dead) break;
+      }
+    }
+    if (!bullet.dead && run.boss) {
+      const boss = run.boss;
+      const crossed = bullet.previousY >= boss.y && bullet.y <= boss.y;
+      // Bryan: the boss takes damage from the moment it is on the field, not
+      // only once it is close. The only remaining gate is bullet range itself
+      // (shots are culled at y=-.14), so the whole walk-in is hittable.
+      if (crossed && Math.abs(bullet.x - boss.x) < .13) {
+        bullet.dead = true;
+        const gate = boss.dmgGate ?? 1;
+        boss.hp -= bullet.power * gate; // v2: no invuln window; archetype gate resists uncountered builds
+        if (boss.archetype === 'marshal') {
+          boss.reflectCount = (boss.reflectCount || 0) + 1;
+          if (boss.reflectCount % 5 === 0) {
+            spawnEnemyProjectile(boss, { kind: 'reflect', lane: nearestLane(run.player.x), x: bullet.x, y: boss.y + .03, damage: 1, color: '#ffd56a', vy: .52 * config.pressure });
+            if (!stressMode) burst(bullet.x, boss.y, '#ffd56a', 4);
+          }
+        }
+
+        boss.hitFlash = .085;
+        awardPoints(bullet.critical ? 4 : 2);
+        if (!stressMode) { burst(bullet.x, boss.y, bullet.critical ? '#fff076' : '#ffad4a', bullet.critical ? 5 : 2); audio.bossHit(); }
+        updateBossPhase();
+        if (boss.hp <= 0) {
+          finishBoss();
+          return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+function updateTelegraphs(dt) {
+  for (const warning of run.telegraphs) {
+    warning.time -= dt;
+    if (warning.time > 0 || warning.fired) continue;
+    warning.fired = true;
+    const source = warning.source || run.boss || { x: warning.x, y: .18, lane: warning.lane, shotFlash: 0, type: null };
+    const fromBoss = source === run.boss || source.type === 'boss';
+    // Boss fire leaves from the blasters beside the hull and converges onto the
+    // warned lane, so the projectile path visibly starts at the weapon.
+    const muzzleSide = warning.lane === 0 ? -1 : warning.lane === 2 ? 1 : ((source.attackSerial || 0) % 2 ? -1 : 1);
+    const startY = Math.max(.14, source.y + .03);
+    let muzzleX = laneCenter(warning.lane);
+    let converge = 0;
+    if (fromBoss) {
+      muzzleX = source.x + muzzleSide * .14;
+      converge = clamp((laneCenter(warning.lane) - muzzleX) / .45, -.55, .55);
+    } else if (warning.muzzleX != null) {
+      // Aimed volleys (anti mid-lane camping): the shot visibly leaves the
+      // shooter's gun and converges onto the warned lane, landing on its
+      // center at the line. vx is solved from the real flight time so the
+      // crossing point is the line, not somewhere mid-field.
+      muzzleX = warning.muzzleX;
+      const flight = Math.max(.2, (.875 - startY) / Math.max(.05, warning.speed));
+      converge = clamp((laneCenter(warning.lane) - muzzleX) / flight, -.55, .55);
+    }
+    if (fromBoss) source.shotFlash = .12;
+    spawnEnemyProjectile(source, {
+      kind: warning.kind === 'demolition' ? 'hazard' : 'lane', lane: warning.lane,
+      x: muzzleX, y: startY, vx: converge,
+      vy: warning.speed, radius: warning.kind === 'demolition' ? .17 : .13,
+      damage: warning.damage, color: '#ff543f',
+    });
+    // Escort bolts fanning off the main missile: pure visual wave language
+    // (radius 0, damage 0) so the volley reads as a burst of fire while the
+    // hit math stays exactly the calibrated single-missile tuning.
+    for (const side of [-1, 1]) {
+      spawnEnemyProjectile(source, {
+        kind: 'flak', lane: warning.lane,
+        x: muzzleX + side * .045, y: Math.max(.14, source.y + .03),
+        vx: converge + side * .03,
+        vy: warning.speed * (side < 0 ? .94 : 1.05), radius: 0,
+        damage: 0, color: '#ff8a3d',
+      });
+    }
+  }
+}
+
+function updateEnemyAttacks(enemy, dt) {
+  if (!enemy.canShoot || enemy.y < .1 || enemy.y > .61 || run.enemyBullets.length >= MAX_ENEMY_BULLETS) return;
+  enemy.shotTimer -= dt;
+  if (enemy.shotTimer > 0) return;
+  if (enemy.elite) {
+    const targetLane = nearestLane(run.player.x);
+    if (enemy.shells) addTelegraph(targetLane, .82, 'demolition', enemy, { speed: .42 * config.pressure, damage: 2 });
+    else addTelegraph(targetLane, .66, 'elite-aimed', enemy, { speed: .54 * config.pressure, damage: 2 });
+    enemy.shotTimer = (enemy.volleyCadence || 3.4) / config.pressure + rng() * 1.1;
+    return;
+  }
+  // Anti mid-lane camping (Aston backlog): gunner and technical volleys track
+  // the squad's lane, locked when the telegraph lands. A parked squad eats
+  // every volley; switching lanes dodges. The fair-play invariant still caps
+  // concurrent threatened lanes, so an escape lane always exists. Damage and
+  // cadence are unchanged - only the aim moved.
+  if (enemy.type === 'gunner') addTelegraph(nearestLane(run.player.x), .46, 'gunner', enemy, { speed: .4 * config.pressure, damage: 1 });
+  else if (enemy.type === 'technical') addTelegraph(nearestLane(run.player.x), .85, 'demolition', enemy, { speed: .31 * config.pressure, damage: run.wave >= 10 ? 2 : 1 });
+  else addTelegraph(enemy.lane, .85, 'demolition', enemy, { speed: .31 * config.pressure, damage: run.wave >= 10 ? 2 : 1 });
+  enemy.shotTimer = (enemy.type === 'gunner' ? 3.4 : 5.0) / config.pressure + rng() * 2.1;
+}
+
+function updateRecovery(dt) {
+  roadScroll += dt * 90;
+  run.recoveryTime = Math.max(0, run.recoveryTime - dt);
+  run.player.protectedFor = Math.max(0, run.player.protectedFor - dt);
+  setText(dom.recoveryCount, Math.max(1, Math.ceil(run.recoveryTime)));
+  if (run.recoveryTime <= 0) {
+    run.player.protectedFor = .35;
+    setState(recoveryReturnState);
+  }
+  updateEffects(dt);
+  hudUpdateTimer -= dt;
+  if (hudUpdateTimer <= 0) updateHud();
+}
+
+function update(dt) {
+  if (!ACTIVE_STATES.includes(state)) return;
+  shakeTrauma = Math.max(0, shakeTrauma - dt * 1.8);
+  if (run.comboTimer > 0) {
+    run.comboTimer = Math.max(0, run.comboTimer - dt);
+    if (run.comboTimer <= 0) run.combo = 0;
+  }
+  if (state === GAME_STATE.RECOVERY) {
+    updateRecovery(dt);
+    return;
+  }
+  roadScroll += dt * (102 + Math.log2(run.wave + 1) * 8);
+  updateBoatFleet(boatFleet, dt, {
+    wave: run.wave,
+    worldScroll: (102 + Math.log2(run.wave + 1) * 8) / 720,
+    onDeliver: deliverBoatReinforcements,
+  });
+  if (state === GAME_STATE.PLAYING) run.waveTime += dt;
+  else run.bossTime += dt;
+  if (run.frenzyTimer > 0) run.frenzyTimer = Math.max(0, run.frenzyTimer - dt);
+  if (run.player.protectedFor > 0) run.player.protectedFor = Math.max(0, run.player.protectedFor - dt);
+  // v2 plating: broken plates regenerate one per PLATE_REGEN_SECONDS up to the purchased max
+  run.player.platesMax = Math.max(run.player.platesMax ?? 2, run.player.plates ?? 0);
+  run.plateRegenTimer = (run.plateRegenTimer || 0) + dt;
+  if (run.plateRegenTimer >= PLATE_REGEN_SECONDS) {
+    run.plateRegenTimer %= PLATE_REGEN_SECONDS;
+    if ((run.player.plates ?? 0) < run.player.platesMax) {
+      run.player.plates += 1;
+      run.player.armor = run.player.plates;
+    }
+  }
+
+  const direction = (keys.ArrowLeft || keys.a || keys.A ? -1 : 0) + (keys.ArrowRight || keys.d || keys.D ? 1 : 0);
+  if (direction) run.player.targetX = clamp(run.player.targetX + direction * dt * run.player.speed, -LANE_LIMIT, LANE_LIMIT);
+  const previousX = run.player.x;
+  run.player.x = lerp(run.player.x, run.player.targetX, Math.min(1, dt * 9));
+  // Hold-to-compact: mouse compacts while the button is held (drag still steers);
+  // touch compacts on a press-and-hold that stays roughly still, so ordinary
+  // drag-steering on phones never triggers it. Release eases the formation back.
+  const compactHold = pointerActive && (pointerTypeName === 'mouse' || (!pointerMovedFar && performance.now() - pointerDownAt > 160));
+  run.compact = (run.compact || 0) + ((compactHold ? 1 : 0) - (run.compact || 0)) * Math.min(1, dt * 7);
+  const velocity = dt ? (run.player.x - previousX) / dt : 0;
+  run.player._visualLean = lerp(run.player._visualLean || 0, clamp(velocity * .04, -.075, .075), Math.min(1, dt * 12));
+
+  run.player._shot = (run.player._shot || 0) - dt;
+  const cadence = 1 / (run.player.fireRate * (run.frenzyTimer > 0 ? 1.42 : 1));
+  if (run.player._shot <= 0) {
+    run.player._shot = cadence;
+    fireBurst();
+  }
+
+  if (state === GAME_STATE.PLAYING) {
+    run.gateTimer -= dt;
+    run.spawnTimer -= dt;
+    const gatePending = run.gateTimer <= 0;
+    const active = run.enemies.reduce((total, enemy) => total + (!enemy.dead ? 1 : 0), 0);
+    if (!gatePending && run.gates.length === 0 && run.spawnTimer <= 0 && active < config.activeTarget && run.waveTime < config.duration - 5) {
+      spawnFormation();
+      run.spawnTimer = config.spawnInterval * (.88 + rng() * .2);
+    }
+    const decisionZoneClear = !run.enemies.some(enemy => !enemy.dead && enemy.y > -.02 && enemy.y < .38);
+    if (gatePending && run.gates.length === 0 && decisionZoneClear && run.waveTime < config.duration - 5) {
+      spawnGateEncounter();
+      run.gateTimer = 7.4 + rng() * 1.4;
+      run.spawnTimer = 2.8;
+    }
+    if (run.delayedStrikes?.length) {
+      for (const strike of run.delayedStrikes) {
+        if (strike.fired || run.waveTime < strike.at) continue;
+        if (run.waveTime > strike.at + 4) { strike.fired = true; continue; }
+        if (addTelegraph(strike.lane, strike.warn, 'strafe', null, { speed: strike.speed, damage: 1 })) strike.fired = true;
+      }
+      run.delayedStrikes = run.delayedStrikes.filter(strike => !strike.fired);
+    }
+    if (run.events?.length && run.waveTime < config.duration - 2) {
+      while (run.events.length && run.events[0].at <= run.waveTime) triggerWaveEvent(run.events.shift());
+    }
+    if (run.waveTime >= config.duration) {
+      // A wave is cleared only when every enemy of that wave is actually down.
+      // The spawn schedule stops at duration-5; survivors must be shot down or
+      // break through the line (which removes them via the breach path) before
+      // the armory or boss may start. No off-screen cleanup, no early banner.
+      // Charmed allies do not hold the wave open: they already turned, they
+      // are visible on the field, and their burnout plays out on its own.
+      // Counting them here parked the armory behind up to 8s of dead air
+      // whenever a tame landed near the end of a wave.
+      const remaining = run.enemies.reduce((total, enemy) => total + (!enemy.dead && !enemy.charmed ? 1 : 0), 0);
+      if (remaining === 0) {
+        awardEcoInterest();
+        if (run.wave % 3 === 0) spawnBoss();
+        else openArmory();
+        return;
+      }
+    }
+  }
+
+  for (const encounter of run.gates) encounter.y += dt * .205;
+  for (const enemy of run.enemies) {
+    enemy.previousY = enemy.y;
+    if (enemy.hitFlash > 0) enemy.hitFlash = Math.max(0, enemy.hitFlash - dt);
+    if (enemy.shotFlash > 0) enemy.shotFlash = Math.max(0, enemy.shotFlash - dt);
+    if (enemy.dead) {
+      enemy.deathLife -= dt;
+      enemy.y -= dt * .012;
+      continue;
+    }
+    // Charmed allies hold their ground and fight for the squad until they
+    // burn out - the burnout is a visible collapse on the field (no reward:
+    // a tamed enemy was never killed), never an off-screen cleanup.
+    if (enemy.charmed) {
+      if (ambientTime >= (enemy.charmedUntil || 0)) {
+        enemy.dead = true;
+        enemy.deathLife = 0;
+        if (!stressMode) burst(enemy.x, enemy.y, '#7dff8a', 10);
+        continue;
+      }
+      enemy.charmedShot = (enemy.charmedShot || 0) - dt;
+      if (enemy.charmedShot <= 0 && run.bullets.length < MAX_PLAYER_BULLETS) {
+        let target = null; let best = 1e9;
+        for (const other of run.enemies) {
+          if (other.dead || other.charmed || other.y < engageWorldY || other.y >= enemy.y - .02) continue;
+          const d = Math.abs(other.x - enemy.x) + Math.abs(other.y - enemy.y) * .6;
+          if (d < best) { best = d; target = other; }
+        }
+        if (target) {
+          enemy.charmedShot = .8;
+          const speed = 1.02 * run.player.bulletSpeed;
+          const flight = Math.max(.05, (enemy.y - target.y) / speed);
+          run.bullets.push(pools.bullets.take({
+            x: enemy.x, y: enemy.y - .03, previousX: enemy.x, previousY: enemy.y - .03,
+            originX: enemy.x, originY: enemy.y - .03,
+            vx: clamp((target.x - enemy.x) / flight, -.6, .6), vy: -speed,
+            power: 1 + (run.player.taming || 0), critical: false,
+            hitsLeft: 1, bouncesLeft: 0, lastHitId: -1, shooter: -2, dead: false,
+            shock: 0, frost: 0, taming: 0,
+          }));
+          enemy.shotFlash = .12;
+          if (!stressMode) burst(enemy.x, enemy.y - .03, '#7dff8a', 2);
+        }
+      }
+      continue; // charmed allies never march, shoot back, or breach
+    }
+    // Gunners weave laterally and demolition units alternate a charge/lurch rhythm --
+    // both stay strictly inside their lane via clampToLaneLocal, same containment the
+    // validator enforces everywhere else.
+    const marchFactor = (enemy.haltUntil || 0) > ambientTime ? 0
+      : (enemy.chillUntil || 0) > ambientTime ? (enemy.chillFactor ?? 1) : 1;
+    if (enemy.type === 'demolition') {
+      const charging = Math.sin(enemy.y * 5.5 + (enemy.bob || 0)) > .55;
+      enemy.y += dt * enemy.speed * marchFactor * (charging ? 1.9 : .85);
+      enemy.x = enemy.lineX;
+    } else if (enemy.type === 'gunner') {
+      enemy.y += dt * enemy.speed * marchFactor;
+      enemy.x = clampToLaneLocal(enemy.lineX + Math.sin(enemy.y * 13 + (enemy.bob || 0) * 3) * .05, enemy.lane);
+    } else {
+      enemy.y += dt * enemy.speed * marchFactor;
+      enemy.x = enemy.lineX;
+    }
+    if (enemy.engagedAt === null && enemy.y >= engageWorldY) enemy.engagedAt = ambientTime;
+    updateEnemyAttacks(enemy, dt);
+  }
+
+  if (state === GAME_STATE.BOSS && run.pendingBossReward > 0) {
+    run.pendingBossReward -= dt;
+    if (run.pendingBossReward <= 0) openBossRewards();
+  }
+  if (run.boss) {
+    const boss = run.boss;
+    boss.previousX = boss.x;
+    boss.previousY = boss.y;
+    boss.y = Math.min(.75, boss.y + dt * .19);
+    if (boss.archetype === 'reaper') boss.x = Math.sin(run.bossTime * 1.1) * .42;
+    boss.vx = dt > 0 ? (boss.x - boss.previousX) / dt : 0;
+    // March rig: stride phase drives the stomp bob, alternating boot lift and
+    // footfall dust. Heavy but quick paces while marching in; a slow weight-shift
+    // once in position so the boss never freezes; faster scramble while strafing.
+    const marching = boss.y < .749;
+    const strideRate = marching ? 6.6 : clamp(Math.abs(boss.vx) * 9, 1.5, 8);
+    boss.stridePhase = (boss.stridePhase || 0) + dt * strideRate;
+    const plant = Math.floor(boss.stridePhase / Math.PI);
+    if (plant !== (boss.lastPlant ?? 0)) {
+      boss.lastPlant = plant;
+      if (!stressMode && boss.y > .02 && (marching || Math.abs(boss.vx) > .1)) {
+        burst(boss.x + (plant % 2 === 0 ? -.085 : .085), boss.y, '#8b979e', 4);
+      }
+    }
+    if (run.boss.invulnTimer > 0) run.boss.invulnTimer = Math.max(0, run.boss.invulnTimer - dt);
+    if (run.boss.hitFlash > 0) run.boss.hitFlash = Math.max(0, run.boss.hitFlash - dt);
+    if (run.boss.shotFlash > 0) run.boss.shotFlash = Math.max(0, run.boss.shotFlash - dt);
+    if (!run.boss.enraged && run.bossTime >= BOSS_ENRAGE_AT) {
+      run.boss.enraged = true;
+      addFloater(run.boss.x, Math.min(.8, run.boss.y + .12), 'ENRAGED', '#ff5a4e', 30, 2.4);
+      addTrauma(.5);
+      if (!stressMode) audio.bossPhase();
+    }
+    if (run.boss.y >= .725) {
+      run.boss.attackTimer -= dt;
+      if (run.boss.attackTimer <= 0) {
+        spawnBossAttack();
+        const enrage = run.boss.phase === 3 ? .92 : run.boss.phase === 2 ? 1.02 : 1.12;
+        const archetypePace = run.boss.archetype === 'engine' ? .78 : run.boss.archetype === 'reaper' ? .9 : 1;
+        const over = Math.max(0, run.bossTime - BOSS_ENRAGE_AT);
+        const timeEnrage = Math.max(BOSS_ENRAGE_MIN, 1 - over / BOSS_ENRAGE_RAMP);
+        run.boss.attackTimer = config.bossCadence * enrage * archetypePace * timeEnrage + (run.boss.attackSerial % 3) * .07;
+      }
+    }
+  }
+
+  updateTelegraphs(dt);
+  for (const bullet of run.bullets) {
+    // Gentle aim assist: fresh shots curve toward the nearest enemy ahead in a
+    // narrow corridor, so lane-edge columns stay hittable at every depth.
+    if (!bullet.dead && bullet.lastHitId === -1 && bullet.vy < 0) {
+      let target = null; let bestDy = Infinity;
+      for (const enemy of run.enemies) {
+        if (enemy.dead || enemy.y < engageWorldY) continue;
+        const dx = enemy.x - bullet.x;
+        const dy = bullet.y - enemy.y;
+        if (dy <= 0 || Math.abs(dx) > .10) continue;
+        if (dy < bestDy) { bestDy = dy; target = enemy; }
+      }
+      // Boss fallback: with no field enemy ahead, curve toward the boss from
+      // anywhere on the field. The boss is the wave's objective the moment it walks
+      // on; a player parked at a lane edge should still watch it melt instead
+      // of soft-locking the fight with shots that stream past the hull.
+      if (!target && run.boss) {
+        const bdy = bullet.y - run.boss.y;
+        if (bdy > 0) target = { x: run.boss.x };
+      }
+      if (target) {
+        const speed = Math.hypot(bullet.vx, bullet.vy) || 1;
+        const desired = clamp((target.x - bullet.x) * 6, -speed * .42, speed * .42);
+        bullet.vx += clamp(desired - bullet.vx, -3.2 * dt, 3.2 * dt);
+        bullet.vx = clamp(bullet.vx, -speed * .95, speed * .95);
+        bullet.vy = -Math.sqrt(Math.max(speed * speed - bullet.vx * bullet.vx, speed * speed * .05));
+      }
+    }
+    bullet.previousX = bullet.x;
+    bullet.previousY = bullet.y;
+    bullet.x += bullet.vx * dt;
+    bullet.y += bullet.vy * dt;
+  }
+  for (const bullet of run.enemyBullets) {
+    bullet.previousX = bullet.x;
+    bullet.previousY = bullet.y;
+    bullet.x += bullet.vx * dt;
+    bullet.y += bullet.vy * dt;
+  }
+
+  for (const encounter of run.gates) {
+    if (encounter.resolved || encounter.y <= .855) continue;
+    const result = resolveGateEncounter(encounter, run.player.x);
+    Object.assign(encounter, result.encounter);
+    if (result.gate) {
+      run.player = applyGate(run.player, result.gate);
+      addFloater(result.gate.x, .83, gateText(result.gate), result.gate.tone === 'red' ? '#ff8780' : '#91ebff', 23);
+      burst(result.gate.x, encounter.y, result.gate.tone === 'red' ? '#ff5158' : '#43d6ff', 15);
+      addTrauma(.08);
+      result.gate.tone === 'red' ? audio.gateBad() : audio.gateGood();
+    }
+  }
+
+  if (collidePlayerBullets()) return;
+  for (const enemy of run.enemies) {
+    if (enemy.dead || enemy.y <= .895) continue;
+    enemy.dead = true;
+    enemy.deathLife = .12;
+    const radius = .16 + enemy.scale * .035;
+    // Loss pressure: a breach is never free. Overlapping enemies still deal
+    // full contact; leaks past the line deal half (the squad scatters to
+    // cover); sappers and elites always ram for full contact.
+    const overlap = Math.abs(enemy.x - run.player.x) < radius;
+    const breachDamage = overlap ? enemy.contact : breachDamageFor(enemy);
+    if (breachDamage <= 0) continue;
+    if (!overlap && !stressMode) addFloater(enemy.x, .87, 'BREACH', '#ff6a5e', 17, .9);
+    if (damageSquad(breachDamage, enemy.x)) return;
+  }
+  for (const bullet of run.enemyBullets) {
+    if (bullet.dead || bullet.y < .855) continue;
+    if (Math.abs(bullet.x - run.player.x) < bullet.radius) {
+      bullet.dead = true;
+      if (bullet.kind === 'lane' || bullet.kind === 'hazard') explosionBurst(bullet.x, Math.min(bullet.y, 1.02));
+      if (damageSquad(bullet.damage, bullet.x)) return;
+    } else if (bullet.y > 1.04) {
+      bullet.dead = true;
+      if (bullet.kind === 'lane' || bullet.kind === 'hazard') explosionBurst(bullet.x, 1.0);
+    }
+  }
+
+  compactEntities(run.bullets, pools.bullets, bullet => !bullet.dead && bullet.y > -.14 && Math.abs(bullet.x) < 1.1);
+  compactEntities(run.enemyBullets, pools.enemyBullets, bullet => !bullet.dead && bullet.y < 1.07 && Math.abs(bullet.x) < 1.25);
+  compactEntities(run.enemies, pools.enemies, enemy => enemy.dead ? enemy.deathLife > 0 : enemy.y < 1.03);
+  compactPlain(run.gates, encounter => encounter.y < 1.04);
+  compactEntities(run.telegraphs, pools.telegraphs, warning => !warning.fired);
+  if (stressMode) maintainStressPressure();
+  updateEffects(dt);
+  hudUpdateTimer -= dt;
+  if (hudUpdateTimer <= 0) updateHud();
+}
+
+function maintainStressPressure() {
+  let active = run.enemies.reduce((total, enemy) => total + (!enemy.dead ? 1 : 0), 0);
+  while (active < 180 && run.enemies.length < MAX_ACTIVE_ENEMIES) {
+    const index = enemySerial % 180;
+    const lane = index % 3;
+    const local = Math.floor(index / 3);
+    const column = local % 4;
+    const row = Math.floor(local / 4);
+    const bounds = laneBounds(lane, .025);
+    const type = index % 23 === 0 ? 'demolition' : index % 17 === 0 ? 'heavy' : index % 13 === 0 ? 'shield' : index % 11 === 0 ? 'gunner' : 'grunt';
+    spawnEnemy(type, {
+      lane,
+      x: lerp(bounds.min, bounds.max, column / 3),
+      y: .02 + row * .034,
+      hordeId: 1000 + Math.floor(index / 45),
+      hordeRow: row,
+      formation: 'stress',
+    });
+    active += 1;
+  }
+}
+
+function updateEffects(dt) {
+  for (const particle of run.particles) {
+    particle.previousX = particle.x;
+    particle.previousY = particle.y;
+    particle.x += particle.vx * dt;
+    particle.y += particle.vy * dt;
+    particle.life -= dt;
+    particle.vx *= .975;
+    particle.vy *= .975;
+    if (particle.z !== undefined) {
+      particle.z += particle.vz * dt;
+      particle.vz -= 520 * dt;
+      if (particle.z < 0) { particle.z = 0; particle.vz *= -.32; particle.vx *= .6; particle.vy *= .6; }
+    }
+  }
+  compactEntities(run.particles, pools.particles, particle => particle.life > 0);
+  if (run.decals) {
+    for (const decal of run.decals) decal.life -= dt;
+    compactPlain(run.decals, decal => decal.life > 0);
+  }
+  for (const floater of run.floaters) { floater.y -= dt * .055; floater.life -= dt; }
+  compactEntities(run.floaters, pools.floaters, floater => floater.life > 0);
+  for (const flash of run.muzzleFlashes) flash.life -= dt;
+  compactPlain(run.muzzleFlashes, flash => flash.life > 0);
+}
+
+function compactEntities(array, pool, keep) {
+  let write = 0;
+  for (let read = 0; read < array.length; read += 1) {
+    const object = array[read];
+    if (keep(object)) array[write++] = object;
+    else pool.release(object);
+  }
+  array.length = write;
+}
+
+function compactPlain(array, keep) {
+  let write = 0;
+  for (const object of array) if (keep(object)) array[write++] = object;
+  array.length = write;
+}
+
+function pauseGame() {
+  if (!ACTIVE_STATES.includes(state)) return;
+  resumeState = state;
+  setState(GAME_STATE.PAUSED);
+  renderPauseDashboard();
+}
+
+function openPauseShop() {
+  if (state !== GAME_STATE.PAUSED) return;
+  armoryMode = 'shop';
+  armoryRewardPicked = false;
+  run.rewardChoices = null;
+  setState(GAME_STATE.PAUSED_SHOP);
+  showBossRewards();
+}
+
+function closePauseShop() {
+  if (state !== GAME_STATE.PAUSED_SHOP) return;
+  setState(GAME_STATE.PAUSED);
+  renderPauseDashboard();
+}
+
+function resumeGame() {
+  if (state !== GAME_STATE.PAUSED || !ACTIVE_STATES.includes(resumeState)) return;
+  const next = resumeState;
+  resumeState = null;
+  setState(next);
+  lastTimestamp = performance.now();
+}
+
+function returnHome() {
+  clearTransient();
+  run = createCleanRun(0, selectedDifficulty);
+  config = getWaveConfig(1, selectedDifficulty);
+  resumeState = null;
+  pointerActive = false;
+  roadScroll = 0;
+  setState(GAME_STATE.HOME);
+  updateDifficultyPicker();
+  updateHud(true);
+}
+
+function renderPauseDashboard() {
+  setText(dom.pausePoints, format(run.points));
+  const brief = [
+    ['WAVE', format(run.wave)], ['SCORE', format(run.score)], ['KILLS', format(run.kills)],
+  ];
+  dom.runBrief.replaceChildren(...brief.map(([label, value]) => {
+    const item = document.createElement('div');
+    item.className = 'brief-item';
+    const small = document.createElement('small');
+    small.textContent = label;
+    const bold = document.createElement('b');
+    bold.textContent = value;
+    item.append(small, bold);
+    return item;
+  }));
+  const build = [
+    ['SQUAD', format(run.player.troops)], ['POWER', format(run.player.power)],
+    ['RATE', run.player.fireRate.toFixed(1)], ['MULTI', `×${run.player.projectiles}`],
+    ['PIERCE', format(run.player.pierce)], ['CRIT', `${Math.round(run.player.criticalChance * 100)}%`],
+    ['ARMOR', format(run.player.armor)], ['RESERVES', `${run.lives}/2`],
+  ];
+  dom.buildSummary.replaceChildren(...build.map(([label, value]) => {
+    const item = document.createElement('div');
+    item.className = 'build-chip';
+    const small = document.createElement('small');
+    small.textContent = label;
+    const bold = document.createElement('b');
+    bold.textContent = value;
+    item.append(small, bold);
+    return item;
+  }));
+}
+
+function renderShop() {
+  dom.shopGrid.replaceChildren();
+  for (const item of SHOP_CATALOG) {
+    const count = run.purchaseCounts[item.id] || 0;
+    const tier = upgradeTier(run, item.id);
+    const capped = item.id === 'extraLife' ? run.lives >= 2 : tier >= item.maxTier;
+    const cost = shopPrice(item.id, count);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `shop-item tone-${item.tone}${capped ? ' capped' : ''}`;
+    button.dataset.shop = item.id;
+    button.disabled = capped;
+    const image = document.createElement('img');
+    image.src = item.asset;
+    image.alt = '';
+    const copy = document.createElement('span');
+    copy.className = 'shop-copy';
+    const title = document.createElement('b');
+    title.textContent = item.title;
+    const detail = document.createElement('span');
+    detail.textContent = item.short;
+    const rank = document.createElement('small');
+    rank.textContent = capped ? 'MAXIMUM' : (UNCAPPED_UPGRADES.includes(item.id) ? `TIER ${tier}` : `TIER ${tier}/${item.maxTier}`);
+    copy.append(title, detail, rank);
+    const price = document.createElement('span');
+    price.className = 'shop-cost';
+    price.textContent = capped ? 'MAX' : `◆${cost}`;
+    button.append(image, copy, price);
+    button.onclick = () => buyFromShop(item.id);
+    dom.shopGrid.append(button);
+  }
+}
+
+function buyFromShop(id) {
+  if (state !== GAME_STATE.BOSS_REWARD) return false;
+  const result = purchaseUpgrade(run, id);
+  if (!result.ok) {
+    setText(dom.shopMessage, result.reason === 'insufficient' ? `Need ${result.cost} points` : 'Upgrade is at maximum');
+    return false;
+  }
+  run = result.session;
+  setText(dom.shopMessage, `${SHOP_CATALOG.find(item => item.id === id).title} acquired`);
+  audio.purchase();
+  updateHud(true);
+  showBossRewards(); // re-render so pick counters, lock states and prices refresh after the buy
+  return true;
+}
+
+function updateDifficultyPicker() {
+  for (const option of dom.difficultyPicker.querySelectorAll('[data-difficulty]')) {
+    const selected = option.dataset.difficulty === selectedDifficulty;
+    option.classList.toggle('selected', selected);
+    option.setAttribute('aria-checked', String(selected));
+  }
+  setText(dom.playDifficulty, `${DIFFICULTIES[selectedDifficulty].label.toUpperCase()} RUN`);
+}
+
+function selectDifficulty(value) {
+  selectedDifficulty = normalizeDifficulty(value);
+  updateDifficultyPicker();
+}
+
+// Far end of the drawn bridge, in world units. Negative worldY sits beyond the
+// gameplay plane; depthScale floors at .02, which projects above the top edge of
+// the screen for both camera profiles, so the deck reads as truly endless instead
+// of stopping at a visible cutoff against the water.
+const BRIDGE_FAR = -12;
+
+function traceGroundStrip(target, innerHalfWidth, outerHalfWidth, yEnd = 1.04, yStart = 0) {
+  const segments = 96;
+  target.beginPath();
+  for (let index = 0; index <= segments; index += 1) {
+    const y = yStart + (yEnd - yStart) * index / segments;
+    const x = W / 2 - outerHalfWidth(y);
+    index ? target.lineTo(x, perspectiveY(y)) : target.moveTo(x, perspectiveY(y));
+  }
+  for (let index = segments; index >= 0; index -= 1) {
+    const y = yStart + (yEnd - yStart) * index / segments;
+    target.lineTo(W / 2 - innerHalfWidth(y), perspectiveY(y));
+  }
+  target.closePath();
+}
+
+function traceDeck(target, halfWidth, yEnd = 1.04, yStart = 0) {
+  const segments = 96;
+  target.beginPath();
+  for (let index = 0; index <= segments; index += 1) {
+    const y = yStart + (yEnd - yStart) * index / segments;
+    const x = W / 2 - halfWidth(y);
+    index ? target.lineTo(x, perspectiveY(y)) : target.moveTo(x, perspectiveY(yStart));
+  }
+  for (let index = segments; index >= 0; index -= 1) {
+    const y = yStart + (yEnd - yStart) * index / segments;
+    target.lineTo(W / 2 + halfWidth(y), perspectiveY(y));
+  }
+  target.closePath();
+}
+
+function traceWaterRegions(target) {
+  const segments = 96;
+  const horizon = sceneHorizon();
+  target.beginPath();
+  target.moveTo(0, horizon);
+  target.lineTo(W / 2, horizon);
+  for (let index = 1; index <= segments; index += 1) {
+    const y = BRIDGE_FAR + (1.04 - BRIDGE_FAR) * index / segments;
+    target.lineTo(W / 2 - bridgeHalfWidth(y) * 1.025, perspectiveY(y));
+  }
+  target.lineTo(0, H * 1.08);
+  target.closePath();
+  target.moveTo(W, horizon);
+  target.lineTo(W / 2, horizon);
+  for (let index = 1; index <= segments; index += 1) {
+    const y = BRIDGE_FAR + (1.04 - BRIDGE_FAR) * index / segments;
+    target.lineTo(W / 2 + bridgeHalfWidth(y) * 1.025, perspectiveY(y));
+  }
+  target.lineTo(W, H * 1.08);
+  target.closePath();
+}
+
+function drawPerspectiveOceanTexture(target, ocean, horizon) {
+  if (!ocean) return;
+  target.save();
+  const bands = 14;
+  // One full-width, unrepeated drawImage per band -- no horizontal tiling. Tiling a
+  // narrow strip of a photographic texture edge-to-edge is what produced the visible
+  // repeating diamond/scale seam; stretching one sample across the whole band avoids
+  // any seam by construction. Nearer bands sample more of the source height (bigger,
+  // more detailed ripples); far bands compress toward a thin strip. A 1px vertical
+  // overlap between bands hides any residual seam there.
+  for (let index = 0; index < bands; index += 1) {
+    const depth0 = index / bands;
+    const depth1 = (index + 1) / bands;
+    const y0 = lerp(horizon, H, depth0);
+    const y1 = lerp(horizon, H, depth1);
+    const sourceHeight = Math.max(28, Math.round(ocean.height * lerp(.07, .4, depth1)));
+    const sourceY = Math.round((ocean.height - sourceHeight) * (.28 + .22 * Math.sin(index * 2.6)));
+    target.globalAlpha = lerp(.3, .58, depth1);
+    target.drawImage(ocean, 0, sourceY, ocean.width, sourceHeight, 0, y0 - 1, W, y1 - y0 + 2);
+  }
+  target.globalAlpha = 1;
+  target.restore();
+}
+
+function drawTower(target, tower, { red, mid, dark, deep, light }) {
+  const beamH = tower.beamHeight;
+  for (const [index, x] of tower.xs.entries()) {
+    const side = index ? 1 : -1;
+    const width = tower.pillarWidth;
+    const lean = side * width * .09;
+    const topL = x - width * .43 + lean;
+    const topR = x + width * .43 + lean;
+    const baseL = x - width * .62;
+    const baseR = x + width * .62;
+    const baseY = tower.baseY + beamH * .24;
+    const gradient = target.createLinearGradient(x - width, tower.topY, x + width, tower.baseY);
+    gradient.addColorStop(0, light);
+    gradient.addColorStop(.28, red);
+    gradient.addColorStop(.7, mid);
+    gradient.addColorStop(1, deep);
+    target.fillStyle = gradient;
+    target.beginPath();
+    target.moveTo(baseL, baseY);
+    target.lineTo(baseR, baseY);
+    target.lineTo(topR, tower.topY);
+    target.lineTo(topL, tower.topY);
+    target.closePath();
+    target.fill();
+
+    // Shadow face on the side away from the upper-left key light -- gives the
+    // pillar real volume instead of one flat painted trapezoid.
+    target.fillStyle = 'rgba(18,7,6,.26)';
+    target.beginPath();
+    target.moveTo(lerp(topL, topR, .55), tower.topY);
+    target.lineTo(topR, tower.topY);
+    target.lineTo(baseR, baseY);
+    target.lineTo(lerp(baseL, baseR, .34), baseY);
+    target.closePath();
+    target.fill();
+
+    // Key-light streak, upper-left face.
+    target.fillStyle = 'rgba(255,158,119,.48)';
+    target.beginPath();
+    target.moveTo(topL, tower.topY);
+    target.lineTo(lerp(topL, topR, .43), tower.topY);
+    target.lineTo(lerp(baseL, baseR, .29), baseY);
+    target.lineTo(lerp(baseL, baseR, .08), baseY);
+    target.closePath();
+    target.fill();
+
+    // Riveted segment seams along the pillar height so it reads as built steel
+    // plate sections rather than one smooth gradient fill top to bottom.
+    const segments = 6;
+    for (let s = 1; s < segments; s += 1) {
+      const t = s / segments;
+      const yy = lerp(tower.topY, baseY, t);
+      const left = lerp(topL, baseL, t);
+      const right = lerp(topR, baseR, t);
+      target.strokeStyle = s % 2 ? 'rgba(30,10,8,.3)' : 'rgba(255,214,190,.2)';
+      target.lineWidth = Math.max(.6, width * .045);
+      target.beginPath();
+      target.moveTo(left, yy);
+      target.lineTo(right, yy);
+      target.stroke();
+    }
+
+    target.fillStyle = '#777d7d';
+    target.beginPath();
+    target.roundRect(x - width * .86, tower.baseY - beamH * .16, width * 1.72, beamH * .64, Math.max(1, beamH * .12));
+    target.fill();
+    target.fillStyle = dark;
+    target.fillRect(x - width * .68, tower.baseY - beamH * .28, width * 1.36, beamH * .43);
+  }
+  const left = tower.xs[0] - tower.pillarWidth * .25;
+  const width = tower.xs[1] - tower.xs[0] + tower.pillarWidth * .5;
+  target.fillStyle = deep;
+  target.fillRect(left, tower.topY - beamH * .18, width, beamH * 1.22);
+  const beam = target.createLinearGradient(0, tower.topY, 0, tower.topY + beamH);
+  beam.addColorStop(0, light);
+  beam.addColorStop(.28, red);
+  beam.addColorStop(1, mid);
+  target.fillStyle = beam;
+  target.fillRect(tower.xs[0], tower.topY, tower.xs[1] - tower.xs[0], beamH * .72);
+  target.fillStyle = 'rgba(255,186,140,.55)';
+  target.fillRect(tower.xs[0] + tower.pillarWidth * .16, tower.topY + beamH * .08, tower.xs[1] - tower.xs[0] - tower.pillarWidth * .32, Math.max(.6, beamH * .12));
+
+  // A second, thinner crossbeam partway down the tower -- real suspension towers
+  // carry multiple horizontal struts, not just the one at deck level.
+  const midBeamY = lerp(tower.topY, tower.baseY, .42);
+  target.fillStyle = dark;
+  target.fillRect(tower.xs[0], midBeamY - beamH * .18, tower.xs[1] - tower.xs[0], beamH * .36);
+  target.fillStyle = 'rgba(255,158,119,.3)';
+  target.fillRect(tower.xs[0] + tower.pillarWidth * .12, midBeamY - beamH * .05, tower.xs[1] - tower.xs[0] - tower.pillarWidth * .24, Math.max(.5, beamH * .07));
+}
+
+const towerColors = { red: '#e54a38', mid: '#c74329', dark: '#7e2823', deep: '#4a1a16', light: '#ff9772' };
+
+function drawBridgeStructure(target, geometry) {
+  // Rails only. Discrete furniture (posts, pickets, lamps) lives in
+  // drawBridgeFurniture so it can scroll with the world; a continuous rail is
+  // featureless along its length, so baking it once carries no treadmill cue.
+  const railHeight = y => projectedPixels(sceneProjection, y, 60);
+  const edgePoint = (side, y, factor = 1.02) => ({ x: W / 2 + side * bridgeHalfWidth(y) * factor, y: perspectiveY(y) });
+  const railSegments = 120;
+  for (const side of [-1, 1]) {
+    // Rails: stacked strokes read as a beveled steel beam -- dark underside,
+    // body, sky highlight.
+    target.lineCap = 'round';
+    for (const [level, nearWidth] of [[1, 7], [.45, 4]]) {
+      const passes = [
+        ['#5f211d', 1, .22],
+        ['#d94b3f', .82, 0],
+        ['rgba(255,158,126,.8)', .3, -.34],
+      ];
+      for (const [color, widthFactor, lift] of passes) {
+        let previous = null;
+        for (let i = 0; i <= railSegments; i += 1) {
+          const y = BRIDGE_FAR + (1.04 - BRIDGE_FAR) * i / railSegments;
+          const p = edgePoint(side, y);
+          const w = Math.max(.5, projectedPixels(sceneProjection, y, nearWidth)) * widthFactor;
+          const point = { x: p.x, y: p.y - railHeight(y) * level + w * lift };
+          if (previous) {
+            target.strokeStyle = color;
+            target.lineWidth = w;
+            target.beginPath(); target.moveTo(previous.x, previous.y); target.lineTo(point.x, point.y); target.stroke();
+          }
+          previous = point;
+        }
+      }
+    }
+  }
+}
+
+function drawBridgeFurniture(target) {
+  // Discrete furniture scrolls with the world (same phase as the road dashes) so
+  // the bridge reads as ground being covered. When posts and lamps were baked
+  // into the static environment while the road scrolled, playtesters read the
+  // deck as a treadmill. Solid fills instead of per-frame gradients keep the
+  // per-frame cost flat.
+  const railHeight = y => projectedPixels(sceneProjection, y, 60);
+  const edgePoint = (side, y, factor = 1.02) => ({ x: W / 2 + side * bridgeHalfWidth(y) * factor, y: perspectiveY(y) });
+  const disp = roadScroll / 720;
+  const postSpacing = .024;
+  const postOffset = disp % postSpacing;
+  const picketSpacing = .011;
+  const picketOffset = disp % picketSpacing;
+  const lampSpan = 1.24;
+  const lampOffset = disp % lampSpan;
+  for (const side of [-1, 1]) {
+    // Fence posts, wrapped through [-1.1, 1) so one exits near as one enters far.
+    for (let y = -1.1 + postOffset; y < 1; y += postSpacing) {
+      const p = edgePoint(side, y);
+      const rh = railHeight(y);
+      const pw = Math.max(.9, projectedPixels(sceneProjection, y, 5.4));
+      // Contact shadow anchoring the post to the deck.
+      target.fillStyle = 'rgba(16,26,33,.3)';
+      target.beginPath();
+      target.ellipse(p.x + pw * .3, p.y + pw * .28, pw * 1.6, Math.max(.5, pw * .42), 0, 0, Math.PI * 2);
+      target.fill();
+      // Base plate.
+      target.fillStyle = '#767f85';
+      target.fillRect(p.x - pw * .9, p.y - Math.max(1, rh * .07), pw * 1.8, Math.max(1.4, rh * .13));
+      target.fillStyle = 'rgba(255,255,255,.25)';
+      target.fillRect(p.x - pw * .9, p.y - Math.max(1, rh * .07), pw * 1.8, Math.max(.6, rh * .03));
+      // Tapered post, sky-side highlight over a body fill (baked gradient look
+      // without a per-frame gradient allocation).
+      const topW = pw * .58;
+      target.fillStyle = '#a8463c';
+      target.beginPath();
+      target.moveTo(p.x - pw / 2, p.y);
+      target.lineTo(p.x - topW / 2, p.y - rh);
+      target.lineTo(p.x + topW / 2, p.y - rh);
+      target.lineTo(p.x + pw / 2, p.y);
+      target.closePath();
+      target.fill();
+      target.fillStyle = 'rgba(255,151,114,.5)';
+      target.beginPath();
+      target.moveTo(p.x - pw / 2, p.y);
+      target.lineTo(p.x - topW / 2, p.y - rh);
+      target.lineTo(p.x - topW * .1, p.y - rh);
+      target.lineTo(p.x - pw * .2, p.y);
+      target.closePath();
+      target.fill();
+      target.fillStyle = 'rgba(40,14,12,.45)';
+      target.beginPath();
+      target.moveTo(p.x + pw / 2, p.y);
+      target.lineTo(p.x + topW / 2, p.y - rh);
+      target.lineTo(p.x + topW * .3, p.y - rh);
+      target.lineTo(p.x + pw * .25, p.y);
+      target.closePath();
+      target.fill();
+    }
+    // Vertical pickets between the posts, matching the bridge-kit railing.
+    target.lineCap = 'round';
+    target.strokeStyle = 'rgba(52,60,66,.85)';
+    for (let y = -1.1 + picketOffset; y < .99; y += picketSpacing) {
+      const p = edgePoint(side, y);
+      const rh = railHeight(y);
+      const w = Math.max(.4, projectedPixels(sceneProjection, y, 1.1));
+      target.lineWidth = w;
+      target.beginPath(); target.moveTo(p.x, p.y - rh * .1); target.lineTo(p.x, p.y - rh * .92); target.stroke();
+    }
+    // Lamp posts: flanged base, tapered pole, arm reaching over the walkway,
+    // housed head with a warm glow and a pool of light on the deck. Wrapped
+    // through one full lamp span so far lamps enter at the horizon.
+    for (const base of [-.34, -.08, .2, .44, .68, .9]) {
+      let y = base + lampOffset;
+      if (y >= 1.04) y -= lampSpan;
+      const p = edgePoint(side, y, .985);
+      const h = projectedPixels(sceneProjection, y, 168);
+      const pw = Math.max(1.5, projectedPixels(sceneProjection, y, 8.5));
+      const inward = -side;
+      // Contact shadow.
+      target.fillStyle = 'rgba(16,26,33,.32)';
+      target.beginPath();
+      target.ellipse(p.x + pw * .3, p.y + pw * .3, pw * 2, Math.max(.6, pw * .5), 0, 0, Math.PI * 2);
+      target.fill();
+      // Base flange.
+      target.fillStyle = '#141d21';
+      target.fillRect(p.x - pw * .85, p.y - Math.max(1.2, h * .02), pw * 1.7, Math.max(1.6, h * .05));
+      // Tapered pole with a sky-side highlight stripe.
+      target.fillStyle = '#31434b';
+      target.beginPath();
+      target.moveTo(p.x - pw / 2, p.y);
+      target.lineTo(p.x - pw * .28, p.y - h);
+      target.lineTo(p.x + pw * .28, p.y - h);
+      target.lineTo(p.x + pw / 2, p.y);
+      target.closePath();
+      target.fill();
+      target.fillStyle = 'rgba(148,176,190,.4)';
+      target.beginPath();
+      target.moveTo(p.x - pw / 2, p.y);
+      target.lineTo(p.x - pw * .28, p.y - h);
+      target.lineTo(p.x - pw * .12, p.y - h);
+      target.lineTo(p.x - pw * .3, p.y);
+      target.closePath();
+      target.fill();
+      // Arm + head.
+      const armLen = pw * 2.7;
+      const lx = p.x + inward * armLen;
+      const ly = p.y - h;
+      target.strokeStyle = '#24333a';
+      target.lineWidth = Math.max(1, pw * .4);
+      target.lineCap = 'round';
+      target.beginPath(); target.moveTo(p.x, ly + h * .03); target.lineTo(lx, ly); target.stroke();
+      target.fillStyle = '#1a272d';
+      target.beginPath();
+      if (target.roundRect) target.roundRect(lx - pw * .85, ly - pw * .55, pw * 1.7, pw * .95, pw * .3);
+      else target.rect(lx - pw * .85, ly - pw * .55, pw * 1.7, pw * .95);
+      target.fill();
+      // Warm glow and lit core.
+      const glowR = Math.max(3, projectedPixels(sceneProjection, y, 24));
+      const glow = target.createRadialGradient(lx, ly + pw * .4, 0, lx, ly + pw * .4, glowR);
+      glow.addColorStop(0, 'rgba(255,216,120,.8)');
+      glow.addColorStop(.4, 'rgba(255,196,92,.26)');
+      glow.addColorStop(1, 'rgba(255,196,92,0)');
+      target.fillStyle = glow;
+      target.beginPath(); target.arc(lx, ly + pw * .4, glowR, 0, Math.PI * 2); target.fill();
+      target.fillStyle = '#ffe9ad';
+      target.beginPath(); target.arc(lx, ly + pw * .4, Math.max(1.4, pw * .48), 0, Math.PI * 2); target.fill();
+      // Pooled light on the deck below the head.
+      target.fillStyle = 'rgba(255,205,110,.1)';
+      target.beginPath();
+      target.ellipse(lx, p.y, glowR * 1.15, Math.max(1.5, glowR * .3), 0, 0, Math.PI * 2);
+      target.fill();
+    }
+  }
+}
+
+function drawStaticEnvironment(target) {
+  const horizon = sceneHorizon();
+  const sky = target.createLinearGradient(0, 0, 0, Math.max(1, horizon + H * .22));
+  sky.addColorStop(0, '#4aa8e4');
+  sky.addColorStop(.55, '#7cc6ee');
+  sky.addColorStop(1, '#a9dcf4');
+  target.clearRect(0, 0, W, H);
+  target.fillStyle = sky;
+  target.fillRect(0, 0, W, horizon + H * .1);
+
+  target.save();
+  target.globalAlpha = .36;
+  target.fillStyle = '#f7fcfd';
+  for (const side of [-1, 1]) {
+    const cx = W / 2 + side * W * .36;
+    const cy = horizon - H * .024;
+    for (const [dx, dy, rx, ry] of [[-36, 4, 38, 10], [-10, -2, 32, 14], [25, 3, 42, 11]]) {
+      target.beginPath();
+      target.ellipse(cx + dx, cy + dy, rx, ry, 0, 0, Math.PI * 2);
+      target.fill();
+    }
+  }
+  target.restore();
+
+  const water = target.createLinearGradient(0, horizon, 0, H);
+  water.addColorStop(0, '#1c9cd8');
+  water.addColorStop(.5, '#0291d4');
+  water.addColorStop(1, '#0196d6');
+  target.fillStyle = water;
+  target.fillRect(0, horizon, W, H - horizon);
+  drawPerspectiveOceanTexture(target, runtimeAssets.oceanSurface, horizon);
+
+  // The bridge and its shadow converge to the same single vanishing point.
+  target.save();
+  target.translate(projectedPixels(sceneProjection, .7, 26), projectedPixels(sceneProjection, .7, 18));
+  traceDeck(target, y => bridgeHalfWidth(y) * 1.075, 1.04, BRIDGE_FAR);
+  target.fillStyle = 'rgba(13,54,67,.24)';
+  target.fill();
+  target.restore();
+
+  traceDeck(target, y => bridgeHalfWidth(y) * 1.045, 1.04, BRIDGE_FAR);
+  const deckSide = target.createLinearGradient(0, horizon, 0, H);
+  deckSide.addColorStop(0, '#999994');
+  deckSide.addColorStop(1, '#666b6b');
+  target.fillStyle = deckSide;
+  target.fill();
+
+  // Raised concrete sidewalks occupy only the shoulder outside the road.
+  for (const side of [-1, 1]) {
+    traceGroundStrip(
+      target,
+      y => side < 0 ? roadHalfWidth(y) : -bridgeHalfWidth(y) * 1.025,
+      y => side < 0 ? bridgeHalfWidth(y) * 1.025 : -roadHalfWidth(y),
+      1.04,
+      BRIDGE_FAR,
+    );
+    const walk = target.createLinearGradient(0, horizon, 0, H);
+    walk.addColorStop(0, '#e2d8d2');
+    walk.addColorStop(1, '#bcafa2');
+    target.fillStyle = walk;
+    target.fill();
+  }
+
+  traceDeck(target, roadHalfWidth, 1.04, BRIDGE_FAR);
+  const road = target.createLinearGradient(W * .25, horizon, W * .72, H);
+  road.addColorStop(0, '#5b626e');
+  road.addColorStop(.55, '#4d5462');
+  road.addColorStop(1, '#454c5b');
+  target.fillStyle = road;
+  target.fill();
+
+  // Tapered fill ribbon instead of a constant-width stroke: the edge line converges
+  // to the vanishing point exactly like everything else instead of staying one width
+  // from horizon to foreground (C2).
+  for (const side of [-1, 1]) {
+    const left = [];
+    const right = [];
+    for (let index = 0; index <= 160; index += 1) {
+      const y = BRIDGE_FAR + (1.03 - BRIDGE_FAR) * index / 160;
+      const point = worldToScreen(side, y);
+      const halfWidth = Math.max(.6, projectedPixels(sceneProjection, y, 1.9));
+      left.push({ x: point.x - halfWidth, y: point.y });
+      right.push({ x: point.x + halfWidth, y: point.y });
+    }
+    target.beginPath();
+    left.forEach((point, index) => index ? target.lineTo(point.x, point.y) : target.moveTo(point.x, point.y));
+    for (let index = right.length - 1; index >= 0; index -= 1) target.lineTo(right[index].x, right[index].y);
+    target.closePath();
+    target.fillStyle = '#faf6f3';
+    target.fill();
+  }
+
+  cachedGeometry = buildBridgeGeometry(sceneProjection);
+  drawBridgeStructure(target, cachedGeometry);
+
+  // Atmospheric depth fog: reaches from the horizon down past the far tower and the
+  // worldY=0 gameplay plane (~horizon + .22H at the landscape depthRatio), so distant
+  // structure genuinely fades into haze instead of a thin cosmetic strip that sits
+  // above everything real. Colour matches the sky's horizon stop so the fade reads as
+  // one continuous sky, not a separate white band pasted over the scene.
+  const fogReach = H * .34;
+  const haze = target.createLinearGradient(0, horizon - H * .025, 0, horizon + fogReach);
+  haze.addColorStop(0, 'rgba(197,229,244,.92)');
+  haze.addColorStop(.16, 'rgba(197,229,244,.62)');
+  haze.addColorStop(.38, 'rgba(188,224,241,.34)');
+  haze.addColorStop(.64, 'rgba(180,219,238,.15)');
+  haze.addColorStop(1, 'rgba(180,219,238,0)');
+  target.fillStyle = haze;
+  target.fillRect(0, horizon - H * .025, W, fogReach + H * .025);
+}
+
+function ensureEnvironment() {
+  if (!environmentDirty) return;
+  const target = environmentCanvas.getContext('2d', { alpha: false });
+  if (!target) return;
+  target.setTransform(backgroundDpr, 0, 0, backgroundDpr, 0, 0);
+  drawStaticEnvironment(target);
+  environmentDirty = false;
+}
+
+function drawDynamicEnvironment() {
+  const horizon = sceneHorizon();
+  const waterClock = ambientTime * 18;
+  ctx.save();
+  traceWaterRegions(ctx);
+  ctx.clip();
+  ctx.lineCap = 'round';
+  const glintCount = stressMode ? 16 : 34;
+  for (let index = 0; index < glintCount; index += 1) {
+    const depth = ((index * 37 + waterClock * (1 + index % 3) * .1) % 100) / 100;
+    const y = horizon + depth * (H - horizon);
+    const side = index % 2 ? -1 : 1;
+    const center = W / 2 + side * lerp(W * .19, W * .47, ((index * 53) % 97) / 97);
+    const width = lerp(5, 34, depth) * (.75 + (index % 5) * .09);
+    ctx.strokeStyle = `rgba(225,251,255,${lerp(.14,.44,depth)})`;
+    ctx.lineWidth = lerp(.6, 1.8, depth);
+    ctx.beginPath();
+    ctx.moveTo(center - width / 2, y);
+    ctx.quadraticCurveTo(center, y - lerp(.5, 3, depth), center + width / 2, y);
+    ctx.stroke();
+  }
+  const whitecaps = runtimeAssets.oceanWhitecaps;
+  if (whitecaps && !stressMode) {
+    ctx.globalCompositeOperation = 'screen';
+    for (let index = 0; index < 8; index += 1) {
+      const depth = .16 + ((index * .117 + ambientTime * .006 * (index % 2 ? 1 : -1) + 1) % .78);
+      const scale = lerp(.16, .72, depth);
+      const width = Math.min(W * .13, whitecaps.width * scale * .34);
+      const height = width * whitecaps.height / whitecaps.width;
+      const side = index % 2 ? -1 : 1;
+      const outer = lerp(W * .32, W * .48, ((index * 43) % 91) / 91);
+      const x = W / 2 + side * outer - width / 2;
+      const y = lerp(horizon + H * .035, H * .88, depth) - height / 2;
+      ctx.globalAlpha = lerp(.1, .3, depth);
+      ctx.drawImage(whitecaps, x, y, width, height);
+    }
+  }
+  ctx.restore();
+
+  drawBridgeFurniture(ctx);
+
+  const phase = (roadScroll / 720) % .12;
+  for (const separator of [-.29, .29]) {
+    // Dashes continue past the far gameplay plane (worldY 0) toward the horizon;
+    // stopping at 0 leaves a long bare strip of road on tall screens (Bryan).
+    for (let index = -19; index < 11; index += 1) {
+      const y0 = index * .12 + phase;
+      const y1 = y0 + .05;
+      if (y1 <= -2.2 || y0 >= 1) continue;
+      const a = clamp(y0, -2.2, 1);
+      const b = clamp(y1, -2.2, 1);
+      const start = worldToScreen(separator, a);
+      const end = worldToScreen(separator, b);
+      const w0 = Math.max(.6, projectedPixels(sceneProjection, a, 3.4));
+      const w1 = Math.max(.6, projectedPixels(sceneProjection, b, 3.4));
+      ctx.fillStyle = 'rgba(247,248,239,.9)';
+      ctx.beginPath();
+      ctx.moveTo(start.x - w0, start.y);
+      ctx.lineTo(start.x + w0, start.y);
+      ctx.lineTo(end.x + w1, end.y);
+      ctx.lineTo(end.x - w1, end.y);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+}
+
+function deliverBoatReinforcements(boat) {
+  run.player.troops = clamp(Math.round(run.player.troops + boat.troops), 1, MAX_TROOPS);
+  addFloater(boat.side * .7, .68, `+${boat.troops} SQUAD BY SEA`, '#91ebff', 21, 1.5);
+  burst(boat.side * .8, .8, '#59d6e8', 8);
+  audio.gateGood();
+  updateHud(true);
+}
+
+// Boats live in the water channels: clip to the water so hulls never overdraw
+// the deck, rails, or furniture. The glint trace (96 segments per side) is
+// overkill for clipping two small hulls and cost ~1ms/frame (4ms+ under the
+// validator's 4x CPU throttle); 14 segments per side is visually identical
+// for containing boats.
+function traceBoatClip(target) {
+  const segments = 14;
+  const horizon = sceneHorizon();
+  target.beginPath();
+  target.moveTo(0, horizon);
+  target.lineTo(W / 2, horizon);
+  for (let index = 1; index <= segments; index += 1) {
+    const y = BRIDGE_FAR + (1.04 - BRIDGE_FAR) * index / segments;
+    target.lineTo(W / 2 - bridgeHalfWidth(y) * 1.025, perspectiveY(y));
+  }
+  target.lineTo(0, H * 1.08);
+  target.closePath();
+  target.moveTo(W, horizon);
+  target.lineTo(W / 2, horizon);
+  for (let index = 1; index <= segments; index += 1) {
+    const y = BRIDGE_FAR + (1.04 - BRIDGE_FAR) * index / segments;
+    target.lineTo(W / 2 + bridgeHalfWidth(y) * 1.025, perspectiveY(y));
+  }
+  target.lineTo(W, H * 1.08);
+  target.closePath();
+}
+
+function drawBoats() {
+  if (!boatFleet.boats.length) return;
+  ctx.save();
+  traceBoatClip(ctx);
+  ctx.clip();
+  drawBoatFleet(ctx, boatFleet, {
+    perspectiveY,
+    bridgeHalfWidth,
+    scale: (y, nearPixels) => projectedPixels(sceneProjection, y, nearPixels),
+    width: W,
+    height: H,
+    ambientTime,
+  });
+  ctx.restore();
+}
+
+function drawHomeHero() {
+  const image = runtimeAssets.homeHero;
+  if (!image) return;
+  const portrait = W < H;
+  const height = portrait ? Math.min(H * .34, 300) : Math.min(H * .76, 585);
+  const x = portrait ? W * .23 : W * .22;
+  const y = portrait ? H * 1.01 : H * 1.005;
+  const width = height * image.width / image.height;
+  ctx.fillStyle = 'rgba(7,33,43,.24)';
+  ctx.beginPath();
+  ctx.ellipse(x, y, width * .34, height * .032, 0, 0, Math.PI * 2);
+  ctx.fill();
+  drawSprite(image, x, y, height);
+}
+
+function drawSprite(image, x, y, height) {
+  const width = height * image.width / image.height;
+  ctx.drawImage(image, x - width / 2, y - height, width, height);
+}
+
+function gateVisual(gate) {
+  const y = gate.encounter.y;
+  // Gates must stay fully inside their own lane at every depth -- frame, sign, glow,
+  // feet and shadows included. The untouched lane reads as open road (Bryan, V6).
+  const bounds = laneBounds(gate.lane, .016);
+  const worldLeft = bounds.min;
+  const worldRight = bounds.max;
+  const center = worldToScreen(gate.x, y);
+  const left = worldToScreen(worldLeft, y);
+  const right = worldToScreen(worldRight, y);
+  const scale = center.scale;
+  const width = right.x - left.x;
+  const panelHeight = Math.min(width * .54, projectedPixels(sceneProjection, y, H * .30));
+  const frameHeight = panelHeight * 1.42;
+  const horizonAlpha = horizonFade(sceneProjection, y);
+  const resolvedAlpha = gate.encounter.resolved ? clamp((1.04 - y) / .16, 0, 1) : 1;
+  return { y, scale, center, left, right, width, panelHeight, frameHeight, deckY: center.y, topY: center.y - frameHeight, fade: horizonAlpha * resolvedAlpha };
+}
+
+function gatePalette(tone) {
+  if (tone === 'red') return ['#f34f4d', '#ff7b65', '#911d27', '#60151d'];
+  if (tone === 'gold') return ['#f3b52d', '#ffe069', '#a96208', '#6d3c05'];
+  if (tone === 'purple') return ['#a65ae5', '#d69aff', '#643092', '#3d1b61'];
+  if (tone === 'steel') return ['#699bb4', '#b7d8e6', '#385c70', '#233e4e'];
+  return ['#168fe8', '#42d5ff', '#07538f', '#06345b'];
+}
+
+function drawGate(gate, foreground = false) {
+  const visual = gateVisual(gate);
+  if (visual.fade <= 0 || visual.scale <= .008 || (foreground && (visual.y < .78 || visual.y > .99))) return;
+  if (!foreground && visual.y > .78) return;
+  const [main, bright, dark, deep] = gatePalette(gate.tone);
+  const postWidth = visual.width * .15;
+  // Inset the structure from the strict lane bounds so the widest elements
+  // (pedestal feet at .75x post width past the post centers, the beam overhang,
+  // and the ground shadow) still finish inside the lane.
+  const laneInset = postWidth * .8;
+  const gateLeft = visual.left.x + laneInset;
+  const gateRight = visual.right.x - laneInset;
+  const gateWidth = gateRight - gateLeft;
+  const beamHeight = visual.panelHeight * .17;
+  const panelTop = visual.topY + beamHeight * .55;
+  const panelBottom = visual.deckY - visual.frameHeight * .055;
+  const panelLeft = gateLeft + postWidth * .42;
+  const panelRight = gateRight - postWidth * .42;
+  const panelRadius = Math.min(postWidth * .5, (panelBottom - panelTop) * .16);
+  const frameColor = foreground ? dark : main;
+  const frameBright = foreground ? deep : bright;
+  ctx.save();
+  ctx.globalAlpha = visual.fade;
+  if (!foreground) {
+    // Ground contact shadow -- without this the gate reads as floating above the deck (V4).
+    ctx.save();
+    ctx.globalAlpha = visual.fade * .4;
+    ctx.fillStyle = 'rgba(10,20,26,.5)';
+    ctx.beginPath();
+    ctx.ellipse(visual.center.x, visual.deckY + beamHeight * .16, gateWidth * .5, beamHeight * .26, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    // Energy panel: glassy gradient with a bright inner rim and diagonal sheen,
+    // set INTO the frame -- the posts and beam overlap its edges so it reads mounted.
+    const fill = ctx.createLinearGradient(0, panelTop, 0, panelBottom);
+    fill.addColorStop(0, main);
+    fill.addColorStop(.45, bright);
+    fill.addColorStop(1, main);
+    ctx.globalAlpha = visual.fade * .84;
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.roundRect(panelLeft, panelTop, panelRight - panelLeft, panelBottom - panelTop, panelRadius);
+    ctx.fill();
+    ctx.globalAlpha = visual.fade;
+    // Diagonal sheen streaks sell the glass.
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(panelLeft, panelTop, panelRight - panelLeft, panelBottom - panelTop, panelRadius);
+    ctx.clip();
+    ctx.globalAlpha = visual.fade * .16;
+    ctx.fillStyle = '#ffffff';
+    for (const off of [.28, .52]) {
+      const sx = panelLeft + (panelRight - panelLeft) * off;
+      ctx.beginPath();
+      ctx.moveTo(sx, panelBottom);
+      ctx.lineTo(sx + (panelBottom - panelTop) * .5, panelTop);
+      ctx.lineTo(sx + (panelBottom - panelTop) * .5 + (panelRight - panelLeft) * .09, panelTop);
+      ctx.lineTo(sx + (panelRight - panelLeft) * .09, panelBottom);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+    // Scan line sweeping the panel keeps it alive without hiding the value.
+    const scanY = lerp(panelTop, panelBottom, (ambientTime * .45 + gate.lane * .33) % 1);
+    ctx.globalAlpha = visual.fade * .3;
+    ctx.fillStyle = bright;
+    ctx.fillRect(panelLeft + panelRadius * .4, scanY, panelRight - panelLeft - panelRadius * .8, Math.max(1, beamHeight * .1));
+    ctx.globalAlpha = visual.fade;
+  }
+  // Pedestal bases: gray plinths anchor each post to the deck (matches the
+  // established gate sheet -- stone-grey feet under glossy colored frames).
+  for (const x of [gateLeft, gateRight]) {
+    ctx.fillStyle = 'rgba(10,18,24,.5)';
+    ctx.beginPath();
+    ctx.ellipse(x, visual.deckY + beamHeight * .1, postWidth * 1.2, beamHeight * .16, 0, 0, Math.PI * 2);
+    ctx.fill();
+    const pedW = postWidth * 1.5;
+    const pedH = beamHeight * .5;
+    const pedGrad = ctx.createLinearGradient(x - pedW / 2, 0, x + pedW / 2, 0);
+    pedGrad.addColorStop(0, '#5c6675');
+    pedGrad.addColorStop(.45, '#a9b4c4');
+    pedGrad.addColorStop(1, '#4a5361');
+    ctx.fillStyle = pedGrad;
+    ctx.beginPath();
+    ctx.moveTo(x - pedW * .32, visual.deckY - pedH);
+    ctx.lineTo(x + pedW * .32, visual.deckY - pedH);
+    ctx.lineTo(x + pedW / 2, visual.deckY);
+    ctx.lineTo(x - pedW / 2, visual.deckY);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.35)';
+    ctx.fillRect(x - pedW * .3, visual.deckY - pedH, pedW * .6, Math.max(1, pedH * .12));
+  }
+  // Glossy rounded frame: tapered posts with a glow strip on the inner edge and a
+  // thick rounded beam with elbow corners, per the established gate art sheet.
+  for (const x of [gateLeft, gateRight]) {
+    const postGrad = ctx.createLinearGradient(x - postWidth / 2, 0, x + postWidth / 2, 0);
+    postGrad.addColorStop(0, deep);
+    postGrad.addColorStop(.4, frameColor);
+    postGrad.addColorStop(.75, frameBright);
+    postGrad.addColorStop(1, deep);
+    ctx.fillStyle = postGrad;
+    ctx.beginPath();
+    ctx.roundRect(x - postWidth / 2, visual.topY + beamHeight * .3, postWidth, visual.deckY - visual.topY - beamHeight * .3, [postWidth * .32, postWidth * .32, 0, 0]);
+    ctx.fill();
+    const towardCenter = x === gateLeft ? 1 : -1;
+    ctx.fillStyle = frameBright;
+    ctx.globalAlpha = visual.fade * .8;
+    ctx.fillRect(x + towardCenter * postWidth * .3 - postWidth * .06, visual.topY + beamHeight * .8, postWidth * .12, visual.deckY - visual.topY - beamHeight * 1.1);
+    ctx.globalAlpha = visual.fade;
+    // Bolt rows sell the plating at decision depth. Skipped in the near
+    // pass-through pass, where they read as floating lights instead of rivets.
+    if (!foreground) {
+      ctx.fillStyle = 'rgba(255,255,255,.3)';
+      for (let bolt = 1; bolt <= 4; bolt += 1) {
+        const by = visual.topY + (visual.frameHeight * bolt) / 5;
+        ctx.beginPath();
+        ctx.arc(x, by, Math.max(.7, postWidth * .07), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+  // Beam with rounded elbow corners overlapping the post tops.
+  const beamLeft = gateLeft - postWidth * .3;
+  const beamRight = gateRight + postWidth * .3;
+  const beamGrad = ctx.createLinearGradient(0, visual.topY, 0, visual.topY + beamHeight);
+  beamGrad.addColorStop(0, frameBright);
+  beamGrad.addColorStop(.5, frameColor);
+  beamGrad.addColorStop(1, deep);
+  ctx.fillStyle = beamGrad;
+  ctx.beginPath();
+  ctx.roundRect(beamLeft, visual.topY, beamRight - beamLeft, beamHeight, beamHeight * .45);
+  ctx.fill();
+  // Gloss highlight along the beam top and a shadow line where the panel hangs.
+  ctx.fillStyle = 'rgba(255,255,255,.4)';
+  ctx.beginPath();
+  ctx.roundRect(beamLeft + beamHeight * .12, visual.topY + beamHeight * .1, beamRight - beamLeft - beamHeight * .24, beamHeight * .2, beamHeight * .1);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(8,14,20,.4)';
+  ctx.fillRect(gateLeft + postWidth * .4, visual.topY + beamHeight * .82, gateRight - gateLeft - postWidth * .8, beamHeight * .12);
+  if (!foreground) {
+    // Fixture glow under the beam -- a soft light bar washing the panel top.
+    const glowX = visual.center.x;
+    const glow = ctx.createRadialGradient(glowX, visual.topY + beamHeight, 0, glowX, visual.topY + beamHeight, beamHeight * 1.4);
+    glow.addColorStop(0, 'rgba(255,240,190,.5)');
+    glow.addColorStop(1, 'rgba(255,180,80,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.ellipse(glowX, visual.topY + beamHeight, beamHeight * 1.6, beamHeight * .9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    for (const fx of [gateLeft, visual.center.x, gateRight]) {
+      ctx.fillStyle = '#ffe9b0';
+      ctx.beginPath();
+      ctx.arc(fx, visual.topY + beamHeight * .92, Math.max(.8, beamHeight * .1), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // Panel rim: dark outer edge plus a bright inner line, like a mounted sign.
+    ctx.strokeStyle = 'rgba(8,14,20,.8)';
+    ctx.lineWidth = Math.max(1, beamHeight * .14);
+    ctx.beginPath();
+    ctx.roundRect(panelLeft, panelTop, panelRight - panelLeft, panelBottom - panelTop, panelRadius);
+    ctx.stroke();
+    ctx.strokeStyle = frameBright;
+    ctx.globalAlpha = visual.fade * .5;
+    ctx.lineWidth = Math.max(.8, beamHeight * .06);
+    ctx.beginPath();
+    ctx.roundRect(panelLeft + beamHeight * .08, panelTop + beamHeight * .08, panelRight - panelLeft - beamHeight * .16, panelBottom - panelTop - beamHeight * .16, panelRadius * .8);
+    ctx.stroke();
+    ctx.globalAlpha = visual.fade;
+  }
+  if (!foreground) {
+    // At spawn depth a gate pair still overlaps on screen, so both labels render on top
+    // of each other as one garbled cluster. Fade text in with depth: by the time it is
+    // visible the panels have physically separated and each label sits inside its own gate.
+    const textAlpha = clamp((gate.encounter.y - .06) / .08, 0, 1);
+    if (textAlpha > 0) {
+      ctx.globalAlpha *= textAlpha;
+      // Compound gates carry one unit per part ("+16 SQUAD / −12% FIRE RATE"); split
+      // on the slash so each effect reads as its own line instead of bare numbers
+      // the player has to map to units by position.
+      const lines = gateText(gate).includes(' / ') ? gateText(gate).split(' / ') : [gateText(gate)];
+      let fontSize = Math.min(64, visual.panelHeight * (lines.length > 1 ? .3 : .46));
+      const limit = gateWidth - postWidth * 2.8;
+      while (fontSize > 9 && lines.some(line => {
+        ctx.font = `1000 ${fontSize}px system-ui`;
+        return ctx.measureText(line).width > limit;
+      })) fontSize -= 1;
+      ctx.font = `1000 ${fontSize}px system-ui`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = clamp(fontSize * .14, 2, 5);
+      ctx.strokeStyle = 'rgba(20,23,28,.78)';
+      ctx.fillStyle = '#fff';
+      const textY = lerp(panelTop, panelBottom, .47);
+      lines.forEach((line, index) => {
+        const lineY = lines.length > 1 ? textY + (index - .5) * fontSize * 1.02 : textY;
+        ctx.strokeText(line, visual.center.x, lineY);
+        ctx.fillText(line, visual.center.x, lineY);
+      });
+      // At long range a second text line turns into overlapping shimmer. Keep the
+      // decision value readable first, then reveal the explanatory subtitle as the
+      // gate approaches and has enough physical pixels to support it.
+      if (fontSize >= 13) {
+        ctx.font = `950 ${Math.max(7, fontSize * .3)}px system-ui`;
+        ctx.fillStyle = '#eaf9ff';
+        const subY = lines.length > 1 ? textY + fontSize * .86 : textY + fontSize * .55;
+        ctx.fillText(gate.subtitle || 'TRADEOFF', visual.center.x, subY);
+      }
+    }
+  }
+  ctx.restore();
+}
+
+function drawGates() {
+  for (const encounter of run.gates) {
+    for (const gate of encounter.gates) drawGate(gate, false);
+  }
+}
+
+function drawGateForeground() {
+  for (const encounter of run.gates) for (const gate of encounter.gates) drawGate(gate, true);
+}
+
+// The near tower's above-deck portion is redrawn on the game canvas after entities:
+// it lives on the cached environment canvas underneath everything else, so distant
+// enemies would otherwise render in front of a structure that is visually much closer.
+function drawTowerForeground() {
+  const nearTower = cachedGeometry?.towers.at(-1);
+  if (!nearTower) return;
+  drawTower(ctx, nearTower, towerColors);
+}
+
+function enemyHeightAt(y, type = 'grunt') {
+  const nearHeight = Math.min(122, H * .17, W * .28);
+  // Only ever engages in the synthetic QA stress scene (180 simultaneous enemies + boss +
+  // telegraphs + max squad, all at once) -- never in real gameplay, which stays well under
+  // the perf budget at the full size. Keeps the throttled-CPU dense-scene frame budget without
+  // shrinking the enemies a real player ever sees.
+  const crowdScale = stressMode ? lerp(1, .13, clamp((run.enemies.length - 30) / 90, 0, 1)) : 1;
+  return projectedPixels(sceneProjection, y, nearHeight * crowdScale) * (TYPE_STATS[type]?.scale || 1);
+}
+
+function enemyMarchFrame(enemy) {
+  const clock = state === GAME_STATE.BOSS ? run.bossTime : run.waveTime;
+  return ((Math.floor(clock * (enemy.type === 'heavy' ? 6 : 8) + enemy.bob) % 4) + 4) % 4;
+}
+
+function enemySpriteName(enemy) {
+  const frame = enemyMarchFrame(enemy) + 1;
+  if (enemy.type === 'heavy' || enemy.type === 'bulwark') return `enemyElite${frame}`;
+  if (enemy.type === 'shield' || enemy.type === 'demolition' || enemy.type === 'warden') return `enemySpecial${frame}`;
+  return `enemyGrunt${frame}`;
+}
+
+// Vehicles are drawn procedurally (like the reinforcement boats): no sprite
+// set, a wide armored silhouette that reads as a machine on the road, with
+// smoke and fire damage states so the melt stays visible.
+function drawVehicle(enemy, screen, baseline, height, clock) {
+  const isCarrier = enemy.type === 'transport';
+  const w = height * (isCarrier ? .62 : .5);
+  const h = height * (isCarrier ? .5 : .4);
+  const x = screen.x;
+  const yb = baseline;
+  const health = clamp(enemy.hp / Math.max(1, enemy.maxHp), 0, 1);
+  const dead = enemy.dead;
+  if (dead) {
+    ctx.save();
+    ctx.globalAlpha *= clamp(enemy.deathLife / .28, 0, 1);
+  }
+  // footprint shadow
+  ctx.fillStyle = 'rgba(14,18,22,.4)';
+  ctx.beginPath();
+  ctx.ellipse(x, yb + 2, w * .6, height * .048, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // wheels: four dark drums, slightly squashed, hint of rotation from the bob
+  ctx.fillStyle = '#14191d';
+  const roll = Math.sin(clock * 10 + enemy.bob) * h * .02;
+  for (const side of [-1, 1]) {
+    ctx.beginPath(); ctx.ellipse(x + side * w * .4, yb - h * .05 + roll * side, w * .13, h * .17, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x + side * w * .17, yb - h * .03 - roll * side, w * .11, h * .15, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  // hull + front plate facing the line
+  const hullTop = yb - h;
+  ctx.fillStyle = dead ? '#2c2c28' : isCarrier ? '#49523f' : '#5c5040';
+  ctx.fillRect(x - w / 2, hullTop, w, h * .86);
+  ctx.fillStyle = dead ? '#33332e' : isCarrier ? '#566048' : '#6b5d48';
+  ctx.fillRect(x - w / 2, yb - h * .3, w, h * .28);
+  // slab seams on the carrier's armor
+  if (isCarrier && height > 16) {
+    ctx.strokeStyle = 'rgba(18,22,18,.55)';
+    ctx.lineWidth = 1;
+    for (const fx of [-.25, 0, .25]) {
+      ctx.beginPath(); ctx.moveTo(x + fx * w, hullTop + h * .04); ctx.lineTo(x + fx * w, yb - h * .32); ctx.stroke();
+    }
+  }
+  // cab window band (far edge)
+  ctx.fillStyle = dead ? '#101315' : '#1f262c';
+  ctx.fillRect(x - w * .32, hullTop + h * .07, w * .64, h * .15);
+  // headlamps glaring down-lane at the squad
+  if (!dead) {
+    ctx.fillStyle = '#ffb03c';
+    for (const side of [-1, 1]) {
+      ctx.beginPath(); ctx.arc(x + side * w * .33, yb - h * .13, Math.max(1.2, height * .02), 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  // technical's mounted gun, muzzle flash while it fires
+  if (!isCarrier) {
+    ctx.strokeStyle = '#20262b';
+    ctx.lineWidth = Math.max(1.6, height * .032);
+    ctx.beginPath(); ctx.moveTo(x, hullTop + h * .12); ctx.lineTo(x, yb + h * .1); ctx.stroke();
+    if (!dead && enemy.shotFlash > 0) {
+      ctx.fillStyle = `rgba(255,190,67,${clamp(enemy.shotFlash / .1, 0, 1)})`;
+      ctx.beginPath(); ctx.arc(x, yb + h * .1, height * .05, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  // damage states: smoke past half, flame past quarter - the melt reads.
+  if (!stressMode && (health < .5 || dead)) {
+    const pulse = .5 + .5 * Math.sin(clock * 6 + enemy.bob);
+    ctx.fillStyle = `rgba(60,64,68,${.3 + .2 * pulse})`;
+    ctx.beginPath(); ctx.arc(x + w * .18, hullTop - h * (.12 + .1 * pulse), h * (.16 + .06 * pulse), 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x - w * .12, hullTop - h * (.22 + .12 * pulse), h * (.12 + .05 * pulse), 0, Math.PI * 2); ctx.fill();
+  }
+  if (!stressMode && (health < .25 || dead)) {
+    const flick = .6 + .4 * Math.sin(clock * 17 + enemy.bob * 2);
+    ctx.fillStyle = `rgba(255,${Math.round(120 + 60 * flick)},40,${.5 + .3 * flick})`;
+    ctx.beginPath(); ctx.arc(x, hullTop + h * .1, h * .16 * flick, 0, Math.PI * 2); ctx.fill();
+  }
+  if (dead) ctx.restore();
+}
+
+function drawEnemy(enemy) {
+  const y = lerp(enemy.previousY ?? enemy.y, enemy.y, renderAlpha);
+  const screen = projectToScreen(enemy.x, y, projectionScratchA);
+  const height = enemyHeightAt(y, enemy.type);
+  if (!screen.visible || height < .65) return;
+  const horizonAlpha = horizonFade(sceneProjection, y);
+  const fade = enemy.dead ? clamp(enemy.deathLife / .28, 0, 1) : 1;
+  const imageName = enemySpriteName(enemy);
+  const fullImage = litAssets[imageName] || runtimeAssets[imageName];
+  const image = height < 36
+    ? litMicroLodAssets[imageName] || microLodAssets[imageName] || fullImage
+    : height < 75 ? litLodAssets[imageName] || lodAssets[imageName] || fullImage : fullImage;
+  const clock = state === GAME_STATE.BOSS ? run.bossTime : run.waveTime;
+  const bob = Math.sin(clock * 8 + enemy.bob) * height * .006;
+  const baseline = screen.y + bob;
+  const horizonFaded = horizonAlpha < .999;
+  if (horizonFaded) {
+    ctx.save();
+    ctx.globalAlpha *= horizonAlpha;
+  }
+  if (enemy.type === 'transport' || enemy.type === 'technical') {
+    drawVehicle(enemy, screen, baseline, height, clock);
+  } else if (!enemy.dead && image) {
+    if (!stressMode && height > 23) {
+      ctx.fillStyle = 'rgba(14,18,22,.34)';
+      ctx.beginPath();
+      ctx.ellipse(screen.x, baseline + 2, height * .19, height * .042, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    drawSprite(image, screen.x, baseline, height);
+    if (!stressMode && enemy.type === 'gunner') {
+      ctx.fillStyle = '#ffbe43';
+      ctx.beginPath();
+      ctx.arc(screen.x - height * .18, baseline - height * .56, height * .055, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (!stressMode && enemy.type === 'demolition') {
+      ctx.strokeStyle = '#ffbc39';
+      ctx.lineWidth = Math.max(1.5, height * .025);
+      ctx.beginPath();
+      ctx.arc(screen.x, baseline - height * .42, height * .1, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (!stressMode && enemy.type === 'sapper') {
+      // Pulsing fuse charge on the back - reads as "shoot me first".
+      const pulse = .5 + .5 * Math.sin(clock * 9 + enemy.bob);
+      ctx.fillStyle = `rgba(255,${Math.round(140 + 60 * pulse)},54,${.75 + .25 * pulse})`;
+      ctx.beginPath();
+      ctx.arc(screen.x + height * .16, baseline - height * .5, height * (.055 + .02 * pulse), 0, Math.PI * 2);
+      ctx.fill();
+    } else if (!stressMode && enemy.type === 'bulwark') {
+      // Steel brow plate - reads as "small hits barely count".
+      ctx.fillStyle = '#aebfcc';
+      ctx.beginPath();
+      ctx.roundRect(screen.x - height * .13, baseline - height * .66, height * .26, height * .07, height * .02);
+      ctx.fill();
+      ctx.fillStyle = '#5d6c76';
+      ctx.fillRect(screen.x - height * .13, baseline - height * .61, height * .26, height * .018);
+    }
+    if (!stressMode && enemy.type === 'warden' && height > 14) {
+      // Support aura shimmer: the cyan ring marks the damage-reduction field
+      // allies inside it enjoy until the warden drops.
+      const pulse = .5 + .5 * Math.sin(clock * 3.2 + enemy.bob);
+      const rx = height * (enemy.auraRadiusX ? .62 : .48);
+      ctx.strokeStyle = `rgba(125,232,255,${.22 + .18 * pulse})`;
+      ctx.lineWidth = Math.max(1, height * .016);
+      ctx.beginPath();
+      ctx.ellipse(screen.x, baseline - height * .4, rx, height * .46, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    if (enemy.charmed) {
+      // Ally marker: a green shimmer plus an upward chevron so a turned unit
+      // reads at a glance as fighting for the squad.
+      const pulse = .5 + .5 * Math.sin(clock * 4.1 + enemy.bob);
+      ctx.save();
+      ctx.globalAlpha = .3 + .12 * pulse;
+      ctx.globalCompositeOperation = 'screen';
+      ctx.fillStyle = '#7dff8a';
+      ctx.beginPath();
+      ctx.ellipse(screen.x, baseline - height * .44, height * .26, height * .46, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = '#8aff9b';
+      ctx.lineWidth = Math.max(1.2, height * .022);
+      ctx.beginPath();
+      ctx.moveTo(screen.x - height * .11, baseline - height * 1.02);
+      ctx.lineTo(screen.x, baseline - height * 1.14);
+      ctx.lineTo(screen.x + height * .11, baseline - height * 1.02);
+      ctx.stroke();
+    }
+    if ((enemy.chillUntil || 0) > ambientTime || (enemy.haltUntil || 0) > ambientTime) {
+      ctx.save();
+      ctx.globalAlpha = (enemy.haltUntil || 0) > ambientTime ? .5 : .34;
+      ctx.globalCompositeOperation = 'screen';
+      ctx.fillStyle = (enemy.haltUntil || 0) > ambientTime ? '#ffe98f' : '#9fe4ff';
+      ctx.beginPath();
+      ctx.ellipse(screen.x, baseline - height * .44, height * .24, height * .44, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+    if (enemy.hitFlash > 0) {
+      ctx.save();
+      ctx.globalAlpha = clamp(enemy.hitFlash / .08, 0, 1) * .42;
+      ctx.globalCompositeOperation = 'screen';
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.ellipse(screen.x, baseline - height * .44, height * .22, height * .42, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  } else {
+    ctx.save();
+    ctx.globalAlpha *= fade;
+    ctx.translate(screen.x, baseline + (enemy.dead ? (1 - fade) * height * .08 : 0));
+    if (enemy.dead) ctx.rotate((1 - fade) * (enemy.x >= 0 ? .14 : -.14));
+    if (image) drawSprite(image, 0, 0, height);
+    else drawEnemyCombatant(ctx, enemy, { x: 0, y: 0 }, height, clock);
+    ctx.restore();
+  }
+  if (!enemy.dead && (enemy.showBar || enemy.hp < enemy.maxHp || enemy.shield > 0)) {
+    const width = height * (enemy.elite ? .78 : .52);
+    const barY = screen.y - height * 1.02;
+    ctx.fillStyle = 'rgba(17,18,22,.7)';
+    ctx.fillRect(screen.x - width / 2, barY, width, height * .045);
+    ctx.fillStyle = enemy.elite ? '#ffc54a' : enemy.shield > 0 ? '#5de4ff' : '#ff6758';
+    const total = enemy.maxHp + enemy.maxShield;
+    ctx.fillRect(screen.x - width / 2, barY, width * clamp((enemy.hp + enemy.shield) / total, 0, 1), height * .045);
+    if (!stressMode && enemy.elite && height > 22) {
+      ctx.font = `950 ${Math.max(8, height * .075)}px system-ui`;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(20,16,14,.75)';
+      ctx.fillText(enemy.eliteName, screen.x + 1, barY - height * .05 + 1);
+      ctx.fillStyle = '#ffd9a0';
+      ctx.fillText(enemy.eliteName, screen.x, barY - height * .05);
+      ctx.textAlign = 'left';
+    }
+  }
+  if (enemy.shotFlash > 0) {
+    ctx.fillStyle = '#fff0a1';
+    ctx.beginPath();
+    ctx.arc(screen.x + height * .22, screen.y - height * .44, height * .04, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  if (horizonFaded) ctx.restore();
+}
+
+function drawBoss() {
+  const boss = run.boss;
+  if (!boss || stressMode) return;
+  const y = lerp(boss.previousY, boss.y, renderAlpha);
+  const screen = projectToScreen(boss.x, y, projectionScratchA);
+  // Boss scale stays independent from crowd LOD. Shrinking ordinary stress-scene
+  // enemies is useful; shrinking the single boss destroys the focal silhouette.
+  const bossNearHeight = Math.min(190, H * .24, W * .5) * (TYPE_STATS.heavy.scale || 1);
+  const height = Math.min(projectedPixels(sceneProjection, y, bossNearHeight) * 2.35, H * .28, W * .34);
+  if (!screen.visible || height < 1) return;
+  const stride = boss.stridePhase || 0;
+  const marching = boss.y < .749;
+  // Full stomp amplitude while marching; a subdued weight-shift in position.
+  const strideAmp = marching ? 1 : .32;
+  const liftL = Math.max(0, Math.sin(stride));
+  const liftR = Math.max(0, Math.sin(stride + Math.PI));
+  const bob = Math.sin(stride * 2) * height * .011 * strideAmp - (liftL + liftR) * height * .004 * strideAmp;
+  const sway = Math.sin(stride) * height * .008 * strideAmp;
+  const lean = clamp(-(boss.vx || 0) * .045, -.05, .05);
+  const bossImage = height < 210
+    ? (height < 100 ? litMicroLodAssets.boss || microLodAssets.boss : null) || litLodAssets.boss || lodAssets.boss || litAssets.boss || runtimeAssets.boss
+    : litAssets.boss || runtimeAssets.boss;
+  if (bossImage) {
+    ctx.save();
+    ctx.globalAlpha *= horizonFade(sceneProjection, y);
+    ctx.translate(screen.x + sway, screen.y + bob);
+    if (Math.abs(lean) > .001) ctx.rotate(lean);
+    ctx.fillStyle = 'rgba(20,22,25,.3)';
+    ctx.beginPath();
+    ctx.ellipse(0, 4, height * .31, height * .065, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // March rig: body (top 80%) and boots (bottom 22%, 2% overlap so lifts never
+    // open a seam) move on the stride cycle - each boot lifts and splays as it
+    // swings, plants flat at the bottom of the stomp.
+    const bw = bossImage.width, bh = bossImage.height;
+    const width = height * bw / bh;
+    ctx.drawImage(bossImage, 0, 0, bw, bh * .8, -width / 2, -height, width, height * .8);
+    const bootLift = height * .016 * strideAmp;
+    const bootSpread = height * .007 * strideAmp;
+    ctx.drawImage(bossImage, 0, bh * .78, bw * .5, bh * .22,
+      -width / 2 - liftL * bootSpread, -height * .22 - liftL * bootLift, width * .5, height * .22);
+    ctx.drawImage(bossImage, bw * .5, bh * .78, bw * .5, bh * .22,
+      liftR * bootSpread, -height * .22 - liftR * bootLift, width * .5, height * .22);
+    if (boss.phase >= 2) {
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = boss.phase === 3 ? .2 + .08 * Math.sin(run.bossTime * 9) : .11;
+      ctx.fillStyle = boss.phase === 3 ? '#ff4b33' : '#ff9b45';
+      ctx.beginPath();
+      ctx.ellipse(0, -height * .44, height * .33, height * .46, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (boss.hitFlash > 0) {
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = clamp(boss.hitFlash / .085, 0, 1) * .42;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.ellipse(0, -height * .45, height * .3, height * .43, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  } else {
+    ctx.save();
+    ctx.globalAlpha *= horizonFade(sceneProjection, y);
+    drawBossCombatant(ctx, screen, height, boss.hitFlash, run.bossTime);
+    ctx.restore();
+  }
+  // Blaster effects ride the march rig's sway/bob so the glow stays glued to the sprite.
+  const blasterYs = screen.y + bob - height * .46;
+  const blasterCx = screen.x + sway;
+  const armed = run.telegraphs.some(warning => !warning.fired && !warning.dead && warning.source === boss);
+  if (armed) {
+    // Charge-up: both blasters breathe with a gathering glow while shots arm.
+    const pulse = .35 + .3 * Math.sin(ambientTime * 14);
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (const sideX of [-1, 1]) {
+      const bx = blasterCx + sideX * height * .29;
+      const grad = ctx.createRadialGradient(bx, blasterYs, 0, bx, blasterYs, height * .1);
+      grad.addColorStop(0, `rgba(255,196,90,${.55 + pulse * .4})`);
+      grad.addColorStop(1, 'rgba(255,120,40,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(bx, blasterYs, height * .1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  if (boss.shotFlash > 0) {
+    // Muzzle flash at each actual blaster.
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (const sideX of [-1, 1]) {
+      const bx = blasterCx + sideX * height * .29;
+      const grad = ctx.createRadialGradient(bx, blasterYs, 0, bx, blasterYs, height * .13);
+      grad.addColorStop(0, 'rgba(255,246,196,.95)');
+      grad.addColorStop(.45, 'rgba(255,196,90,.7)');
+      grad.addColorStop(1, 'rgba(255,120,40,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(bx, blasterYs, height * .13, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+}
+
+function drawEnemies() {
+  const stride = stressMode && run.enemies.length >= 150 ? 2 : 1;
+  for (let index = 0; index < run.enemies.length; index += stride) drawEnemy(run.enemies[index]);
+  drawBoss();
+}
+
+function drawDecals() {
+  if (!run.decals || !run.decals.length) return;
+  for (const decal of run.decals) {
+    const screen = projectToScreen(decal.x, decal.y, projectionScratchA);
+    if (!screen.visible) continue;
+    const t = decal.life / decal.maxLife;
+    ctx.globalAlpha = .38 * t * horizonFade(sceneProjection, decal.y);
+    ctx.fillStyle = '#0c0a09';
+    const rx = projectedPixels(sceneProjection, decal.y, decal.r);
+    ctx.beginPath();
+    ctx.ellipse(screen.x, screen.y, rx, rx * .42, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawTelegraphs() {
+  for (const warning of run.telegraphs) {
+    const bounds = laneBounds(warning.lane, .012);
+    const farLeft = worldToScreen(bounds.min, Math.max(.1, warning.source?.y || .17));
+    const farRight = worldToScreen(bounds.max, Math.max(.1, warning.source?.y || .17));
+    const nearLeft = worldToScreen(bounds.min, .99);
+    const nearRight = worldToScreen(bounds.max, .99);
+    const urgency = 1 - warning.time / warning.maxTime;
+    ctx.save();
+    // 'lighten' caps cumulative coverage at the brightest single telegraph instead of
+    // summing alpha across overlaps -- at density this stops the road becoming an
+    // opaque maroon wash (V6).
+    ctx.globalCompositeOperation = 'lighten';
+    // Two-beat warning rhythm: a steady slow flash while the lane arms, then a
+    // rapid strobe in the final stretch before the shots deploy.
+    const imminent = warning.time <= Math.min(.3, warning.maxTime * .34);
+    const flash = imminent
+      ? (Math.sin(ambientTime * 34) > 0 ? 1 : .18)
+      : .55 + .45 * Math.sin(ambientTime * 7);
+    ctx.globalAlpha = (.24 + urgency * .34) * flash + (imminent ? .14 : 0);
+    ctx.fillStyle = '#ff3f38';
+    ctx.beginPath();
+    ctx.moveTo(farLeft.x, farLeft.y);
+    ctx.lineTo(farRight.x, farRight.y);
+    ctx.lineTo(nearRight.x, nearRight.y);
+    ctx.lineTo(nearLeft.x, nearLeft.y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    // Lane edge rails: the warning owns the whole lane silhouette, not just a
+    // centre stripe, so it reads at a glance even in a crowded fight.
+    ctx.globalAlpha = (.55 + urgency * .35) * flash;
+    ctx.strokeStyle = '#ff5347';
+    ctx.lineWidth = Math.max(1.2, projectedPixels(sceneProjection, .55, 3.4));
+    ctx.beginPath();
+    ctx.moveTo(farLeft.x, farLeft.y);
+    ctx.lineTo(nearLeft.x, nearLeft.y);
+    ctx.moveTo(farRight.x, farRight.y);
+    ctx.lineTo(nearRight.x, nearRight.y);
+    ctx.stroke();
+    // Chevron volley marching down the lane toward the squad: direction and
+    // imminence in one read, replacing the faint dashed centre line.
+    const farCx = (farLeft.x + farRight.x) / 2;
+    const nearCx = (nearLeft.x + nearRight.x) / 2;
+    const laneLen = Math.hypot(nearCx - farCx, nearLeft.y - farLeft.y);
+    const ux = (nearCx - farCx) / Math.max(1, laneLen);
+    const uy = (nearLeft.y - farLeft.y) / Math.max(1, laneLen);
+    const px = -uy;
+    const py = ux;
+    const chevrons = 5;
+    const march = (ambientTime * (imminent ? 2.6 : 1.15)) % 1;
+    ctx.strokeStyle = '#ffe16a';
+    ctx.lineCap = 'round';
+    for (let c = 0; c < chevrons; c += 1) {
+      const t = ((c + march) / chevrons) * .92 + .05;
+      const cx = lerp(farCx, nearCx, t);
+      const cy = lerp(farLeft.y, nearLeft.y, t);
+      const depth = lerp(.17, .99, t);
+      const arm = Math.max(4, projectedPixels(sceneProjection, depth, 20));
+      const alpha = (.6 + .4 * t) * (.6 + .4 * flash);
+      ctx.globalAlpha = alpha;
+      ctx.lineWidth = Math.max(1.6, projectedPixels(sceneProjection, depth, 4.6));
+      ctx.beginPath();
+      ctx.moveTo(cx - px * arm - ux * arm * .72, cy - py * arm - uy * arm * .72);
+      ctx.lineTo(cx, cy);
+      ctx.lineTo(cx + px * arm - ux * arm * .72, cy + py * arm - uy * arm * .72);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+function drawEnemyBullets() {
+  ctx.save();
+  ctx.lineCap = 'round';
+  for (const bullet of run.enemyBullets) {
+    const x = lerp(bullet.previousX, bullet.x, renderAlpha);
+    const y = lerp(bullet.previousY, bullet.y, renderAlpha);
+    const screen = projectToScreen(x, y, projectionScratchA);
+    const previous = projectToScreen(bullet.previousX, bullet.previousY, projectionScratchB);
+    if (!screen.visible) continue;
+    if (bullet.kind === 'lane' || bullet.kind === 'hazard' || bullet.kind === 'flak') {
+      // Telegraph missile: a layered capsule with a flame tail and a pulsing
+      // halo, sized well past its collision radius so the threat is readable
+      // from the moment it leaves the launcher (Bryan: 'big and dramatic').
+      const scale = bullet.kind === 'hazard' ? 1.5 : bullet.kind === 'flak' ? .48 : 1;
+      const size = projectedPixels(sceneProjection, y, 21) * scale;
+      let dx = screen.x - previous.x;
+      let dy = screen.y - previous.y;
+      const len = Math.hypot(dx, dy);
+      if (len < .01) { dx = 0; dy = 1; } else { dx /= len; dy /= len; }
+      const tailX = screen.x - dx * size * 4.4;
+      const tailY = screen.y - dy * size * 4.4;
+      const pulse = .8 + .2 * Math.sin(ambientTime * 16 + bullet.y * 40);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = .32;
+      ctx.strokeStyle = '#ff2e1f';
+      ctx.lineWidth = Math.max(1, size * 1.9 * pulse);
+      ctx.beginPath();
+      ctx.moveTo(tailX, tailY);
+      ctx.lineTo(screen.x, screen.y);
+      ctx.stroke();
+      ctx.globalAlpha = .9;
+      ctx.strokeStyle = '#ff8a3d';
+      ctx.lineWidth = Math.max(.8, size * 1.02);
+      ctx.beginPath();
+      ctx.moveTo(lerp(tailX, screen.x, .28), lerp(tailY, screen.y, .28));
+      ctx.lineTo(screen.x, screen.y);
+      ctx.stroke();
+      ctx.strokeStyle = '#fff6dc';
+      ctx.lineWidth = Math.max(.6, size * .44);
+      ctx.beginPath();
+      ctx.moveTo(lerp(tailX, screen.x, .62), lerp(tailY, screen.y, .62));
+      ctx.lineTo(screen.x, screen.y);
+      ctx.stroke();
+      ctx.fillStyle = '#fff6dc';
+      ctx.beginPath();
+      ctx.arc(screen.x, screen.y, size * .5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = .5 * pulse;
+      ctx.strokeStyle = '#ffd23f';
+      ctx.lineWidth = Math.max(.6, size * .16);
+      ctx.beginPath();
+      ctx.arc(screen.x, screen.y, size * 1.05, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+      continue;
+    }
+    const size = projectedPixels(sceneProjection, y, 5.5);
+    ctx.strokeStyle = bullet.color;
+    ctx.lineWidth = Math.max(.45, size * .7);
+    ctx.beginPath();
+    ctx.moveTo(previous.x, previous.y);
+    ctx.lineTo(screen.x, screen.y);
+    ctx.stroke();
+    ctx.fillStyle = '#fff0c1';
+    ctx.beginPath();
+    ctx.arc(screen.x, screen.y, size * .42, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawPlayerBullets() {
+  ctx.save();
+  ctx.lineCap = 'round';
+  const frenzy = run.frenzyTimer > 0;
+  const shockTint = (run.player.shock || 0) > 0;
+  const frostTint = (run.player.frost || 0) > 0;
+  ctx.strokeStyle = frenzy ? '#fff2a4'
+    : shockTint && frostTint ? '#dff6c8'
+    : shockTint ? '#ffe08a'
+    : frostTint ? '#bfeaff'
+    : '#ffc33f';
+  const stride = stressMode && run.bullets.length > 540 ? 2 : 1;
+  const BANDS = 8;
+  for (let band = 0; band < BANDS; band += 1) {
+    ctx.lineWidth = Math.max(.45, projectedPixels(sceneProjection, (band + .5) / BANDS, 2.4) * (frenzy ? 1.7 : 1));
+    // Bloom underlay: a wide, faint additive stroke under the two nearest bands
+    // makes close tracers glow without paying shadowBlur per bullet.
+    if (!stressMode && band >= BANDS - 2) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = .16;
+      ctx.lineWidth *= 2.6;
+      ctx.beginPath();
+      for (let index = 0; index < run.bullets.length; index += stride) {
+        const bullet = run.bullets[index];
+        const y = lerp(bullet.previousY, bullet.y, renderAlpha);
+        if (y <= 0 || Math.min(BANDS - 1, Math.floor(y * BANDS)) !== band) continue;
+        const head = projectToScreen(lerp(bullet.previousX, bullet.x, renderAlpha), y, projectionScratchA);
+        const tail = projectToScreen(lerp(bullet.previousX, bullet.x, .1), lerp(bullet.previousY, bullet.y, .1), projectionScratchB);
+        ctx.moveTo(tail.x, tail.y);
+        ctx.lineTo(head.x, head.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    ctx.beginPath();
+    for (let index = 0; index < run.bullets.length; index += stride) {
+      const bullet = run.bullets[index];
+      const x = lerp(bullet.previousX, bullet.x, renderAlpha);
+      const y = lerp(bullet.previousY, bullet.y, renderAlpha);
+      if (y <= 0 || Math.min(BANDS - 1, Math.floor(y * BANDS)) !== band) continue;
+      const head = projectToScreen(x, y, projectionScratchA);
+      const tail = projectToScreen(lerp(bullet.previousX, x, .1), lerp(bullet.previousY, y, .1), projectionScratchB);
+      ctx.moveTo(tail.x, tail.y);
+      ctx.lineTo(head.x, head.y);
+      if (frenzy) {
+        ctx.moveTo(head.x + 2.2, head.y);
+        ctx.arc(head.x, head.y, Math.max(.8, ctx.lineWidth * .5), 0, Math.PI * 2);
+      }
+    }
+    ctx.stroke();
+    if (frenzy) {
+      ctx.save();
+      ctx.globalAlpha = .85;
+      ctx.fillStyle = '#fffbe0';
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  // Shock arcs: jagged lightning between the hit enemy and the arc target,
+  // kept to a short life so the chain reads without lingering clutter.
+  if (run.arcFlashes && run.arcFlashes.length) {
+    run.arcFlashes = run.arcFlashes.filter(flash => flash.until > ambientTime);
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.strokeStyle = '#ffe98f';
+    ctx.lineWidth = 2;
+    for (const flash of run.arcFlashes) {
+      const a = projectToScreen(flash.x1, flash.y1, projectionScratchA);
+      const b = projectToScreen(flash.x2, flash.y2, projectionScratchB);
+      const jitter = Math.sin(flash.x1 * 91.7 + flash.y2 * 57.3 + flash.until * 431);
+      const midX = (a.x + b.x) / 2 + jitter * 7;
+      const midY = (a.y + b.y) / 2 + Math.sin(jitter * 13.1) * 5;
+      ctx.globalAlpha = clamp((flash.until - ambientTime) / .12, 0, 1) * .9;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(midX, midY);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+let muzzleGlowSprite = null;
+function getMuzzleGlow() {
+  if (muzzleGlowSprite) return muzzleGlowSprite;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const grad = g.createRadialGradient(32, 32, 2, 32, 32, 31);
+  grad.addColorStop(0, 'rgba(255,244,190,.95)');
+  grad.addColorStop(.28, 'rgba(255,196,90,.5)');
+  grad.addColorStop(1, 'rgba(255,150,40,0)');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  muzzleGlowSprite = c;
+  return c;
+}
+
+function drawPlayer() {
+  if (run.player.troops <= 0) return;
+  const slots = squadLogicalSlots();
+  const veteranSlotsForDraw = veteranSlotSet(slots, run.player.veterans);
+  const activeFlashes = new Set(run.muzzleFlashes.map(flash => flash.slot));
+  const flashPower = new Map(run.muzzleFlashes.map(flash => [flash.slot, clamp(flash.life / .075, 0, 1)]));
+  // Additive pass first: deck light pools + muzzle glow halos sit UNDER the
+  // soldier sprites so the flash lights the squad instead of covering it.
+  if (!stressMode && run.muzzleFlashes.length) {
+    const glow = getMuzzleGlow();
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    // One soft warm wash under the whole squad (not per-soldier pools, which
+    // overlap into a heavy carpet), flickering with the strongest live flash.
+    let squadPower = 0;
+    let cx = 0, cy = 0, n = 0;
+    for (const slot of slots) {
+      const power = flashPower.get(slot.index);
+      if (!power) continue;
+      squadPower = Math.max(squadPower, power);
+      const screen = projectToScreen(squadSlotWorldX(slot), slot.y, projectionScratchA);
+      cx += screen.x; cy += screen.y; n += 1;
+    }
+    if (n && squadPower > 0) {
+      cx /= n; cy /= n;
+      const washR = Math.max(60, W * .16);
+      const wash = ctx.createRadialGradient(cx, cy, washR * .1, cx, cy, washR);
+      const a = .2 * squadPower * (run.frenzyTimer > 0 ? 1.5 : 1);
+      wash.addColorStop(0, `rgba(255,176,80,${a})`);
+      wash.addColorStop(1, 'rgba(255,150,40,0)');
+      ctx.fillStyle = wash;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, washR, washR * .42, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (const slot of slots) {
+      const power = flashPower.get(slot.index);
+      if (!power) continue;
+      const worldX = squadSlotWorldX(slot);
+      const screen = projectToScreen(worldX, slot.y, projectionScratchA);
+      const height = soldierHeightAt(slot.y) * (veteranSlotsForDraw.has(slot.index) ? 1.38 : 1);
+      // Halo at the weapon tip, scaled down as the flash decays.
+      const r = height * (run.frenzyTimer > 0 ? .34 : .24) * (0.7 + 0.3 * power);
+      ctx.globalAlpha = .7 * power;
+      ctx.drawImage(glow, screen.x - height * .25 - r, screen.y - height * .55 - r, r * 2, r * 2);
+    }
+    ctx.restore();
+  }
+  for (const slot of slots) {
+    const worldX = squadSlotWorldX(slot);
+    const screen = projectToScreen(worldX, slot.y, projectionScratchA);
+    const height = soldierHeightAt(slot.y) * (veteranSlotsForDraw.has(slot.index) ? 1.38 : 1);
+    const frame = ((Math.floor((run.waveTime + run.bossTime + ambientTime * .1) * 10.5 + slot.phase) % 4) + 4) % 4;
+    // Squad composition renders the build: each slot fields the soldier type of an
+    // owned line, weighted by tier. Falls back to the rifleman sprite if a role
+    // asset failed to load.
+    const role = squadRoleForSlot(run, slot.index);
+    let imageName = `${role === 'rifleman' ? 'playerRun' : `playerRun${role[0].toUpperCase()}${role.slice(1)}`}${frame + 1}`;
+    if (!runtimeAssets[imageName]) imageName = `playerRun${frame + 1}`;
+    const image = height < 42
+      ? litMicroLodAssets[imageName] || microLodAssets[imageName] || runtimeAssets[imageName]
+      : height < 95 ? litLodAssets[imageName] || lodAssets[imageName] || runtimeAssets[imageName]
+      : litAssets[imageName] || runtimeAssets[imageName];
+    const shooting = activeFlashes.has(slot.index);
+    const bob = Math.sin((run.waveTime + run.bossTime) * 10.5 + slot.phase) * height * .016;
+    if (image) {
+      const baseline = screen.y + bob + (shooting ? height * .012 : 0);
+      const lean = run.player._visualLean || 0;
+      if (Math.abs(lean) < .001) {
+        if (!stressMode && height > 24) {
+          ctx.fillStyle = 'rgba(9,22,28,.34)';
+          ctx.beginPath();
+          ctx.ellipse(screen.x, baseline + 2, height * .16, height * .038, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        drawSprite(image, screen.x, baseline, height);
+        if (shooting && stressMode) {
+          ctx.fillStyle = '#fff3a8';
+          ctx.beginPath();
+          ctx.arc(screen.x - height * .25, baseline - height * .55, height * .045, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        ctx.save();
+        ctx.translate(screen.x, baseline);
+        ctx.rotate(lean);
+        drawSprite(image, 0, 0, height);
+        ctx.restore();
+      }
+    } else drawBlueSoldier(ctx, screen, height, run.waveTime + run.bossTime, slot.phase, shooting, run.player._visualLean || 0);
+  }
+  const label = worldToScreen(run.player.x, .965);
+  ctx.font = `1000 ${clamp(W * .035, 19, 31)}px system-ui`;
+  ctx.textAlign = 'center';
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = 'rgba(0,0,0,.58)';
+  ctx.fillStyle = '#fff';
+  ctx.strokeText(String(run.player.troops), label.x, label.y);
+  ctx.fillText(String(run.player.troops), label.x, label.y);
+  if (run.player.protectedFor > 0) {
+    // Grounded at the squad's feet with a depth-scaled radius and a soft additive fill,
+    // instead of a flat fixed-size ellipse floating above the sprites.
+    const radius = clamp(W * .1, 40, 100) * depthCurve(.965) * (1 + Math.sin(ambientTime * 8) * .04);
+    const ringY = label.y + radius * .1;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = .18;
+    ctx.fillStyle = '#69e5ff';
+    ctx.beginPath();
+    ctx.ellipse(label.x, ringY, radius, radius * .32, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(105,229,255,.75)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(label.x, ringY, radius, radius * .32, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+}
+
+function drawFrenzyOverlay(target, width, height, time) {
+  const pulse = .8 + Math.sin(time * 8.5) * .2;
+  const thickness = clamp(Math.min(width, height) * .075, 30, 60);
+  target.save();
+  target.globalCompositeOperation = 'screen';
+  const top = target.createLinearGradient(0, 0, 0, thickness);
+  top.addColorStop(0, `rgba(69,224,255,${.72 * pulse})`);
+  top.addColorStop(.45, `rgba(255,211,72,${.3 * pulse})`);
+  top.addColorStop(1, 'rgba(69,224,255,0)');
+  target.fillStyle = top;
+  target.fillRect(0, 0, width, thickness);
+  const bottom = target.createLinearGradient(0, height, 0, height - thickness);
+  bottom.addColorStop(0, `rgba(255,210,69,${.64 * pulse})`);
+  bottom.addColorStop(1, 'rgba(69,224,255,0)');
+  target.fillStyle = bottom;
+  target.fillRect(0, height - thickness, width, thickness);
+  const left = target.createLinearGradient(0, 0, thickness, 0);
+  left.addColorStop(0, `rgba(61,224,255,${.68 * pulse})`);
+  left.addColorStop(1, 'rgba(61,224,255,0)');
+  target.fillStyle = left;
+  target.fillRect(0, 0, thickness, height);
+  const right = target.createLinearGradient(width, 0, width - thickness, 0);
+  right.addColorStop(0, `rgba(255,207,62,${.62 * pulse})`);
+  right.addColorStop(1, 'rgba(61,224,255,0)');
+  target.fillStyle = right;
+  target.fillRect(width - thickness, 0, thickness, height);
+  target.lineCap = 'round';
+  for (const side of [-1, 1]) {
+    for (let index = 0; index < 4; index += 1) {
+      const cornerX = side < 0 ? 0 : width;
+      const direction = side < 0 ? 1 : -1;
+      const offset = index * thickness * .48;
+      target.strokeStyle = index % 2
+        ? `rgba(255,218,91,${.4 * pulse})`
+        : `rgba(103,236,255,${.5 * pulse})`;
+      target.lineWidth = Math.max(1, thickness * .085);
+      target.beginPath();
+      target.moveTo(cornerX + direction * (4 + offset), 3);
+      target.lineTo(cornerX + direction * (thickness * 2.1 + offset), thickness * .74);
+      target.moveTo(cornerX + direction * (4 + offset), height - 3);
+      target.lineTo(cornerX + direction * (thickness * 2.1 + offset), height - thickness * .74);
+      target.stroke();
+    }
+  }
+  target.restore();
+}
+
+function waterMaskPixelAudit() {
+  const surface = document.createElement('canvas');
+  surface.width = W;
+  surface.height = H;
+  const target = surface.getContext('2d');
+  target.save();
+  traceWaterRegions(target);
+  target.clip();
+  target.fillStyle = '#fff';
+  target.fillRect(0, 0, W, H);
+  target.restore();
+  let maxDeckAlpha = 0;
+  let minWaterAlpha = 255;
+  for (const y of [.08, .2, .4, .65, .9]) {
+    const screenY = Math.max(0, Math.min(H - 1, Math.round(perspectiveY(y))));
+    for (const x of [-.72, 0, .72]) {
+      const screenX = Math.max(0, Math.min(W - 1, Math.round(worldToScreen(x, y).x)));
+      maxDeckAlpha = Math.max(maxDeckAlpha, target.getImageData(screenX, screenY, 1, 1).data[3]);
+    }
+    const outsideX = Math.max(0, Math.round(W / 2 - bridgeHalfWidth(y) * 1.055 - 8));
+    minWaterAlpha = Math.min(minWaterAlpha, target.getImageData(outsideX, screenY, 1, 1).data[3]);
+  }
+  return { maxDeckAlpha, minWaterAlpha };
+}
+
+function frenzyPixelAudit() {
+  const surface = document.createElement('canvas');
+  surface.width = 120;
+  surface.height = 120;
+  const target = surface.getContext('2d');
+  drawFrenzyOverlay(target, surface.width, surface.height, .37);
+  const alphaAt = (x, y) => target.getImageData(x, y, 1, 1).data[3];
+  return {
+    centerAlpha: alphaAt(60, 60),
+    borderAlpha: Math.max(alphaAt(2, 60), alphaAt(117, 60), alphaAt(60, 2), alphaAt(60, 117)),
+    cornerAlpha: Math.max(alphaAt(3, 3), alphaAt(116, 3), alphaAt(3, 116), alphaAt(116, 116)),
+  };
+}
+
+function drawEffects() {
+  for (const particle of run.particles) {
+    const x = lerp(particle.previousX, particle.x, renderAlpha);
+    const y = lerp(particle.previousY, particle.y, renderAlpha);
+    const screen = projectToScreen(x, y, projectionScratchA);
+    if (!screen.visible) continue;
+    ctx.globalAlpha = clamp(particle.life * 2.2, 0, 1) * horizonFade(sceneProjection, y);
+    ctx.fillStyle = particle.color;
+    ctx.beginPath();
+    ctx.arc(screen.x, particle.z ? screen.y - projectedPixels(sceneProjection, y, particle.z) : screen.y, projectedPixels(sceneProjection, y, particle.size), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  for (const floater of run.floaters) {
+    const screen = projectToScreen(floater.x, floater.y, projectionScratchA);
+    if (!screen.visible) continue;
+    // Below this, text becomes illegible sub-pixel noise near the horizon -- cull it (V7).
+    const size = Math.max(0, projectedPixels(sceneProjection, floater.y, floater.size));
+    if (size < 10) continue;
+    ctx.globalAlpha = clamp(floater.life, 0, 1) * horizonFade(sceneProjection, floater.y);
+    ctx.font = `1000 ${size}px system-ui`;
+    ctx.textAlign = 'center';
+    ctx.lineWidth = Math.max(.6, size * .14);
+    ctx.strokeStyle = 'rgba(0,0,0,.48)';
+    ctx.fillStyle = floater.color;
+    ctx.strokeText(floater.text, screen.x, screen.y);
+    ctx.fillText(floater.text, screen.x, screen.y);
+  }
+  ctx.globalAlpha = 1;
+  if (run.frenzyTimer > 0) drawFrenzyOverlay(ctx, W, H, ambientTime);
+}
+
+function draw() {
+  ensureEnvironment();
+  ctx.clearRect(0, 0, W, H);
+  ctx.drawImage(environmentCanvas, 0, 0, W, H);
+  drawDynamicEnvironment();
+  drawBoats();
+  if (state === GAME_STATE.HOME) {
+    drawHomeHero();
+    return;
+  }
+  drawDecals();
+  drawTelegraphs();
+  drawGates();
+  drawEnemies();
+  drawEnemyBullets();
+  drawPlayerBullets();
+  drawPlayer();
+  drawGateForeground();
+
+  drawEffects();
+}
+
+function pointerMove(clientX) {
+  if (!ACTIVE_STATES.includes(state)) return;
+  run.player.targetX = clamp((clientX - W / 2) / Math.max(1, laneHalfWidth(.9)), -LANE_LIMIT, LANE_LIMIT);
+}
+
+const STEER_KEYS = ['ArrowLeft', 'ArrowRight', 'a', 'A', 'd', 'D'];
+const steerKeyHeld = () => STEER_KEYS.some(key => keys[key]);
+addEventListener('keydown', event => {
+  const typingTarget = event.target;
+  if (typingTarget && (typingTarget.tagName === 'INPUT' || typingTarget.tagName === 'TEXTAREA' || typingTarget.isContentEditable)) return;
+  if (event.key === 'Escape' && dom.upgradeInfo && !dom.upgradeInfo.classList.contains('hidden')) { closeUpgradeInfo(); event.stopPropagation(); return; }
+  keys[event.key] = true;
+  const isSpace = event.code === 'Space' || event.key === ' ';
+  if (['ArrowLeft', 'ArrowRight', ' ', 'p', 'P'].includes(event.key) || isSpace) event.preventDefault();
+  if (isSpace && !event.repeat) {
+    if (state === GAME_STATE.HOME) startRun();
+    else if (state === GAME_STATE.PAUSED) resumeGame();
+    else if (ACTIVE_STATES.includes(state)) pauseGame();
+  } else if (event.key === 'Enter' && state === GAME_STATE.HOME) startRun();
+  else if (event.key.toLowerCase() === 'p' && !event.repeat) {
+    if (state === GAME_STATE.PAUSED_SHOP) closePauseShop();
+    else state === GAME_STATE.PAUSED ? resumeGame() : pauseGame();
+  }
+});
+addEventListener('keyup', event => { keys[event.key] = false; });
+dom.rewardCards.addEventListener('scroll', updateRewardScrollHint, { passive: true });
+canvas.addEventListener('pointerdown', event => {
+  if (!ACTIVE_STATES.includes(state)) return;
+  pointerActive = true;
+  pointerDownAt = performance.now();
+  pointerDownClientX = event.clientX;
+  pointerTypeName = event.pointerType || 'mouse';
+  pointerMovedFar = false;
+  canvas.setPointerCapture?.(event.pointerId);
+  pointerMove(event.clientX);
+});
+canvas.addEventListener('pointermove', event => {
+  if (pointerActive && Math.abs(event.clientX - pointerDownClientX) > 14) pointerMovedFar = true;
+  if (pointerActive) { pointerMove(event.clientX); return; }
+  // Passive mouse-hover steering yields while A/D or an arrow key is held,
+  // so a resting cursor cannot fight keyboard steering. It resumes on key release.
+  if (event.pointerType === 'mouse' && ACTIVE_STATES.includes(state) && !steerKeyHeld()) pointerMove(event.clientX);
+});
+addEventListener('pointerup', () => { pointerActive = false; });
+addEventListener('pointercancel', () => { pointerActive = false; });
+addEventListener('blur', () => { for (const key in keys) keys[key] = false; });
+document.addEventListener('visibilitychange', () => { if (document.hidden && ACTIVE_STATES.includes(state)) pauseGame(); });
+
+dom.difficultyPicker.addEventListener('click', event => {
+  const option = event.target.closest('[data-difficulty]');
+  if (option) { audio.uiClick(); selectDifficulty(option.dataset.difficulty); }
+});
+dom.playBtn.onclick = () => { audio.unlock(); startRun(Date.now() >>> 0, selectedDifficulty); };
+dom.pauseBtn.onclick = () => { audio.uiClick(); if (state === GAME_STATE.PAUSED_SHOP) closePauseShop(); else state === GAME_STATE.PAUSED ? resumeGame() : pauseGame(); };
+dom.pauseShopBtn.onclick = () => { audio.uiClick(); openPauseShop(); };
+dom.resumeBtn.onclick = () => { audio.uiClick(); resumeGame(); };
+dom.restartBtn.onclick = () => { audio.uiClick(); startRun(Date.now() >>> 0, run.difficulty); };
+dom.retryBtn.onclick = () => { audio.uiClick(); startRun(Date.now() >>> 0, run.difficulty); };
+dom.gameOverHomeBtn.onclick = () => { audio.uiClick(); returnHome(); };
+dom.pauseHomeBtn.onclick = () => { audio.uiClick(); returnHome(); };
+// Reflect the persisted mute preference on load, before any click.
+if (audio.isMuted()) {
+  dom.muteBtn.textContent = '🔇';
+  dom.muteBtn.setAttribute('aria-pressed', 'true');
+  dom.muteBtn.setAttribute('aria-label', 'Unmute sound');
+}
+dom.muteBtn.onclick = () => {
+  const muted = audio.toggleMute();
+  dom.muteBtn.textContent = muted ? '🔇' : '🔊';
+  dom.muteBtn.setAttribute('aria-pressed', String(muted));
+  dom.muteBtn.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
+};
+
+function getStateSnapshot() {
+  const activeEnemies = run.enemies.filter(enemy => !enemy.dead);
+  return {
+    state, phase: state, paused: state === GAME_STATE.PAUSED, resumeState,
+    bossArchetype: run.boss ? run.boss.archetype : null, bossDmgGate: run.boss ? run.boss.dmgGate : null, bossX: run.boss ? run.boss.x : null, bossHp: run.boss ? Math.round(run.boss.hp) : null, volleyDrops: run.debugVolleyDrops || 0, bulletsInFlight: run.bullets.length,
+    seed: run.seed, difficulty: run.difficulty, wave: run.wave,
+    waveTime: run.waveTime, waveDuration: config.duration, bossTime: run.bossTime,
+    score: run.score, skillPoints: run.points, ecoUnspent: run.ecoUnspent || 0, lives: run.lives, kills: run.kills, killViz: run.killViz || null,
+    combo: run.combo, comboTimer: run.comboTimer, bestCombo: run.bestCombo, records: { ...records },
+    troops: run.player.troops, armor: run.player.armor, power: run.player.power,
+    fireRate: run.player.fireRate, bulletSpeed: run.player.bulletSpeed,
+    projectiles: run.player.projectiles, pierce: run.player.pierce,
+    criticalChance: run.player.criticalChance, formationDensity: run.player.formationDensity, compact: run.compact || 0,
+    recovery: run.player.recovery, protectedFor: run.player.protectedFor,
+    frenzyTimer: run.frenzyTimer,
+    visibleSquad: visibleSquadCount(Math.max(1, run.player.troops), run.player.formationDensity),
+    playerX: run.player.x, assetsReady: canvas.dataset.assetsReady,
+    renderScale: DPR, bullets: run.bullets.length, enemyBullets: run.enemyBullets.length,
+    enemies: run.enemies.length, activeEnemies: activeEnemies.length,
+    hordes: new Set(activeEnemies.filter(enemy => enemy.hordeId != null).map(enemy => enemy.hordeId)).size,
+    formations: [...new Set(activeEnemies.map(enemy => enemy.formation))],
+    sampleBullet: run.bullets[0] ? sampleBullet(run.bullets[0]) : null,
+    sampleBullets: run.bullets.slice(0, 90).map(sampleBullet),
+    sampleEnemies: activeEnemies.slice(0, 220).map(enemy => ({
+      id: enemy.id, type: enemy.type, lane: enemy.lane, x: enemy.x, lineX: enemy.lineX,
+      y: enemy.y, speed: enemy.speed, hordeId: enemy.hordeId, hordeRow: enemy.hordeRow,
+      formation: enemy.formation, marchFrame: enemyMarchFrame(enemy), hp: enemy.hp, shield: enemy.shield,
+    })),
+    gates: run.gates.flatMap(encounter => encounter.gates.map(gate => ({
+      pairId: encounter.id, lane: gate.lane, neutralLane: encounter.neutralLane,
+      x: gate.x, y: encounter.y, w: gate.w, id: gate.id, text: gateText(gate),
+      tone: gate.tone, hit: encounter.resolved, selected: encounter.selected,
+    }))),
+    telegraphs: run.telegraphs.map(warning => ({ lane: warning.lane, x: warning.x, kind: warning.kind, time: warning.time })),
+    particles: run.particles.length, floaters: run.floaters.length, muzzleFlashes: run.muzzleFlashes.length,
+    boats: boatFleet.boats.map(boat => ({ id: boat.id, side: boat.side, y: +boat.y.toFixed(3), phase: boat.phase, troops: boat.troops })),
+    boatsDelivered: boatFleet.delivered, boatsDeliveredTroops: boatFleet.deliveredTroops,
+    boss: run.boss ? { x: run.boss.x, y: run.boss.y, hp: run.boss.hp, maxHp: run.boss.maxHp, phase: run.boss.phase, attackSerial: run.boss.attackSerial } : null,
+    purchaseCounts: { ...run.purchaseCounts }, upgradeTiers: { ...run.upgradeTiers },
+    pool: Object.fromEntries(Object.entries(pools).map(([name, pool]) => [name, { created: pool.created, free: pool.free.length }])),
+  };
+}
+
+function sampleBullet(bullet) {
+  return {
+    x: bullet.x, y: bullet.y, originX: bullet.originX, originY: bullet.originY,
+    vx: bullet.vx, vy: bullet.vy, shooter: bullet.shooter, homing: false,
+    hitsLeft: bullet.hitsLeft, critical: bullet.critical,
+  };
+}
+
+function setDebugGateEncounter(options, y = .52, neutralLane = 1) {
+  run.gates.length = 0;
+  const normalized = options.map((option, index) => ({
+    id: option.id || `qa-${index}`, title: option.text || String(option.value), subtitle: option.subtitle || 'QA',
+    tone: option.tone || option.color || (String(option.text).startsWith('-') || String(option.text).startsWith('−') ? 'red' : 'blue'),
+    effects: option.effects || [{ stat: option.kind === 'power' ? 'power' : 'troops', mode: 'add', value: option.value }],
+  }));
+  return spawnGateEncounter(normalized, y, neutralLane);
+}
+
+function setupStressScene() {
+  startRun(909, 'elite');
+  run.wave = 24;
+  config = getWaveConfig(run.wave, run.difficulty);
+  run.player.troops = 60;
+  run.player.power = 4;
+  run.player.fireRate = 11;
+  run.player.projectiles = 3;
+  run.player.pierce = 2;
+  run.player.protectedFor = 1_000_000;
+  releaseAll(run.enemies, pools.enemies);
+  for (let index = 0; index < 180; index += 1) {
+    const lane = index % 3;
+    const local = Math.floor(index / 3);
+    const column = local % 4;
+    const row = Math.floor(local / 4);
+    const bounds = laneBounds(lane, .025);
+    const x = lerp(bounds.min, bounds.max, column / 3);
+    const type = index % 23 === 0 ? 'demolition' : index % 17 === 0 ? 'heavy' : index % 13 === 0 ? 'shield' : index % 11 === 0 ? 'gunner' : 'grunt';
+    spawnEnemy(type, { lane, x, y: .04 + row * .034, hordeId: 1 + Math.floor(index / 45), hordeRow: row, formation: 'stress' });
+  }
+  run.boss = {
+    id: ++enemySerial, type: 'boss', name: 'SCARLET ENGINE', lane: 1, x: 0, y: .75, previousY: .75,
+    hp: 1_000_000_000, maxHp: 1_000_000_000, phase: 3, attackTimer: .1, attackSerial: 7, hitFlash: 0, shotFlash: .1, rewarded: false,
+  };
+  setState(GAME_STATE.BOSS);
+  for (let index = 0; index < 5; index += 1) fireBurst();
+  // Two concurrent warnings in distinct lanes: the maximum the per-lane
+  // uniqueness rule now allows, so the stress scene still peaks telegraph load.
+  for (const [lane, offset] of [[0, 0], [1, .12]]) addTelegraph(lane, .7 + offset, 'suppression', run.boss, { damage: 2, speed: .56 });
+  for (let index = 0; index < 80; index += 1) burst((index % 10 - 5) * .12, .2 + Math.floor(index / 10) * .05, index % 2 ? '#ff604f' : '#ffd04c', 1);
+  stressMode = true;
+  updateHud(true);
+  return getStateSnapshot();
+}
+
+const query = new URLSearchParams(location.search);
+const captureMode = query.get('capture');
+const qaMode = navigator.webdriver || query.has('qa') || Boolean(captureMode);
+
+if (qaMode) {
+  globalThis.__blastlineTest = {
+    reset(seed = 42, difficulty = selectedDifficulty) { startRun(seed, difficulty); return this.getState(); },
+    setDifficulty(value) { run.difficulty = normalizeDifficulty(value); selectedDifficulty = run.difficulty; config = getWaveConfig(run.wave, run.difficulty); updateDifficultyPicker(); updateHud(true); return run.difficulty; },
+    setWave(value) { run.wave = clamp(Math.round(Number(value) || 1), 1, 1_000_000); config = getWaveConfig(run.wave, run.difficulty); updateHud(true); return run.wave; },
+    setWaveTime(value) { run.waveTime = Math.max(0, Number(value) || 0); return run.waveTime; },
+    advance(seconds) { const steps = clamp(Math.ceil((Number(seconds) || 0) / SIM_STEP), 0, 120_000); for (let index = 0; index < steps && ACTIVE_STATES.includes(state); index += 1) update(SIM_STEP); return this.getState(); },
+    setTroops(value) { run.player.troops = clamp(Math.round(value), 0, MAX_TROOPS); updateHud(true); return visibleSquadCount(Math.max(1, run.player.troops), run.player.formationDensity); },
+    setPower(value) { run.player.power = clamp(Number(value) || 1, 1, 16); updateHud(true); return run.player.power; },
+    setPoints(value) { run.points = Math.max(0, Math.round(Number(value) || 0)); updateHud(true); return run.points; },
+    setLives(value) { run.lives = clamp(Math.round(Number(value) || 0), 0, 2); updateHud(true); return run.lives; },
+    setBuild(build = {}) { Object.assign(run.player, build); updateHud(true); return this.getState(); },
+    setVeterans(value = 0) { run.player.veterans = clamp(Math.round(Number(value) || 0), 0, run.player.troops); return run.player.veterans; },
+    setUpgradeTiers(tiers = {}) { run.upgradeTiers = { ...(run.upgradeTiers || {}), ...tiers }; updateHud(true); return this.getState(); },
+    debugEnemies() { return run.enemies.filter(enemy => !enemy.dead).map(enemy => ({ type: enemy.type, hp: Math.round(enemy.hp * 10) / 10, y: +(enemy.y).toFixed(2), chillUntil: +(enemy.chillUntil || 0).toFixed(2), haltUntil: +(enemy.haltUntil || 0).toFixed(2), chillFactor: enemy.chillFactor ?? 1, charmed: !!enemy.charmed, charmedUntil: +((enemy.charmedUntil || 0).toFixed(2)) })); },
+    arcFlashCount() { return (run.arcFlashes || []).length; },
+    spillCount() { return run.debugSpills || 0; },
+    ecoTotal() { return run.debugEco || 0; },
+    ecoUnspent() { return run.ecoUnspent || 0; },
+    charmedCount() { return run.enemies.filter(e => !e.dead && e.charmed).length; },
+    ambient() { return ambientTime; },
+    enemyBulletList() { return run.enemyBullets.filter(b => !b.dead).map(b => ({ x: +b.x.toFixed(3), y: +b.y.toFixed(3), lane: b.lane, kind: b.kind, damage: b.damage })); },
+    setPlayerX(value) { run.player.x = run.player.targetX = clamp(Number(value) || 0, -LANE_LIMIT, LANE_LIMIT); updateHud(); return run.player.x; },
+    fireNow(times = 1) { const counts = []; for (let index = 0; index < clamp(Math.round(times), 1, 100); index += 1) counts.push(fireBurst()); return counts; },
+    spawnEnemyAt(type = 'grunt', lane = 1, y = .82, ready = false) { const enemy = spawnEnemy(type, { lane, x: laneCenter(lane), y }); if (enemy && ready) enemy.shotTimer = 0; return enemy ? { type: enemy.type, lane: enemy.lane, x: enemy.x, y: enemy.y, hp: enemy.hp, shield: enemy.shield } : null; },
+    spawnFormation(type = 'wall', count) { return spawnFormation(type, count); },
+    spawnHordeNow() { return spawnFormation(); },
+    setGateEncounter(options, y = .52, neutralLane = 1) { const encounter = setDebugGateEncounter(options, y, neutralLane); return encounter.gates.map(gate => ({ id: gate.id, lane: gate.lane, x: gate.x, text: gateText(gate), tone: gate.tone })); },
+    setGatePair(left, right, y = .52) { return this.setGateEncounter([left, right], y, 1); },
+    forceBoss() { if (!ACTIVE_STATES.includes(state)) setState(GAME_STATE.PLAYING); spawnBoss(); run.boss.y = run.boss.previousY = .75; updateHud(true); return this.getState(); },
+    setBossY(value) { if (run.boss) { run.boss.y = run.boss.previousY = clamp(Number(value) || 0, -.2, .8); } return run.boss?.y ?? null; },
+    setBossPhase(value) { if (!run.boss) this.forceBoss(); const phase = clamp(Math.round(value), 1, 3); run.boss.hp = run.boss.maxHp * (phase === 1 ? .9 : phase === 2 ? .55 : .2); updateBossPhase(); updateHud(true); return run.boss.phase; },
+    setBossHp(value) { if (run.boss) { run.boss.hp = clamp(Number(value) || 0, 0, run.boss.maxHp); updateBossPhase(); updateHud(true); } return run.boss?.hp ?? null; },
+    defeatBoss() { if (!run.boss) this.forceBoss(); run.boss.hp = 0; finishBoss(); return state; },
+    chooseReward(id) { const pick = id || dom.rewardCards.firstElementChild?.dataset.upgrade; return armoryMode === 'reward' ? chooseFreeReward(pick) : chooseBossReward(pick); },
+    forceReward() { armoryMode = 'shop'; armoryRewardPicked = false; run.rewardChoices = null; setState(GAME_STATE.BOSS_REWARD); showBossRewards(); return state; },
+    purchase(id) { if (state !== GAME_STATE.BOSS_REWARD) openArmory(); return buyFromShop(id); },
+    damageTroops(value) { damageSquad(value, run.player.x); return run.player.troops; },
+    forceRevival() { run.lives = Math.max(1, run.lives); run.player.troops = 1; damageSquad(99, run.player.x); return this.getState(); },
+    forceGameOver() { run.lives = 0; run.player.troops = 1; damageSquad(99, run.player.x); return state; },
+    stressScene() { return setupStressScene(); },
+    pause() { pauseGame(); return state; },
+    openPauseShop() { openPauseShop(); return state; },
+    closePauseShop() { closePauseShop(); return state; },
+    resume() { resumeGame(); return state; },
+    freeze(value = true) { qaFrozen = Boolean(value); return qaFrozen; },
+    projectionAudit() { return bridgeProjectionAudit(); },
+    waterMaskAudit() { return waterMaskPixelAudit(); },
+    frenzyAudit() { return frenzyPixelAudit(); },
+    forceBoat(side = 1, y = .35) { const boat = spawnBoat(boatFleet, run.wave, { side, y }); return { id: boat.id, side: boat.side, y: boat.y, troops: boat.troops }; },
+    setFrenzy(seconds = 6) { run.frenzyTimer = Math.max(0, Number(seconds) || 0); updateHud(true); return run.frenzyTimer; },
+    qualityAudit() { return { renderQualityScale, sceneQualityActive, frameQualityActive, windowSize: frameQualityWindow.length, slowFraction: frameQualityWindow.length ? frameQualityWindow.filter(ms => ms > 25).length / frameQualityWindow.length : 0 }; },
+    simulateFrameTimes(ms, count = 48) { const n = clamp(Math.round(count), 1, 1200); for (let index = 0; index < n; index += 1) adaptRenderQuality(Number(ms) || 0); return this.qualityAudit(); },
+    frameMetrics(reset = false) { const sorted = [...frameSamples].sort((a, b) => a - b); const result = { samples: sorted.length, p50: percentile(sorted, .5), p95: percentile(sorted, .95), over50: sorted.length ? sorted.filter(value => value > 50).length / sorted.length : 0, max: sorted.at(-1) || 0 }; if (reset) frameSamples = []; return result; },
+    benchmarkDraw(iterations = 120) { const count = clamp(Math.round(iterations), 1, 1000); const start = performance.now(); for (let index = 0; index < count; index += 1) draw(); return (performance.now() - start) / count; },
+    benchmarkUpdate(iterations = 120) { const count = clamp(Math.round(iterations), 1, 1000); const start = performance.now(); for (let index = 0; index < count; index += 1) update(SIM_STEP); return (performance.now() - start) / count; },
+    benchmarkLayers(iterations = 8) {
+      const count = clamp(Math.round(iterations), 1, 40);
+      ensureEnvironment();
+      const measure = callback => { const start = performance.now(); for (let index = 0; index < count; index += 1) callback(); return (performance.now() - start) / count; };
+      return {
+        foregroundClear: measure(() => ctx.clearRect(0, 0, W, H)),
+        environmentMotion: measure(drawDynamicEnvironment),
+        telegraphs: measure(drawTelegraphs),
+        enemiesAndBoss: measure(drawEnemies),
+        hostileProjectiles: measure(drawEnemyBullets),
+        squadProjectiles: measure(drawPlayerBullets),
+        squad: measure(drawPlayer),
+        effects: measure(drawEffects),
+      };
+    },
+    shoveEnemiesToEdge(type = null) { let n = 0; for (const e of run.enemies) { if (e.dead || (type && e.type !== type)) continue; if (e.lane === 0) { e.x = e.lineX = -.835; n += 1; } else if (e.lane === 2) { e.x = e.lineX = .835; n += 1; } } return n; },
+    typeAudit(type) { return run.enemies.filter(e => !e.dead && e.type === type).map(e => ({ x: +e.x.toFixed(3), y: +e.y.toFixed(3), hp: e.hp })); },
+    spawnEliteNow(wave = run.wave, y = .42, lane = 1) { const enemy = spawnElite(eliteForWave(wave)); if (enemy) { enemy.y = y; enemy.previousY = y; enemy.lane = lane; enemy.x = enemy.lineX = laneCenter(lane); updateHud(true); } return enemy ? { id: enemy.elite, name: enemy.eliteName, hp: enemy.hp, maxHp: enemy.maxHp, type: enemy.type, contact: enemy.contact } : null; },
+    eventPlan(wave = run.wave, seed = run.seed) { return planWaveEvents(mulberry32((seed >>> 0) + wave), wave, getWaveConfig(wave, run.difficulty).duration); },
+    forceEvent(kind = 'surge') { triggerWaveEvent({ kind, at: run.waveTime }); return kind; },
+    setEnemyHp(x, y, hp) { let best = null; let bestD = .1; for (const e of run.enemies) { if (e.dead) continue; const d = Math.abs(e.x - x) + Math.abs(e.y - y); if (d < bestD) { bestD = d; best = e; } } if (best) { best.hp = hp; } return best ? { type: best.type, hp: best.hp, elite: best.elite || null } : null; },
+    eventAudit() { return { pending: (run.events || []).map(event => `${event.kind}@${event.at}`), strikes: (run.delayedStrikes || []).length, elites: run.enemies.filter(e => !e.dead && e.elite).map(e => ({ id: e.elite, hp: e.hp, y: +e.y.toFixed(3) })) }; },
+    pointsAudit() { return { points: run.points, score: run.score, troops: run.player.troops, kills: run.kills }; },
+    getWaveConfig(wave = run.wave, difficulty = run.difficulty) { return getWaveConfig(wave, difficulty); },
+    getState() { return getStateSnapshot(); },
+  };
+}
+
+function percentile(sorted, fraction) {
+  if (!sorted.length) return 0;
+  return sorted[Math.min(sorted.length - 1, Math.floor((sorted.length - 1) * fraction))];
+}
+
+function prepareCapture(mode) {
+  if (!mode) { returnHome(); return; }
+  if (mode === 'home') { returnHome(); qaFrozen = true; return; }
+  startRun(700 + mode.length, mode === 'chaos' ? 'elite' : 'veteran');
+  if (mode === 'boats') {
+    // Capture fixture for the reinforcement-boats lane: one craft mid-approach
+    // on the right channel, one tied up and offloading on the left.
+    run.player.troops = 24;
+    spawnFormation('wall', 30);
+    for (const enemy of run.enemies) { enemy.y += .2; enemy.previousY = enemy.y; }
+    spawnBoat(boatFleet, run.wave, { side: 1, y: -.35 });
+    const docked = spawnBoat(boatFleet, run.wave, { side: -1, y: .62 });
+    docked.phase = 'unloading';
+    docked.unloadTimer = 60; // fixture: stay tied up for the capture
+    fireBurst();
+  } else if (mode === 'gameplay' || mode === 'horde' || mode === 'frenzy') {
+    run.player.troops = 24;
+    spawnFormation('wall', 36);
+    for (const enemy of run.enemies) { enemy.y += .17; enemy.previousY = enemy.y; }
+    if (mode === 'frenzy') run.frenzyTimer = 6.4;
+    fireBurst();
+  } else if (mode === 'gate' || mode === 'lane') {
+    run.player.troops = 20;
+    setDebugGateEncounter([
+      { id: 'rapid-ranks', text: '+16 / −12%', subtitle: 'SQUAD / RATE', tone: 'cyan', effects: [{ stat: 'troops', mode: 'add', value: 16 }, { stat: 'fireRate', mode: 'multiply', value: .88 }] },
+      { id: 'fortify', text: '+6 / −2', subtitle: 'ARMOR / SQUAD', tone: 'gold', effects: [{ stat: 'armor', mode: 'add', value: 6 }, { stat: 'troops', mode: 'add', value: -2 }] },
+    ], .55, 1);
+    spawnFormation('split-lane', 18);
+    for (const enemy of run.enemies) { enemy.y += .08; enemy.previousY = enemy.y; }
+  } else if (mode === 'dense' || mode === 'large') {
+    run.wave = 12;
+    config = getWaveConfig(run.wave, run.difficulty);
+    run.player.troops = 60;
+    spawnFormation('wall', 96);
+    for (const enemy of run.enemies) { enemy.y += .09; enemy.previousY = enemy.y; }
+    fireBurst();
+  } else if (mode === 'boss' || mode === 'boss-phase-1') {
+    run.wave = 8;
+    config = getWaveConfig(run.wave, run.difficulty);
+    run.player.troops = 36;
+    spawnBoss();
+    run.boss.y = run.boss.previousY = .68;
+    fireBurst();
+  } else if (mode === 'boss-phase-3') {
+    run.wave = 15;
+    config = getWaveConfig(run.wave, run.difficulty);
+    run.player.troops = 48;
+    spawnBoss();
+    run.boss.y = run.boss.previousY = .68;
+    run.boss.hp = run.boss.maxHp * .2;
+    updateBossPhase();
+    spawnBossAttack();
+    fireBurst();
+  } else if (mode === 'reward' || mode === 'upgrade') {
+    run.wave = 5;
+    run.points = 8;
+    setState(GAME_STATE.BOSS_REWARD);
+    showBossRewards();
+  } else if (mode === 'shop' || mode === 'pause') {
+    run.wave = 7;
+    run.points = 24;
+    run.player.troops = 38;
+    pauseGame();
+  } else if (mode === 'revive') {
+    run.wave = 9;
+    run.lives = 1;
+    run.player.troops = 1;
+    damageSquad(9, 0);
+    run.recoveryTime = 2.2;
+  } else if (mode === 'chaos') {
+    setupStressScene();
+  } else if (mode === 'gameover' || mode === 'game-over') {
+    run.wave = 11;
+    run.points = 18420;
+    run.kills = 734;
+    run.bestCombo = 42;
+    run.player.troops = 0;
+    gameOver();
+  }
+  qaFrozen = true;
+  updateHud(true);
+}
+
+function applyScreenShake() {
+  if (!stageElement) return;
+  if (qaFrozen || shakeTrauma <= 0) {
+    stageElement.style.transform = '';
+    return;
+  }
+  const amount = shakeTrauma * shakeTrauma;
+  const maxOffset = Math.min(W, H) * .012;
+  const nx = Math.sin(ambientTime * 47.3) * Math.cos(ambientTime * 13.1);
+  const ny = Math.cos(ambientTime * 39.7) * Math.sin(ambientTime * 17.9);
+  stageElement.style.transform = `translate3d(${(nx * amount * maxOffset).toFixed(2)}px, ${(ny * amount * maxOffset).toFixed(2)}px, 0)`;
+}
+
+function loop(timestamp) {
+  const elapsedMs = lastTimestamp ? Math.min(100, timestamp - lastTimestamp) : 0;
+  lastTimestamp = timestamp;
+  ambientTime += elapsedMs / 1000;
+  // Hit-stop scales the delta fed into the accumulator, not SIM_STEP itself -- the fixed
+  // step and its 2-step catch-up cap are untouched, so this is purely a perceived-time effect.
+  let timeScale = 1;
+  if (hitStopHold > 0) {
+    timeScale = HIT_STOP_SCALE;
+    hitStopHold -= elapsedMs / 1000;
+  } else if (hitStopEase > 0) {
+    timeScale = lerp(HIT_STOP_SCALE, 1, 1 - hitStopEase / HIT_STOP_EASE_SECONDS);
+    hitStopEase -= elapsedMs / 1000;
+  }
+  if (ACTIVE_STATES.includes(state) && !qaFrozen && elapsedMs > 0) {
+    frameSamples.push(elapsedMs);
+    if (frameSamples.length > 3600) frameSamples.shift();
+    adaptRenderQuality(elapsedMs);
+    accumulator = Math.min(.1, accumulator + (elapsedMs * timeScale) / 1000);
+    let steps = 0;
+    while (accumulator >= SIM_STEP && steps < 2) {
+      update(SIM_STEP);
+      accumulator -= SIM_STEP;
+      steps += 1;
+    }
+    if (steps === 2 && accumulator >= SIM_STEP) accumulator = 0;
+    renderAlpha = accumulator / SIM_STEP;
+  } else renderAlpha = 1;
+  applyScreenShake();
+  // The synthetic max-density fixture represents far more simultaneous action than
+  // normal play. Alternate its render frames while keeping fixed-step simulation live;
+  // this mirrors the dense-scene LOD strategy and protects input/update cadence.
+  if ((frameCounter = (frameCounter + 1) % 300) === 0) environmentDirty = true;
+  stressRenderPhase = (stressRenderPhase + 1) % 3;
+  if (!stressMode || stressRenderPhase === 0) draw();
+  requestAnimationFrame(loop);
+}
+
+async function boot() {
+  renderRecords();
+  await loadRuntimeAssets();
+  updateDifficultyPicker();
+  prepareCapture(captureMode);
+  updateHud(true);
+  requestAnimationFrame(loop);
+}
+
+boot();

@@ -1,0 +1,178 @@
+TAP version 13
+# Subtest: repeated full-pool elite refusal retains the event without RNG or phantom announcement
+ok 1 - repeated full-pool elite refusal retains the event without RNG or phantom announcement
+  ---
+  duration_ms: 14.476691
+  type: 'test'
+  ...
+# Subtest: a freed real slot delivers one named elite and one announcement, with one kill reward
+ok 2 - a freed real slot delivers one named elite and one announcement, with one kill reward
+  ---
+  duration_ms: 30.306708
+  type: 'test'
+  ...
+# Subtest: an already-due elite receives the one free slot before a competing normal formation
+ok 3 - an already-due elite receives the one free slot before a competing normal formation
+  ---
+  duration_ms: 4.990069
+  type: 'test'
+  ...
+# Subtest: a future elite event does not reserve capacity ahead of the normal spawn schedule
+ok 4 - a future elite event does not reserve capacity ahead of the normal spawn schedule
+  ---
+  duration_ms: 6.29357
+  type: 'test'
+  ...
+# Subtest: cleanup waits for a due elite while dead pool slots are reclaimed, then delivers it
+ok 5 - cleanup waits for a due elite while dead pool slots are reclaimed, then delivers it
+  ---
+  duration_ms: 4.665775
+  type: 'test'
+  ...
+# Subtest: a blocked elite does not suppress another due event
+ok 6 - a blocked elite does not suppress another due event
+  ---
+  duration_ms: 3.665033
+  type: 'test'
+  ...
+# Subtest: optional event delivery telemetry does not change actors or consume RNG
+ok 7 - optional event delivery telemetry does not change actors or consume RNG
+  ---
+  duration_ms: 12.259319
+  type: 'test'
+  ...
+# Subtest: wave/reset and boss transitions discard the prior pending event exactly once
+ok 8 - wave/reset and boss transitions discard the prior pending event exactly once
+  ---
+  duration_ms: 4.752162
+  type: 'test'
+  ...
+# Subtest: a full-pool surge remains due without a phantom announcement, sound or scheduling draw
+ok 9 - a full-pool surge remains due without a phantom announcement, sound or scheduling draw
+  ---
+  duration_ms: 8.583685
+  type: 'test'
+  ...
+# Subtest: an already-due surge wins the next free slot, then announces and consumes its event exactly once
+ok 10 - an already-due surge wins the next free slot, then announces and consumes its event exactly once
+  ---
+  duration_ms: 9.042716
+  type: 'test'
+  ...
+# Subtest: cleanup retains a due surge until real slots open and actual actors enter
+ok 11 - cleanup retains a due surge until real slots open and actual actors enter
+  ---
+  duration_ms: 7.050754
+  type: 'test'
+  ...
+# Subtest: future surges do not reserve normal capacity and optional delivery observation preserves outcomes
+ok 12 - future surges do not reserve normal capacity and optional delivery observation preserves outcomes
+  ---
+  duration_ms: 16.621478
+  type: 'test'
+  ...
+# Subtest: a due normal refill keeps its timer while descendants occupy the next slot
+ok 13 - a due normal refill keeps its timer while descendants occupy the next slot
+  ---
+  duration_ms: 6.554749
+  type: 'test'
+  ...
+# Subtest: actual two-file column reaches positive depth within six unimpeded combat seconds
+ok 14 - actual two-file column reaches positive depth within six unimpeded combat seconds
+  ---
+  duration_ms: 3.054308
+  type: 'test'
+  ...
+# Subtest: actual formation positions and speed variants respect the faded-entry budget
+ok 15 - actual formation positions and speed variants respect the faded-entry budget
+  ---
+  duration_ms: 225.079175
+  type: 'test'
+  ...
+# Subtest: optional actual pulse telemetry leaves actor output and RNG state unchanged
+ok 16 - optional actual pulse telemetry leaves actor output and RNG state unchanged
+  ---
+  duration_ms: 10.270938
+  type: 'test'
+  ...
+# Subtest: full runtime actor pool rejects a pulse without deleting or moving actors
+ok 17 - full runtime actor pool rejects a pulse without deleting or moving actors
+  ---
+  duration_ms: 2.044513
+  type: 'test'
+  ...
+# Subtest: production callback rates preserve wall-time movement, held steering and due fire cadence
+ok 18 - production callback rates preserve wall-time movement, held steering and due fire cadence
+  ---
+  duration_ms: 88.952794
+  type: 'test'
+  ...
+# Subtest: irregular callback intervals retain fractional time without an unbounded catch-up
+ok 19 - irregular callback intervals retain fractional time without an unbounded catch-up
+  ---
+  duration_ms: 25.185996
+  type: 'test'
+  ...
+# Subtest: a six-step frame retains the previous sub-step remainder
+ok 20 - a six-step frame retains the previous sub-step remainder
+  ---
+  duration_ms: 3.224562
+  type: 'test'
+  ...
+# Subtest: a foreground blocking stall catches up at most 100 ms and leaves no later burst
+ok 21 - a foreground blocking stall catches up at most 100 ms and leaves no later burst
+  ---
+  duration_ms: 3.314983
+  type: 'test'
+  ...
+# Subtest: actual visibility handling clears held input, stays paused and resumes without away-time catch-up
+ok 22 - actual visibility handling clears held input, stays paused and resumes without away-time catch-up
+  ---
+  duration_ms: 5.68429
+  type: 'test'
+  ...
+# Subtest: a menu or game-over transition stops the remainder of a catch-up immediately
+ok 23 - a menu or game-over transition stops the remainder of a catch-up immediately
+  ---
+  duration_ms: 3.016398
+  type: 'test'
+  ...
+# Subtest: hit-stop keeps fractional scaled time without modifying the fixed physics step
+ok 24 - hit-stop keeps fractional scaled time without modifying the fixed physics step
+  ---
+  duration_ms: 3.404588
+  type: 'test'
+  ...
+# Subtest: the same hit-stop event integrates the same hold and linear recovery at every callback rate
+ok 25 - the same hit-stop event integrates the same hold and linear recovery at every callback rate
+  ---
+  duration_ms: 47.523988
+  type: 'test'
+  ...
+# Subtest: a callback crossing hold, recovery and ordinary-time boundaries keeps every portion
+ok 26 - a callback crossing hold, recovery and ordinary-time boundaries keeps every portion
+  ---
+  duration_ms: 3.070905
+  type: 'test'
+  ...
+# Subtest: irregular hit-stop callbacks and a retrigger retain the intended timing
+ok 27 - irregular hit-stop callbacks and a retrigger retain the intended timing
+  ---
+  duration_ms: 6.323384
+  type: 'test'
+  ...
+# Subtest: the existing reduced-motion preference bypasses hit-stop
+ok 28 - the existing reduced-motion preference bypasses hit-stop
+  ---
+  duration_ms: 6.54111
+  type: 'test'
+  ...
+1..28
+# tests 28
+# suites 0
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 642.706589

@@ -1,0 +1,106 @@
+{
+  "control-390": {
+    "count": 10,
+    "enemies": [
+      {
+        "type": "grunt",
+        "hp": 820,
+        "y": 0.65,
+        "chillUntil": 0,
+        "haltUntil": 0,
+        "chillFactor": 1,
+        "charmed": false,
+        "charmedUntil": 0
+      },
+      {
+        "type": "grunt",
+        "hp": 970,
+        "y": 0.6,
+        "chillUntil": 0,
+        "haltUntil": 0.37,
+        "chillFactor": 1,
+        "charmed": false,
+        "charmedUntil": 0
+      }
+    ],
+    "activeProjectiles": 0
+  },
+  "control-1365": {
+    "count": 10,
+    "enemies": [
+      {
+        "type": "grunt",
+        "hp": 820,
+        "y": 0.65,
+        "chillUntil": 0,
+        "haltUntil": 0,
+        "chillFactor": 1,
+        "charmed": false,
+        "charmedUntil": 0
+      },
+      {
+        "type": "grunt",
+        "hp": 970,
+        "y": 0.6,
+        "chillUntil": 0,
+        "haltUntil": 0.37,
+        "chillFactor": 1,
+        "charmed": false,
+        "charmedUntil": 0
+      }
+    ],
+    "activeProjectiles": 0
+  },
+  "candidate-390": {
+    "count": 1,
+    "enemies": [
+      {
+        "type": "grunt",
+        "hp": 820,
+        "y": 0.65,
+        "chillUntil": 0,
+        "haltUntil": 0,
+        "chillFactor": 1,
+        "charmed": false,
+        "charmedUntil": 0
+      },
+      {
+        "type": "grunt",
+        "hp": 970,
+        "y": 0.6,
+        "chillUntil": 0,
+        "haltUntil": 0.37,
+        "chillFactor": 1,
+        "charmed": false,
+        "charmedUntil": 0
+      }
+    ],
+    "activeProjectiles": 0
+  },
+  "candidate-1365": {
+    "count": 1,
+    "enemies": [
+      {
+        "type": "grunt",
+        "hp": 820,
+        "y": 0.65,
+        "chillUntil": 0,
+        "haltUntil": 0,
+        "chillFactor": 1,
+        "charmed": false,
+        "charmedUntil": 0
+      },
+      {
+        "type": "grunt",
+        "hp": 970,
+        "y": 0.6,
+        "chillUntil": 0,
+        "haltUntil": 0.37,
+        "chillFactor": 1,
+        "charmed": false,
+        "charmedUntil": 0
+      }
+    ],
+    "activeProjectiles": 0
+  }
+}

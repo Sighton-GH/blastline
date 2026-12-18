@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: profile round-trips through storage
+ok 1 - profile round-trips through storage
+  ---
+  duration_ms: 2.102476
+  type: 'test'
+  ...
+# Subtest: corrupt or missing storage falls back to a default profile
+ok 2 - corrupt or missing storage falls back to a default profile
+  ---
+  duration_ms: 1.074802
+  type: 'test'
+  ...
+# Subtest: meta purchases spend salvage, apply tiers, and respect caps and funds
+ok 3 - meta purchases spend salvage, apply tiers, and respect caps and funds
+  ---
+  duration_ms: 0.354977
+  type: 'test'
+  ...
+# Subtest: starting bonuses scale with tiers
+ok 4 - starting bonuses scale with tiers
+  ---
+  duration_ms: 0.256963
+  type: 'test'
+  ...
+# Subtest: salvage rewards deeper runs and scavenger tiers multiply it
+ok 5 - salvage rewards deeper runs and scavenger tiers multiply it
+  ---
+  duration_ms: 0.286452
+  type: 'test'
+  ...
+# Subtest: offline cache accrues with supply-line scaling and an 8h cap
+ok 6 - offline cache accrues with supply-line scaling and an 8h cap
+  ---
+  duration_ms: 0.301216
+  type: 'test'
+  ...
+# Subtest: recordRunEnd banks salvage, records bests, and stamps lastSeen
+ok 7 - recordRunEnd banks salvage, records bests, and stamps lastSeen
+  ---
+  duration_ms: 0.299122
+  type: 'test'
+  ...
+# Subtest: end-of-run credit distinguishes earned salvage from space actually available in the bank
+ok 8 - end-of-run credit distinguishes earned salvage from space actually available in the bank
+  ---
+  duration_ms: 0.289047
+  type: 'test'
+  ...
+# Subtest: blocked storage access and malformed profiles cannot break startup
+ok 9 - blocked storage access and malformed profiles cannot break startup
+  ---
+  duration_ms: 1.072068
+  type: 'test'
+  ...
+# Subtest: a denied browser storage getter allows session-only profile access
+ok 10 - a denied browser storage getter allows session-only profile access
+  ---
+  duration_ms: 0.777366
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 33.587119

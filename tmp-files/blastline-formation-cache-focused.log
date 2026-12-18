@@ -1,0 +1,424 @@
+TAP version 13
+# Subtest: seeded RNG remains deterministic
+ok 1 - seeded RNG remains deterministic
+  ---
+  duration_ms: 3.485859
+  type: 'test'
+  ...
+# Subtest: wave generation is endless, bounded, and numerically stable
+ok 2 - wave generation is endless, bounded, and numerically stable
+  ---
+  duration_ms: 1.365872
+  type: 'test'
+  ...
+# Subtest: difficulty changes density and pressure without changing wave duration
+ok 3 - difficulty changes density and pressure without changing wave duration
+  ---
+  duration_ms: 0.217697
+  type: 'test'
+  ...
+# Subtest: canonical lanes are disjoint and all lane-bound objects fit their lane
+ok 4 - canonical lanes are disjoint and all lane-bound objects fit their lane
+  ---
+  duration_ms: 3.161268
+  type: 'test'
+  ...
+# Subtest: gate decisions resolve once with a true neutral lane
+ok 5 - gate decisions resolve once with a true neutral lane
+  ---
+  duration_ms: 0.492596
+  type: 'test'
+  ...
+# Subtest: Wave 1 teaches a positive/negative choice and later waves offer tradeoffs
+ok 6 - Wave 1 teaches a positive/negative choice and later waves offer tradeoffs
+  ---
+  duration_ms: 1.326579
+  type: 'test'
+  ...
+# Subtest: gate effects apply all benefits and costs while preserving safety caps
+ok 7 - gate effects apply all benefits and costs while preserving safety caps
+  ---
+  duration_ms: 0.945926
+  type: 'test'
+  ...
+# Subtest: shop prices rise, spending is atomic, and insufficient points do nothing
+ok 8 - shop prices rise, spending is atomic, and insufficient points do nothing
+  ---
+  duration_ms: 1.984148
+  type: 'test'
+  ...
+# Subtest: v2 shop: polynomial stats are uncapped, design caps hold for multishot/crit/lives
+ok 9 - v2 shop: polynomial stats are uncapped, design caps hold for multishot/crit/lives
+  ---
+  duration_ms: 2.676977
+  type: 'test'
+  ...
+# Subtest: squad roles follow owned build lines, weighted by tier
+ok 10 - squad roles follow owned build lines, weighted by tier
+  ---
+  duration_ms: 1.225176
+  type: 'test'
+  ...
+# Subtest: item cap: base six items, bosses raise it, utility and free boss tiers exempt
+ok 11 - item cap: base six items, bosses raise it, utility and free boss tiers exempt
+  ---
+  duration_ms: 0.652515
+  type: 'test'
+  ...
+# Subtest: vehicles join the wave table on schedule and scale like enemies
+ok 12 - vehicles join the wave table on schedule and scale like enemies
+  ---
+  duration_ms: 0.456466
+  type: 'test'
+  ...
+# Subtest: heavy ordnance sidegrade: burst form of the damage line, mutually exclusive, no free-reward leak
+ok 13 - heavy ordnance sidegrade: burst form of the damage line, mutually exclusive, no free-reward leak
+  ---
+  duration_ms: 1.533993
+  type: 'test'
+  ...
+# Subtest: supply break: banked interest buys past the item cap at full price
+ok 14 - supply break: banked interest buys past the item cap at full price
+  ---
+  duration_ms: 0.651428
+  type: 'test'
+  ...
+# Subtest: boss rewards bypass the four-line build cap
+ok 15 - boss rewards bypass the four-line build cap
+  ---
+  duration_ms: 0.297153
+  type: 'test'
+  ...
+# Subtest: taming line: tiers to 3, softer rounds, build-line identity
+ok 16 - taming line: tiers to 3, softer rounds, build-line identity
+  ---
+  duration_ms: 2.046591
+  type: 'test'
+  ...
+# Subtest: logistics eco line: tiers to 5, takes a build line, no combat stats
+ok 17 - logistics eco line: tiers to 5, takes a build line, no combat stats
+  ---
+  duration_ms: 5.055644
+  type: 'test'
+  ...
+# Subtest: grunt curve: early waves stay readable, late grunts outgrow the generic slope (Bryan 2026-09-20)
+ok 18 - grunt curve: early waves stay readable, late grunts outgrow the generic slope (Bryan 2026-09-20)
+  ---
+  duration_ms: 0.301201
+  type: 'test'
+  ...
+# Subtest: elemental lines: shock and frost tier to three with real tradeoffs
+ok 19 - elemental lines: shock and frost tier to three with real tradeoffs
+  ---
+  duration_ms: 0.400562
+  type: 'test'
+  ...
+# Subtest: veteranize converts two bodies into one double-fire veteran
+ok 20 - veteranize converts two bodies into one double-fire veteran
+  ---
+  duration_ms: 0.454662
+  type: 'test'
+  ...
+# Subtest: boss reward choices are unique, tiered, and contain synergy information
+ok 21 - boss reward choices are unique, tiered, and contain synergy information
+  ---
+  duration_ms: 4.76068
+  type: 'test'
+  ...
+# Subtest: boss defeat always transitions to another endless reward, never Victory
+ok 22 - boss defeat always transitions to another endless reward, never Victory
+  ---
+  duration_ms: 0.292999
+  type: 'test'
+  ...
+# Subtest: armor absorbs first; reserves revive with protection and retain the build
+ok 23 - armor absorbs first; reserves revive with protection and retain the build
+  ---
+  duration_ms: 0.461849
+  type: 'test'
+  ...
+# Subtest: kill rewards grant milestone and elite skill points only once
+ok 24 - kill rewards grant milestone and elite skill points only once
+  ---
+  duration_ms: 0.334137
+  type: 'test'
+  ...
+# Subtest: clean retry resets every session value and transient collection
+ok 25 - clean retry resets every session value and transient collection
+  ---
+  duration_ms: 0.474016
+  type: 'test'
+  ...
+# Subtest: visible squad sprites remain individual through stress scale
+ok 26 - visible squad sprites remain individual through stress scale
+  ---
+  duration_ms: 0.357262
+  type: 'test'
+  ...
+# Subtest: the runtime only persists local personal records, never run progression
+ok 27 - the runtime only persists local personal records, never run progression
+  ---
+  duration_ms: 4.161138
+  type: 'test'
+  ...
+# Subtest: fresh run initializes combo chase values without leaking records into combat state
+ok 28 - fresh run initializes combo chase values without leaking records into combat state
+  ---
+  duration_ms: 0.351162
+  type: 'test'
+  ...
+# Subtest: frozen original functions reproduce one centered veteran flash and the missing moving core
+ok 29 - frozen original functions reproduce one centered veteran flash and the missing moving core
+  ---
+  duration_ms: 20.038607
+  type: 'test'
+  ...
+# Subtest: actual drawPlayer core and halo share each emitted barrel through lean, animation and viewport changes
+ok 30 - actual drawPlayer core and halo share each emitted barrel through lean, animation and viewport changes
+  ---
+  duration_ms: 184.533219
+  type: 'test'
+  ...
+# Subtest: old ordinary rounds on a current veteran refresh only the barrel that actually emitted
+ok 31 - old ordinary rounds on a current veteran refresh only the barrel that actually emitted
+  ---
+  duration_ms: 6.780286
+  type: 'test'
+  ...
+# Subtest: barrel expiry stays independent, rejects impossible barrels and clears a changed visible role
+ok 32 - barrel expiry stays independent, rejects impossible barrels and clears a changed visible role
+  ---
+  duration_ms: 0.328761
+  type: 'test'
+  ...
+# Subtest: saturated volleys create no phantom flash and rendering caches remain bounded at sixty actors
+ok 33 - saturated volleys create no phantom flash and rendering caches remain bounded at sixty actors
+  ---
+  duration_ms: 383.637162
+  type: 'test'
+  ...
+# Subtest: fallback soldier keeps shooting recoil and delegates flashes to the same projected barrels
+ok 34 - fallback soldier keeps shooting recoil and delegates flashes to the same projected barrels
+  ---
+  duration_ms: 4.13819
+  type: 'test'
+  ...
+# Subtest: actual original and repaired firing preserve complete gameplay state, RNG and audio order
+ok 35 - actual original and repaired firing preserve complete gameplay state, RNG and audio order
+  ---
+  duration_ms: 250.25581
+  type: 'test'
+  ...
+# Subtest: same-carrier logical reset matches the original contact loop, complete state, effects and RNG order
+ok 36 - same-carrier logical reset matches the original contact loop, complete state, effects and RNG order
+  ---
+  duration_ms: 1858.838647
+  type: 'test'
+  ...
+# Subtest: lazy route grouping matches the original canonical map including A/B/A and string-equivalent edge cases
+ok 37 - lazy route grouping matches the original canonical map including A/B/A and string-equivalent edge cases
+  ---
+  duration_ms: 19.061819
+  type: 'test'
+  ...
+# Subtest: actual pool allocation preserves firing, critical storage and reuse against the original Pool
+ok 38 - actual pool allocation preserves firing, critical storage and reuse against the original Pool
+  ---
+  duration_ms: 16.974232
+  type: 'test'
+  ...
+# Subtest: cached contact histories preserve actual per-round damage, effects and order against the frozen resolver
+ok 39 - cached contact histories preserve actual per-round damage, effects and order against the frozen resolver
+  ---
+  duration_ms: 383.810056
+  type: 'test'
+  ...
+# Subtest: repeated shock hits retain damage and refresh one visible connection per enemy pair
+ok 40 - repeated shock hits retain damage and refresh one visible connection per enemy pair
+  ---
+  duration_ms: 2.871088
+  type: 'test'
+  ...
+# Subtest: actual runtime drains every barrel of a saturated 960-round volley exactly once
+ok 41 - actual runtime drains every barrel of a saturated 960-round volley exactly once
+  ---
+  duration_ms: 38.086648
+  type: 'test'
+  ...
+# Subtest: a fan reuses muzzle and target lookups without changing any emitted round or RNG roll
+ok 42 - a fan reuses muzzle and target lookups without changing any emitted round or RNG roll
+  ---
+  duration_ms: 50.372044
+  type: 'test'
+  ...
+# Subtest: actual runtime damage respects shields, kinetic power, pierce, and hit ordering
+ok 43 - actual runtime damage respects shields, kinetic power, pierce, and hit ordering
+  ---
+  duration_ms: 2.070536
+  type: 'test'
+  ...
+# Subtest: actual runtime rebuild uses current positions after lateral movement and reuses warden storage
+ok 44 - actual runtime rebuild uses current positions after lateral movement and reuses warden storage
+  ---
+  duration_ms: 3.52771
+  type: 'test'
+  ...
+# Subtest: actual torso impact preserves shield, cap and frost semantics and places impact at the hit
+ok 45 - actual torso impact preserves shield, cap and frost semantics and places impact at the hit
+  ---
+  duration_ms: 2.449979
+  type: 'test'
+  ...
+# Subtest: actual runtime ricochet stops its old sweep and killed reflectors finish correctly
+ok 46 - actual runtime ricochet stops its old sweep and killed reflectors finish correctly
+  ---
+  duration_ms: 2.249237
+  type: 'test'
+  ...
+# Subtest: actual telegraph fires a meaningful warned-lane shell and ignores recycled sources
+ok 47 - actual telegraph fires a meaningful warned-lane shell and ignores recycled sources
+  ---
+  duration_ms: 2.705915
+  type: 'test'
+  ...
+# Subtest: every enemy frame and technical muzzle share the actual animated screen transform
+ok 48 - every enemy frame and technical muzzle share the actual animated screen transform
+  ---
+  duration_ms: 5.791951
+  type: 'test'
+  ...
+# Subtest: charmed fire starts at the weapon, keeps scalar speed and resets pooled barrel state
+ok 49 - charmed fire starts at the weapon, keeps scalar speed and resets pooled barrel state
+  ---
+  duration_ms: 1.892399
+  type: 'test'
+  ...
+# Subtest: in-flight damaging missiles participate in safe-lane admission
+ok 50 - in-flight damaging missiles participate in safe-lane admission
+  ---
+  duration_ms: 1.732493
+  type: 'test'
+  ...
+# Subtest: represented bodies preserve aggregate power and per-body armour caps
+ok 51 - represented bodies preserve aggregate power and per-body armour caps
+  ---
+  duration_ms: 4.607373
+  type: 'test'
+  ...
+# Subtest: large formations keep separate columns inside the rails with one coherent centre
+ok 52 - large formations keep separate columns inside the rails with one coherent centre
+  ---
+  duration_ms: 18.739839
+  type: 'test'
+  ...
+# Subtest: blocked physical pool preserves every due volley with bounded packet work and eventual drain
+ok 53 - blocked physical pool preserves every due volley with bounded packet work and eventual drain
+  ---
+  duration_ms: 319.614453
+  type: 'test'
+  ...
+# Subtest: logical packets retain first-hit taming and every fifth Marshal return
+ok 54 - logical packets retain first-hit taming and every fifth Marshal return
+  ---
+  duration_ms: 4.690124
+  type: 'test'
+  ...
+# Subtest: logical contacts match separate rounds across deaths, conversion, Shock retarget and reflection
+ok 55 - logical contacts match separate rounds across deaths, conversion, Shock retarget and reflection
+  ---
+  duration_ms: 15.165029
+  type: 'test'
+  ...
+# Subtest: boss killing logical hit stops income, audit and Marshal return counting immediately
+ok 56 - boss killing logical hit stops income, audit and Marshal return counting immediately
+  ---
+  duration_ms: 11.627787
+  type: 'test'
+  ...
+# Subtest: mixed critical shields and per-body caps retain ordered runtime semantics
+ok 57 - mixed critical shields and per-body caps retain ordered runtime semantics
+  ---
+  duration_ms: 3.78464
+  type: 'test'
+  ...
+# Subtest: ricochet survivors keep divergent routes, hit histories and critical storage
+ok 58 - ricochet survivors keep divergent routes, hit histories and critical storage
+  ---
+  duration_ms: 5.935998
+  type: 'test'
+  ...
+# Subtest: bounded collision work holds a real position and subsequently delivers every logical hit
+ok 59 - bounded collision work holds a real position and subsequently delivers every logical hit
+  ---
+  duration_ms: 536.960348
+  type: 'test'
+  ...
+# Subtest: queued firing snapshots Ordnance form and clears divergent work at transitions
+ok 60 - queued firing snapshots Ordnance form and clears divergent work at transitions
+  ---
+  duration_ms: 3.149202
+  type: 'test'
+  ...
+# Subtest: divergent trajectories defer intact at a full physical pool and take priority over new fire
+ok 61 - divergent trajectories defer intact at a full physical pool and take priority over new fire
+  ---
+  duration_ms: 1.836878
+  type: 'test'
+  ...
+# Subtest: queued represented bodies survive reinforcements, training and formation changes without changing old damage
+ok 62 - queued represented bodies survive reinforcements, training and formation changes without changing old damage
+  ---
+  duration_ms: 28.254888
+  type: 'test'
+  ...
+# Subtest: actual training, damage and boat hooks preserve owed work without resurrecting lost bodies
+ok 63 - actual training, damage and boat hooks preserve owed work without resurrecting lost bodies
+  ---
+  duration_ms: 8.072005
+  type: 'test'
+  ...
+# Subtest: a rebuilt roster creates fresh debt rather than merging with a damaged older cohort
+ok 64 - a rebuilt roster creates fresh debt rather than merging with a damaged older cohort
+  ---
+  duration_ms: 3.425196
+  type: 'test'
+  ...
+# Subtest: later veteran casualties retire both old veteran shares and ordinary work carried by converted pairs
+ok 65 - later veteran casualties retire both old veteran shares and ordinary work carried by converted pairs
+  ---
+  duration_ms: 5.955258
+  type: 'test'
+  ...
+# Subtest: sideward ricochets aim at the cached visible body instead of missing beneath animated feet
+ok 66 - sideward ricochets aim at the cached visible body instead of missing beneath animated feet
+  ---
+  duration_ms: 661.471656
+  type: 'test'
+  ...
+# Subtest: actual runtime body visibility gates collision, bounded aim and hostile warnings together
+ok 67 - actual runtime body visibility gates collision, bounded aim and hostile warnings together
+  ---
+  duration_ms: 3.984082
+  type: 'test'
+  ...
+# Subtest: actual spawn resets every visibility and death field on pooled enemies
+ok 68 - actual spawn resets every visibility and death field on pooled enemies
+  ---
+  duration_ms: 5.642563
+  type: 'test'
+  ...
+# Subtest: actual grid rebuild omits ineligible bodies without delaying exposure or the first eligible hit
+ok 69 - actual grid rebuild omits ineligible bodies without delaying exposure or the first eligible hit
+  ---
+  duration_ms: 3.43705
+  type: 'test'
+  ...
+1..69
+# tests 69
+# suites 0
+# pass 69
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5057.998678

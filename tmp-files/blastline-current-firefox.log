@@ -1,0 +1,2 @@
+npm notice run validate:functional
+npm notice run node tools/final-browser-validation.mjs --functional-only

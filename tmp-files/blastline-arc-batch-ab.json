@@ -1,0 +1,22 @@
+{
+  "revisions": {
+    "A": {
+      "commit": "2b96d10b941b9a71a0a9ec925830e0daaa9ae41b",
+      "snapshot": "ec10d7d7501f6044259c351863e1876b69e593d268b549b85633d9015b76479b"
+    },
+    "B": {
+      "commit": "9f31d32f5cff83547e3ac67d02be41c3d53b52d9",
+      "snapshot": "60ef82f475e9fe41cb657070e44dcbfb2089065de15fb73a31c69ca033ce9c1b"
+    }
+  },
+  "errors": [
+    [
+      "A",
+      "page.evaluate: Target page, context or browser has been closed"
+    ]
+  ],
+  "trials": [],
+  "scope": "4x synthetic repeated extreme-elemental workload, short A/B/B/A diagnostic",
+  "complete": false,
+  "browser": "159.0.8154.6"
+}

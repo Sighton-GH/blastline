@@ -1,0 +1,136 @@
+{
+  "runtime": "55344fe131326dc36096d502bbf6e890ac1ccb122ddf18456d00c3ded83e6c9b",
+  "original": "c52726f121348f3160ecfd52794d7c26a8c680e358c103055536c0d67b69dea5",
+  "candidate": "b5b394c1b5258a03d823c3125b431d22470d750947cd82d78700cd5b8058d137",
+  "browser": "159.0.8154.6",
+  "cases": [
+    {
+      "width": 1365,
+      "height": 768,
+      "dpr": 1,
+      "scene": "dense",
+      "changed": 10,
+      "max": 2,
+      "meanAbsolutePerPixel": 0.000010492979242979243,
+      "bounds": {
+        "left": 434,
+        "top": 207,
+        "right": 937,
+        "bottom": 345
+      },
+      "pixels": 1048320
+    },
+    {
+      "width": 1365,
+      "height": 768,
+      "dpr": 1,
+      "scene": "boss-phase-3",
+      "changed": 10,
+      "max": 2,
+      "meanAbsolutePerPixel": 0.000010492979242979243,
+      "bounds": {
+        "left": 434,
+        "top": 207,
+        "right": 937,
+        "bottom": 345
+      },
+      "pixels": 1048320
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "scene": "dense",
+      "changed": 16,
+      "max": 2,
+      "meanAbsolutePerPixel": 0.000028355004658322195,
+      "bounds": {
+        "left": 90,
+        "top": 704,
+        "right": 497,
+        "bottom": 922
+      },
+      "pixels": 740610
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "dpr": 2,
+      "scene": "boss-phase-3",
+      "changed": 21,
+      "max": 2,
+      "meanAbsolutePerPixel": 0.00003645643456069996,
+      "bounds": {
+        "left": 90,
+        "top": 699,
+        "right": 497,
+        "bottom": 922
+      },
+      "pixels": 740610
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "dpr": 1,
+      "scene": "dense",
+      "changed": 4,
+      "max": 1,
+      "meanAbsolutePerPixel": 0.000022007042253521128,
+      "bounds": {
+        "left": 51,
+        "top": 308,
+        "right": 270,
+        "bottom": 407
+      },
+      "pixels": 181760
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "dpr": 1,
+      "scene": "boss-phase-3",
+      "changed": 7,
+      "max": 1,
+      "meanAbsolutePerPixel": 0.000038512323943661975,
+      "bounds": {
+        "left": 51,
+        "top": 306,
+        "right": 270,
+        "bottom": 407
+      },
+      "pixels": 181760
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "dpr": 1.25,
+      "scene": "dense",
+      "changed": 9,
+      "max": 1,
+      "meanAbsolutePerPixel": 0.000017481159195089735,
+      "bounds": {
+        "left": 336,
+        "top": 177,
+        "right": 723,
+        "bottom": 246
+      },
+      "pixels": 514840
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "dpr": 1.25,
+      "scene": "boss-phase-3",
+      "changed": 9,
+      "max": 1,
+      "meanAbsolutePerPixel": 0.000017481159195089735,
+      "bounds": {
+        "left": 336,
+        "top": 177,
+        "right": 723,
+        "bottom": 246
+      },
+      "pixels": 514840
+    }
+  ]
+}

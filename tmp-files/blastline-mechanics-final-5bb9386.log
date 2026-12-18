@@ -1,0 +1,23 @@
+PASS portrait:Frost changes real march speed, lasts 1.6 combat seconds and freezes while paused
+PASS portrait:Taming converts actual hits, allies fire without marching, and expire at eight combat seconds
+PASS portrait:a living converted ally does not block a completed wave
+PASS portrait:Warden aura protects only live nearby non-wardens without stacking
+PASS portrait:Swarmer and transport death spawn two and four real children exactly once
+PASS portrait:Saturated enemy pool delivers the four children before wave clear
+PASS portrait:swarmer children killed between paints show their real death sequence
+PASS portrait:transport children killed between paints show their real death sequence
+PASS portrait:Plating absorbs real damage and regenerates only after twenty active seconds
+PASS portrait:Reserve recovery consumes once, protects, pauses, then ends; Retry and reload restore clean sessions
+PASS portrait:Logistics pays once per clear and once per boss defeat, with no modal repeat
+PASS landscape:Frost changes real march speed, lasts 1.6 combat seconds and freezes while paused
+PASS landscape:Taming converts actual hits, allies fire without marching, and expire at eight combat seconds
+PASS landscape:a living converted ally does not block a completed wave
+PASS landscape:Warden aura protects only live nearby non-wardens without stacking
+PASS landscape:Swarmer and transport death spawn two and four real children exactly once
+PASS landscape:Saturated enemy pool delivers the four children before wave clear
+PASS landscape:swarmer children killed between paints show their real death sequence
+PASS landscape:transport children killed between paints show their real death sequence
+PASS landscape:Plating absorbs real damage and regenerates only after twenty active seconds
+PASS landscape:Reserve recovery consumes once, protects, pauses, then ends; Retry and reload restore clean sessions
+PASS landscape:Logistics pays once per clear and once per boss defeat, with no modal repeat
+{"output":"/tmp/blastline-mechanics-final-5bb9386","pass":true,"passed":22,"checks":22,"errors":0}

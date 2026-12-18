@@ -1,0 +1,402 @@
+npm notice run test
+npm notice run node --test
+TAP version 13
+# Subtest: tests/actor-atlas-replay.test.mjs
+ok 1 - tests/actor-atlas-replay.test.mjs
+  ---
+  duration_ms: 168.610212
+  type: 'test'
+  ...
+# Subtest: tests/actor-quad-replay.test.mjs
+ok 2 - tests/actor-quad-replay.test.mjs
+  ---
+  duration_ms: 122.315403
+  type: 'test'
+  ...
+# Subtest: tests/actor-render.test.mjs
+ok 3 - tests/actor-render.test.mjs
+  ---
+  duration_ms: 145.952664
+  type: 'test'
+  ...
+# Subtest: tests/actor-shadow.test.mjs
+ok 4 - tests/actor-shadow.test.mjs
+  ---
+  duration_ms: 102.069883
+  type: 'test'
+  ...
+# Subtest: tests/audio-recovery.test.mjs
+ok 5 - tests/audio-recovery.test.mjs
+  ---
+  duration_ms: 145.237482
+  type: 'test'
+  ...
+# Subtest: tests/balance-control.test.mjs
+ok 6 - tests/balance-control.test.mjs
+  ---
+  duration_ms: 166.862075
+  type: 'test'
+  ...
+# Subtest: tests/balance-evidence.test.mjs
+ok 7 - tests/balance-evidence.test.mjs
+  ---
+  duration_ms: 216.336567
+  type: 'test'
+  ...
+# Subtest: tests/balance.test.mjs
+ok 8 - tests/balance.test.mjs
+  ---
+  duration_ms: 487.511096
+  type: 'test'
+  ...
+# Subtest: tests/balance2.test.mjs
+ok 9 - tests/balance2.test.mjs
+  ---
+  duration_ms: 441.929182
+  type: 'test'
+  ...
+# Subtest: tests/boats.test.mjs
+ok 10 - tests/boats.test.mjs
+  ---
+  duration_ms: 348.706565
+  type: 'test'
+  ...
+# Subtest: tests/boss-entry-observation.test.mjs
+ok 11 - tests/boss-entry-observation.test.mjs
+  ---
+  duration_ms: 112.656968
+  type: 'test'
+  ...
+# Subtest: tests/boss-entry.test.mjs
+ok 12 - tests/boss-entry.test.mjs
+  ---
+  duration_ms: 395.370583
+  type: 'test'
+  ...
+# Subtest: tests/boss-phase-timing.test.mjs
+ok 13 - tests/boss-phase-timing.test.mjs
+  ---
+  duration_ms: 439.055984
+  type: 'test'
+  ...
+# Subtest: tests/boss-render-observation.test.mjs
+ok 14 - tests/boss-render-observation.test.mjs
+  ---
+  duration_ms: 129.423881
+  type: 'test'
+  ...
+# Subtest: tests/boss-reward-choice.test.mjs
+ok 15 - tests/boss-reward-choice.test.mjs
+  ---
+  duration_ms: 306.573898
+  type: 'test'
+  ...
+# Subtest: tests/browser-metrics.test.mjs
+ok 16 - tests/browser-metrics.test.mjs
+  ---
+  duration_ms: 103.754286
+  type: 'test'
+  ...
+# Subtest: tests/combat-feedback-runtime.test.mjs
+ok 17 - tests/combat-feedback-runtime.test.mjs
+  ---
+  duration_ms: 136.529581
+  type: 'test'
+  ...
+# Subtest: tests/combat-feedback.test.mjs
+ok 18 - tests/combat-feedback.test.mjs
+  ---
+  duration_ms: 134.629022
+  type: 'test'
+  ...
+# Subtest: tests/combat-geometry.test.mjs
+ok 19 - tests/combat-geometry.test.mjs
+  ---
+  duration_ms: 730.324901
+  type: 'test'
+  ...
+# Subtest: tests/combat-index-eligibility.test.mjs
+ok 20 - tests/combat-index-eligibility.test.mjs
+  ---
+  duration_ms: 1314.836677
+  type: 'test'
+  ...
+# Subtest: tests/combat-text.test.mjs
+ok 21 - tests/combat-text.test.mjs
+  ---
+  duration_ms: 129.242287
+  type: 'test'
+  ...
+# Subtest: tests/combat-timing.test.mjs
+ok 22 - tests/combat-timing.test.mjs
+  ---
+  duration_ms: 100.762727
+  type: 'test'
+  ...
+# Subtest: tests/contact-history.test.mjs
+ok 23 - tests/contact-history.test.mjs
+  ---
+  duration_ms: 319.394138
+  type: 'test'
+  ...
+# Subtest: tests/core.test.mjs
+ok 24 - tests/core.test.mjs
+  ---
+  duration_ms: 190.910157
+  type: 'test'
+  ...
+# Subtest: tests/cpu-profile-analysis.test.mjs
+ok 25 - tests/cpu-profile-analysis.test.mjs
+  ---
+  duration_ms: 146.283418
+  type: 'test'
+  ...
+# Subtest: tests/elite-event-delivery.test.mjs
+ok 26 - tests/elite-event-delivery.test.mjs
+  ---
+  duration_ms: 627.120033
+  type: 'test'
+  ...
+# Subtest: tests/encounter-pacing.test.mjs
+ok 27 - tests/encounter-pacing.test.mjs
+  ---
+  duration_ms: 330.075054
+  type: 'test'
+  ...
+# Subtest: tests/encounters.test.mjs
+ok 28 - tests/encounters.test.mjs
+  ---
+  duration_ms: 209.873582
+  type: 'test'
+  ...
+# Subtest: tests/enemy-hit-geometry.test.mjs
+ok 29 - tests/enemy-hit-geometry.test.mjs
+  ---
+  duration_ms: 1029.121296
+  type: 'test'
+  ...
+# Subtest: tests/enemy-visibility.test.mjs
+ok 30 - tests/enemy-visibility.test.mjs
+  ---
+  duration_ms: 505.128326
+  type: 'test'
+  ...
+# Subtest: tests/favicon.test.mjs
+ok 31 - tests/favicon.test.mjs
+  ---
+  duration_ms: 196.955701
+  type: 'test'
+  ...
+# Subtest: tests/fire-packets.test.mjs
+ok 32 - tests/fire-packets.test.mjs
+  ---
+  duration_ms: 135.66246
+  type: 'test'
+  ...
+# Subtest: tests/fire-rate-cap.test.mjs
+ok 33 - tests/fire-rate-cap.test.mjs
+  ---
+  duration_ms: 126.878553
+  type: 'test'
+  ...
+# Subtest: tests/frame-boundary.test.mjs
+ok 34 - tests/frame-boundary.test.mjs
+  ---
+  duration_ms: 125.913384
+  type: 'test'
+  ...
+# Subtest: tests/frozen-visual-clock.test.mjs
+ok 35 - tests/frozen-visual-clock.test.mjs
+  ---
+  duration_ms: 212.229031
+  type: 'test'
+  ...
+# Subtest: tests/gate-labels.test.mjs
+ok 36 - tests/gate-labels.test.mjs
+  ---
+  duration_ms: 169.529542
+  type: 'test'
+  ...
+# Subtest: tests/human-rate-contract.test.mjs
+ok 37 - tests/human-rate-contract.test.mjs
+  ---
+  duration_ms: 222.942196
+  type: 'test'
+  ...
+# Subtest: tests/immutable-surfaces.test.mjs
+ok 38 - tests/immutable-surfaces.test.mjs
+  ---
+  duration_ms: 135.066265
+  type: 'test'
+  ...
+# Subtest: tests/legal-build-fixture.test.mjs
+ok 39 - tests/legal-build-fixture.test.mjs
+  ---
+  duration_ms: 308.307891
+  type: 'test'
+  ...
+# Subtest: tests/meta.test.mjs
+ok 40 - tests/meta.test.mjs
+  ---
+  duration_ms: 209.879516
+  type: 'test'
+  ...
+# Subtest: tests/pacing-observation.test.mjs
+ok 41 - tests/pacing-observation.test.mjs
+  ---
+  duration_ms: 114.60404
+  type: 'test'
+  ...
+# Subtest: tests/packet-component-observer.test.mjs
+ok 42 - tests/packet-component-observer.test.mjs
+  ---
+  duration_ms: 111.199572
+  type: 'test'
+  ...
+# Subtest: tests/player-muzzle.test.mjs
+ok 43 - tests/player-muzzle.test.mjs
+  ---
+  duration_ms: 1504.521045
+  type: 'test'
+  ...
+# Subtest: tests/progression-recovery.test.mjs
+ok 44 - tests/progression-recovery.test.mjs
+  ---
+  duration_ms: 261.796912
+  type: 'test'
+  ...
+# Subtest: tests/projectile-render.test.mjs
+ok 45 - tests/projectile-render.test.mjs
+  ---
+  duration_ms: 542.202757
+  type: 'test'
+  ...
+# Subtest: tests/projectiles.test.mjs
+ok 46 - tests/projectiles.test.mjs
+  ---
+  duration_ms: 200.449101
+  type: 'test'
+  ...
+# Subtest: tests/projection.test.mjs
+ok 47 - tests/projection.test.mjs
+  ---
+  duration_ms: 476.980597
+  type: 'test'
+  ...
+# Subtest: tests/realtime-handoff.test.mjs
+ok 48 - tests/realtime-handoff.test.mjs
+  ---
+  duration_ms: 415.263794
+  type: 'test'
+  ...
+# Subtest: tests/records-and-counter-display.test.mjs
+ok 49 - tests/records-and-counter-display.test.mjs
+  ---
+  duration_ms: 596.437018
+  type: 'test'
+  ...
+# Subtest: tests/refill-cadence.test.mjs
+ok 50 - tests/refill-cadence.test.mjs
+  ---
+  duration_ms: 203.621288
+  type: 'test'
+  ...
+# Subtest: tests/reflection-capacity.test.mjs
+ok 51 - tests/reflection-capacity.test.mjs
+  ---
+  duration_ms: 585.72187
+  type: 'test'
+  ...
+# Subtest: tests/render-resize.test.mjs
+ok 52 - tests/render-resize.test.mjs
+  ---
+  duration_ms: 184.80409
+  type: 'test'
+  ...
+# Subtest: tests/runtime-currency.test.mjs
+ok 53 - tests/runtime-currency.test.mjs
+  ---
+  duration_ms: 263.016602
+  type: 'test'
+  ...
+# Subtest: tests/runtime-formations.test.mjs
+ok 54 - tests/runtime-formations.test.mjs
+  ---
+  duration_ms: 750.654373
+  type: 'test'
+  ...
+# Subtest: tests/runtime-loop.test.mjs
+ok 55 - tests/runtime-loop.test.mjs
+  ---
+  duration_ms: 904.188899
+  type: 'test'
+  ...
+# Subtest: tests/runtime-projectiles.test.mjs
+ok 56 - tests/runtime-projectiles.test.mjs
+  ---
+  duration_ms: 4313.660237
+  type: 'test'
+  ...
+# Subtest: tests/smoke.test.mjs
+ok 57 - tests/smoke.test.mjs
+  ---
+  duration_ms: 70.096222
+  type: 'test'
+  ...
+# Subtest: tests/split-death-presentation.test.mjs
+ok 58 - tests/split-death-presentation.test.mjs
+  ---
+  duration_ms: 252.968964
+  type: 'test'
+  ...
+# Subtest: tests/swept-bounds.test.mjs
+ok 59 - tests/swept-bounds.test.mjs
+  ---
+  duration_ms: 477.244872
+  type: 'test'
+  ...
+# Subtest: tests/validation-checkpoint.test.mjs
+ok 60 - tests/validation-checkpoint.test.mjs
+  ---
+  duration_ms: 323.31069
+  type: 'test'
+  ...
+# Subtest: tests/validation-snapshot.test.mjs
+ok 61 - tests/validation-snapshot.test.mjs
+  ---
+  duration_ms: 357.566306
+  type: 'test'
+  ...
+# Subtest: tests/vehicle-art.test.mjs
+ok 62 - tests/vehicle-art.test.mjs
+  ---
+  duration_ms: 469.638019
+  type: 'test'
+  ...
+# Subtest: tests/vehicle-hit-geometry.test.mjs
+ok 63 - tests/vehicle-hit-geometry.test.mjs
+  ---
+  duration_ms: 554.172306
+  type: 'test'
+  ...
+# Subtest: tests/visibility-evidence.test.mjs
+ok 64 - tests/visibility-evidence.test.mjs
+  ---
+  duration_ms: 292.340884
+  type: 'test'
+  ...
+# Subtest: tests/wave-audit-boundary.test.mjs
+ok 65 - tests/wave-audit-boundary.test.mjs
+  ---
+  duration_ms: 203.916799
+  type: 'test'
+  ...
+1..65
+# tests 65
+# suites 0
+# pass 65
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6670.208359

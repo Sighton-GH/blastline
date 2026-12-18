@@ -1,0 +1,1777 @@
+npm notice run test
+npm notice run node --test --experimental-test-isolation=none
+formatCalls=100; frames=100; creditedPoints=10000; records=1
+TAP version 13
+# Subtest: atlas preserves every source dimension and has disjoint guarded rectangles
+ok 1 - atlas preserves every source dimension and has disjoint guarded rectangles
+  ---
+  duration_ms: 5.56746
+  type: 'test'
+  ...
+# Subtest: atlas refuses impossible memory/context limits instead of shrinking or omitting images
+ok 2 - atlas refuses impossible memory/context limits instead of shrinking or omitting images
+  ---
+  duration_ms: 0.745877
+  type: 'test'
+  ...
+# Subtest: atlas UV remapping retains original clipping, negative rectangles, transforms, blend order and alpha
+ok 3 - atlas UV remapping retains original clipping, negative rectangles, transforms, blend order and alpha
+  ---
+  duration_ms: 0.564682
+  type: 'test'
+  ...
+# Subtest: streaming in-place vertices are byte-identical to the existing static control
+ok 4 - streaming in-place vertices are byte-identical to the existing static control
+  ---
+  duration_ms: 2.222037
+  type: 'test'
+  ...
+# Subtest: all Canvas drawImage signatures retain source/destination rectangles
+ok 5 - all Canvas drawImage signatures retain source/destination rectangles
+  ---
+  duration_ms: 0.345356
+  type: 'test'
+  ...
+# Subtest: source overflow proportionally clips the destination instead of stretching it
+ok 6 - source overflow proportionally clips the destination instead of stretching it
+  ---
+  duration_ms: 0.139913
+  type: 'test'
+  ...
+# Subtest: negative source/destination dimensions expand in the opposite direction without flipping
+ok 7 - negative source/destination dimensions expand in the opposite direction without flipping
+  ---
+  duration_ms: 0.184799
+  type: 'test'
+  ...
+# Subtest: empty rectangles are skipped and unsupported nonfinite inputs fail explicitly
+ok 8 - empty rectangles are skipped and unsupported nonfinite inputs fail explicitly
+  ---
+  duration_ms: 0.211577
+  type: 'test'
+  ...
+# Subtest: affine transform, crop UVs, alpha and triangle order preserve each corner
+ok 9 - affine transform, crop UVs, alpha and triangle order preserve each corner
+  ---
+  duration_ms: 0.464939
+  type: 'test'
+  ...
+# Subtest: boss torso and overlapping boot crops retain their distinct source intervals
+ok 10 - boss torso and overlapping boot crops retain their distinct source intervals
+  ---
+  duration_ms: 0.365575
+  type: 'test'
+  ...
+# Subtest: pixel report retains alpha, opaque-interior and threshold differences without hiding errors
+ok 11 - pixel report retains alpha, opaque-interior and threshold differences without hiding errors
+  ---
+  duration_ms: 0.47199
+  type: 'test'
+  ...
+# Subtest: new distant reinforcements and the boss respect the same interpolated ground depth
+ok 12 - new distant reinforcements and the boss respect the same interpolated ground depth
+  ---
+  duration_ms: 0.255234
+  type: 'test'
+  ...
+# Subtest: crossing actors are ordered by the rendered position without stale scratch actors
+ok 13 - crossing actors are ordered by the rendered position without stale scratch actors
+  ---
+  duration_ms: 0.13558
+  type: 'test'
+  ...
+# Subtest: immutable actor replacement retains specialist, spent-mirror and status-mask lookups
+ok 14 - immutable actor replacement retains specialist, spent-mirror and status-mask lookups
+  ---
+  duration_ms: 1.585202
+  type: 'test'
+  ...
+# Subtest: transparent padding trim preserves every nonzero alpha and a filtering border
+ok 15 - transparent padding trim preserves every nonzero alpha and a filtering border
+  ---
+  duration_ms: 0.329597
+  type: 'test'
+  ...
+# Subtest: ground shadow survives immutable replacement and is shared across identical-alpha specialists
+ok 16 - ground shadow survives immutable replacement and is shared across identical-alpha specialists
+  ---
+  duration_ms: 1.877552
+  type: 'test'
+  ...
+# Subtest: ground shadow clipping preserves the actor anchor and finite source coordinates
+ok 17 - ground shadow clipping preserves the actor anchor and finite source coordinates
+  ---
+  duration_ms: 0.644004
+  type: 'test'
+  ...
+# Subtest: native deploy audio unlock works under browser automation and mute remains functional
+ok 18 - native deploy audio unlock works under browser automation and mute remains functional
+  ---
+  duration_ms: 3.477032
+  type: 'test'
+  ...
+# Subtest: isolated control preserves introductory normal waves and historical schedule
+ok 19 - isolated control preserves introductory normal waves and historical schedule
+  ---
+  duration_ms: 1.853848
+  type: 'test'
+  ...
+# Subtest: isolated control adds difficulty-specific late pressure without changing wave duration
+ok 20 - isolated control adds difficulty-specific late pressure without changing wave duration
+  ---
+  duration_ms: 0.296445
+  type: 'test'
+  ...
+# Subtest: isolated pacing candidate changes opening health independently of later chapters
+ok 21 - isolated pacing candidate changes opening health independently of later chapters
+  ---
+  duration_ms: 0.153451
+  type: 'test'
+  ...
+# Subtest: isolated late-game enemy and boss statistics remain finite at extreme waves
+ok 22 - isolated late-game enemy and boss statistics remain finite at extreme waves
+  ---
+  duration_ms: 0.189961
+  type: 'test'
+  ...
+# Subtest: explicit identical resume keeps complete outcomes and all sticky failures without trusting summary
+ok 23 - explicit identical resume keeps complete outcomes and all sticky failures without trusting summary
+  ---
+  duration_ms: 24.065926
+  type: 'test'
+  ...
+# Subtest: source, asset, harness, policy, and scenario changes refuse resume without changing files
+ok 24 - source, asset, harness, policy, and scenario changes refuse resume without changing files
+  ---
+  duration_ms: 8.995998
+  type: 'test'
+  ...
+# Subtest: foreign, duplicate, malformed, and truncated completed outcomes cannot be silently skipped
+ok 25 - foreign, duplicate, malformed, and truncated completed outcomes cannot be silently skipped
+  ---
+  duration_ms: 5.816743
+  type: 'test'
+  ...
+# Subtest: missing or malformed error/attempt ledgers cannot reset prior evidence
+ok 26 - missing or malformed error/attempt ledgers cannot reset prior evidence
+  ---
+  duration_ms: 8.150372
+  type: 'test'
+  ...
+# Subtest: a completed invalid outcome still fails after loss before its diagnostic append
+ok 27 - a completed invalid outcome still fails after loss before its diagnostic append
+  ---
+  duration_ms: 11.628415
+  type: 'test'
+  ...
+# Subtest: historical aggregate balance proxy is deterministic
+ok 28 - historical aggregate balance proxy is deterministic
+  ---
+  duration_ms: 0.589345
+  type: 'test'
+  ...
+# Subtest: historical 100-seed aggregate proxy preserves its difficulty ordering
+ok 29 - historical 100-seed aggregate proxy preserves its difficulty ordering
+  ---
+  duration_ms: 72.88676
+  type: 'test'
+  ...
+# Subtest: historical aggregate proxy preserves its specialization guardrails
+ok 30 - historical aggregate proxy preserves its specialization guardrails
+  ---
+  duration_ms: 22.786454
+  type: 'test'
+  ...
+# Subtest: historical v2 economy/combat proxy is deterministic
+ok 31 - historical v2 economy/combat proxy is deterministic
+  ---
+  duration_ms: 2.251053
+  type: 'test'
+  ...
+# Subtest: historical v1 proxy shows the saturated threat curve (regression witness)
+ok 32 - historical v1 proxy shows the saturated threat curve (regression witness)
+  ---
+  duration_ms: 57.420877
+  type: 'test'
+  ...
+# Subtest: historical v2 proxy preserves its proposed wave-depth and build-spread bands
+ok 33 - historical v2 proxy preserves its proposed wave-depth and build-spread bands
+  ---
+  duration_ms: 40.978056
+  type: 'test'
+  ...
+# Subtest: reinforcement size scales with wave and caps, robust to bad input
+ok 34 - reinforcement size scales with wave and caps, robust to bad input
+  ---
+  duration_ms: 0.154196
+  type: 'test'
+  ...
+# Subtest: first boat launches after the opening delay, not before
+ok 35 - first boat launches after the opening delay, not before
+  ---
+  duration_ms: 0.724442
+  type: 'test'
+  ...
+# Subtest: launches alternate water channels
+ok 36 - launches alternate water channels
+  ---
+  duration_ms: 0.104763
+  type: 'test'
+  ...
+# Subtest: explicit side override does not disturb the alternation
+ok 37 - explicit side override does not disturb the alternation
+  ---
+  duration_ms: 0.087994
+  type: 'test'
+  ...
+# Subtest: boat docks, delivers exactly once, unloads, departs, despawns
+ok 38 - boat docks, delivers exactly once, unloads, departs, despawns
+  ---
+  duration_ms: 0.383985
+  type: 'test'
+  ...
+# Subtest: no second launch until the interval elapses; fleet cap defers spawns
+ok 39 - no second launch until the interval elapses; fleet cap defers spawns
+  ---
+  duration_ms: 0.141758
+  type: 'test'
+  ...
+# Subtest: zero and oversized dt are safe; simulation stays deterministic
+ok 40 - zero and oversized dt are safe; simulation stays deterministic
+  ---
+  duration_ms: 3.783366
+  type: 'test'
+  ...
+# Subtest: troop size at spawn snapshots the wave; later waves do not retcon it
+ok 41 - troop size at spawn snapshots the wave; later waves do not retcon it
+  ---
+  duration_ms: 0.159528
+  type: 'test'
+  ...
+# Subtest: native entrance observer accepts visible staged depth and requires the full 18px HUD margin
+ok 42 - native entrance observer accepts visible staged depth and requires the full 18px HUD margin
+  ---
+  duration_ms: 0.403406
+  type: 'test'
+  ...
+# Subtest: entrance observer rejects body clipping, bad geometry, translucent art and altered encounter state
+ok 43 - entrance observer rejects body clipping, bad geometry, translucent art and altered encounter state
+  ---
+  duration_ms: 0.545648
+  type: 'test'
+  ...
+# Subtest: whole-art envelope contains actual marching draw rectangles at extreme lean and stride
+ok 44 - whole-art envelope contains actual marching draw rectangles at extreme lean and stride
+  ---
+  duration_ms: 8.486932
+  type: 'test'
+  ...
+# Subtest: actual projected boss is opaque and clear of portrait and short-landscape HUDs at staged entry
+ok 45 - actual projected boss is opaque and clear of portrait and short-landscape HUDs at staged entry
+  ---
+  duration_ms: 0.685574
+  type: 'test'
+  ...
+# Subtest: actual reframe moves forward on rotation and preserves encounter state
+ok 46 - actual reframe moves forward on rotation and preserves encounter state
+  ---
+  duration_ms: 1.161873
+  type: 'test'
+  ...
+# Subtest: entry search finds an interior clear interval even when both endpoints are occluded
+ok 47 - entry search finds an interior clear interval even when both endpoints are occluded
+  ---
+  duration_ms: 0.230231
+  type: 'test'
+  ...
+# Subtest: impossible layouts remain explicit failures and never move an existing boss backward
+ok 48 - impossible layouts remain explicit failures and never move an existing boss backward
+  ---
+  duration_ms: 0.253231
+  type: 'test'
+  ...
+# Subtest: actual production update admits first boss warning at the same 1.05-second combat time for every entry depth
+ok 49 - actual production update admits first boss warning at the same 1.05-second combat time for every entry depth
+  ---
+  duration_ms: 27.665307
+  type: 'test'
+  ...
+# Subtest: rapid real health-phase transitions do not postpone the first warning or its shot
+ok 50 - rapid real health-phase transitions do not postpone the first warning or its shot
+  ---
+  duration_ms: 25.062616
+  type: 'test'
+  ...
+# Subtest: a phase crossing cannot cancel an already-due attack
+ok 51 - a phase crossing cannot cancel an already-due attack
+  ---
+  duration_ms: 2.771022
+  type: 'test'
+  ...
+# Subtest: phase acceleration still shortens a more distant attack without changing HP phase semantics
+ok 52 - phase acceleration still shortens a more distant attack without changing HP phase semantics
+  ---
+  duration_ms: 4.375319
+  type: 'test'
+  ...
+# Subtest: a previously displayed warning keeps its reaction time, target and damage across later phases
+ok 53 - a previously displayed warning keeps its reaction time, target and damage across later phases
+  ---
+  duration_ms: 5.939611
+  type: 'test'
+  ...
+# Subtest: pause freezes the preserved countdown and an accepted warning
+ok 54 - pause freezes the preserved countdown and an accepted warning
+  ---
+  duration_ms: 6.510963
+  type: 'test'
+  ...
+# Subtest: read-only boss observation matches actual selected phase/mask rig draws through every image tier and lean
+ok 55 - read-only boss observation matches actual selected phase/mask rig draws through every image tier and lean
+  ---
+  duration_ms: 14.517802
+  type: 'test'
+  ...
+# Subtest: free rewards preserve an owned-line choice before and after the breadth limit
+ok 56 - free rewards preserve an owned-line choice before and after the breadth limit
+  ---
+  duration_ms: 15.953237
+  type: 'test'
+  ...
+# Subtest: capped owned rewards fall back to useful utility without resurrecting exhausted or exclusive choices
+ok 57 - capped owned rewards fall back to useful utility without resurrecting exhausted or exclusive choices
+  ---
+  duration_ms: 2.037408
+  type: 'test'
+  ...
+# Subtest: frame evidence retains startup stalls, all raw samples and strictly-over-50 fraction
+ok 58 - frame evidence retains startup stalls, all raw samples and strictly-over-50 fraction
+  ---
+  duration_ms: 0.309341
+  type: 'test'
+  ...
+# Subtest: rendered cadence fails when rAF remains 60Hz but canvas draws every third callback
+ok 59 - rendered cadence fails when rAF remains 60Hz but canvas draws every third callback
+  ---
+  duration_ms: 0.428643
+  type: 'test'
+  ...
+# Subtest: refresh normalization retains missed refreshes and empty evidence never passes
+ok 60 - refresh normalization retains missed refreshes and empty evidence never passes
+  ---
+  duration_ms: 0.132039
+  type: 'test'
+  ...
+# Subtest: soak closing windows retain a complete stall across the window boundary
+ok 61 - soak closing windows retain a complete stall across the window boundary
+  ---
+  duration_ms: 0.404107
+  type: 'test'
+  ...
+# Subtest: a completed frame sample releases page probe arrays while retaining returned raw evidence
+ok 62 - a completed frame sample releases page probe arrays while retaining returned raw evidence
+  ---
+  duration_ms: 0.940971
+  type: 'test'
+  ...
+# Subtest: production feedback formats each displayed aggregate once and retains every credited point
+ok 63 - production feedback formats each displayed aggregate once and retains every credited point
+  ---
+  duration_ms: 19.993718
+  type: 'test'
+  ...
+# Subtest: landscape announcements remain outside the projected firing road and below their HUD
+ok 64 - landscape announcements remain outside the projected firing road and below their HUD
+  ---
+  duration_ms: 0.732353
+  type: 'test'
+  ...
+# Subtest: dense feedback retains the exact point and casualty totals without duplicate labels
+ok 65 - dense feedback retains the exact point and casualty totals without duplicate labels
+  ---
+  duration_ms: 0.3024
+  type: 'test'
+  ...
+# Subtest: new groups, expired bursts and reused dead floaters cannot absorb unrelated feedback
+ok 66 - new groups, expired bursts and reused dead floaters cannot absorb unrelated feedback
+  ---
+  duration_ms: 0.155349
+  type: 'test'
+  ...
+# Subtest: continuous collision catches fast, reverse, diagonal and moving-target crossings
+ok 67 - continuous collision catches fast, reverse, diagonal and moving-target crossings
+  ---
+  duration_ms: 1.434206
+  type: 'test'
+  ...
+# Subtest: indexed aim matches brute force across columns and ignores allies and dead targets
+ok 68 - indexed aim matches brute force across columns and ignores allies and dead targets
+  ---
+  duration_ms: 20.470718
+  type: 'test'
+  ...
+# Subtest: boss crossing uses interpolated horizontal position and full volleys count every barrel
+ok 69 - boss crossing uses interpolated horizontal position and full volleys count every barrel
+  ---
+  duration_ms: 0.410012
+  type: 'test'
+  ...
+# Subtest: 2D collision buckets match exhaustive moving-target sweeps
+ok 70 - 2D collision buckets match exhaustive moving-target sweeps
+  ---
+  duration_ms: 242.949001
+  type: 'test'
+  ...
+# Subtest: grid indexes actual position across column and road boundaries with reusable ordered contacts
+ok 71 - grid indexes actual position across column and road boundaries with reusable ordered contacts
+  ---
+  duration_ms: 1.057539
+  type: 'test'
+  ...
+# Subtest: omitting only explicitly ineligible entries preserves exact indexed contacts and aim across layouts
+ok 72 - omitting only explicitly ineligible entries preserves exact indexed contacts and aim across layouts
+  ---
+  duration_ms: 313.089552
+  type: 'test'
+  ...
+# Subtest: moving and fading labels reuse raster text while preserving separate stroke/fill alpha
+ok 73 - moving and fading labels reuse raster text while preserving separate stroke/fill alpha
+  ---
+  duration_ms: 0.66332
+  type: 'test'
+  ...
+# Subtest: text cache evicts least-recently-used entries and releases their backing pixels
+ok 74 - text cache evicts least-recently-used entries and releases their backing pixels
+  ---
+  duration_ms: 0.191662
+  type: 'test'
+  ...
+# Subtest: an oversized message falls back to full native text without exceeding the pixel budget
+ok 75 - an oversized message falls back to full native text without exceeding the pixel budget
+  ---
+  duration_ms: 0.291315
+  type: 'test'
+  ...
+# Subtest: identical immutable contact prefixes share results only within their own carrier sweep
+ok 76 - identical immutable contact prefixes share results only within their own carrier sweep
+  ---
+  duration_ms: 0.541392
+  type: 'test'
+  ...
+# Subtest: dead, charmed, reflected and redirected targets can produce distinct histories without aliasing mutations
+ok 77 - dead, charmed, reflected and redirected targets can produce distinct histories without aliasing mutations
+  ---
+  duration_ms: 0.18688
+  type: 'test'
+  ...
+# Subtest: cache storage stays bounded while longer legitimate histories retain all contacts
+ok 78 - cache storage stays bounded while longer legitimate histories retain all contacts
+  ---
+  duration_ms: 12.274187
+  type: 'test'
+  ...
+# Subtest: seeded RNG remains deterministic
+ok 79 - seeded RNG remains deterministic
+  ---
+  duration_ms: 0.227863
+  type: 'test'
+  ...
+# Subtest: wave generation is endless, bounded, and numerically stable
+ok 80 - wave generation is endless, bounded, and numerically stable
+  ---
+  duration_ms: 0.767514
+  type: 'test'
+  ...
+# Subtest: difficulty changes density and pressure without changing wave duration
+ok 81 - difficulty changes density and pressure without changing wave duration
+  ---
+  duration_ms: 0.234677
+  type: 'test'
+  ...
+# Subtest: canonical lanes are disjoint and all lane-bound objects fit their lane
+ok 82 - canonical lanes are disjoint and all lane-bound objects fit their lane
+  ---
+  duration_ms: 1.468994
+  type: 'test'
+  ...
+# Subtest: gate decisions resolve once with a true neutral lane
+ok 83 - gate decisions resolve once with a true neutral lane
+  ---
+  duration_ms: 0.348456
+  type: 'test'
+  ...
+# Subtest: Wave 1 teaches a positive/negative choice and later waves offer tradeoffs
+ok 84 - Wave 1 teaches a positive/negative choice and later waves offer tradeoffs
+  ---
+  duration_ms: 0.58978
+  type: 'test'
+  ...
+# Subtest: gate effects apply all benefits and costs while preserving safety caps
+ok 85 - gate effects apply all benefits and costs while preserving safety caps
+  ---
+  duration_ms: 0.306453
+  type: 'test'
+  ...
+# Subtest: shop prices rise, spending is atomic, and insufficient points do nothing
+ok 86 - shop prices rise, spending is atomic, and insufficient points do nothing
+  ---
+  duration_ms: 0.433305
+  type: 'test'
+  ...
+# Subtest: v2 shop: polynomial stats are uncapped, design caps hold for multishot/crit/lives
+ok 87 - v2 shop: polynomial stats are uncapped, design caps hold for multishot/crit/lives
+  ---
+  duration_ms: 1.128126
+  type: 'test'
+  ...
+# Subtest: squad roles follow owned build lines, weighted by tier
+ok 88 - squad roles follow owned build lines, weighted by tier
+  ---
+  duration_ms: 0.28771
+  type: 'test'
+  ...
+# Subtest: item cap: base six items, bosses raise it, utility and free boss tiers exempt
+ok 89 - item cap: base six items, bosses raise it, utility and free boss tiers exempt
+  ---
+  duration_ms: 0.206026
+  type: 'test'
+  ...
+# Subtest: vehicles join the wave table on schedule and scale like enemies
+ok 90 - vehicles join the wave table on schedule and scale like enemies
+  ---
+  duration_ms: 0.202028
+  type: 'test'
+  ...
+# Subtest: heavy ordnance sidegrade: burst form of the damage line, mutually exclusive, no free-reward leak
+ok 91 - heavy ordnance sidegrade: burst form of the damage line, mutually exclusive, no free-reward leak
+  ---
+  duration_ms: 0.821279
+  type: 'test'
+  ...
+# Subtest: supply break: banked interest buys past the item cap at full price
+ok 92 - supply break: banked interest buys past the item cap at full price
+  ---
+  duration_ms: 0.201254
+  type: 'test'
+  ...
+# Subtest: boss rewards bypass the four-line build cap
+ok 93 - boss rewards bypass the four-line build cap
+  ---
+  duration_ms: 0.132638
+  type: 'test'
+  ...
+# Subtest: taming line: tiers to 3, softer rounds, build-line identity
+ok 94 - taming line: tiers to 3, softer rounds, build-line identity
+  ---
+  duration_ms: 1.11683
+  type: 'test'
+  ...
+# Subtest: logistics eco line: tiers to 5, takes a build line, no combat stats
+ok 95 - logistics eco line: tiers to 5, takes a build line, no combat stats
+  ---
+  duration_ms: 1.148138
+  type: 'test'
+  ...
+# Subtest: grunt curve: early waves stay readable, late grunts outgrow the generic slope (Bryan 2026-09-20)
+ok 96 - grunt curve: early waves stay readable, late grunts outgrow the generic slope (Bryan 2026-09-20)
+  ---
+  duration_ms: 0.182844
+  type: 'test'
+  ...
+# Subtest: elemental lines: shock and frost tier to three with real tradeoffs
+ok 97 - elemental lines: shock and frost tier to three with real tradeoffs
+  ---
+  duration_ms: 0.385905
+  type: 'test'
+  ...
+# Subtest: veteranize converts two bodies into one double-fire veteran
+ok 98 - veteranize converts two bodies into one double-fire veteran
+  ---
+  duration_ms: 0.290643
+  type: 'test'
+  ...
+# Subtest: boss reward choices are unique, tiered, and contain synergy information
+ok 99 - boss reward choices are unique, tiered, and contain synergy information
+  ---
+  duration_ms: 2.256381
+  type: 'test'
+  ...
+# Subtest: boss defeat always transitions to another endless reward, never Victory
+ok 100 - boss defeat always transitions to another endless reward, never Victory
+  ---
+  duration_ms: 0.246817
+  type: 'test'
+  ...
+# Subtest: armor absorbs first; reserves revive with protection and retain the build
+ok 101 - armor absorbs first; reserves revive with protection and retain the build
+  ---
+  duration_ms: 0.395027
+  type: 'test'
+  ...
+# Subtest: kill rewards grant milestone and elite skill points only once
+ok 102 - kill rewards grant milestone and elite skill points only once
+  ---
+  duration_ms: 0.29274
+  type: 'test'
+  ...
+# Subtest: clean retry resets every session value and transient collection
+ok 103 - clean retry resets every session value and transient collection
+  ---
+  duration_ms: 0.244201
+  type: 'test'
+  ...
+# Subtest: visible squad sprites remain individual through stress scale
+ok 104 - visible squad sprites remain individual through stress scale
+  ---
+  duration_ms: 0.391158
+  type: 'test'
+  ...
+# Subtest: the runtime only persists local personal records, never run progression
+ok 105 - the runtime only persists local personal records, never run progression
+  ---
+  duration_ms: 3.165446
+  type: 'test'
+  ...
+# Subtest: fresh run initializes combo chase values without leaking records into combat state
+ok 106 - fresh run initializes combo chase values without leaking records into combat state
+  ---
+  duration_ms: 0.242522
+  type: 'test'
+  ...
+# Subtest: CPU aggregation keeps self time separate and does not double-count recursive inclusive samples
+ok 107 - CPU aggregation keeps self time separate and does not double-count recursive inclusive samples
+  ---
+  duration_ms: 0.720715
+  type: 'test'
+  ...
+# Subtest: trace attribution distinguishes renderer and raster worker events and preserves overlapping totals
+ok 108 - trace attribution distinguishes renderer and raster worker events and preserves overlapping totals
+  ---
+  duration_ms: 0.757152
+  type: 'test'
+  ...
+# Subtest: repeated full-pool elite refusal retains the event without RNG or phantom announcement
+ok 109 - repeated full-pool elite refusal retains the event without RNG or phantom announcement
+  ---
+  duration_ms: 10.94002
+  type: 'test'
+  ...
+# Subtest: a freed real slot delivers one named elite and one announcement, with one kill reward
+ok 110 - a freed real slot delivers one named elite and one announcement, with one kill reward
+  ---
+  duration_ms: 36.137652
+  type: 'test'
+  ...
+# Subtest: an already-due elite receives the one free slot before a competing normal formation
+ok 111 - an already-due elite receives the one free slot before a competing normal formation
+  ---
+  duration_ms: 3.741911
+  type: 'test'
+  ...
+# Subtest: a future elite event does not reserve capacity ahead of the normal spawn schedule
+ok 112 - a future elite event does not reserve capacity ahead of the normal spawn schedule
+  ---
+  duration_ms: 3.879627
+  type: 'test'
+  ...
+# Subtest: cleanup waits for a due elite while dead pool slots are reclaimed, then delivers it
+ok 113 - cleanup waits for a due elite while dead pool slots are reclaimed, then delivers it
+  ---
+  duration_ms: 3.969126
+  type: 'test'
+  ...
+# Subtest: a blocked elite does not suppress another due event
+ok 114 - a blocked elite does not suppress another due event
+  ---
+  duration_ms: 3.845745
+  type: 'test'
+  ...
+# Subtest: optional event delivery telemetry does not change actors or consume RNG
+ok 115 - optional event delivery telemetry does not change actors or consume RNG
+  ---
+  duration_ms: 12.419683
+  type: 'test'
+  ...
+# Subtest: wave/reset and boss transitions discard the prior pending event exactly once
+ok 116 - wave/reset and boss transitions discard the prior pending event exactly once
+  ---
+  duration_ms: 4.814916
+  type: 'test'
+  ...
+# Subtest: time enrage unlocks support without advancing the health phase
+ok 117 - time enrage unlocks support without advancing the health phase
+  ---
+  duration_ms: 0.13774
+  type: 'test'
+  ...
+# Subtest: actual enraged phase-one attacks use existing warnings and escorts, leaving HP and safe gaps intact
+ok 118 - actual enraged phase-one attacks use existing warnings and escorts, leaving HP and safe gaps intact
+  ---
+  duration_ms: 4.149019
+  type: 'test'
+  ...
+# Subtest: earlier elite scheduling retains event choices, other event times and RNG consumption on every difficulty
+ok 119 - earlier elite scheduling retains event choices, other event times and RNG consumption on every difficulty
+  ---
+  duration_ms: 11.495944
+  type: 'test'
+  ...
+# Subtest: actual slow elite reaches full body eligibility before the wave ends after earlier scheduling
+ok 120 - actual slow elite reaches full body eligibility before the wave ends after earlier scheduling
+  ---
+  duration_ms: 11.575678
+  type: 'test'
+  ...
+# Subtest: all four existing boss counters remain unchanged across all difficulty starting profiles
+ok 121 - all four existing boss counters remain unchanged across all difficulty starting profiles
+  ---
+  duration_ms: 1.733973
+  type: 'test'
+  ...
+# Subtest: new enemy types have base stats, rewards, and exponential HP scaling
+ok 122 - new enemy types have base stats, rewards, and exponential HP scaling
+  ---
+  duration_ms: 0.229717
+  type: 'test'
+  ...
+# Subtest: new types join the wave composition only after their intro waves, normalized
+ok 123 - new types join the wave composition only after their intro waves, normalized
+  ---
+  duration_ms: 0.15387
+  type: 'test'
+  ...
+# Subtest: bulwark hit cap limits per-hit damage; other types are untouched
+ok 124 - bulwark hit cap limits per-hit damage; other types are untouched
+  ---
+  duration_ms: 0.116822
+  type: 'test'
+  ...
+# Subtest: warden aura reduces damage to nearby allies, never to wardens
+ok 125 - warden aura reduces damage to nearby allies, never to wardens
+  ---
+  duration_ms: 0.265504
+  type: 'test'
+  ...
+# Subtest: breach damage: leaks cost half contact, sappers and elites full, never free
+ok 126 - breach damage: leaks cost half contact, sappers and elites full, never free
+  ---
+  duration_ms: 0.164497
+  type: 'test'
+  ...
+# Subtest: sapper blast scales with contact and respects the floor
+ok 127 - sapper blast scales with contact and respects the floor
+  ---
+  duration_ms: 0.092217
+  type: 'test'
+  ...
+# Subtest: elite roster rotates by wave and every entry is spawnable
+ok 128 - elite roster rotates by wave and every entry is spawnable
+  ---
+  duration_ms: 0.107278
+  type: 'test'
+  ...
+# Subtest: wave events: none before wave 4, wave 4 always elite, boss waves never elite
+ok 129 - wave events: none before wave 4, wave 4 always elite, boss waves never elite
+  ---
+  duration_ms: 0.511191
+  type: 'test'
+  ...
+# Subtest: wave event schedule is deterministic for a given seed stream
+ok 130 - wave event schedule is deterministic for a given seed stream
+  ---
+  duration_ms: 0.112736
+  type: 'test'
+  ...
+# Subtest: visible torso, head, side and vehicle hull crossings hit above the feet; clear side misses stay misses
+ok 131 - visible torso, head, side and vehicle hull crossings hit above the feet; clear side misses stay misses
+  ---
+  duration_ms: 2.474231
+  type: 'test'
+  ...
+# Subtest: moving body grids exactly match exhaustive projected hull contacts and aim selection
+ok 132 - moving body grids exactly match exhaustive projected hull contacts and aim selection
+  ---
+  duration_ms: 311.416966
+  type: 'test'
+  ...
+# Subtest: ordinary entry is fully opaque at the existing gameplay floor
+ok 133 - ordinary entry is fully opaque at the existing gameplay floor
+  ---
+  duration_ms: 0.151091
+  type: 'test'
+  ...
+# Subtest: a visible foot point cannot stand in for a HUD-covered body
+ok 134 - a visible foot point cannot stand in for a HUD-covered body
+  ---
+  duration_ms: 0.243282
+  type: 'test'
+  ...
+# Subtest: side HUD only excludes intersecting bodies and reused results reset
+ok 135 - side HUD only excludes intersecting bodies and reused results reset
+  ---
+  duration_ms: 0.143917
+  type: 'test'
+  ...
+# Subtest: 8748 projected placements keep eligible bodies opaque, on-screen and clear of HUD
+ok 136 - 8748 projected placements keep eligible bodies opaque, on-screen and clear of HUD
+  ---
+  duration_ms: 20.901423
+  type: 'test'
+  ...
+# Subtest: exposure, live draw and exact death records distinguish hidden gaps and undrawn kills
+ok 137 - exposure, live draw and exact death records distinguish hidden gaps and undrawn kills
+  ---
+  duration_ms: 0.524286
+  type: 'test'
+  ...
+# Subtest: the compact Blastline favicon is wired without replacing the main logo
+ok 138 - the compact Blastline favicon is wired without replacing the main logo
+  ---
+  duration_ms: 0.192372
+  type: 'test'
+  ...
+# Subtest: independent cadence clock preserves adjacent normal rates and accounts every due event
+ok 139 - independent cadence clock preserves adjacent normal rates and accounts every due event
+  ---
+  duration_ms: 1.468223
+  type: 'test'
+  ...
+# Subtest: mixed critical rounds resolve ordered shields and caps; aggregate context-free effects are rejected
+ok 140 - mixed critical rounds resolve ordered shields and caps; aggregate context-free effects are rejected
+  ---
+  duration_ms: 1.083378
+  type: 'test'
+  ...
+# Subtest: one-round packets retain ordinary arithmetic and ricochets reroll each logical round
+ok 141 - one-round packets retain ordinary arithmetic and ricochets reroll each logical round
+  ---
+  duration_ms: 0.310495
+  type: 'test'
+  ...
+# Subtest: maximum packet storage is bounded and reused by normal pooled rounds
+ok 142 - maximum packet storage is bounded and reused by normal pooled rounds
+  ---
+  duration_ms: 0.154043
+  type: 'test'
+  ...
+# Subtest: fixed-property survivor packing preserves the original complete record and read order
+ok 143 - fixed-property survivor packing preserves the original complete record and read order
+  ---
+  duration_ms: 4.296181
+  type: 'test'
+  ...
+# Subtest: 87 base Fire Rate purchases reach the exact limit without selling a roundoff-only tier
+ok 144 - 87 base Fire Rate purchases reach the exact limit without selling a roundoff-only tier
+  ---
+  duration_ms: 0.544392
+  type: 'test'
+  ...
+# Subtest: draw probe counts complete background images independently of clear policy
+ok 145 - draw probe counts complete background images independently of clear policy
+  ---
+  duration_ms: 1.070689
+  type: 'test'
+  ...
+# Subtest: old mixed frozen and Resume clocks advance ambience without advancing gameplay
+ok 146 - old mixed frozen and Resume clocks advance ambience without advancing gameplay
+  ---
+  duration_ms: 2.306002
+  type: 'test'
+  ...
+# Subtest: the actual frozen visual clock keeps both callbacks stationary across native Resume times
+ok 147 - the actual frozen visual clock keeps both callbacks stationary across native Resume times
+  ---
+  duration_ms: 4.263847
+  type: 'test'
+  ...
+# Subtest: every production gate retains complete effects and all neutral-lane choices
+ok 148 - every production gate retains complete effects and all neutral-lane choices
+  ---
+  duration_ms: 0.642436
+  type: 'test'
+  ...
+# Subtest: physical shorthand preserves numeric values and leaves full labels to the panel
+ok 149 - physical shorthand preserves numeric values and leaves full labels to the panel
+  ---
+  duration_ms: 0.370556
+  type: 'test'
+  ...
+# Subtest: full native-play acceptance requires every requested run to finish, even when minimum coverage is present
+ok 150 - full native-play acceptance requires every requested run to finish, even when minimum coverage is present
+  ---
+  duration_ms: 0.681098
+  type: 'test'
+  ...
+# Subtest: native-play CLI rejects unknown controls and nonfinite durations before collecting gameplay
+ok 151 - native-play CLI rejects unknown controls and nonfinite durations before collecting gameplay
+  ---
+  duration_ms: 0.821474
+  type: 'test'
+  ...
+# Subtest: immutable source conversion is shared and backing pixels release only after references are replaced
+ok 152 - immutable source conversion is shared and backing pixels release only after references are replaced
+  ---
+  duration_ms: 0.237658
+  type: 'test'
+  ...
+# Subtest: unsupported and failed conversions preserve the complete canvas fallback
+ok 153 - unsupported and failed conversions preserve the complete canvas fallback
+  ---
+  duration_ms: 0.194564
+  type: 'test'
+  ...
+# Subtest: resizes cannot install stale environment images and replaced bitmaps close exactly once
+ok 154 - resizes cannot install stale environment images and replaced bitmaps close exactly once
+  ---
+  duration_ms: 0.291022
+  type: 'test'
+  ...
+# Subtest: advanced stress build obeys actual line, item, visit, price and weapon-cap rules
+ok 155 - advanced stress build obeys actual line, item, visit, price and weapon-cap rules
+  ---
+  duration_ms: 0.916774
+  type: 'test'
+  ...
+# Subtest: fixture construction cannot silently bypass a production purchase rejection
+ok 156 - fixture construction cannot silently bypass a production purchase rejection
+  ---
+  duration_ms: 0.221847
+  type: 'test'
+  ...
+# Subtest: profile round-trips through storage
+ok 157 - profile round-trips through storage
+  ---
+  duration_ms: 0.46981
+  type: 'test'
+  ...
+# Subtest: corrupt or missing storage falls back to a default profile
+ok 158 - corrupt or missing storage falls back to a default profile
+  ---
+  duration_ms: 0.846379
+  type: 'test'
+  ...
+# Subtest: meta purchases spend salvage, apply tiers, and respect caps and funds
+ok 159 - meta purchases spend salvage, apply tiers, and respect caps and funds
+  ---
+  duration_ms: 0.487069
+  type: 'test'
+  ...
+# Subtest: starting bonuses scale with tiers
+ok 160 - starting bonuses scale with tiers
+  ---
+  duration_ms: 0.199122
+  type: 'test'
+  ...
+# Subtest: salvage rewards deeper runs and scavenger tiers multiply it
+ok 161 - salvage rewards deeper runs and scavenger tiers multiply it
+  ---
+  duration_ms: 0.231407
+  type: 'test'
+  ...
+# Subtest: offline cache accrues with supply-line scaling and an 8h cap
+ok 162 - offline cache accrues with supply-line scaling and an 8h cap
+  ---
+  duration_ms: 0.273322
+  type: 'test'
+  ...
+# Subtest: recordRunEnd banks salvage, records bests, and stamps lastSeen
+ok 163 - recordRunEnd banks salvage, records bests, and stamps lastSeen
+  ---
+  duration_ms: 0.394329
+  type: 'test'
+  ...
+# Subtest: end-of-run credit distinguishes earned salvage from space actually available in the bank
+ok 164 - end-of-run credit distinguishes earned salvage from space actually available in the bank
+  ---
+  duration_ms: 0.264209
+  type: 'test'
+  ...
+# Subtest: blocked storage access and malformed profiles cannot break startup
+ok 165 - blocked storage access and malformed profiles cannot break startup
+  ---
+  duration_ms: 0.253553
+  type: 'test'
+  ...
+# Subtest: residual observation keeps its original aim after movement and pooled reuse
+ok 166 - residual observation keeps its original aim after movement and pooled reuse
+  ---
+  duration_ms: 0.209376
+  type: 'test'
+  ...
+# Subtest: a residual without prepared geometry remains explicit and does not invent an aim
+ok 167 - a residual without prepared geometry remains explicit and does not invent an aim
+  ---
+  duration_ms: 0.073577
+  type: 'test'
+  ...
+# Subtest: original component observer fails closed when an optimized reset path is present
+ok 168 - original component observer fails closed when an optimized reset path is present
+  ---
+  duration_ms: 0.373716
+  type: 'test'
+  ...
+# Subtest: inactive and counter-only observers avoid per-call clocks while retaining every call count
+ok 169 - inactive and counter-only observers avoid per-call clocks while retaining every call count
+  ---
+  duration_ms: 0.696091
+  type: 'test'
+  ...
+# Subtest: one-in-64 sampling retains all raw selected durations, including zero and a start timestamp of zero
+ok 170 - one-in-64 sampling retains all raw selected durations, including zero and a start timestamp of zero
+  ---
+  duration_ms: 0.332371
+  type: 'test'
+  ...
+# Subtest: frozen original functions reproduce one centered veteran flash and the missing moving core
+ok 171 - frozen original functions reproduce one centered veteran flash and the missing moving core
+  ---
+  duration_ms: 12.08825
+  type: 'test'
+  ...
+# Subtest: actual drawPlayer core and halo share each emitted barrel through lean, animation and viewport changes
+ok 172 - actual drawPlayer core and halo share each emitted barrel through lean, animation and viewport changes
+  ---
+  duration_ms: 114.179154
+  type: 'test'
+  ...
+# Subtest: old ordinary rounds on a current veteran refresh only the barrel that actually emitted
+ok 173 - old ordinary rounds on a current veteran refresh only the barrel that actually emitted
+  ---
+  duration_ms: 3.054689
+  type: 'test'
+  ...
+# Subtest: barrel expiry stays independent, rejects impossible barrels and clears a changed visible role
+ok 174 - barrel expiry stays independent, rejects impossible barrels and clears a changed visible role
+  ---
+  duration_ms: 0.178048
+  type: 'test'
+  ...
+# Subtest: saturated volleys create no phantom flash and rendering caches remain bounded at sixty actors
+ok 175 - saturated volleys create no phantom flash and rendering caches remain bounded at sixty actors
+  ---
+  duration_ms: 280.491003
+  type: 'test'
+  ...
+# Subtest: fallback soldier keeps shooting recoil and delegates flashes to the same projected barrels
+ok 176 - fallback soldier keeps shooting recoil and delegates flashes to the same projected barrels
+  ---
+  duration_ms: 3.188552
+  type: 'test'
+  ...
+# Subtest: actual original and repaired firing preserve complete gameplay state, RNG and audio order
+ok 177 - actual original and repaired firing preserve complete gameplay state, RNG and audio order
+  ---
+  duration_ms: 203.555135
+  type: 'test'
+  ...
+# Subtest: enemy health/contact remain finite through wave one million without changing ordinary waves
+ok 178 - enemy health/contact remain finite through wave one million without changing ordinary waves
+  ---
+  duration_ms: 2.49215
+  type: 'test'
+  ...
+# Subtest: plating gates alter real damage absorption, capacity and the HUD alias
+ok 179 - plating gates alter real damage absorption, capacity and the HUD alias
+  ---
+  duration_ms: 0.40169
+  type: 'test'
+  ...
+# Subtest: gate generation never offers a saturated benefit or unpaid cost
+ok 180 - gate generation never offers a saturated benefit or unpaid cost
+  ---
+  duration_ms: 7.139978
+  type: 'test'
+  ...
+# Subtest: supported stat limits cannot consume points, picks or free rewards for no effect
+ok 181 - supported stat limits cannot consume points, picks or free rewards for no effect
+  ---
+  duration_ms: 0.448745
+  type: 'test'
+  ...
+# Subtest: two reserves are a finite run resource, including free acquisitions
+ok 182 - two reserves are a finite run resource, including free acquisitions
+  ---
+  duration_ms: 0.226815
+  type: 'test'
+  ...
+# Subtest: Veteranize requires two ordinary soldiers and cannot manufacture extra veterans
+ok 183 - Veteranize requires two ordinary soldiers and cannot manufacture extra veterans
+  ---
+  duration_ms: 0.171981
+  type: 'test'
+  ...
+# Subtest: boss rewards bypass breadth but preserve exclusivity and every offered stat effect
+ok 184 - boss rewards bypass breadth but preserve exclusivity and every offered stat effect
+  ---
+  duration_ms: 3.195759
+  type: 'test'
+  ...
+# Subtest: ordinary spending cannot leave spent supply in the cap-break ledger
+ok 185 - ordinary spending cannot leave spent supply in the cap-break ledger
+  ---
+  duration_ms: 0.278785
+  type: 'test'
+  ...
+# Subtest: profile computations and end-of-run writes reject invalid numbers and saturate finite totals
+ok 186 - profile computations and end-of-run writes reject invalid numbers and saturate finite totals
+  ---
+  duration_ms: 0.382451
+  type: 'test'
+  ...
+# Subtest: damage feedback counts actual casualties and invalid input cannot poison the squad
+ok 187 - damage feedback counts actual casualties and invalid input cannot poison the squad
+  ---
+  duration_ms: 0.197028
+  type: 'test'
+  ...
+# Subtest: live wave config carries the difficulty density used by kill income
+ok 188 - live wave config carries the difficulty density used by kill income
+  ---
+  duration_ms: 0.399317
+  type: 'test'
+  ...
+# Subtest: visible squad representation preserves every body and veteran barrel past the display cap
+ok 189 - visible squad representation preserves every body and veteran barrel past the display cap
+  ---
+  duration_ms: 3.363694
+  type: 'test'
+  ...
+# Subtest: ordinary and Ordnance tracers retain travel length at exact fixed-step alpha zero
+ok 190 - ordinary and Ordnance tracers retain travel length at exact fixed-step alpha zero
+  ---
+  duration_ms: 0.504249
+  type: 'test'
+  ...
+# Subtest: fresh projectile starts at muzzle without a trail extending behind the weapon
+ok 191 - fresh projectile starts at muzzle without a trail extending behind the weapon
+  ---
+  duration_ms: 0.103722
+  type: 'test'
+  ...
+# Subtest: projectile muzzle projects back to the rendered weapon tip at every reference viewport
+ok 192 - projectile muzzle projects back to the rendered weapon tip at every reference viewport
+  ---
+  duration_ms: 0.272508
+  type: 'test'
+  ...
+# Subtest: ordinary aim is a bounded straight launch with constant speed, including spread
+ok 193 - ordinary aim is a bounded straight launch with constant speed, including spread
+  ---
+  duration_ms: 0.17339
+  type: 'test'
+  ...
+# Subtest: reverse ricochets whose target dies leave the field and release their budget
+ok 194 - reverse ricochets whose target dies leave the field and release their budget
+  ---
+  duration_ms: 0.184612
+  type: 'test'
+  ...
+# Subtest: all hostile lane shots land exactly on the warned lane at all source positions and speeds
+ok 195 - all hostile lane shots land exactly on the warned lane at all source positions and speeds
+  ---
+  duration_ms: 0.300102
+  type: 'test'
+  ...
+# Subtest: fast hostile shells hit a moving squad at crossing once, with real near misses
+ok 196 - fast hostile shells hit a moving squad at crossing once, with real near misses
+  ---
+  duration_ms: 0.153201
+  type: 'test'
+  ...
+# Subtest: Ordnance has an explicit wider kinetic core and grazes only inside that core
+ok 197 - Ordnance has an explicit wider kinetic core and grazes only inside that core
+  ---
+  duration_ms: 0.18087
+  type: 'test'
+  ...
+# Subtest: the visible boss hull is hittable above its feet, in either projectile direction
+ok 198 - the visible boss hull is hittable above its feet, in either projectile direction
+  ---
+  duration_ms: 0.206139
+  type: 'test'
+  ...
+# Subtest: projected boss impact returns simulation time for cross-system hit ordering
+ok 199 - projected boss impact returns simulation time for cross-system hit ordering
+  ---
+  duration_ms: 0.092389
+  type: 'test'
+  ...
+# Subtest: camera profiles place a finite-width far gameplay plane below the horizon
+ok 200 - camera profiles place a finite-width far gameplay plane below the horizon
+  ---
+  duration_ms: 0.121832
+  type: 'test'
+  ...
+# Subtest: equal logical approach steps accelerate with the true 1/Z perspective curve
+ok 201 - equal logical approach steps accelerate with the true 1/Z perspective curve
+  ---
+  duration_ms: 0.292435
+  type: 'test'
+  ...
+# Subtest: road, gates, enemies, health bars, and shadows share one monotonic scale
+ok 202 - road, gates, enemies, health bars, and shadows share one monotonic scale
+  ---
+  duration_ms: 0.210064
+  type: 'test'
+  ...
+# Subtest: approach, retreat, and lateral animation use one coherent screen-space projection
+ok 203 - approach, retreat, and lateral animation use one coherent screen-space projection
+  ---
+  duration_ms: 0.241536
+  type: 'test'
+  ...
+# Subtest: tower dimensions, cable endpoints, and hanger endpoints share exact anchors
+ok 204 - tower dimensions, cable endpoints, and hanger endpoints share exact anchors
+  ---
+  duration_ms: 2.043762
+  type: 'test'
+  ...
+# Subtest: visible lane entity footpoints stay within the projected deck
+ok 205 - visible lane entity footpoints stay within the projected deck
+  ---
+  duration_ms: 0.236025
+  type: 'test'
+  ...
+# Subtest: removed gameplay wording and panel markup do not remain in presentation sources
+ok 206 - removed gameplay wording and panel markup do not remain in presentation sources
+  ---
+  duration_ms: 5.048079
+  type: 'test'
+  ...
+# Subtest: actual realtime handoff preserves the complete combat record and retained hit-stop
+ok 207 - actual realtime handoff preserves the complete combat record and retained hit-stop
+  ---
+  duration_ms: 2.647315
+  type: 'test'
+  ...
+# Subtest: an already-current normal frame schedule is identical with or without the QA handoff
+ok 208 - an already-current normal frame schedule is identical with or without the QA handoff
+  ---
+  duration_ms: 17.283704
+  type: 'test'
+  ...
+# Subtest: an already-queued stale callback cannot restore setup debt (hit-stop 0s)
+ok 209 - an already-queued stale callback cannot restore setup debt (hit-stop 0s)
+  ---
+  duration_ms: 20.167253
+  type: 'test'
+  ...
+# Subtest: an already-queued stale callback cannot restore setup debt (hit-stop 0.08s)
+ok 210 - an already-queued stale callback cannot restore setup debt (hit-stop 0.08s)
+  ---
+  duration_ms: 23.449427
+  type: 'test'
+  ...
+# Subtest: ordinary pause/resume also rejects a callback timestamp queued before Resume
+ok 211 - ordinary pause/resume also rejects a callback timestamp queued before Resume
+  ---
+  duration_ms: 2.357005
+  type: 'test'
+  ...
+# Subtest: compact counters fit ordinary HUD values through the maximum safe integer
+ok 212 - compact counters fit ordinary HUD values through the maximum safe integer
+  ---
+  duration_ms: 0.3469
+  type: 'test'
+  ...
+# Subtest: record sanitation preserves valid fields and rejects malformed values individually
+ok 213 - record sanitation preserves valid fields and rejects malformed values individually
+  ---
+  duration_ms: 0.237073
+  type: 'test'
+  ...
+# Subtest: actual record loader tolerates corrupt JSON and unavailable storage without losing valid bests
+ok 214 - actual record loader tolerates corrupt JSON and unavailable storage without losing valid bests
+  ---
+  duration_ms: 2.838287
+  type: 'test'
+  ...
+# Subtest: actual record commit is once-only, exact at the rail and preserves better earlier results
+ok 215 - actual record commit is once-only, exact at the rail and preserves better earlier results
+  ---
+  duration_ms: 0.846584
+  type: 'test'
+  ...
+# Subtest: actual compact display keeps its complete exact value for accessible names and hover
+ok 216 - actual compact display keeps its complete exact value for accessible names and hover
+  ---
+  duration_ms: 1.07972
+  type: 'test'
+  ...
+# Subtest: accepted warning survives reflected saturation (warning first)
+ok 217 - accepted warning survives reflected saturation (warning first)
+  ---
+  duration_ms: 7.106143
+  type: 'test'
+  ...
+# Subtest: accepted warning survives reflected saturation (reflection first)
+ok 218 - accepted warning survives reflected saturation (reflection first)
+  ---
+  duration_ms: 6.052815
+  type: 'test'
+  ...
+# Subtest: an unexpected full pool retains an already accepted warning until actual emission
+ok 219 - an unexpected full pool retains an already accepted warning until actual emission
+  ---
+  duration_ms: 2.158875
+  type: 'test'
+  ...
+# Subtest: warning admission reserves an actual slot before displaying a promise
+ok 220 - warning admission reserves an actual slot before displaying a promise
+  ---
+  duration_ms: 2.339567
+  type: 'test'
+  ...
+# Subtest: unsaturated Marshal returns preserve every-fifth-hit cadence, path, and damage
+ok 221 - unsaturated Marshal returns preserve every-fifth-hit cadence, path, and damage
+  ---
+  duration_ms: 1.41918
+  type: 'test'
+  ...
+# Subtest: a recycled warning source still cancels rather than firing another actor weapon
+ok 222 - a recycled warning source still cancels rather than firing another actor weapon
+  ---
+  duration_ms: 1.252695
+  type: 'test'
+  ...
+# Subtest: ordinary reflector launch feedback follows actual admission at 147 hostile slots
+ok 223 - ordinary reflector launch feedback follows actual admission at 147 hostile slots
+  ---
+  duration_ms: 1.397644
+  type: 'test'
+  ...
+# Subtest: ordinary reflector launch feedback follows actual admission at 148 hostile slots
+ok 224 - ordinary reflector launch feedback follows actual admission at 148 hostile slots
+  ---
+  duration_ms: 1.274285
+  type: 'test'
+  ...
+# Subtest: live awards preserve ordinary rounding and cannot overflow or poison currency/score
+ok 225 - live awards preserve ordinary rounding and cannot overflow or poison currency/score
+  ---
+  duration_ms: 4.418824
+  type: 'test'
+  ...
+# Subtest: live Logistics credits only available integer capacity and never invents spendable supply
+ok 226 - live Logistics credits only available integer capacity and never invents spendable supply
+  ---
+  duration_ms: 1.406566
+  type: 'test'
+  ...
+# Subtest: live startup cache claim keeps memory, storage and displayed credit consistent at the currency rail
+ok 227 - live startup cache claim keeps memory, storage and displayed credit consistent at the currency rail
+  ---
+  duration_ms: 2.36983
+  type: 'test'
+  ...
+# Subtest: actual two-file column reaches positive depth within six unimpeded combat seconds
+ok 228 - actual two-file column reaches positive depth within six unimpeded combat seconds
+  ---
+  duration_ms: 2.637503
+  type: 'test'
+  ...
+# Subtest: actual formation positions and speed variants respect the faded-entry budget
+ok 229 - actual formation positions and speed variants respect the faded-entry budget
+  ---
+  duration_ms: 193.074332
+  type: 'test'
+  ...
+# Subtest: optional actual pulse telemetry leaves actor output and RNG state unchanged
+ok 230 - optional actual pulse telemetry leaves actor output and RNG state unchanged
+  ---
+  duration_ms: 6.846212
+  type: 'test'
+  ...
+# Subtest: full runtime actor pool rejects a pulse without deleting or moving actors
+ok 231 - full runtime actor pool rejects a pulse without deleting or moving actors
+  ---
+  duration_ms: 1.286804
+  type: 'test'
+  ...
+# Subtest: production callback rates preserve wall-time movement, held steering and due fire cadence
+ok 232 - production callback rates preserve wall-time movement, held steering and due fire cadence
+  ---
+  duration_ms: 84.083119
+  type: 'test'
+  ...
+# Subtest: irregular callback intervals retain fractional time without an unbounded catch-up
+ok 233 - irregular callback intervals retain fractional time without an unbounded catch-up
+  ---
+  duration_ms: 20.535116
+  type: 'test'
+  ...
+# Subtest: a six-step frame retains the previous sub-step remainder
+ok 234 - a six-step frame retains the previous sub-step remainder
+  ---
+  duration_ms: 2.276043
+  type: 'test'
+  ...
+# Subtest: a foreground blocking stall catches up at most 100 ms and leaves no later burst
+ok 235 - a foreground blocking stall catches up at most 100 ms and leaves no later burst
+  ---
+  duration_ms: 2.279299
+  type: 'test'
+  ...
+# Subtest: actual visibility handling clears held input, stays paused and resumes without away-time catch-up
+ok 236 - actual visibility handling clears held input, stays paused and resumes without away-time catch-up
+  ---
+  duration_ms: 2.330111
+  type: 'test'
+  ...
+# Subtest: a menu or game-over transition stops the remainder of a catch-up immediately
+ok 237 - a menu or game-over transition stops the remainder of a catch-up immediately
+  ---
+  duration_ms: 2.172127
+  type: 'test'
+  ...
+# Subtest: hit-stop keeps fractional scaled time without modifying the fixed physics step
+ok 238 - hit-stop keeps fractional scaled time without modifying the fixed physics step
+  ---
+  duration_ms: 2.643534
+  type: 'test'
+  ...
+# Subtest: the same hit-stop event integrates the same hold and linear recovery at every callback rate
+ok 239 - the same hit-stop event integrates the same hold and linear recovery at every callback rate
+  ---
+  duration_ms: 29.258722
+  type: 'test'
+  ...
+# Subtest: a callback crossing hold, recovery and ordinary-time boundaries keeps every portion
+ok 240 - a callback crossing hold, recovery and ordinary-time boundaries keeps every portion
+  ---
+  duration_ms: 1.990442
+  type: 'test'
+  ...
+# Subtest: irregular hit-stop callbacks and a retrigger retain the intended timing
+ok 241 - irregular hit-stop callbacks and a retrigger retain the intended timing
+  ---
+  duration_ms: 3.966422
+  type: 'test'
+  ...
+# Subtest: the existing reduced-motion preference bypasses hit-stop
+ok 242 - the existing reduced-motion preference bypasses hit-stop
+  ---
+  duration_ms: 4.422054
+  type: 'test'
+  ...
+# Subtest: same-carrier logical reset matches the original contact loop, complete state, effects and RNG order
+ok 243 - same-carrier logical reset matches the original contact loop, complete state, effects and RNG order
+  ---
+  duration_ms: 1318.535077
+  type: 'test'
+  ...
+# Subtest: lazy route grouping matches the original canonical map including A/B/A and string-equivalent edge cases
+ok 244 - lazy route grouping matches the original canonical map including A/B/A and string-equivalent edge cases
+  ---
+  duration_ms: 26.935966
+  type: 'test'
+  ...
+# Subtest: actual pool allocation preserves firing, critical storage and reuse against the original Pool
+ok 245 - actual pool allocation preserves firing, critical storage and reuse against the original Pool
+  ---
+  duration_ms: 24.222451
+  type: 'test'
+  ...
+# Subtest: cached contact histories preserve actual per-round damage, effects and order against the frozen resolver
+ok 246 - cached contact histories preserve actual per-round damage, effects and order against the frozen resolver
+  ---
+  duration_ms: 285.969308
+  type: 'test'
+  ...
+# Subtest: actual runtime drains every barrel of a saturated 960-round volley exactly once
+ok 247 - actual runtime drains every barrel of a saturated 960-round volley exactly once
+  ---
+  duration_ms: 11.660459
+  type: 'test'
+  ...
+# Subtest: actual runtime damage respects shields, kinetic power, pierce, and hit ordering
+ok 248 - actual runtime damage respects shields, kinetic power, pierce, and hit ordering
+  ---
+  duration_ms: 1.664947
+  type: 'test'
+  ...
+# Subtest: actual runtime rebuild uses current positions after lateral movement and reuses warden storage
+ok 249 - actual runtime rebuild uses current positions after lateral movement and reuses warden storage
+  ---
+  duration_ms: 2.480815
+  type: 'test'
+  ...
+# Subtest: actual torso impact preserves shield, cap and frost semantics and places impact at the hit
+ok 250 - actual torso impact preserves shield, cap and frost semantics and places impact at the hit
+  ---
+  duration_ms: 2.474036
+  type: 'test'
+  ...
+# Subtest: actual runtime ricochet stops its old sweep and killed reflectors finish correctly
+ok 251 - actual runtime ricochet stops its old sweep and killed reflectors finish correctly
+  ---
+  duration_ms: 2.659249
+  type: 'test'
+  ...
+# Subtest: actual telegraph fires a meaningful warned-lane shell and ignores recycled sources
+ok 252 - actual telegraph fires a meaningful warned-lane shell and ignores recycled sources
+  ---
+  duration_ms: 1.919857
+  type: 'test'
+  ...
+# Subtest: every enemy frame and technical muzzle share the actual animated screen transform
+ok 253 - every enemy frame and technical muzzle share the actual animated screen transform
+  ---
+  duration_ms: 3.835434
+  type: 'test'
+  ...
+# Subtest: charmed fire starts at the weapon, keeps scalar speed and resets pooled barrel state
+ok 254 - charmed fire starts at the weapon, keeps scalar speed and resets pooled barrel state
+  ---
+  duration_ms: 1.278624
+  type: 'test'
+  ...
+# Subtest: in-flight damaging missiles participate in safe-lane admission
+ok 255 - in-flight damaging missiles participate in safe-lane admission
+  ---
+  duration_ms: 0.927659
+  type: 'test'
+  ...
+# Subtest: represented bodies preserve aggregate power and per-body armour caps
+ok 256 - represented bodies preserve aggregate power and per-body armour caps
+  ---
+  duration_ms: 2.840022
+  type: 'test'
+  ...
+# Subtest: large formations keep separate columns inside the rails with one coherent centre
+ok 257 - large formations keep separate columns inside the rails with one coherent centre
+  ---
+  duration_ms: 10.860243
+  type: 'test'
+  ...
+# Subtest: blocked physical pool preserves every due volley with bounded packet work and eventual drain
+ok 258 - blocked physical pool preserves every due volley with bounded packet work and eventual drain
+  ---
+  duration_ms: 286.47416
+  type: 'test'
+  ...
+# Subtest: logical packets retain first-hit taming and every fifth Marshal return
+ok 259 - logical packets retain first-hit taming and every fifth Marshal return
+  ---
+  duration_ms: 3.009931
+  type: 'test'
+  ...
+# Subtest: logical contacts match separate rounds across deaths, conversion, Shock retarget and reflection
+ok 260 - logical contacts match separate rounds across deaths, conversion, Shock retarget and reflection
+  ---
+  duration_ms: 9.598381
+  type: 'test'
+  ...
+# Subtest: boss killing logical hit stops income, audit and Marshal return counting immediately
+ok 261 - boss killing logical hit stops income, audit and Marshal return counting immediately
+  ---
+  duration_ms: 7.812035
+  type: 'test'
+  ...
+# Subtest: mixed critical shields and per-body caps retain ordered runtime semantics
+ok 262 - mixed critical shields and per-body caps retain ordered runtime semantics
+  ---
+  duration_ms: 2.232857
+  type: 'test'
+  ...
+# Subtest: ricochet survivors keep divergent routes, hit histories and critical storage
+ok 263 - ricochet survivors keep divergent routes, hit histories and critical storage
+  ---
+  duration_ms: 3.161048
+  type: 'test'
+  ...
+# Subtest: bounded collision work holds a real position and subsequently delivers every logical hit
+ok 264 - bounded collision work holds a real position and subsequently delivers every logical hit
+  ---
+  duration_ms: 432.613842
+  type: 'test'
+  ...
+# Subtest: queued firing snapshots Ordnance form and clears divergent work at transitions
+ok 265 - queued firing snapshots Ordnance form and clears divergent work at transitions
+  ---
+  duration_ms: 2.9843
+  type: 'test'
+  ...
+# Subtest: divergent trajectories defer intact at a full physical pool and take priority over new fire
+ok 266 - divergent trajectories defer intact at a full physical pool and take priority over new fire
+  ---
+  duration_ms: 2.173675
+  type: 'test'
+  ...
+# Subtest: queued represented bodies survive reinforcements, training and formation changes without changing old damage
+ok 267 - queued represented bodies survive reinforcements, training and formation changes without changing old damage
+  ---
+  duration_ms: 18.177058
+  type: 'test'
+  ...
+# Subtest: actual training, damage and boat hooks preserve owed work without resurrecting lost bodies
+ok 268 - actual training, damage and boat hooks preserve owed work without resurrecting lost bodies
+  ---
+  duration_ms: 6.485601
+  type: 'test'
+  ...
+# Subtest: a rebuilt roster creates fresh debt rather than merging with a damaged older cohort
+ok 269 - a rebuilt roster creates fresh debt rather than merging with a damaged older cohort
+  ---
+  duration_ms: 2.746755
+  type: 'test'
+  ...
+# Subtest: later veteran casualties retire both old veteran shares and ordinary work carried by converted pairs
+ok 270 - later veteran casualties retire both old veteran shares and ordinary work carried by converted pairs
+  ---
+  duration_ms: 5.611304
+  type: 'test'
+  ...
+# Subtest: sideward ricochets aim at the cached visible body instead of missing beneath animated feet
+ok 271 - sideward ricochets aim at the cached visible body instead of missing beneath animated feet
+  ---
+  duration_ms: 469.32238
+  type: 'test'
+  ...
+# Subtest: actual runtime body visibility gates collision, bounded aim and hostile warnings together
+ok 272 - actual runtime body visibility gates collision, bounded aim and hostile warnings together
+  ---
+  duration_ms: 2.410834
+  type: 'test'
+  ...
+# Subtest: actual spawn resets every visibility and death field on pooled enemies
+ok 273 - actual spawn resets every visibility and death field on pooled enemies
+  ---
+  duration_ms: 1.368432
+  type: 'test'
+  ...
+# Subtest: actual grid rebuild omits ineligible bodies without delaying exposure or the first eligible hit
+ok 274 - actual grid rebuild omits ineligible bodies without delaying exposure or the first eligible hit
+  ---
+  duration_ms: 1.570961
+  type: 'test'
+  ...
+# Subtest: tests/smoke.test.mjs
+ok 275 - tests/smoke.test.mjs
+  ---
+  duration_ms: 0.047428
+  type: 'test'
+  ...
+# Subtest: instant split corpses separate their bodies without mutating gameplay state
+ok 276 - instant split corpses separate their bodies without mutating gameplay state
+  ---
+  duration_ms: 0.343449
+  type: 'test'
+  ...
+# Subtest: split corpse rectangles and streaks stay inside the road through the complete fade
+ok 277 - split corpse rectangles and streaks stay inside the road through the complete fade
+  ---
+  duration_ms: 9.228847
+  type: 'test'
+  ...
+# Subtest: actual split/death functions preserve two children, spawn data, timing and corpse lifetime
+ok 278 - actual split/death functions preserve two children, spawn data, timing and corpse lifetime
+  ---
+  duration_ms: 2.965413
+  type: 'test'
+  ...
+# Subtest: full enemy pool delivers each real child in birth order as slots become available
+ok 279 - full enemy pool delivers each real child in birth order as slots become available
+  ---
+  duration_ms: 2.517283
+  type: 'test'
+  ...
+# Subtest: an already painted descendant uses the regular death animation
+ok 280 - an already painted descendant uses the regular death animation
+  ---
+  duration_ms: 2.022839
+  type: 'test'
+  ...
+# Subtest: unpainted descendant pose displays emergence, impact and collapse within the original lifetime
+ok 281 - unpainted descendant pose displays emergence, impact and collapse within the original lifetime
+  ---
+  duration_ms: 0.29427
+  type: 'test'
+  ...
+# Subtest: pool reset removes stale descendant attribution and death presentation
+ok 282 - pool reset removes stale descendant attribution and death presentation
+  ---
+  duration_ms: 1.655816
+  type: 'test'
+  ...
+# Subtest: production collision retains a growing hull contact across the depth-cell edge at 1365×768
+ok 283 - production collision retains a growing hull contact across the depth-cell edge at 1365×768
+  ---
+  duration_ms: 1.453475
+  type: 'test'
+  ...
+# Subtest: production collision retains a growing hull contact across the depth-cell edge at 390×844
+ok 284 - production collision retains a growing hull contact across the depth-cell edge at 390×844
+  ---
+  duration_ms: 1.075368
+  type: 'test'
+  ...
+# Subtest: production collision retains a growing hull contact across the depth-cell edge at 320×568
+ok 285 - production collision retains a growing hull contact across the depth-cell edge at 320×568
+  ---
+  duration_ms: 1.032659
+  type: 'test'
+  ...
+# Subtest: production collision retains a growing hull contact across the depth-cell edge at 844×390
+ok 286 - production collision retains a growing hull contact across the depth-cell edge at 844×390
+  ---
+  duration_ms: 1.086275
+  type: 'test'
+  ...
+# Subtest: indexed world bounds enclose both endpoint centres with the maximum narrow-phase radii
+ok 287 - indexed world bounds enclose both endpoint centres with the maximum narrow-phase radii
+  ---
+  duration_ms: 0.846745
+  type: 'test'
+  ...
+# Subtest: an interrupted validation checkpoint cannot claim a pass or replace the final report
+ok 288 - an interrupted validation checkpoint cannot claim a pass or replace the final report
+  ---
+  duration_ms: 1.746513
+  type: 'test'
+  ...
+# Subtest: a browser candidate retains its original bytes and hashes during workspace edits
+ok 289 - a browser candidate retains its original bytes and hashes during workspace edits
+  ---
+  duration_ms: 4.018095
+  type: 'test'
+  ...
+# Subtest: deleted and untracked runtime files cannot be reported as an exact Git revision
+ok 290 - deleted and untracked runtime files cannot be reported as an exact Git revision
+  ---
+  duration_ms: 0.892107
+  type: 'test'
+  ...
+# Subtest: visibility evidence retains corpse drift and contact removals without mislabelling them as hidden kills
+ok 291 - visibility evidence retains corpse drift and contact removals without mislabelling them as hidden kills
+  ---
+  duration_ms: 0.522546
+  type: 'test'
+  ...
+# Subtest: visibility evidence cannot pass by filtering missing, duplicated or genuinely obscured kills
+ok 292 - visibility evidence cannot pass by filtering missing, duplicated or genuinely obscured kills
+  ---
+  duration_ms: 0.578875
+  type: 'test'
+  ...
+# Subtest: normal-wave population peaks stay pinned when boss escorts change the live peaks
+ok 293 - normal-wave population peaks stay pinned when boss escorts change the live peaks
+  ---
+  duration_ms: 0.670335
+  type: 'test'
+  ...
+# Subtest: disabled wave observation adds no normal-clear state
+ok 294 - disabled wave observation adds no normal-clear state
+  ---
+  duration_ms: 0.696493
+  type: 'test'
+  ...
+1..294
+# tests 294
+# suites 0
+# pass 294
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5853.687246
