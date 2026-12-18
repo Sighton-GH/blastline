@@ -1,0 +1,127 @@
+diff --git a/src/game.js b/src/game.js
+index c0899d4..5f745b6 100644
+--- a/src/game.js
++++ b/src/game.js
+@@ -2451,51 +2451,70 @@ function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet,hi
+       if (enemy.hp <= 0) defeatEnemy(enemy, hitX, hitY);
+       if (bullet.dead || bounced) break;
+   }
+-  if (!bullet.dead && !bounced && run.boss) {
+-    const boss = run.boss;
+-    // Use the actual crossing point, including boss movement and oblique shots.
+-    if (bossTime !== Infinity) {
+-      const impactX = lerp(bullet.previousX,bullet.x,bossTime);
+-      const impactY = lerp(bullet.previousY,bullet.y,bossTime);
+-      bullet.dead = true;
+-      const gate = boss.dmgGate ?? 1;
+-      if(boss.audit){
+-        boss.audit.firstHitAt ??= run.bossTime;
+-        boss.audit.damageApplied+=Math.min(Math.max(0,boss.hp),bullet.power*gate);
+-        boss.audit.hits+=1;
+-        if(!physicalPacket._bossCountedThisSweep)boss.audit.physicalHits=(boss.audit.physicalHits||0)+1;
+-      }
+-      physicalPacket._bossCountedThisSweep=true;
+-      boss.hp -= bullet.power * gate; // v2: no invuln window; archetype gate resists uncountered builds
+-      if (boss.archetype === 'marshal') {
+-        const before=boss.reflectCount||0;
+-        boss.reflectCount=before+(bullet.logicalMultiplicity||1);
+-        const returns=Math.floor(boss.reflectCount/5)-Math.floor(before/5);
+-        run.logicalReturnsDue=(run.logicalReturnsDue||0)+returns;
+-        for(let i=0;i<returns;i++) {
+-          const returned=spawnEnemyProjectile(boss, { kind: 'reflect', lane: nearestLane(run.player.x), x: impactX, y: impactY, damage: 1, color: '#ffd56a', vy: .52 * config.pressure });
+-          if (returned) {
+-            run.logicalReturnsEmitted = (run.logicalReturnsEmitted || 0) + 1;
+-            burst(impactX, impactY, '#ffd56a', 4);
+-          } else run.logicalReturnsRejectedCapacity = (run.logicalReturnsRejectedCapacity || 0) + 1;
+-        }
+-      }
+-
+-      boss.hitFlash = .085;
+-      const logicalHits=bullet.logicalMultiplicity||1;
+-      run.logicalBossHits=(run.logicalBossHits||0)+logicalHits;
+-      awardPoints(2*(logicalHits+(bullet.criticalCount??(bullet.critical?1:0))));
+-      { burst(impactX, impactY, bullet.critical ? '#fff076' : '#ffad4a', bullet.critical ? 5 : 2); audio.bossHit(); }
+-      updateBossPhase();
+-      if (boss.hp <= 0) {
+-        finishBoss();
+-        return true;
+-      }
++  if (bullet.dead || bounced || !run.boss || bossTime === Infinity) return false;
++  // Use the actual crossing point, including boss movement and oblique shots.
++  const impactX = lerp(bullet.previousX, bullet.x, bossTime);
++  const impactY = lerp(bullet.previousY, bullet.y, bossTime);
++  bullet.dead = true;
++  return applyBossProjectileHit(run.boss, bullet.power, bullet.logicalMultiplicity || 1,
++    bullet.criticalCount ?? (bullet.critical ? 1 : 0), bullet.critical, impactX, impactY, physicalPacket);
++}
++
++function applyBossProjectileHit(boss, power, logicalHits, criticalCount, critical, impactX, impactY, physicalPacket) {
++  const damage = power * (boss.dmgGate ?? 1);
++  if (boss.audit) {
++    boss.audit.firstHitAt ??= run.bossTime;
++    boss.audit.damageApplied += Math.min(Math.max(0, boss.hp), damage);
++    boss.audit.hits += 1;
++    if (!physicalPacket._bossCountedThisSweep) boss.audit.physicalHits = (boss.audit.physicalHits || 0) + 1;
++  }
++  physicalPacket._bossCountedThisSweep = true;
++  boss.hp -= damage;
++  if (boss.archetype === 'marshal') {
++    const before = boss.reflectCount || 0;
++    boss.reflectCount = before + logicalHits;
++    const returns = Math.floor(boss.reflectCount / 5) - Math.floor(before / 5);
++    run.logicalReturnsDue = (run.logicalReturnsDue || 0) + returns;
++    for (let i = 0; i < returns; i++) {
++      const returned = spawnEnemyProjectile(boss, { kind: 'reflect', lane: nearestLane(run.player.x), x: impactX, y: impactY, damage: 1, color: '#ffd56a', vy: .52 * config.pressure });
++      if (returned) {
++        run.logicalReturnsEmitted = (run.logicalReturnsEmitted || 0) + 1;
++        burst(impactX, impactY, '#ffd56a', 4);
++      } else run.logicalReturnsRejectedCapacity = (run.logicalReturnsRejectedCapacity || 0) + 1;
+     }
+   }
++  boss.hitFlash = .085;
++  run.logicalBossHits = (run.logicalBossHits || 0) + logicalHits;
++  awardPoints(2 * (logicalHits + criticalCount));
++  burst(impactX, impactY, critical ? '#fff076' : '#ffad4a', critical ? 5 : 2);
++  audio.bossHit();
++  updateBossPhase();
++  if (boss.hp <= 0) {
++    finishBoss();
++    return true;
++  }
+   return false;
+ }
+ 
++// No other hull crosses this sweep. Share the impact position, but apply
++// each constituent round in order, including phase changes and returns.
++function resolveBossOnlyPacket(packet, boss, bossTime, count) {
++  const criticals = packet._criticalRolls;
++  if (!Number.isInteger(count) || count <= 1 || count > MAX_PACKET_VOLLEYS || !(criticals?.length >= count) ||
++      !(packet.bodySources > 0) || !Number.isFinite(packet.basePower) || packet.basePower < 0) return null;
++  const normalPower = packet.basePower * packet.bodySources;
++  const criticalPower = normalPower * 2;
++  if (!Number.isFinite(criticalPower)) return null;
++  const impactX = lerp(packet.previousX, packet.x, bossTime);
++  const impactY = lerp(packet.previousY, packet.y, bossTime);
++  for (let i = 0; i < count; i++) {
++    const critical = !!criticals[i];
++    if (applyBossProjectileHit(boss, critical ? criticalPower : normalPower, 1, Number(critical), critical,
++      impactX, impactY, packet)) return true;
++  }
++  packet.dead = true;
++  return false;
++}
+ // Repeated rounds may share their route only when every contacted body is
+ // guaranteed to survive the entire packet and no effect can redirect it. The
+ // actual hit/shield arithmetic and effects still execute round-first, in the
+@@ -2588,6 +2607,11 @@ function collidePlayerBullets() {
+     if(cost && bullet.shock>0)shockTargets ||= new Map();
+     if(count===1){if(resolveProjectileContacts(bullet,hits,bossTime,bullet,null,shockTargets))return true;continue;}
+     if(!cost)continue;
++    if(!hits.length && Number.isFinite(bossTime) && run.boss){
++      const defeated=resolveBossOnlyPacket(bullet,run.boss,bossTime,count);
++      if(defeated===true)return true;
++      if(defeated===false)continue;
++    }
+     if(resolveStablePacketContacts(bullet,hits,bossTime))continue;
+     const reuseLogicalState=canReuseLogicalRound(bullet);
+     // Initializing the complete record at once retains a stable property

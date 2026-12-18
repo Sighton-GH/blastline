@@ -1,0 +1,967 @@
+{
+  "runtime/shot-enemy-rifle-core.webp": {
+    "source": "masters/p2-hostile-fire.png",
+    "dimensions": [
+      25,
+      68
+    ],
+    "pivotPx": [
+      12,
+      34
+    ],
+    "reviewStatus": "test",
+    "reviewCss": "2 \u00d7 projected radius",
+    "renderTarget": "drawEnemyBullets",
+    "placement": "Separate trail under core. Rotate from up-facing source to current velocity. Place the core at the true head and scale from collision radius.",
+    "sheets": [
+      "review/raster-hostile-fire-phone.webp",
+      "review/raster-hostile-fire-desktop.webp"
+    ]
+  },
+  "runtime/shot-enemy-rifle-trail.webp": {
+    "source": "masters/p2-hostile-fire.png",
+    "dimensions": [
+      10,
+      83
+    ],
+    "pivotPx": [
+      5,
+      11
+    ],
+    "reviewStatus": "test",
+    "reviewCss": "native streak duration",
+    "renderTarget": "drawEnemyBullets",
+    "placement": "Leading attachment at the real core head. Use native trail length and fade away from it.",
+    "sheets": [
+      "review/raster-hostile-fire-phone.webp",
+      "review/raster-hostile-fire-desktop.webp"
+    ]
+  },
+  "runtime/shot-suppression-core.webp": {
+    "source": "masters/p2-hostile-fire.png",
+    "dimensions": [
+      28,
+      68
+    ],
+    "pivotPx": [
+      14,
+      34
+    ],
+    "reviewStatus": "test",
+    "reviewCss": "2 \u00d7 projected radius",
+    "renderTarget": "drawEnemyBullets",
+    "placement": "Separate trail under core. Rotate from up-facing source to current velocity. Place the core at the true head and scale from collision radius.",
+    "sheets": [
+      "review/raster-hostile-fire-phone.webp",
+      "review/raster-hostile-fire-desktop.webp"
+    ]
+  },
+  "runtime/shot-suppression-trail.webp": {
+    "source": "masters/p2-hostile-fire.png",
+    "dimensions": [
+      15,
+      83
+    ],
+    "pivotPx": [
+      8,
+      11
+    ],
+    "reviewStatus": "test",
+    "reviewCss": "native streak duration",
+    "renderTarget": "drawEnemyBullets",
+    "placement": "Leading attachment at the real core head. Use native trail length and fade away from it.",
+    "sheets": [
+      "review/raster-hostile-fire-phone.webp",
+      "review/raster-hostile-fire-desktop.webp"
+    ]
+  },
+  "runtime/shot-artillery-core.webp": {
+    "source": "masters/p2-hostile-fire.png",
+    "dimensions": [
+      46,
+      62
+    ],
+    "pivotPx": [
+      23,
+      31
+    ],
+    "reviewStatus": "test",
+    "reviewCss": "2 \u00d7 projected radius",
+    "renderTarget": "drawEnemyBullets",
+    "placement": "Separate trail under core. Rotate from up-facing source to current velocity. Place the core at the true head and scale from collision radius.",
+    "sheets": [
+      "review/raster-hostile-fire-phone.webp",
+      "review/raster-hostile-fire-desktop.webp"
+    ]
+  },
+  "runtime/shot-artillery-trail.webp": {
+    "source": "masters/p2-hostile-fire.png",
+    "dimensions": [
+      22,
+      83
+    ],
+    "pivotPx": [
+      11,
+      11
+    ],
+    "reviewStatus": "test",
+    "reviewCss": "native streak duration",
+    "renderTarget": "drawEnemyBullets",
+    "placement": "Leading attachment at the real core head. Use native trail length and fade away from it.",
+    "sheets": [
+      "review/raster-hostile-fire-phone.webp",
+      "review/raster-hostile-fire-desktop.webp"
+    ]
+  },
+  "runtime/fx-ammo-critical.webp": {
+    "source": "masters/p2-ammo-impact.png",
+    "dimensions": [
+      63,
+      70
+    ],
+    "pivotPx": [
+      32,
+      35
+    ],
+    "reviewStatus": "test",
+    "reviewCss": 18,
+    "renderTarget": "collision/status feedback and drawEffects",
+    "placement": "Single quick flash at the real contact.",
+    "sheets": [
+      "review/raster-ammo-impacts-phone.webp",
+      "review/raster-ammo-impacts-desktop.webp"
+    ]
+  },
+  "runtime/fx-ammo-pierce.webp": {
+    "source": "masters/p2-ammo-impact.png",
+    "dimensions": [
+      26,
+      70
+    ],
+    "pivotPx": [
+      13,
+      35
+    ],
+    "reviewStatus": "test",
+    "reviewCss": 18,
+    "renderTarget": "collision/status feedback and drawEffects",
+    "placement": "Single quick flash at the real contact.",
+    "sheets": [
+      "review/raster-ammo-impacts-phone.webp",
+      "review/raster-ammo-impacts-desktop.webp"
+    ]
+  },
+  "runtime/fx-ammo-ricochet.webp": {
+    "source": "masters/p2-ammo-impact.png",
+    "dimensions": [
+      70,
+      37
+    ],
+    "pivotPx": [
+      35,
+      18
+    ],
+    "reviewStatus": "test",
+    "reviewCss": 20,
+    "renderTarget": "collision/status feedback and drawEffects",
+    "placement": "Single quick flash at the real contact.",
+    "sheets": [
+      "review/raster-ammo-impacts-phone.webp",
+      "review/raster-ammo-impacts-desktop.webp"
+    ]
+  },
+  "runtime/fx-ammo-shock-arc.webp": {
+    "source": "masters/p2-ammo-impact.png",
+    "dimensions": [
+      112,
+      35
+    ],
+    "pivotPx": [
+      56,
+      18
+    ],
+    "reviewStatus": "Needs paired-contact alignment",
+    "reviewCss": "endpoint distance",
+    "renderTarget": "collision/status feedback and drawEffects",
+    "placement": "Attach the first bright endpoint to the source hit and the other to the actual secondary contact. Approximate art sockets normalized (0.05, 0.5) and (0.95, 0.5).",
+    "sheets": [
+      "review/raster-ammo-impacts-phone.webp",
+      "review/raster-ammo-impacts-desktop.webp"
+    ]
+  },
+  "runtime/fx-ammo-frost.webp": {
+    "source": "masters/p2-ammo-impact.png",
+    "dimensions": [
+      70,
+      65
+    ],
+    "pivotPx": [
+      35,
+      32
+    ],
+    "reviewStatus": "test",
+    "reviewCss": 23,
+    "renderTarget": "collision/status feedback and drawEffects",
+    "placement": "Single quick flash at the real contact.",
+    "sheets": [
+      "review/raster-ammo-impacts-phone.webp",
+      "review/raster-ammo-impacts-desktop.webp"
+    ]
+  },
+  "runtime/fx-ammo-taming.webp": {
+    "source": "masters/p2-ammo-impact.png",
+    "dimensions": [
+      70,
+      51
+    ],
+    "pivotPx": [
+      35,
+      26
+    ],
+    "reviewStatus": "test",
+    "reviewCss": 24,
+    "renderTarget": "collision/status feedback and drawEffects",
+    "placement": "Single quick flash at the real contact.",
+    "sheets": [
+      "review/raster-ammo-impacts-phone.webp",
+      "review/raster-ammo-impacts-desktop.webp"
+    ]
+  },
+  "runtime/fx-enemy-muzzle.webp": {
+    "source": "masters/p2-hit-motion.png",
+    "dimensions": [
+      192,
+      64
+    ],
+    "pivotPx": [
+      32,
+      54
+    ],
+    "reviewStatus": "test",
+    "reviewCss": 16,
+    "frames": {
+      "tile": [
+        64,
+        64
+      ],
+      "order": [
+        "onset",
+        "peak",
+        "fade"
+      ]
+    },
+    "renderTarget": "drawEnemy / drawBoss for muzzle flashes; drawEffects for impact",
+    "placement": "Existing weapon muzzle, with upward source rotated to the emitted shot.",
+    "sheets": [
+      "review/raster-launch-and-protection-phone.webp",
+      "review/raster-launch-and-protection-desktop.webp"
+    ]
+  },
+  "runtime/fx-artillery-muzzle.webp": {
+    "source": "masters/p2-hit-motion.png",
+    "dimensions": [
+      192,
+      64
+    ],
+    "pivotPx": [
+      32,
+      54
+    ],
+    "reviewStatus": "test",
+    "reviewCss": 27,
+    "frames": {
+      "tile": [
+        64,
+        64
+      ],
+      "order": [
+        "onset",
+        "peak",
+        "fade"
+      ]
+    },
+    "renderTarget": "drawEnemy / drawBoss for muzzle flashes; drawEffects for impact",
+    "placement": "Existing weapon muzzle, with upward source rotated to the emitted shot.",
+    "sheets": [
+      "review/raster-launch-and-protection-phone.webp",
+      "review/raster-launch-and-protection-desktop.webp"
+    ]
+  },
+  "runtime/fx-protection.webp": {
+    "source": "masters/p2-hit-motion.png",
+    "dimensions": [
+      192,
+      64
+    ],
+    "pivotPx": [
+      32,
+      32
+    ],
+    "reviewStatus": "test",
+    "reviewCss": 28,
+    "frames": {
+      "tile": [
+        64,
+        64
+      ],
+      "order": [
+        "onset",
+        "peak",
+        "fade"
+      ]
+    },
+    "renderTarget": "drawSquadImpacts",
+    "placement": "Actual protection or ground impact point.",
+    "sheets": [
+      "review/raster-launch-and-protection-phone.webp",
+      "review/raster-launch-and-protection-desktop.webp"
+    ]
+  },
+  "runtime/fx-light-ground-hit.webp": {
+    "source": "masters/p2-hit-motion.png",
+    "dimensions": [
+      192,
+      64
+    ],
+    "pivotPx": [
+      32,
+      32
+    ],
+    "reviewStatus": "test",
+    "reviewCss": 22,
+    "frames": {
+      "tile": [
+        64,
+        64
+      ],
+      "order": [
+        "onset",
+        "peak",
+        "fade"
+      ]
+    },
+    "renderTarget": "drawEnemy / drawBoss for muzzle flashes; drawEffects for impact",
+    "placement": "Actual protection or ground impact point.",
+    "sheets": [
+      "review/raster-launch-and-protection-phone.webp",
+      "review/raster-launch-and-protection-desktop.webp"
+    ]
+  },
+  "review/reject-warn-suppression-chevron.webp": {
+    "source": "masters/p2-warning-ground.png",
+    "dimensions": [
+      54,
+      43
+    ],
+    "pivotPx": [
+      27,
+      24
+    ],
+    "reviewStatus": "Rejected. Too little contrast over a crowd.",
+    "reviewCss": 18,
+    "renderTarget": "drawTelegraphs",
+    "placement": "Single sprite at the existing warning point, keeping native safe spaces and timing.",
+    "sheets": [
+      "review/reject-warn-suppression-chevron.webp",
+      "review/raster-lanes-phone.webp",
+      "review/raster-lanes-desktop.webp"
+    ]
+  },
+  "runtime/warn-artillery-ground.webp": {
+    "source": "masters/p2-warning-ground.png",
+    "dimensions": [
+      63,
+      62
+    ],
+    "pivotPx": [
+      32,
+      31
+    ],
+    "reviewStatus": "test",
+    "reviewCss": 42,
+    "renderTarget": "drawTelegraphs",
+    "placement": "Single sprite at the existing warning point, keeping native safe spaces and timing.",
+    "sheets": [
+      "review/raster-lanes-phone.webp",
+      "review/raster-lanes-desktop.webp"
+    ]
+  },
+  "runtime/warn-strafe-mark.webp": {
+    "source": "masters/p2-warning-ground.png",
+    "dimensions": [
+      8,
+      78
+    ],
+    "pivotPx": [
+      4,
+      39
+    ],
+    "reviewStatus": "test",
+    "reviewCss": 30,
+    "renderTarget": "drawTelegraphs",
+    "placement": "Single sprite at the existing warning point, keeping native safe spaces and timing.",
+    "sheets": [
+      "review/raster-lanes-phone.webp",
+      "review/raster-lanes-desktop.webp"
+    ]
+  },
+  "runtime/fx-ground-scorch.webp": {
+    "source": "masters/p2-warning-ground.png",
+    "dimensions": [
+      84,
+      77
+    ],
+    "pivotPx": [
+      42,
+      38
+    ],
+    "reviewStatus": "test",
+    "reviewCss": 25,
+    "renderTarget": "drawDecals",
+    "placement": "Single raster sprite at its ground, body, or event position as appropriate. Apply existing simulation timing and fade.",
+    "sheets": [
+      "review/raster-battlefield-feedback-phone.webp",
+      "review/raster-battlefield-feedback-desktop.webp"
+    ]
+  },
+  "runtime/fx-impact-smoke.webp": {
+    "source": "masters/p2-warning-ground.png",
+    "dimensions": [
+      65,
+      78
+    ],
+    "pivotPx": [
+      32,
+      39
+    ],
+    "reviewStatus": "test",
+    "reviewCss": 22,
+    "renderTarget": "drawEffects / debrisBurst",
+    "placement": "Single raster sprite at its ground, body, or event position as appropriate. Apply existing simulation timing and fade.",
+    "sheets": [
+      "review/raster-battlefield-feedback-phone.webp",
+      "review/raster-battlefield-feedback-desktop.webp"
+    ]
+  },
+  "runtime/fx-debris-spark.webp": {
+    "source": "masters/p2-warning-ground.png",
+    "dimensions": [
+      84,
+      53
+    ],
+    "pivotPx": [
+      42,
+      26
+    ],
+    "reviewStatus": "test",
+    "reviewCss": 18,
+    "renderTarget": "drawEffects / debrisBurst",
+    "placement": "Single raster sprite at its ground, body, or event position as appropriate. Apply existing simulation timing and fade.",
+    "sheets": [
+      "review/raster-battlefield-feedback-phone.webp",
+      "review/raster-battlefield-feedback-desktop.webp"
+    ]
+  },
+  "runtime/fx-reserve-redeploy.webp": {
+    "source": "masters/p2-battlefield.png",
+    "dimensions": [
+      90,
+      48
+    ],
+    "pivotPx": [
+      45,
+      24
+    ],
+    "reviewStatus": "test",
+    "reviewCss": 42,
+    "renderTarget": "triggerRevival / drawEffects",
+    "placement": "Single raster sprite at its ground, body, or event position as appropriate. Apply existing simulation timing and fade.",
+    "sheets": [
+      "review/raster-battlefield-feedback-phone.webp",
+      "review/raster-battlefield-feedback-desktop.webp"
+    ]
+  },
+  "runtime/fx-arrival-reinforcement.webp": {
+    "source": "masters/p2-battlefield.png",
+    "dimensions": [
+      71,
+      68
+    ],
+    "pivotPx": [
+      36,
+      34
+    ],
+    "reviewStatus": "test",
+    "reviewCss": 23,
+    "renderTarget": "deliverBoatReinforcements / drawEffects",
+    "placement": "Single raster sprite at its ground, body, or event position as appropriate. Apply existing simulation timing and fade.",
+    "sheets": [
+      "review/raster-battlefield-feedback-phone.webp",
+      "review/raster-battlefield-feedback-desktop.webp"
+    ]
+  },
+  "review/reject-fx-frenzy-edge.webp": {
+    "source": "masters/p2-battlefield.png",
+    "dimensions": [
+      90,
+      42
+    ],
+    "pivotPx": [
+      45,
+      21
+    ],
+    "reviewStatus": "Rejected. Streak resembles a live shot.",
+    "reviewCss": 53,
+    "renderTarget": "drawFrenzyOverlay",
+    "placement": "Single raster sprite at its ground, body, or event position as appropriate. Apply existing simulation timing and fade.",
+    "sheets": [
+      "review/raster-battlefield-feedback-phone.webp",
+      "review/raster-battlefield-feedback-desktop.webp"
+    ]
+  },
+  "runtime/fx-debris-red-armor.webp": {
+    "source": "masters/p2-battlefield.png",
+    "dimensions": [
+      70,
+      68
+    ],
+    "pivotPx": [
+      35,
+      34
+    ],
+    "reviewStatus": "test",
+    "reviewCss": 12,
+    "renderTarget": "drawEffects / debrisBurst",
+    "placement": "Single raster sprite at its ground, body, or event position as appropriate. Apply existing simulation timing and fade.",
+    "sheets": [
+      "review/raster-battlefield-feedback-phone.webp",
+      "review/raster-battlefield-feedback-desktop.webp"
+    ]
+  },
+  "runtime/fx-debris-steel.webp": {
+    "source": "masters/p2-battlefield.png",
+    "dimensions": [
+      74,
+      68
+    ],
+    "pivotPx": [
+      37,
+      34
+    ],
+    "reviewStatus": "test",
+    "reviewCss": 12,
+    "renderTarget": "drawEffects / debrisBurst",
+    "placement": "Single raster sprite at its ground, body, or event position as appropriate. Apply existing simulation timing and fade.",
+    "sheets": [
+      "review/raster-battlefield-feedback-phone.webp",
+      "review/raster-battlefield-feedback-desktop.webp"
+    ]
+  },
+  "runtime/fx-boss-defeat-embers.webp": {
+    "source": "masters/p2-battlefield.png",
+    "dimensions": [
+      57,
+      68
+    ],
+    "pivotPx": [
+      28,
+      34
+    ],
+    "reviewStatus": "test",
+    "reviewCss": 34,
+    "renderTarget": "drawBossDefeat",
+    "placement": "Single raster sprite at its ground, body, or event position as appropriate. Apply existing simulation timing and fade.",
+    "sheets": [
+      "review/raster-battlefield-feedback-phone.webp",
+      "review/raster-battlefield-feedback-desktop.webp"
+    ]
+  },
+  "runtime/shot-mod-critical-core.webp": {
+    "source": "masters/p2-special-ammo.png",
+    "dimensions": [
+      20,
+      45
+    ],
+    "pivotPx": [
+      10,
+      22
+    ],
+    "reviewStatus": "test",
+    "reviewCss": "parent projectile diameter",
+    "renderTarget": "drawPlayerBullets",
+    "placement": "True projectile head. Rotate upward source to current velocity and size to parent hitbox. Single static core. Damaging width stays the same.",
+    "sheets": [
+      "review/raster-special-ammo-cores-phone.webp",
+      "review/raster-special-ammo-cores-desktop.webp"
+    ]
+  },
+  "runtime/shot-mod-frost-core.webp": {
+    "source": "masters/p2-special-ammo.png",
+    "dimensions": [
+      20,
+      43
+    ],
+    "pivotPx": [
+      10,
+      22
+    ],
+    "reviewStatus": "test",
+    "reviewCss": "parent projectile diameter",
+    "renderTarget": "drawPlayerBullets",
+    "placement": "True projectile head. Rotate upward source to current velocity and size to parent hitbox. Single static core. Damaging width stays the same.",
+    "sheets": [
+      "review/raster-special-ammo-cores-phone.webp",
+      "review/raster-special-ammo-cores-desktop.webp"
+    ]
+  },
+  "runtime/shot-mod-shock-core.webp": {
+    "source": "masters/p2-special-ammo.png",
+    "dimensions": [
+      20,
+      45
+    ],
+    "pivotPx": [
+      10,
+      22
+    ],
+    "reviewStatus": "test",
+    "reviewCss": "parent projectile diameter",
+    "renderTarget": "drawPlayerBullets",
+    "placement": "True projectile head. Rotate upward source to current velocity and size to parent hitbox. Single static core. Damaging width stays the same.",
+    "sheets": [
+      "review/raster-special-ammo-cores-phone.webp",
+      "review/raster-special-ammo-cores-desktop.webp"
+    ]
+  },
+  "runtime/shot-mod-taming-core.webp": {
+    "source": "masters/p2-special-ammo.png",
+    "dimensions": [
+      20,
+      43
+    ],
+    "pivotPx": [
+      10,
+      22
+    ],
+    "reviewStatus": "test",
+    "reviewCss": "parent projectile diameter",
+    "renderTarget": "drawPlayerBullets",
+    "placement": "True projectile head. Rotate upward source to current velocity and size to parent hitbox. Single static core. Damaging width stays the same.",
+    "sheets": [
+      "review/raster-special-ammo-cores-phone.webp",
+      "review/raster-special-ammo-cores-desktop.webp"
+    ]
+  },
+  "runtime/shot-mod-frost-shock-core.webp": {
+    "source": "masters/p2-special-ammo.png",
+    "dimensions": [
+      20,
+      44
+    ],
+    "pivotPx": [
+      10,
+      22
+    ],
+    "reviewStatus": "test",
+    "reviewCss": "parent projectile diameter",
+    "renderTarget": "drawPlayerBullets",
+    "placement": "True projectile head. Rotate upward source to current velocity and size to parent hitbox. Single static core. Damaging width stays the same.",
+    "sheets": [
+      "review/raster-special-ammo-cores-phone.webp",
+      "review/raster-special-ammo-cores-desktop.webp"
+    ]
+  },
+  "runtime/shot-mod-frenzy-core.webp": {
+    "source": "masters/p2-special-ammo.png",
+    "dimensions": [
+      20,
+      29
+    ],
+    "pivotPx": [
+      10,
+      14
+    ],
+    "reviewStatus": "test",
+    "reviewCss": "parent projectile diameter",
+    "renderTarget": "drawPlayerBullets",
+    "placement": "True projectile head. Rotate upward source to current velocity and size to parent hitbox. Single static core. Damaging width stays the same.",
+    "sheets": [
+      "review/raster-special-ammo-cores-phone.webp",
+      "review/raster-special-ammo-cores-desktop.webp"
+    ]
+  },
+  "runtime/fx-boss-defeat-wave.webp": {
+    "source": "masters/p2-boss-defeat-fx.png",
+    "dimensions": [
+      192,
+      64
+    ],
+    "pivotPx": [
+      32,
+      32
+    ],
+    "reviewStatus": "test",
+    "reviewCss": "ground-projected; outside collision logic",
+    "frames": {
+      "tile": [
+        64,
+        64
+      ],
+      "order": [
+        "onset",
+        "peak",
+        "fade"
+      ]
+    },
+    "renderTarget": "drawBossDefeat",
+    "placement": "Actual defeat pose, using ground anchor for wave and body anchor for shards.",
+    "sheets": [
+      "review/raster-boss-defeat-phone.webp",
+      "review/raster-boss-defeat-desktop.webp"
+    ]
+  },
+  "runtime/fx-boss-defeat-shards.webp": {
+    "source": "masters/p2-boss-defeat-fx.png",
+    "dimensions": [
+      192,
+      64
+    ],
+    "pivotPx": [
+      32,
+      32
+    ],
+    "reviewStatus": "test",
+    "reviewCss": "scaled to dying boss",
+    "frames": {
+      "tile": [
+        64,
+        64
+      ],
+      "order": [
+        "onset",
+        "peak",
+        "fade"
+      ]
+    },
+    "renderTarget": "drawBossDefeat",
+    "placement": "Actual defeat pose, using ground anchor for wave and body anchor for shards.",
+    "sheets": [
+      "review/raster-boss-defeat-phone.webp",
+      "review/raster-boss-defeat-desktop.webp"
+    ]
+  },
+  "runtime/rig-reaper-torso.webp": {
+    "source": "masters/p2-reaper-rig.png",
+    "dimensions": [
+      102,
+      80
+    ],
+    "pivotPx": [
+      51,
+      44
+    ],
+    "reviewStatus": "Rig study, attachment unverified",
+    "reviewCss": "sprite rig only",
+    "renderTarget": "drawBossRig / boss muzzle alignment",
+    "placement": "Static study. Snap local pivot to the corresponding shoulder, hip or chest joint. Verify against the body before integrating.",
+    "sheets": [
+      "review/raster-reaper-rig.webp"
+    ]
+  },
+  "runtime/rig-reaper-arm-left.webp": {
+    "source": "masters/p2-reaper-rig.png",
+    "dimensions": [
+      71,
+      128
+    ],
+    "pivotPx": [
+      34,
+      17
+    ],
+    "reviewStatus": "Rig study, attachment unverified",
+    "reviewCss": "sprite rig only",
+    "renderTarget": "drawBossRig / boss muzzle alignment",
+    "placement": "Static study. Snap local pivot to the corresponding shoulder, hip or chest joint. Verify against the body before integrating.",
+    "sheets": [
+      "review/raster-reaper-rig.webp"
+    ]
+  },
+  "runtime/rig-reaper-arm-right.webp": {
+    "source": "masters/p2-reaper-rig.png",
+    "dimensions": [
+      66,
+      128
+    ],
+    "pivotPx": [
+      34,
+      17
+    ],
+    "reviewStatus": "Rig study, attachment unverified",
+    "reviewCss": "sprite rig only",
+    "renderTarget": "drawBossRig / boss muzzle alignment",
+    "placement": "Static study. Snap local pivot to the corresponding shoulder, hip or chest joint. Verify against the body before integrating.",
+    "sheets": [
+      "review/raster-reaper-rig.webp"
+    ]
+  },
+  "runtime/rig-reaper-leg-left.webp": {
+    "source": "masters/p2-reaper-rig.png",
+    "dimensions": [
+      49,
+      128
+    ],
+    "pivotPx": [
+      24,
+      15
+    ],
+    "reviewStatus": "Rig study, attachment unverified",
+    "reviewCss": "sprite rig only",
+    "renderTarget": "drawBossRig / boss muzzle alignment",
+    "placement": "Static study. Snap local pivot to the corresponding shoulder, hip or chest joint. Verify against the body before integrating.",
+    "sheets": [
+      "review/raster-reaper-rig.webp"
+    ]
+  },
+  "runtime/rig-reaper-leg-right.webp": {
+    "source": "masters/p2-reaper-rig.png",
+    "dimensions": [
+      48,
+      128
+    ],
+    "pivotPx": [
+      24,
+      15
+    ],
+    "reviewStatus": "Rig study, attachment unverified",
+    "reviewCss": "sprite rig only",
+    "renderTarget": "drawBossRig / boss muzzle alignment",
+    "placement": "Static study. Snap local pivot to the corresponding shoulder, hip or chest joint. Verify against the body before integrating.",
+    "sheets": [
+      "review/raster-reaper-rig.webp"
+    ]
+  },
+  "runtime/rig-reaper-emitter.webp": {
+    "source": "masters/p2-reaper-rig.png",
+    "dimensions": [
+      102,
+      57
+    ],
+    "pivotPx": [
+      51,
+      37
+    ],
+    "reviewStatus": "Rig study, attachment unverified",
+    "reviewCss": "sprite rig only",
+    "illustratedMuzzleSocketsPx": [
+      [
+        24,
+        43
+      ],
+      [
+        75,
+        43
+      ]
+    ],
+    "socketStatus": "Provisional art coordinates only.",
+    "renderTarget": "drawBossRig / boss muzzle alignment",
+    "placement": "Static study. Snap local pivot to the corresponding shoulder, hip or chest joint. Verify against the body before integrating.",
+    "sheets": [
+      "review/raster-reaper-rig.webp"
+    ]
+  },
+  "runtime/warn-suppression-lane.webp": {
+    "source": "masters/p2-lane-textures.png",
+    "dimensions": [
+      32,
+      192
+    ],
+    "pivotPx": [
+      16,
+      96
+    ],
+    "reviewStatus": "test",
+    "reviewCss": "warp to existing lane coverage",
+    "renderTarget": "drawTelegraphs",
+    "placement": "Warp the material to the existing projected lane boundaries below actors.",
+    "sheets": [
+      "review/raster-lanes-phone.webp",
+      "review/raster-lanes-desktop.webp"
+    ]
+  },
+  "runtime/warn-artillery-lane.webp": {
+    "source": "masters/p2-lane-textures.png",
+    "dimensions": [
+      33,
+      192
+    ],
+    "pivotPx": [
+      16,
+      96
+    ],
+    "reviewStatus": "test",
+    "reviewCss": "warp to existing lane coverage",
+    "renderTarget": "drawTelegraphs",
+    "placement": "Warp the material to the existing projected lane boundaries below actors.",
+    "sheets": [
+      "review/raster-lanes-phone.webp",
+      "review/raster-lanes-desktop.webp"
+    ]
+  },
+  "runtime/warn-suppression-chevron-bright.webp": {
+    "source": "masters/p2-warning-chevron-high-contrast.png",
+    "dimensions": [
+      74,
+      34
+    ],
+    "pivotPx": [
+      37,
+      18
+    ],
+    "reviewStatus": "test",
+    "reviewCss": "same projected width as existing chevrons",
+    "renderTarget": "drawTelegraphs",
+    "placement": "Single sprite at the existing warning point, keeping native safe spaces and timing.",
+    "sheets": [
+      "review/raster-lanes-phone.webp",
+      "review/raster-lanes-desktop.webp"
+    ]
+  },
+  "runtime/shot-ordnance-core-micro.webp": {
+    "source": "masters/projectile-cores.png",
+    "dimensions": [
+      4,
+      9
+    ],
+    "pivotPx": [
+      2,
+      4.5
+    ],
+    "reviewStatus": "test",
+    "reviewCss": "use below 3 CSS px without changing projected core width",
+    "renderTarget": "drawPlayerBullets",
+    "placement": "True projectile head. Rotate upward source to current velocity and size to parent hitbox. Single static core. Damaging width stays the same.",
+    "sheets": [
+      "review/raster-special-ammo-cores-phone.webp",
+      "review/raster-special-ammo-cores-desktop.webp"
+    ]
+  },
+  "runtime/shot-rifle-core-micro.webp": {
+    "source": "masters/projectile-cores.png",
+    "dimensions": [
+      3,
+      9
+    ],
+    "pivotPx": [
+      1.5,
+      4.5
+    ],
+    "reviewStatus": "test",
+    "reviewCss": "use below 2 CSS px without changing projected core width",
+    "renderTarget": "drawPlayerBullets",
+    "placement": "True projectile head. Rotate upward source to current velocity and size to parent hitbox. Single static core. Damaging width stays the same.",
+    "sheets": [
+      "review/raster-special-ammo-cores-phone.webp",
+      "review/raster-special-ammo-cores-desktop.webp"
+    ]
+  }
+}

@@ -1,0 +1,526 @@
+{
+  "revision": "565f830d040c17e4b0580d3cc8c7246282657c86",
+  "arm": "opening-4000-with-armor",
+  "controlDir": "devin-opening-boss-hp-pilot-2026-12-09T00-01-16-515Z",
+  "acceptanceEligible": false,
+  "scope": "Accelerated Wave 3 opening-boss diagnostic on every matched job of the retained exact control. Try 4,000 HP with .42 base damage intake, +.075 per Pierce and +.95 times Critical chance for the opening boss only. The runner stops after the opening boss; no claims about natural play, full-game balance or frame timing.",
+  "viewport": {
+    "width": 1365,
+    "height": 768
+  },
+  "dpr": 1,
+  "jobs": [
+    {
+      "seed": 1,
+      "policy": "balanced",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 2,
+      "policy": "power",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 3,
+      "policy": "ordnance",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 4,
+      "policy": "spread",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 5,
+      "policy": "critPierce",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 6,
+      "policy": "defense",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 7,
+      "policy": "elemental",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 8,
+      "policy": "economy",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 9,
+      "policy": "random",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 11,
+      "policy": "balanced",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 12,
+      "policy": "power",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 13,
+      "policy": "ordnance",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 14,
+      "policy": "spread",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 15,
+      "policy": "critPierce",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 16,
+      "policy": "defense",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 17,
+      "policy": "elemental",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 18,
+      "policy": "economy",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 19,
+      "policy": "random",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 21,
+      "policy": "balanced",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 22,
+      "policy": "power",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 23,
+      "policy": "ordnance",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 24,
+      "policy": "spread",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 25,
+      "policy": "critPierce",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 26,
+      "policy": "defense",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 27,
+      "policy": "elemental",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 28,
+      "policy": "economy",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 29,
+      "policy": "random",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 31,
+      "policy": "balanced",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 32,
+      "policy": "power",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 33,
+      "policy": "ordnance",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 34,
+      "policy": "spread",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 35,
+      "policy": "critPierce",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 36,
+      "policy": "defense",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 37,
+      "policy": "elemental",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 38,
+      "policy": "economy",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 39,
+      "policy": "random",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 41,
+      "policy": "balanced",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 42,
+      "policy": "power",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 43,
+      "policy": "ordnance",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 44,
+      "policy": "spread",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 45,
+      "policy": "critPierce",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 46,
+      "policy": "defense",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 47,
+      "policy": "elemental",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 48,
+      "policy": "economy",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 49,
+      "policy": "random",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 51,
+      "policy": "balanced",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 52,
+      "policy": "power",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 53,
+      "policy": "ordnance",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 54,
+      "policy": "spread",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 55,
+      "policy": "critPierce",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 56,
+      "policy": "defense",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 57,
+      "policy": "elemental",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 58,
+      "policy": "economy",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 59,
+      "policy": "random",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 61,
+      "policy": "balanced",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 62,
+      "policy": "power",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 63,
+      "policy": "ordnance",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 64,
+      "policy": "spread",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 65,
+      "policy": "critPierce",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 66,
+      "policy": "defense",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 67,
+      "policy": "elemental",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 68,
+      "policy": "economy",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 69,
+      "policy": "random",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 71,
+      "policy": "balanced",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 72,
+      "policy": "power",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 73,
+      "policy": "ordnance",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 74,
+      "policy": "spread",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 75,
+      "policy": "critPierce",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 76,
+      "policy": "defense",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 77,
+      "policy": "elemental",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 78,
+      "policy": "economy",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 79,
+      "policy": "random",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 81,
+      "policy": "balanced",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 82,
+      "policy": "power",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 83,
+      "policy": "ordnance",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 84,
+      "policy": "spread",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 85,
+      "policy": "critPierce",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 86,
+      "policy": "defense",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 87,
+      "policy": "elemental",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 88,
+      "policy": "economy",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 89,
+      "policy": "random",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 91,
+      "policy": "balanced",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 92,
+      "policy": "power",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 93,
+      "policy": "ordnance",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 94,
+      "policy": "spread",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 95,
+      "policy": "critPierce",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 96,
+      "policy": "defense",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 97,
+      "policy": "elemental",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 98,
+      "policy": "economy",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 99,
+      "policy": "random",
+      "difficulty": "veteran"
+    },
+    {
+      "seed": 43,
+      "difficulty": "recruit",
+      "policy": "ordnance"
+    },
+    {
+      "seed": 73,
+      "difficulty": "recruit",
+      "policy": "ordnance"
+    },
+    {
+      "seed": 83,
+      "difficulty": "recruit",
+      "policy": "ordnance"
+    },
+    {
+      "seed": 98,
+      "difficulty": "recruit",
+      "policy": "economy"
+    },
+    {
+      "seed": 53,
+      "difficulty": "elite",
+      "policy": "ordnance"
+    },
+    {
+      "seed": 73,
+      "difficulty": "elite",
+      "policy": "ordnance"
+    },
+    {
+      "seed": 87,
+      "difficulty": "elite",
+      "policy": "elemental"
+    },
+    {
+      "seed": 93,
+      "difficulty": "elite",
+      "policy": "ordnance"
+    }
+  ],
+  "parameters": {
+    "secondsLimit": 200,
+    "decisionSeconds": 0.5,
+    "auditWaves": false
+  },
+  "hashes": {
+    "baselineRuntime": "4ba6e5b93c9426c4fb5d1426e367aa5b1935b92445d455878972bfbb5dfc31f4",
+    "baseHarness": "46948d7f6ae50ee6c570a356b0802e830b74e8c83f6a129ec88603ec730d3e61",
+    "runner": "84c884d3cd7fb041b16097e37282f3254be8d5a783840fceb36fac462ec27416",
+    "policySource": "990a25a049a805c0a4904205f9c138408d3ecc24bab3ea032ecd2a9f1942ed7a",
+    "pilot": "39e558c897422b0de01c54ab277bf1eff83b35571d97f8a1b2f60c96f9a61c52",
+    "coreByArm": {
+      "opening-4000-with-armor": "48c271dd8a4510421eb94146d661203017c5b5b380b6f6a3cef8f7da5af9d2ff"
+    },
+    "gameByArm": {
+      "opening-4000-with-armor": "b605e19d30119964061e9ae5c7e2a20182ef07fe670bbb2c05d24adad66d19fa"
+    }
+  },
+  "complete": true,
+  "completed": 98,
+  "errors": [],
+  "browser": "159.0.8154.6"
+}

@@ -1,0 +1,3852 @@
+{
+  "kind": "accelerated deterministic policies using actual game update(); not natural play, rendering, or human-rated fun",
+  "revision": "77225c3604368cc1420f6e0658daaf1ecb87b782",
+  "dirty": "",
+  "sourceHashes": {
+    "assets/blastline/branding/logo-primary.webp": "c946ff08d08e2a20aab562a4dd2487700a49b921de269a416d5310608e35c72d",
+    "assets/blastline/characters/boss.webp": "91b388a019890d3d8fa1ca7d07f45a6f5aa75ccd538eaee37aa98ba7301dd175",
+    "assets/blastline/characters/enemy-elite-1.webp": "4a8946d2019f23a57f0818635f1f32ca4401f829cc33184d149757ef4be9840a",
+    "assets/blastline/characters/enemy-elite-2.webp": "240d891bcfcc19e66acd7d99451b632cc5e1dcadc5f9d44393fab80e555e320a",
+    "assets/blastline/characters/enemy-elite-3.webp": "5dc55f283284030ac2b14a7940e5d75d479fa2a0745409a32990075db5e72603",
+    "assets/blastline/characters/enemy-elite-4.webp": "f5cce4e31a23f0b6cddd50694b0e1b1980a0ebcd2b268de57d8e5275a93e3f2d",
+    "assets/blastline/characters/enemy-elite.webp": "4a8946d2019f23a57f0818635f1f32ca4401f829cc33184d149757ef4be9840a",
+    "assets/blastline/characters/enemy-grunt-1.webp": "c04bb86cf23953e326595d9e895f8c39862fcfb86080ee52b7f7a24e0fe24d4a",
+    "assets/blastline/characters/enemy-grunt-2.webp": "17fcca468de075493fcfad1b78ca8b925f6f4843139a1e156d6b5a2a9b22f101",
+    "assets/blastline/characters/enemy-grunt-3.webp": "bb89fca60f08b3c9216b21dfa61e5959404408efb226d39fb0fef45d580315eb",
+    "assets/blastline/characters/enemy-grunt-4.webp": "657eea1adaafaf6750b5a7fbf466f95119b1d0349d9015b916b4d7f3aca3bc41",
+    "assets/blastline/characters/enemy-grunt.webp": "c04bb86cf23953e326595d9e895f8c39862fcfb86080ee52b7f7a24e0fe24d4a",
+    "assets/blastline/characters/enemy-special-1.webp": "05a3790147ae6af5c212b41c363c74d2c59a9a1dc537e4718fc6775812473d22",
+    "assets/blastline/characters/enemy-special-2.webp": "dbd60702964568f5c0aa9d5478a114e45a6180536c60e37cfbfb195b7ba4811b",
+    "assets/blastline/characters/enemy-special-3.webp": "8a6bdac83879e361d09f0a62a3f616ab7c6455b56722f77279422083afc831f8",
+    "assets/blastline/characters/enemy-special-4.webp": "586f3be37860f46e484b2dd09be943e4971942959abe453c11abf5f9dd1d39a7",
+    "assets/blastline/characters/enemy-special.webp": "05a3790147ae6af5c212b41c363c74d2c59a9a1dc537e4718fc6775812473d22",
+    "assets/blastline/characters/enemy-technical-v1.webp": "25bf7536df22e1ec2b3c4511524e898bea48185e24607b3ad4a7c9b140e90488",
+    "assets/blastline/characters/enemy-transport-v1.webp": "b26df587d39a784803be6163ba08c7c23ce137503f3dbc3068d485dc823fe9ff",
+    "assets/blastline/characters/home-hero.webp": "eafe77d1a239b0d6522bd4e34f48122b4c2d50e843e9278ed740b4b7c503854c",
+    "assets/blastline/characters/player-run-1.webp": "4e5cf906326943ff50d099022cbf0a86fcaa55515e5f3bc2f9758bd2d5982797",
+    "assets/blastline/characters/player-run-2.webp": "bdca033c4024093f0d5c0225bd12d12cabefb171a96e1fb275bd991a4626b0bc",
+    "assets/blastline/characters/player-run-3.webp": "f6a3cf6957f22d2c75f62a836297fb400b1a0a7e3be2e5cdd28c1d82c3e074af",
+    "assets/blastline/characters/player-run-4.webp": "433d3b881b3306de97314af0097d0fa40a271555306afe7edb08f4bb69935bf2",
+    "assets/blastline/characters/player-run-bulwark-1.webp": "2697398f5661839611267a3ddc53e0f01a7c7bd2c64c805a562992109ac95299",
+    "assets/blastline/characters/player-run-bulwark-2.webp": "a86117b2bcb5e42c7f953ba1aa46facde96abb68cc7d8f6be8e1d6c8911ab029",
+    "assets/blastline/characters/player-run-bulwark-3.webp": "bca73106f0b2c71ef848ec987fa7ace993bf3dfa7faa375d48cc4ebbd2810c61",
+    "assets/blastline/characters/player-run-bulwark-4.webp": "37cb9cf7fb6961dbe3775218f4f146ef13974c05ccb2ae0050fa08b045e07faf",
+    "assets/blastline/characters/player-run-gunner-1.webp": "de20160cb8383f7742271600f8ce49bd8076763471272d3d4fe4b782ead31db6",
+    "assets/blastline/characters/player-run-gunner-2.webp": "118c268eb48798dc88f950f42755752d81da3fcbdd1757a01b7b7dcde4d68725",
+    "assets/blastline/characters/player-run-gunner-3.webp": "b94d9961c242f18b95f6d419be2bd364f5ebce5971e08570a968ff33ede09fc1",
+    "assets/blastline/characters/player-run-gunner-4.webp": "13294733079f890002a0664e16292dc2b955f8db4a6f9dc06848a7bb740e69fc",
+    "assets/blastline/characters/player-run-heavy-1.webp": "fca243dac53ffe65629f8a77635b8a092f5e9b5f7d10f3d45226326f31fdbb61",
+    "assets/blastline/characters/player-run-heavy-2.webp": "e13a5ff7856d1c809c257f6637d9b6872ea62dff13af007dd40779f0023c2704",
+    "assets/blastline/characters/player-run-heavy-3.webp": "4704e172eae6a5f3b901062830298aee8ea5348b468cb150f8dcb51d61d83d60",
+    "assets/blastline/characters/player-run-heavy-4.webp": "3ddbf69003ac645806f9e94207f72440ce1a4a2dcad26dc809afc780eed64e6f",
+    "assets/blastline/characters/player-run-lancer-1.webp": "1f4072b6470a5cb8d16052c2d59b850f0072fa3c74afea177d57c3e68cf4b188",
+    "assets/blastline/characters/player-run-lancer-2.webp": "4d01e571cdcdcea7a1744c3ce3de6d7ce660d589086c8196895392b0384ddfb1",
+    "assets/blastline/characters/player-run-lancer-3.webp": "e0bd0c8726c45ba628e8875707046df0d50fe1cd7c810246668ad699581ccfc1",
+    "assets/blastline/characters/player-run-lancer-4.webp": "1a610bbdcd61565804c023a1588bea2961900c256068d9d878e2d4f6f0ece6bb",
+    "assets/blastline/characters/player-run-marksman-1.webp": "109756da82c22a243b13f1398a2300a4fd2b78b3b9a67367769ad17917684449",
+    "assets/blastline/characters/player-run-marksman-2.webp": "da3f0e12e3538e0e2c8131f6572ef3a68172c05d38f03f57ea4728fb794f66d7",
+    "assets/blastline/characters/player-run-marksman-3.webp": "1f24759998f6f5b824e445a0f0f533708e93d6c8e4a6b1eced7467a41feb2502",
+    "assets/blastline/characters/player-run-marksman-4.webp": "8b5cdf765204c4b0b660c7644ed851e6ddf23ea08658995aefcfe2371f07973d",
+    "assets/blastline/characters/player-run-runner-1.webp": "bf577c64f5b4b5d06f7e4cbb7958b71293de8737b7c95e10ef3221e02845b205",
+    "assets/blastline/characters/player-run-runner-2.webp": "ca785d97ba53d38469ffc31d5ab8546915b65901f14f16ce1b24469440a9a8e2",
+    "assets/blastline/characters/player-run-runner-3.webp": "d04abe6fa61d24cd06238670e8be60eb1c3683ce394b1e11500792a8dee8e505",
+    "assets/blastline/characters/player-run-runner-4.webp": "5a5e8719d46b5a0df4eb00415d0a35793dd42bbfa6157fd031aac170a7fa277b",
+    "assets/blastline/characters/player-run-scatter-1.webp": "1ccdc0334280a3a5e1b12fe39eacf0af5a59039d598dd691669ea999dd4e5240",
+    "assets/blastline/characters/player-run-scatter-2.webp": "1c8336b746618d0513aa8ff4b1a806b2c47a47ee3b13ca4c99e744945cf67cbd",
+    "assets/blastline/characters/player-run-scatter-3.webp": "73d7c03403c34d88323278c8f937c78a92c665b97dc06d84d6a63a61f6957644",
+    "assets/blastline/characters/player-run-scatter-4.webp": "abc77313567b981c67c9aab51465645d63450e791b8ba92568322a16914e9898",
+    "assets/blastline/characters/player-run-trick-1.webp": "d29a163ea3b865eeac94c9c662cf0aa2a0079ca0e3dcbac67ce8e0247fd01954",
+    "assets/blastline/characters/player-run-trick-2.webp": "e12bb092a40bc67bf20c51f19151b3581c8541dde5b54416033af302c6f08d48",
+    "assets/blastline/characters/player-run-trick-3.webp": "ce906cfed0839f42bc81a0a0a4445d83b2092e9605c897699ac2118e9f77299e",
+    "assets/blastline/characters/player-run-trick-4.webp": "90cb533543c6fe5c5d8febe20fb134d7959bde76fd16114fa4299a63c92dd71e",
+    "assets/blastline/environment/asphalt-fine-v2.webp": "038bc6b2291a96187653de07a6956d0898685a5956bb14c7f0828a871c686d69",
+    "assets/blastline/environment/asphalt.webp": "9e13a190c3205b57417501f5da0dd01051a3e54ea312a35c842b2b699499b024",
+    "assets/blastline/environment/bridge-tower-far.webp": "a8ae7d019bb4a7d7c960cfd15fa6200e5c41b98a83cc9496d384dfa811c5ecfc",
+    "assets/blastline/environment/bridge-tower-near.webp": "baaf9ab2a3d049fc91b5db46fd45937bf22cb75f83925d1d843dc95fae3fd78e",
+    "assets/blastline/environment/ocean-surface-v2.webp": "75b489181537d4bfd7282f9938751dbfa94aefa8b56b1774e5a03586a7f037fa",
+    "assets/blastline/environment/ocean-surface.webp": "84b7c6763886bd32d4cb000096fafb0741acd8208dfc24b6a10571c7d4f8eea5",
+    "assets/blastline/environment/ocean-whitecaps.webp": "80180c9af427d6a816de8d1b4adab5ebe0b7c487310ba6bec12d8c3a79110659",
+    "assets/blastline/ui/upgrade-armor.webp": "49b41fbf7c137ffffc711de6d69011a0541b2e2a15b93ddb9d3af5e3f4208026",
+    "assets/blastline/ui/upgrade-ordnance.webp": "12f6050d59a86c9478f49171c0cb2861735ed7f02bcc69d4b50fca20c5a754d9",
+    "assets/blastline/ui/upgrade-power.webp": "2ae6895851e4979080829e9e66cb479ed33635266c75ab647bb02ad394613222",
+    "assets/blastline/ui/upgrade-rate.webp": "1600e19213d81162c56f3772b46985c88d6fb7471d94d71cefded1e429ddc591",
+    "assets/blastline/ui/upgrade-spread.webp": "037019a3997251fe7b7d357ae26c39f9e815977e1069ff1b4abe1d87fc3c6941",
+    "assets/blastline/ui/upgrade-troops.webp": "c66c64f5a867d2dd960e81f472c478bba9691a53242233b46b536265ec1506ff",
+    "assets/blastline/ui/upgrade-velocity.webp": "21a25469fd6069cf289f86f2d83bb120eb56617e9b571fc6738c8978fb1ab643",
+    "assets/favicon.svg": "e58a0955a0c974e71b6d1f754bd270f3cb81b8448fb7181d476011137a647152",
+    "assets/portrait.webp": "39dd96796045e98a04e6f6a6490d0777cd034195d5c46aba6766e95e66d7c5d0",
+    "assets/seo/share-card.png": "00d23a2ed01fb8680e57156e26b8481bc484b88d6aea144ce2ab5afe250391b2",
+    "assets/source/blastline/01-environment-master.png": "b2427916ff3d2846c5ef1e560f841b0dcc1e6b2822c98d7c1b602fc5228fc115",
+    "assets/source/blastline/02-player-swat-master.png": "cff29bed601396afa761eaba849a78cddcbfd7484624e791c3e89fb66a8fe9c9",
+    "assets/source/blastline/03-enemies-elites-boss-master.png": "a57cb7998e227b7bcf77ff8600ccaf9639877e2aaaf39e01ea882e600ffa43b6",
+    "assets/source/blastline/04-gates-master.png": "b4c38d857a6ef1cf8d57010a2d7e757e346ced367cc46d9d0775dad869361822",
+    "assets/source/blastline/05-vfx-master.png": "d78d19c908a4e03fbd475047d2940c68743f0d41cbff297496913a9256132885",
+    "assets/source/blastline/06-hud-master.png": "3e2806dec472439d928fb873f1f3972714aa073493bc907b11fc7335f87b9cf4",
+    "assets/source/blastline/07-upgrade-ui-master.png": "408ea191786acbd044989ad1ace40ef935213e5acd05ae0f60ea39e585e73192",
+    "assets/source/blastline/08-victory-game-over-master.png": "7b4779f9ef5728961a2853f03692358be31e83f7b12df1243cdc64bb145abc47",
+    "assets/source/blastline/09-branding-master.png": "ffe3900a43383ac35ceb25f301d2ab21b1d07984a1c59018ebd38db0bf2cfa78",
+    "assets/source/blastline/10-home-master.png": "8ebbf1f343e5cef9b5a0e78907309cca636b140c813860b020c13d316ca22ac3",
+    "assets/source/blastline/ocean-surface-v2-source.png": "14a85444dd2f3a49c33dae44007f0a8518aeee67c615dd216205d161d80c26e4",
+    "assets/source/blastline/ocean-surface-v2.md": "7868df60e28cd0dcd9cda73e7bb3ae68ee78dbae2966d1434ff5f682dcb39ed8",
+    "assets/source/blastline/recovery-2026-12-07/before/enemy-elite-4.webp": "ceb2ff4f3c9b385bb2150fe5f96bad35f95b15a9a80a228babe8b765371c23f7",
+    "assets/source/blastline/recovery-2026-12-07/before/enemy-grunt-4.webp": "ce0bdd93821962cb2a098eb8a4b55e4705a62585cef6e0b5a7e62c367920b90b",
+    "assets/source/blastline/recovery-2026-12-07/before/enemy-special-3.webp": "3aea38f083b08e4b4d02b7a1d2bb1b34ee8208585e1a66356b43e9e4c092ed06",
+    "assets/source/blastline/recovery-2026-12-07/before/enemy-special-4.webp": "914cdb221635291b262272ed43bccbebd347dbab232b89043df039ddbf4a881a",
+    "assets/source/blastline/recovery-2026-12-07/enemy-elite-4-clean.png": "30e60060e655c9f84ca33473b745f47b26453e702e5d8e4ebf0f918ad6455c54",
+    "assets/source/blastline/recovery-2026-12-07/enemy-grunt-4-clean.png": "6b210a05afd2cac4a576aaf9bf66e0bbd71d05e28aaf7b53200e406f048c4571",
+    "assets/source/blastline/recovery-2026-12-07/enemy-special-3-clean.png": "5f2c2975737a480c813775f06d7eda6f13ee71e41d983b7357cece041a97b372",
+    "assets/source/blastline/recovery-2026-12-07/enemy-special-4-clean.png": "38dd721c7a4efd94a63b53fab447054463b4bdf8c947813d8678b8e104c55b0c",
+    "assets/source/blastline/recovery-2026-12-07/ordnance-icon.png": "471fe0e306afa6d1265d08b10765e133d01dc7a3dbee826017b8e8b4855d719f",
+    "assets/source/blastline/recovery-2026-12-07/sprite-cleanup-manifest.json": "9cf8553141078cccd5292f4ab8f7029ed577b99ff86c905e3ecad24f7b0902d8",
+    "assets/source/blastline/recovery-2026-12-07/vehicles/provenance.json": "5f411f437d0b6f5a678c6ac700f990e1570a3a5057047d2d50bb5efda86c60cd",
+    "assets/source/blastline/recovery-2026-12-07/vehicles/technical-prompt.txt": "52cb8c35fc8b875d174fc6faeb64d53d597d56d8a68dc8b36b80a6e51b7509ef",
+    "assets/source/blastline/recovery-2026-12-07/vehicles/transport-prompt.txt": "8d5c0f6364849e8be0d08c08e2e0d82b69e32cfc573b6af93cf8fb59977d15fe",
+    "index.html": "6c8bf7e173b7ce9e3f1806eafe765e474fa67fe3f8e2644bdb45ca3ede2172e1",
+    "src/actor-render.mjs": "5ebd254d98681d80889279e81f3dbe0d8edf7d978b51b9dc51c28dacd85b8371",
+    "src/actor-shadow.mjs": "2825c44bfb1dc38c8e2850ab3e7296f3c72c4388571f400b29ba3885797f3e70",
+    "src/audio.mjs": "6c17843168d201d46b15cea49cafbca8badf43e5ecffff3013ef0486f4da2db8",
+    "src/balance.mjs": "5473b00e1c21a581094f3210eabd4cf63b6203974a307ce58005ccfee58c2156",
+    "src/balance2.mjs": "49eecf5537109421c6c71a89f422dc05b4b089460be150d48d88c0a3932babe8",
+    "src/boats.mjs": "9ac66a796d63c6f7c23898b649215b979a76287c8deffe459a87caa7e361cd6c",
+    "src/boss-entry.mjs": "b6a00f8f1c64e4327411e5a2a18406bada29a6c28823cd4a78e4eef0b1c28135",
+    "src/boss-impact.mjs": "c348bf7d8fba2f0cc118331611d463215bf1cba8d06ad21d54a8fd5801350775",
+    "src/combat-feedback.mjs": "70e6ab58eebd46eb6afa345e4f506ac9dd155900b201cc849d5e7c46bd2fe199",
+    "src/combat-geometry.mjs": "5dd35488f04b76cd3c679f31fe312413f95b9593ed2bd4e880a629a3cd70d981",
+    "src/combat-text.mjs": "0d01bff57afca7f6c345705e961dc215da064d77af0873822f4d585caaedf14c",
+    "src/core.mjs": "e733eb20c6ac6259e815b0c4b1a93d04a5c6658dafcae52546e2447124a0b05e",
+    "src/encounters.mjs": "ec6c2ca2d8dba6e2744ba429a6310e09d96dc2dc0f4ffef5af732021bd70d982",
+    "src/enemy-hit-geometry.mjs": "90f89b2667babe4ea48ba2f4d6dd58c95a221ff6acae62e4ef9311f500a48141",
+    "src/enemy-render.mjs": "932937dfb1b91cf44a206fceb74343616a510744aee5f7321257d588e20f77c0",
+    "src/enemy-visibility.mjs": "93bacd3f9ff38aeb59be99bb08bc7940a6c42e391645ac2bf2a0b3aee98b6d36",
+    "src/fire-packets.mjs": "e505ba6bbb5cacf6a2a07531e59063c1b40b1430d8b5ba4cf7f86a8e97e7c926",
+    "src/game.js": "54b087ec6faab437258a6bee6bccb7a26ae418507f4c6709b71788d1b432f1ac",
+    "src/gate-labels.mjs": "b344931c02ca38fa6dfd14ee5cc8cb3886482147b265d68669c4ee1c02aa6877",
+    "src/historical-balance-config.mjs": "4265fb1c56761cef3a0a01213a03d3374f7af7f332bd84c611405821daa30453",
+    "src/immutable-surfaces.mjs": "11e0c575a231d7d31ac5fc851396b9808c44dd7e9df6c88621e35607f1888b0f",
+    "src/meta.mjs": "b688fa3b2481d361fdd3127efb35a120fd770bd9a07cd9bc0cb71b8927665ac1",
+    "src/muzzle-flashes.mjs": "7f22c7d329abfe4873912ac91247a5d27ae35103a574e3dfa76541c9fc1c6954",
+    "src/production-render.mjs": "9c4853d21f6246a7d2e8ef093987928777aca98056488e608b9d935efb20448d",
+    "src/projectile-render.mjs": "474692c645333a25960a7b3af3ee52992c1477a7313fb78887d1e96abc480e6f",
+    "src/projectiles.mjs": "7243d4372fa2358e422852b85dd7caec358da3c7d8560b7249fe0061803ee222",
+    "src/projection.mjs": "b3700754473a51f69050fcb92e503c7e684d8bad70aa3dff106db035d35f96de",
+    "src/records.mjs": "df28fe500636dee22e673f3854d0f794b309b569f787ff02987a9ee24b664571",
+    "src/split-death-presentation.mjs": "a8b7134807dccd384d44d4d6070fd583a152fa9f34cf1fc13863a1bb56219138",
+    "src/vehicle-art.mjs": "4acb92c00db513b67eb837f84ad25c7d1fc134e76d916d627d89353f9803fb79",
+    "src/vehicle-hit-geometry.mjs": "1a00e5b99007cd2d5ec61db66e5f6d1b6afcee2e3ddbaca6579f47bee1652bed",
+    "styles.css": "6df5765222d4cd833fdd595b90bfbb9cab23e8ef2a29709e3b7908d94d50206c"
+  },
+  "runtimeSnapshot": {
+    "capturedAt": "2026-12-08T23:07:08.354Z",
+    "sha256": "a7f6bed4666b62a2784e5ea58acde802c86c1b144af81d94bed7d8fd259e4e8a",
+    "bytes": 33223719,
+    "sourceMatchesRevision": true
+  },
+  "harnessHash": "46948d7f6ae50ee6c570a356b0802e830b74e8c83f6a129ec88603ec730d3e61",
+  "harnessBundleHash": "d01d7f0cc905ea534616f58b0fa6ae00c37bbacda6a627c71e1ef6e1c6d89bbd",
+  "harnessFiles": {
+    "runtime-balance-validation.mjs": "46948d7f6ae50ee6c570a356b0802e830b74e8c83f6a129ec88603ec730d3e61",
+    "runtime-policy.mjs": "990a25a049a805c0a4904205f9c138408d3ecc24bab3ea032ecd2a9f1942ed7a",
+    "validation-snapshot.mjs": "13e975231dd1bd17ac5bb74c67f9651ce85fffba1a785d778b8e78b14030ea3e",
+    "balance-evidence.mjs": "637e4d975af496169a285c62eba779bc4fe2df728e557c4f326e47b62385d704"
+  },
+  "policyHash": "990a25a049a805c0a4904205f9c138408d3ecc24bab3ea032ecd2a9f1942ed7a",
+  "browser": "159.0.8154.6",
+  "hardware": {
+    "cpus": 8,
+    "memory": 33570279424,
+    "platform": "linux"
+  },
+  "parameters": {
+    "seedCount": 100,
+    "seedStart": 1,
+    "searchCount": 200,
+    "searchOrders": 20,
+    "searchSeeds": 10,
+    "secondsLimit": 900,
+    "workers": 2,
+    "decisionSeconds": 0.5,
+    "pilot": false,
+    "startPaused": false,
+    "stopAfter": null,
+    "auditWaves": false,
+    "difficulties": [
+      "recruit",
+      "veteran",
+      "elite"
+    ],
+    "policies": [
+      "balanced",
+      "power",
+      "ordnance",
+      "spread",
+      "critPierce",
+      "defense",
+      "elemental",
+      "economy",
+      "random",
+      "weak"
+    ],
+    "crossPolicies": false
+  },
+  "completed": 500,
+  "expected": 500,
+  "matrix": {
+    "recruit": {
+      "overall": {
+        "runs": 90,
+        "medianSeconds": 558.0329999999999,
+        "medianWave": 14,
+        "minSeconds": 422.533,
+        "maxSeconds": 681.867,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1.1666666666666667
+      },
+      "policies": {
+        "balanced": {
+          "runs": 10,
+          "medianSeconds": 582.7085,
+          "medianWave": 14,
+          "minSeconds": 525.85,
+          "maxSeconds": 613.983,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1.1
+        },
+        "power": {
+          "runs": 10,
+          "medianSeconds": 573.2249999999999,
+          "medianWave": 14.5,
+          "minSeconds": 520.583,
+          "maxSeconds": 605.467,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1.3
+        },
+        "ordnance": {
+          "runs": 10,
+          "medianSeconds": 561.008,
+          "medianWave": 14,
+          "minSeconds": 445.633,
+          "maxSeconds": 597.717,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1.3
+        },
+        "spread": {
+          "runs": 10,
+          "medianSeconds": 582.758,
+          "medianWave": 15,
+          "minSeconds": 521.25,
+          "maxSeconds": 657.883,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1.1
+        },
+        "critPierce": {
+          "runs": 10,
+          "medianSeconds": 523.875,
+          "medianWave": 12.5,
+          "minSeconds": 497.517,
+          "maxSeconds": 602.85,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1.3
+        },
+        "defense": {
+          "runs": 10,
+          "medianSeconds": 487.45849999999996,
+          "medianWave": 12,
+          "minSeconds": 434.767,
+          "maxSeconds": 572.117,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1.2
+        },
+        "elemental": {
+          "runs": 10,
+          "medianSeconds": 570.6,
+          "medianWave": 14,
+          "minSeconds": 520.9,
+          "maxSeconds": 641.317,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1.1
+        },
+        "economy": {
+          "runs": 10,
+          "medianSeconds": 479.42499999999995,
+          "medianWave": 12,
+          "minSeconds": 422.533,
+          "maxSeconds": 499.25,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "random": {
+          "runs": 10,
+          "medianSeconds": 552.2,
+          "medianWave": 14.5,
+          "minSeconds": 464.233,
+          "maxSeconds": 681.867,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1.1
+        },
+        "weak": {
+          "runs": 10,
+          "medianSeconds": 20.808500000000002,
+          "medianWave": 1,
+          "minSeconds": 18.517,
+          "maxSeconds": 87.05,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 0
+        }
+      }
+    },
+    "veteran": {
+      "overall": {
+        "runs": 90,
+        "medianSeconds": 484.9835,
+        "medianWave": 12,
+        "minSeconds": 363.75,
+        "maxSeconds": 595.417,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1.1222222222222222
+      },
+      "policies": {
+        "balanced": {
+          "runs": 10,
+          "medianSeconds": 487.85,
+          "medianWave": 13,
+          "minSeconds": 392.433,
+          "maxSeconds": 534.533,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "power": {
+          "runs": 10,
+          "medianSeconds": 524.475,
+          "medianWave": 12.5,
+          "minSeconds": 389.117,
+          "maxSeconds": 595.417,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "ordnance": {
+          "runs": 10,
+          "medianSeconds": 512.525,
+          "medianWave": 13,
+          "minSeconds": 454.117,
+          "maxSeconds": 576.25,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1.4
+        },
+        "spread": {
+          "runs": 10,
+          "medianSeconds": 509,
+          "medianWave": 13,
+          "minSeconds": 458.5,
+          "maxSeconds": 543.2,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "critPierce": {
+          "runs": 10,
+          "medianSeconds": 493.108,
+          "medianWave": 12,
+          "minSeconds": 450.75,
+          "maxSeconds": 549.15,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "defense": {
+          "runs": 10,
+          "medianSeconds": 440.5085,
+          "medianWave": 11,
+          "minSeconds": 394.033,
+          "maxSeconds": 485.733,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1.3
+        },
+        "elemental": {
+          "runs": 10,
+          "medianSeconds": 480.775,
+          "medianWave": 12,
+          "minSeconds": 363.75,
+          "maxSeconds": 542.817,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "economy": {
+          "runs": 10,
+          "medianSeconds": 451.35,
+          "medianWave": 11,
+          "minSeconds": 388.717,
+          "maxSeconds": 479.683,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1.2
+        },
+        "random": {
+          "runs": 10,
+          "medianSeconds": 482.2915,
+          "medianWave": 12,
+          "minSeconds": 388.75,
+          "maxSeconds": 549.517,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1.2
+        },
+        "weak": {
+          "runs": 10,
+          "medianSeconds": 19.0165,
+          "medianWave": 1,
+          "minSeconds": 18.017,
+          "maxSeconds": 38.767,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 0
+        }
+      }
+    },
+    "elite": {
+      "overall": {
+        "runs": 90,
+        "medianSeconds": 434.742,
+        "medianWave": 11.5,
+        "minSeconds": 340.267,
+        "maxSeconds": 561.9,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1.1444444444444444
+      },
+      "policies": {
+        "balanced": {
+          "runs": 10,
+          "medianSeconds": 451.05,
+          "medianWave": 12,
+          "minSeconds": 368.817,
+          "maxSeconds": 552.4,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "power": {
+          "runs": 10,
+          "medianSeconds": 443.4,
+          "medianWave": 12,
+          "minSeconds": 406.85,
+          "maxSeconds": 547.533,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1.2
+        },
+        "ordnance": {
+          "runs": 10,
+          "medianSeconds": 469.858,
+          "medianWave": 12,
+          "minSeconds": 374.8,
+          "maxSeconds": 561.9,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1.5
+        },
+        "spread": {
+          "runs": 10,
+          "medianSeconds": 449.142,
+          "medianWave": 12,
+          "minSeconds": 430.933,
+          "maxSeconds": 462.567,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "critPierce": {
+          "runs": 10,
+          "medianSeconds": 430.7415,
+          "medianWave": 11.5,
+          "minSeconds": 340.267,
+          "maxSeconds": 464.267,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1.1
+        },
+        "defense": {
+          "runs": 10,
+          "medianSeconds": 424.275,
+          "medianWave": 10.5,
+          "minSeconds": 355.583,
+          "maxSeconds": 470.6,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1.2
+        },
+        "elemental": {
+          "runs": 10,
+          "medianSeconds": 410.058,
+          "medianWave": 11,
+          "minSeconds": 351.367,
+          "maxSeconds": 508.533,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1.3
+        },
+        "economy": {
+          "runs": 10,
+          "medianSeconds": 401.2915,
+          "medianWave": 9,
+          "minSeconds": 360.917,
+          "maxSeconds": 429.8,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "random": {
+          "runs": 10,
+          "medianSeconds": 435.158,
+          "medianWave": 11.5,
+          "minSeconds": 390.133,
+          "maxSeconds": 492.7,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 1
+        },
+        "weak": {
+          "runs": 10,
+          "medianSeconds": 18.775,
+          "medianWave": 1,
+          "minSeconds": 17.833,
+          "maxSeconds": 20.967,
+          "censored": 0,
+          "invalid": 0,
+          "meanRecoveries": 0
+        }
+      }
+    }
+  },
+  "openingBoss": {
+    "fights": 90,
+    "medianSeconds": 8.341666666666661,
+    "minimumShots": 0,
+    "medianEffectiveDps": 359.6694346854041,
+    "fightsWithoutShots": 2,
+    "records": [
+      {
+        "seed": 1,
+        "policy": "balanced",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 79.99999999999675,
+        "duration": 1.866666666666665,
+        "outcome": "defeated",
+        "damageApplied": 2999.999999999999,
+        "hits": 1400,
+        "firstHitAt": 0.03333333333333333,
+        "warnings": 1,
+        "shots": 1,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.7666666666666653,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 0.7166666666666672
+          },
+          {
+            "phase": 3,
+            "time": 1.35
+          }
+        ],
+        "physicalHits": 1400
+      },
+      {
+        "seed": 2,
+        "policy": "power",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 91.64999999999608,
+        "duration": 8.266666666666657,
+        "outcome": "defeated",
+        "damageApplied": 2999.999999999999,
+        "hits": 1569,
+        "firstHitAt": 0.08333333333333333,
+        "warnings": 5,
+        "shots": 5,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 3.133333333333327
+          },
+          {
+            "phase": 3,
+            "time": 6.083333333333317
+          }
+        ],
+        "physicalHits": 1569
+      },
+      {
+        "seed": 3,
+        "policy": "ordnance",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 79.99999999999675,
+        "duration": 4.566666666666656,
+        "outcome": "defeated",
+        "damageApplied": 3000.000000000003,
+        "hits": 974,
+        "firstHitAt": 0.16666666666666666,
+        "warnings": 3,
+        "shots": 3,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.7666666666666653,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 0.8333333333333343
+          },
+          {
+            "phase": 3,
+            "time": 2.799999999999995
+          }
+        ],
+        "physicalHits": 974
+      },
+      {
+        "seed": 4,
+        "policy": "spread",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 90.69999999999614,
+        "duration": 8.45,
+        "outcome": "defeated",
+        "damageApplied": 3000.000000000273,
+        "hits": 5493,
+        "firstHitAt": 0.08333333333333333,
+        "warnings": 6,
+        "shots": 6,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 1.9333333333333313
+          },
+          {
+            "phase": 3,
+            "time": 5.616666666666652
+          }
+        ],
+        "physicalHits": 5493
+      },
+      {
+        "seed": 5,
+        "policy": "critPierce",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 90.0833333333295,
+        "duration": 5.833333333333318,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000000987,
+        "hits": 2745,
+        "firstHitAt": 0.15,
+        "warnings": 4,
+        "shots": 4,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 1.6166666666666658
+          },
+          {
+            "phase": 3,
+            "time": 3.099999999999994
+          }
+        ],
+        "physicalHits": 2745
+      },
+      {
+        "seed": 6,
+        "policy": "defense",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 93.01666666666267,
+        "duration": 21.450000000000063,
+        "outcome": "defeated",
+        "damageApplied": 2999.999999999852,
+        "hits": 4489,
+        "firstHitAt": 0.03333333333333333,
+        "warnings": 12,
+        "shots": 12,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 7.6333333333333115
+          },
+          {
+            "phase": 3,
+            "time": 15.23333333333367
+          }
+        ],
+        "physicalHits": 4489
+      },
+      {
+        "seed": 7,
+        "policy": "elemental",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 89.0166666666629,
+        "duration": 26.499999999999776,
+        "outcome": "defeated",
+        "damageApplied": 2999.999999999895,
+        "hits": 10181,
+        "firstHitAt": 0.08333333333333333,
+        "warnings": 17,
+        "shots": 16,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 9.566666666666721
+          },
+          {
+            "phase": 3,
+            "time": 18.950000000000205
+          }
+        ],
+        "physicalHits": 10181
+      },
+      {
+        "seed": 8,
+        "policy": "economy",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 83.94999999999652,
+        "duration": 27.483333333333054,
+        "outcome": "defeated",
+        "damageApplied": 2999.9999999997153,
+        "hits": 8278,
+        "firstHitAt": 0.06666666666666667,
+        "warnings": 18,
+        "shots": 18,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 3.9166666666666576
+          },
+          {
+            "phase": 3,
+            "time": 17.166666666666973
+          }
+        ],
+        "physicalHits": 8278
+      },
+      {
+        "seed": 9,
+        "policy": "random",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 83.7166666666632,
+        "duration": 17.483333333333622,
+        "outcome": "defeated",
+        "damageApplied": 3000.000000000121,
+        "hits": 5195,
+        "firstHitAt": 0.08333333333333333,
+        "warnings": 11,
+        "shots": 11,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 2.9499999999999944
+          },
+          {
+            "phase": 3,
+            "time": 10.016666666666744
+          }
+        ],
+        "physicalHits": 5195
+      },
+      {
+        "seed": 11,
+        "policy": "balanced",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 82.79999999999659,
+        "duration": 2.0166666666666644,
+        "outcome": "defeated",
+        "damageApplied": 3000,
+        "hits": 1399,
+        "firstHitAt": 0.09999999999999999,
+        "warnings": 1,
+        "shots": 1,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.7666666666666653,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 0.8000000000000008
+          },
+          {
+            "phase": 3,
+            "time": 1.4166666666666665
+          }
+        ],
+        "physicalHits": 1399
+      },
+      {
+        "seed": 12,
+        "policy": "power",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 103.78333333332873,
+        "duration": 8.083333333333314,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000000014,
+        "hits": 1382,
+        "firstHitAt": 0.03333333333333333,
+        "warnings": 5,
+        "shots": 5,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 3.0666666666666607
+          },
+          {
+            "phase": 3,
+            "time": 5.983333333333317
+          }
+        ],
+        "physicalHits": 1382
+      },
+      {
+        "seed": 13,
+        "policy": "ordnance",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 90.43333333332949,
+        "duration": 6.249999999999983,
+        "outcome": "defeated",
+        "damageApplied": 2999.9999999999995,
+        "hits": 918,
+        "firstHitAt": 0.13333333333333333,
+        "warnings": 4,
+        "shots": 4,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 2.466666666666663
+          },
+          {
+            "phase": 3,
+            "time": 4.39999999999999
+          }
+        ],
+        "physicalHits": 918
+      },
+      {
+        "seed": 14,
+        "policy": "spread",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 96.1666666666625,
+        "duration": 10.583333333333439,
+        "outcome": "defeated",
+        "damageApplied": 3000,
+        "hits": 5535,
+        "firstHitAt": 0.11666666666666665,
+        "warnings": 8,
+        "shots": 8,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 3.9333333333333242
+          },
+          {
+            "phase": 3,
+            "time": 7.666666666666645
+          }
+        ],
+        "physicalHits": 5535
+      },
+      {
+        "seed": 15,
+        "policy": "critPierce",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 80.71666666666337,
+        "duration": 6.333333333333316,
+        "outcome": "defeated",
+        "damageApplied": 3000.000000000015,
+        "hits": 1776,
+        "firstHitAt": 0.08333333333333333,
+        "warnings": 6,
+        "shots": 4,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 1.1333333333333342
+          },
+          {
+            "phase": 3,
+            "time": 3.516666666666659
+          }
+        ],
+        "physicalHits": 1776
+      },
+      {
+        "seed": 16,
+        "policy": "defense",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 90.0833333333295,
+        "duration": 10.000000000000076,
+        "outcome": "defeated",
+        "damageApplied": 2999.999999999879,
+        "hits": 3157,
+        "firstHitAt": 0.08333333333333333,
+        "warnings": 9,
+        "shots": 7,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 1.566666666666666
+          },
+          {
+            "phase": 3,
+            "time": 6.399999999999983
+          }
+        ],
+        "physicalHits": 3157
+      },
+      {
+        "seed": 17,
+        "policy": "elemental",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 88.99999999999623,
+        "duration": 5.449999999999986,
+        "outcome": "defeated",
+        "damageApplied": 2999.999999999877,
+        "hits": 4078,
+        "firstHitAt": 0.06666666666666667,
+        "warnings": 4,
+        "shots": 4,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 1.5166666666666662
+          },
+          {
+            "phase": 3,
+            "time": 2.9999999999999942
+          }
+        ],
+        "physicalHits": 4078
+      },
+      {
+        "seed": 18,
+        "policy": "economy",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 106.11666666666193,
+        "duration": 30.33333333333289,
+        "outcome": "defeated",
+        "damageApplied": 2999.999999999281,
+        "hits": 9436,
+        "firstHitAt": 0.06666666666666667,
+        "warnings": 18,
+        "shots": 18,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 14.150000000000283
+          },
+          {
+            "phase": 3,
+            "time": 27.633333333333045
+          }
+        ],
+        "physicalHits": 9436
+      },
+      {
+        "seed": 19,
+        "policy": "random",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 93.74999999999596,
+        "duration": 9.633333333333391,
+        "outcome": "defeated",
+        "damageApplied": 2999.9999999999436,
+        "hits": 1899,
+        "firstHitAt": 0.09999999999999999,
+        "warnings": 8,
+        "shots": 6,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 3.0666666666666607
+          },
+          {
+            "phase": 3,
+            "time": 6.749999999999981
+          }
+        ],
+        "physicalHits": 1899
+      },
+      {
+        "seed": 21,
+        "policy": "balanced",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 82.78333333332992,
+        "duration": 1.8499999999999983,
+        "outcome": "defeated",
+        "damageApplied": 3000,
+        "hits": 1400,
+        "firstHitAt": 0.03333333333333333,
+        "warnings": 1,
+        "shots": 1,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.7666666666666653,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 0.733333333333334
+          },
+          {
+            "phase": 3,
+            "time": 1.35
+          }
+        ],
+        "physicalHits": 1400
+      },
+      {
+        "seed": 22,
+        "policy": "power",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 80.59999999999671,
+        "duration": 7.966666666666644,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000000587,
+        "hits": 1880,
+        "firstHitAt": 0.06666666666666667,
+        "warnings": 6,
+        "shots": 6,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 2.2999999999999967
+          },
+          {
+            "phase": 3,
+            "time": 5.649999999999985
+          }
+        ],
+        "physicalHits": 1880
+      },
+      {
+        "seed": 23,
+        "policy": "ordnance",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 79.99999999999675,
+        "duration": 1.8499999999999983,
+        "outcome": "defeated",
+        "damageApplied": 2999.999999999999,
+        "hits": 1050,
+        "firstHitAt": 0.06666666666666667,
+        "warnings": 1,
+        "shots": 1,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.7666666666666653,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 0.733333333333334
+          },
+          {
+            "phase": 3,
+            "time": 1.3333333333333335
+          }
+        ],
+        "physicalHits": 1050
+      },
+      {
+        "seed": 24,
+        "policy": "spread",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 89.76666666666286,
+        "duration": 8.866666666666687,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000002483,
+        "hits": 5499,
+        "firstHitAt": 0.08333333333333333,
+        "warnings": 7,
+        "shots": 6,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 2.2666666666666635
+          },
+          {
+            "phase": 3,
+            "time": 5.933333333333318
+          }
+        ],
+        "physicalHits": 5499
+      },
+      {
+        "seed": 25,
+        "policy": "critPierce",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 80.98333333333002,
+        "duration": 4.049999999999991,
+        "outcome": "defeated",
+        "damageApplied": 2999.999999999949,
+        "hits": 2410,
+        "firstHitAt": 0.08333333333333333,
+        "warnings": 3,
+        "shots": 3,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 1.2333333333333338
+          },
+          {
+            "phase": 3,
+            "time": 2.416666666666663
+          }
+        ],
+        "physicalHits": 2410
+      },
+      {
+        "seed": 26,
+        "policy": "defense",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 89.53333333332954,
+        "duration": 9.816666666666734,
+        "outcome": "defeated",
+        "damageApplied": 2999.9999999997467,
+        "hits": 4984,
+        "firstHitAt": 0.06666666666666667,
+        "warnings": 8,
+        "shots": 7,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 2.1499999999999972
+          },
+          {
+            "phase": 3,
+            "time": 4.216666666666657
+          }
+        ],
+        "physicalHits": 4984
+      },
+      {
+        "seed": 27,
+        "policy": "elemental",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 87.76666666666297,
+        "duration": 26.983333333333082,
+        "outcome": "defeated",
+        "damageApplied": 2999.9999999996658,
+        "hits": 11882,
+        "firstHitAt": 0.16666666666666666,
+        "warnings": 17,
+        "shots": 16,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 10.283333333333424
+          },
+          {
+            "phase": 3,
+            "time": 20.48333333333345
+          }
+        ],
+        "physicalHits": 11882
+      },
+      {
+        "seed": 28,
+        "policy": "economy",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 84.64999999999648,
+        "duration": 31.416666666666163,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000000496,
+        "hits": 6918,
+        "firstHitAt": 0.03333333333333333,
+        "warnings": 22,
+        "shots": 21,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 11.116666666666799
+          },
+          {
+            "phase": 3,
+            "time": 22.43333333333334
+          }
+        ],
+        "physicalHits": 6918
+      },
+      {
+        "seed": 29,
+        "policy": "random",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 94.8999999999959,
+        "duration": 7.733333333333311,
+        "outcome": "defeated",
+        "damageApplied": 3000,
+        "hits": 3479,
+        "firstHitAt": 0.03333333333333333,
+        "warnings": 5,
+        "shots": 5,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 3.016666666666661
+          },
+          {
+            "phase": 3,
+            "time": 5.699999999999985
+          }
+        ],
+        "physicalHits": 3479
+      },
+      {
+        "seed": 31,
+        "policy": "balanced",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 82.6499999999966,
+        "duration": 2.583333333333329,
+        "outcome": "defeated",
+        "damageApplied": 2999.9999999999995,
+        "hits": 1750,
+        "firstHitAt": 0.08333333333333333,
+        "warnings": 2,
+        "shots": 1,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.7666666666666653,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 0.9833333333333347
+          },
+          {
+            "phase": 3,
+            "time": 1.8833333333333315
+          }
+        ],
+        "physicalHits": 1750
+      },
+      {
+        "seed": 32,
+        "policy": "power",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 89.48333333332954,
+        "duration": 10.483333333333434,
+        "outcome": "defeated",
+        "damageApplied": 2999.999999999967,
+        "hits": 1849,
+        "firstHitAt": 0.13333333333333333,
+        "warnings": 8,
+        "shots": 6,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 4.183333333333324
+          },
+          {
+            "phase": 3,
+            "time": 8.066666666666647
+          }
+        ],
+        "physicalHits": 1849
+      },
+      {
+        "seed": 33,
+        "policy": "ordnance",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 92.43333333332937,
+        "duration": 2.366666666666663,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000000005,
+        "hits": 1257,
+        "firstHitAt": 0.16666666666666666,
+        "warnings": 1,
+        "shots": 1,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.7666666666666653,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 0.966666666666668
+          },
+          {
+            "phase": 3,
+            "time": 1.7166666666666655
+          }
+        ],
+        "physicalHits": 1257
+      },
+      {
+        "seed": 34,
+        "policy": "spread",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 83.64999999999654,
+        "duration": 6.816666666666648,
+        "outcome": "defeated",
+        "damageApplied": 3000.000000000272,
+        "hits": 5443,
+        "firstHitAt": 0.08333333333333333,
+        "warnings": 4,
+        "shots": 4,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 1.8499999999999983
+          },
+          {
+            "phase": 3,
+            "time": 3.7833333333333248
+          }
+        ],
+        "physicalHits": 5443
+      },
+      {
+        "seed": 35,
+        "policy": "critPierce",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 87.08333333332968,
+        "duration": 1.9833333333333312,
+        "outcome": "defeated",
+        "damageApplied": 3000.000000000002,
+        "hits": 1393,
+        "firstHitAt": 0.11666666666666665,
+        "warnings": 1,
+        "shots": 1,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.7666666666666653,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 0.8166666666666675
+          },
+          {
+            "phase": 3,
+            "time": 1.4333333333333331
+          }
+        ],
+        "physicalHits": 1393
+      },
+      {
+        "seed": 36,
+        "policy": "defense",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 80.28333333333006,
+        "duration": 5.933333333333318,
+        "outcome": "defeated",
+        "damageApplied": 2999.999999999922,
+        "hits": 3367,
+        "firstHitAt": 0.09999999999999999,
+        "warnings": 4,
+        "shots": 4,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 1.5333333333333328
+          },
+          {
+            "phase": 3,
+            "time": 3.0833333333333273
+          }
+        ],
+        "physicalHits": 3367
+      },
+      {
+        "seed": 37,
+        "policy": "elemental",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 104.84999999999533,
+        "duration": 21.30000000000007,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000001605,
+        "hits": 11771,
+        "firstHitAt": 0.11666666666666665,
+        "warnings": 13,
+        "shots": 13,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 9.800000000000066
+          },
+          {
+            "phase": 3,
+            "time": 18.58333333333356
+          }
+        ],
+        "physicalHits": 11771
+      },
+      {
+        "seed": 38,
+        "policy": "economy",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 97.58333333332908,
+        "duration": 24.199999999999907,
+        "outcome": "defeated",
+        "damageApplied": 3000,
+        "hits": 4560,
+        "firstHitAt": 0.09999999999999999,
+        "warnings": 15,
+        "shots": 14,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 9.150000000000034
+          },
+          {
+            "phase": 3,
+            "time": 17.45000000000029
+          }
+        ],
+        "physicalHits": 4560
+      },
+      {
+        "seed": 39,
+        "policy": "random",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 94.68333333332924,
+        "duration": 13.450000000000248,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000000537,
+        "hits": 2704,
+        "firstHitAt": 0.05,
+        "warnings": 8,
+        "shots": 8,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 5.783333333333318
+          },
+          {
+            "phase": 3,
+            "time": 11.433333333333481
+          }
+        ],
+        "physicalHits": 2704
+      },
+      {
+        "seed": 41,
+        "policy": "balanced",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 86.66666666666303,
+        "duration": 9.583333333333389,
+        "outcome": "defeated",
+        "damageApplied": 3000,
+        "hits": 1987,
+        "firstHitAt": 0.11666666666666665,
+        "warnings": 7,
+        "shots": 7,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 3.649999999999992
+          },
+          {
+            "phase": 3,
+            "time": 6.966666666666647
+          }
+        ],
+        "physicalHits": 1987
+      },
+      {
+        "seed": 42,
+        "policy": "power",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 99.33333333332898,
+        "duration": 9.000000000000027,
+        "outcome": "defeated",
+        "damageApplied": 2999.9999999999995,
+        "hits": 1833,
+        "firstHitAt": 0.08333333333333333,
+        "warnings": 6,
+        "shots": 5,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 3.4499999999999926
+          },
+          {
+            "phase": 3,
+            "time": 6.566666666666649
+          }
+        ],
+        "physicalHits": 1833
+      },
+      {
+        "seed": 43,
+        "policy": "ordnance",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 105.11666666666198,
+        "duration": 6.1499999999999835,
+        "outcome": "defeated",
+        "damageApplied": 2999.999999999983,
+        "hits": 912,
+        "firstHitAt": 0.16666666666666666,
+        "warnings": 4,
+        "shots": 4,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 2.416666666666663
+          },
+          {
+            "phase": 3,
+            "time": 4.433333333333323
+          }
+        ],
+        "physicalHits": 912
+      },
+      {
+        "seed": 44,
+        "policy": "spread",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 88.29999999999627,
+        "duration": 6.283333333333316,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000002697,
+        "hits": 5445,
+        "firstHitAt": 0.09999999999999999,
+        "warnings": 4,
+        "shots": 4,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 1.5833333333333326
+          },
+          {
+            "phase": 3,
+            "time": 3.4499999999999926
+          }
+        ],
+        "physicalHits": 5445
+      },
+      {
+        "seed": 45,
+        "policy": "critPierce",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 80.51666666666338,
+        "duration": 10.383333333333429,
+        "outcome": "defeated",
+        "damageApplied": 2999.9999999999877,
+        "hits": 2164,
+        "firstHitAt": 0.05,
+        "warnings": 7,
+        "shots": 7,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 3.4666666666666592
+          },
+          {
+            "phase": 3,
+            "time": 7.349999999999979
+          }
+        ],
+        "physicalHits": 2164
+      },
+      {
+        "seed": 46,
+        "policy": "defense",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 79.99999999999675,
+        "duration": 24.083333333333247,
+        "outcome": "defeated",
+        "damageApplied": 2999.999999999758,
+        "hits": 4675,
+        "firstHitAt": 0.13333333333333333,
+        "warnings": 14,
+        "shots": 14,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 5.416666666666653
+          },
+          {
+            "phase": 3,
+            "time": 15.683333333333692
+          }
+        ],
+        "physicalHits": 4675
+      },
+      {
+        "seed": 47,
+        "policy": "elemental",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 105.08333333332865,
+        "duration": 16.98333333333365,
+        "outcome": "defeated",
+        "damageApplied": 3000,
+        "hits": 5961,
+        "firstHitAt": 0.06666666666666667,
+        "warnings": 10,
+        "shots": 10,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 6.433333333333316
+          },
+          {
+            "phase": 3,
+            "time": 12.250000000000188
+          }
+        ],
+        "physicalHits": 5961
+      },
+      {
+        "seed": 48,
+        "policy": "economy",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 101.38333333332886,
+        "duration": 28.54999999999966,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000003474,
+        "hits": 8074,
+        "firstHitAt": 0.08333333333333333,
+        "warnings": 19,
+        "shots": 18,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 13.50000000000025
+          },
+          {
+            "phase": 3,
+            "time": 25.86666666666648
+          }
+        ],
+        "physicalHits": 8074
+      },
+      {
+        "seed": 49,
+        "policy": "random",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 79.99999999999675,
+        "duration": 11.700000000000161,
+        "outcome": "defeated",
+        "damageApplied": 3000.000000000205,
+        "hits": 2790,
+        "firstHitAt": 0.15,
+        "warnings": 8,
+        "shots": 8,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 2.666666666666662
+          },
+          {
+            "phase": 3,
+            "time": 7.749999999999978
+          }
+        ],
+        "physicalHits": 2790
+      },
+      {
+        "seed": 51,
+        "policy": "balanced",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 98.56666666666236,
+        "duration": 6.333333333333316,
+        "outcome": "defeated",
+        "damageApplied": 3000,
+        "hits": 1225,
+        "firstHitAt": 0.05,
+        "warnings": 4,
+        "shots": 4,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 2.3999999999999964
+          },
+          {
+            "phase": 3,
+            "time": 4.483333333333323
+          }
+        ],
+        "physicalHits": 1225
+      },
+      {
+        "seed": 52,
+        "policy": "power",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 81.98333333332997,
+        "duration": 3.4999999999999925,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000000023,
+        "hits": 2086,
+        "firstHitAt": 0.06666666666666667,
+        "warnings": 3,
+        "shots": 2,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 1.266666666666667
+          },
+          {
+            "phase": 3,
+            "time": 2.466666666666663
+          }
+        ],
+        "physicalHits": 2086
+      },
+      {
+        "seed": 53,
+        "policy": "ordnance",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 90.59999999999614,
+        "duration": 1.3833333333333333,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000000014,
+        "hits": 951,
+        "firstHitAt": 0.16666666666666666,
+        "warnings": 1,
+        "shots": 0,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": null,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 0.6333333333333336
+          },
+          {
+            "phase": 3,
+            "time": 1.0500000000000012
+          }
+        ],
+        "physicalHits": 951
+      },
+      {
+        "seed": 54,
+        "policy": "spread",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 106.14999999999526,
+        "duration": 17.000000000000316,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000002065,
+        "hits": 9568,
+        "firstHitAt": 0.16666666666666666,
+        "warnings": 10,
+        "shots": 10,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 6.433333333333316
+          },
+          {
+            "phase": 3,
+            "time": 12.283333333333523
+          }
+        ],
+        "physicalHits": 9568
+      },
+      {
+        "seed": 55,
+        "policy": "critPierce",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 91.11666666666278,
+        "duration": 5.28333333333332,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000001487,
+        "hits": 2725,
+        "firstHitAt": 0.08333333333333333,
+        "warnings": 3,
+        "shots": 3,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 1.2500000000000004
+          },
+          {
+            "phase": 3,
+            "time": 2.466666666666663
+          }
+        ],
+        "physicalHits": 2725
+      },
+      {
+        "seed": 56,
+        "policy": "defense",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 85.9999999999964,
+        "duration": 12.600000000000206,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000000005,
+        "hits": 2256,
+        "firstHitAt": 0.19999999999999998,
+        "warnings": 8,
+        "shots": 8,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 4.599999999999989
+          },
+          {
+            "phase": 3,
+            "time": 8.91666666666669
+          }
+        ],
+        "physicalHits": 2256
+      },
+      {
+        "seed": 57,
+        "policy": "elemental",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 92.49999999999604,
+        "duration": 14.016666666666943,
+        "outcome": "defeated",
+        "damageApplied": 3000.000000000076,
+        "hits": 6017,
+        "firstHitAt": 0.13333333333333333,
+        "warnings": 8,
+        "shots": 8,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 3.2833333333333266
+          },
+          {
+            "phase": 3,
+            "time": 9.333333333333377
+          }
+        ],
+        "physicalHits": 6017
+      },
+      {
+        "seed": 58,
+        "policy": "economy",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 91.58333333332942,
+        "duration": 16.466666666667013,
+        "outcome": "defeated",
+        "damageApplied": 2999.9999999998504,
+        "hits": 4866,
+        "firstHitAt": 0.03333333333333333,
+        "warnings": 9,
+        "shots": 9,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 2.3999999999999964
+          },
+          {
+            "phase": 3,
+            "time": 9.300000000000042
+          }
+        ],
+        "physicalHits": 4866
+      },
+      {
+        "seed": 59,
+        "policy": "random",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 91.48333333332943,
+        "duration": 4.133333333333324,
+        "outcome": "defeated",
+        "damageApplied": 2999.999999999983,
+        "hits": 3334,
+        "firstHitAt": 0.06666666666666667,
+        "warnings": 3,
+        "shots": 3,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 1.183333333333334
+          },
+          {
+            "phase": 3,
+            "time": 2.366666666666663
+          }
+        ],
+        "physicalHits": 3334
+      },
+      {
+        "seed": 61,
+        "policy": "balanced",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 80.09999999999674,
+        "duration": 6.666666666666648,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000000955,
+        "hits": 1612,
+        "firstHitAt": 0.08333333333333333,
+        "warnings": 4,
+        "shots": 4,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.7666666666666653,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 1.0000000000000013
+          },
+          {
+            "phase": 3,
+            "time": 4.099999999999991
+          }
+        ],
+        "physicalHits": 1612
+      },
+      {
+        "seed": 62,
+        "policy": "power",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 79.99999999999675,
+        "duration": 8.416666666666664,
+        "outcome": "defeated",
+        "damageApplied": 2999.9999999999977,
+        "hits": 1353,
+        "firstHitAt": 0.13333333333333333,
+        "warnings": 5,
+        "shots": 5,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 3.3666666666666596
+          },
+          {
+            "phase": 3,
+            "time": 6.283333333333316
+          }
+        ],
+        "physicalHits": 1353
+      },
+      {
+        "seed": 63,
+        "policy": "ordnance",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 91.06666666666278,
+        "duration": 3.26666666666666,
+        "outcome": "defeated",
+        "damageApplied": 3000.000000000081,
+        "hits": 1093,
+        "firstHitAt": 0.16666666666666666,
+        "warnings": 2,
+        "shots": 2,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.7666666666666653,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 0.7000000000000005
+          },
+          {
+            "phase": 3,
+            "time": 1.7833333333333319
+          }
+        ],
+        "physicalHits": 1093
+      },
+      {
+        "seed": 64,
+        "policy": "spread",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 90.7166666666628,
+        "duration": 16.31666666666702,
+        "outcome": "defeated",
+        "damageApplied": 2999.9999999999995,
+        "hits": 11069,
+        "firstHitAt": 0.05,
+        "warnings": 10,
+        "shots": 9,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 5.949999999999984
+          },
+          {
+            "phase": 3,
+            "time": 11.533333333333486
+          }
+        ],
+        "physicalHits": 11069
+      },
+      {
+        "seed": 65,
+        "policy": "critPierce",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 84.76666666666314,
+        "duration": 4.116666666666657,
+        "outcome": "defeated",
+        "damageApplied": 3000.000000000061,
+        "hits": 2789,
+        "firstHitAt": 0.13333333333333333,
+        "warnings": 3,
+        "shots": 2,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 1.35
+          },
+          {
+            "phase": 3,
+            "time": 2.6499999999999955
+          }
+        ],
+        "physicalHits": 2789
+      },
+      {
+        "seed": 66,
+        "policy": "defense",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 90.7166666666628,
+        "duration": 7.766666666666644,
+        "outcome": "defeated",
+        "damageApplied": 2999.9999999999973,
+        "hits": 2743,
+        "firstHitAt": 0.13333333333333333,
+        "warnings": 6,
+        "shots": 6,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 1.3833333333333333
+          },
+          {
+            "phase": 3,
+            "time": 4.216666666666657
+          }
+        ],
+        "physicalHits": 2743
+      },
+      {
+        "seed": 67,
+        "policy": "elemental",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 87.68333333332964,
+        "duration": 17.816666666666936,
+        "outcome": "defeated",
+        "damageApplied": 3000,
+        "hits": 5961,
+        "firstHitAt": 0.09999999999999999,
+        "warnings": 11,
+        "shots": 10,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 6.483333333333316
+          },
+          {
+            "phase": 3,
+            "time": 12.600000000000206
+          }
+        ],
+        "physicalHits": 5961
+      },
+      {
+        "seed": 68,
+        "policy": "economy",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 89.1166666666629,
+        "duration": 33.43333333333272,
+        "outcome": "defeated",
+        "damageApplied": 3000.000000000051,
+        "hits": 7884,
+        "firstHitAt": 0.13333333333333333,
+        "warnings": 24,
+        "shots": 22,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 13.666666666666925
+          },
+          {
+            "phase": 3,
+            "time": 27.14999999999974
+          }
+        ],
+        "physicalHits": 7884
+      },
+      {
+        "seed": 69,
+        "policy": "random",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 84.74999999999648,
+        "duration": 6.199999999999983,
+        "outcome": "defeated",
+        "damageApplied": 2999.999999999858,
+        "hits": 2539,
+        "firstHitAt": 0.15,
+        "warnings": 4,
+        "shots": 4,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 1.5833333333333326
+          },
+          {
+            "phase": 3,
+            "time": 3.0666666666666607
+          }
+        ],
+        "physicalHits": 2539
+      },
+      {
+        "seed": 71,
+        "policy": "balanced",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 85.09999999999646,
+        "duration": 3.4166666666666594,
+        "outcome": "defeated",
+        "damageApplied": 3000.000000000054,
+        "hits": 1716,
+        "firstHitAt": 0.11666666666666665,
+        "warnings": 2,
+        "shots": 2,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.7666666666666653,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 0.9833333333333347
+          },
+          {
+            "phase": 3,
+            "time": 1.7499999999999987
+          }
+        ],
+        "physicalHits": 1716
+      },
+      {
+        "seed": 72,
+        "policy": "power",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 93.24999999999599,
+        "duration": 8.683333333333344,
+        "outcome": "defeated",
+        "damageApplied": 2999.9999999999995,
+        "hits": 1827,
+        "firstHitAt": 0.06666666666666667,
+        "warnings": 6,
+        "shots": 5,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 3.383333333333326
+          },
+          {
+            "phase": 3,
+            "time": 6.3166666666666496
+          }
+        ],
+        "physicalHits": 1827
+      },
+      {
+        "seed": 73,
+        "policy": "ordnance",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 100.0499999999956,
+        "duration": 1.733333333333332,
+        "outcome": "defeated",
+        "damageApplied": 2999.9999999999995,
+        "hits": 1089,
+        "firstHitAt": 0.15,
+        "warnings": 1,
+        "shots": 0,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": null,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 0.7666666666666674
+          },
+          {
+            "phase": 3,
+            "time": 1.3166666666666669
+          }
+        ],
+        "physicalHits": 1089
+      },
+      {
+        "seed": 74,
+        "policy": "spread",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 79.99999999999675,
+        "duration": 7.999999999999977,
+        "outcome": "defeated",
+        "damageApplied": 3000.000000000265,
+        "hits": 5465,
+        "firstHitAt": 0.16666666666666666,
+        "warnings": 6,
+        "shots": 6,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 1.9333333333333313
+          },
+          {
+            "phase": 3,
+            "time": 4.999999999999988
+          }
+        ],
+        "physicalHits": 5465
+      },
+      {
+        "seed": 75,
+        "policy": "critPierce",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 101.11666666666221,
+        "duration": 9.850000000000069,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000000014,
+        "hits": 1648,
+        "firstHitAt": 0.15,
+        "warnings": 7,
+        "shots": 7,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 3.6999999999999917
+          },
+          {
+            "phase": 3,
+            "time": 7.14999999999998
+          }
+        ],
+        "physicalHits": 1648
+      },
+      {
+        "seed": 76,
+        "policy": "defense",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 93.03333333332934,
+        "duration": 11.250000000000139,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000002187,
+        "hits": 4032,
+        "firstHitAt": 0.11666666666666665,
+        "warnings": 9,
+        "shots": 9,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 1.6666666666666656
+          },
+          {
+            "phase": 3,
+            "time": 6.966666666666647
+          }
+        ],
+        "physicalHits": 4032
+      },
+      {
+        "seed": 77,
+        "policy": "elemental",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 99.43333333332897,
+        "duration": 16.716666666667,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000001983,
+        "hits": 5900,
+        "firstHitAt": 0.18333333333333332,
+        "warnings": 10,
+        "shots": 10,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 6.416666666666649
+          },
+          {
+            "phase": 3,
+            "time": 12.216666666666853
+          }
+        ],
+        "physicalHits": 5900
+      },
+      {
+        "seed": 78,
+        "policy": "economy",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 92.93333333332934,
+        "duration": 34.266666666666005,
+        "outcome": "defeated",
+        "damageApplied": 2999.9999999998445,
+        "hits": 9767,
+        "firstHitAt": 0.16666666666666666,
+        "warnings": 22,
+        "shots": 22,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 11.483333333333483
+          },
+          {
+            "phase": 3,
+            "time": 27.466666666666388
+          }
+        ],
+        "physicalHits": 9767
+      },
+      {
+        "seed": 79,
+        "policy": "random",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 79.99999999999675,
+        "duration": 8.216666666666654,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000000487,
+        "hits": 2296,
+        "firstHitAt": 0.09999999999999999,
+        "warnings": 7,
+        "shots": 6,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 1.2833333333333337
+          },
+          {
+            "phase": 3,
+            "time": 5.23333333333332
+          }
+        ],
+        "physicalHits": 2296
+      },
+      {
+        "seed": 81,
+        "policy": "balanced",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 80.13333333333007,
+        "duration": 2.549999999999996,
+        "outcome": "defeated",
+        "damageApplied": 3000,
+        "hits": 1750,
+        "firstHitAt": 0.06666666666666667,
+        "warnings": 1,
+        "shots": 1,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.7666666666666653,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 0.966666666666668
+          },
+          {
+            "phase": 3,
+            "time": 1.8333333333333317
+          }
+        ],
+        "physicalHits": 1750
+      },
+      {
+        "seed": 82,
+        "policy": "power",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 86.96666666666302,
+        "duration": 11.200000000000136,
+        "outcome": "defeated",
+        "damageApplied": 2999.9999999999995,
+        "hits": 1828,
+        "firstHitAt": 0.18333333333333332,
+        "warnings": 8,
+        "shots": 8,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 4.19999999999999
+          },
+          {
+            "phase": 3,
+            "time": 8.266666666666657
+          }
+        ],
+        "physicalHits": 1828
+      },
+      {
+        "seed": 83,
+        "policy": "ordnance",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 79.99999999999675,
+        "duration": 1.9333333333333313,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000000005,
+        "hits": 1047,
+        "firstHitAt": 0.15,
+        "warnings": 1,
+        "shots": 1,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.7666666666666653,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 0.8166666666666675
+          },
+          {
+            "phase": 3,
+            "time": 1.4499999999999997
+          }
+        ],
+        "physicalHits": 1047
+      },
+      {
+        "seed": 84,
+        "policy": "spread",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 87.49999999999632,
+        "duration": 7.433333333333312,
+        "outcome": "defeated",
+        "damageApplied": 3000,
+        "hits": 4683,
+        "firstHitAt": 0.15,
+        "warnings": 5,
+        "shots": 5,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 2.933333333333328
+          },
+          {
+            "phase": 3,
+            "time": 5.433333333333319
+          }
+        ],
+        "physicalHits": 4683
+      },
+      {
+        "seed": 85,
+        "policy": "critPierce",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 105.01666666666199,
+        "duration": 7.19999999999998,
+        "outcome": "defeated",
+        "damageApplied": 2999.999999999918,
+        "hits": 1396,
+        "firstHitAt": 0.06666666666666667,
+        "warnings": 5,
+        "shots": 5,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 2.8499999999999948
+          },
+          {
+            "phase": 3,
+            "time": 5.33333333333332
+          }
+        ],
+        "physicalHits": 1396
+      },
+      {
+        "seed": 86,
+        "policy": "defense",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 91.9333333333294,
+        "duration": 17.18333333333364,
+        "outcome": "defeated",
+        "damageApplied": 3000,
+        "hits": 4512,
+        "firstHitAt": 0.13333333333333333,
+        "warnings": 11,
+        "shots": 10,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 6.349999999999983
+          },
+          {
+            "phase": 3,
+            "time": 12.200000000000186
+          }
+        ],
+        "physicalHits": 4512
+      },
+      {
+        "seed": 87,
+        "policy": "elemental",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 89.88333333332952,
+        "duration": 25.033333333333193,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000001082,
+        "hits": 10212,
+        "firstHitAt": 0.13333333333333333,
+        "warnings": 17,
+        "shots": 15,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 8.199999999999987
+          },
+          {
+            "phase": 3,
+            "time": 17.550000000000285
+          }
+        ],
+        "physicalHits": 10212
+      },
+      {
+        "seed": 88,
+        "policy": "economy",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 89.56666666666287,
+        "duration": 29.0166666666663,
+        "outcome": "defeated",
+        "damageApplied": 2999.999999999792,
+        "hits": 9527,
+        "firstHitAt": 0.09999999999999999,
+        "warnings": 16,
+        "shots": 16,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 7.116666666666647
+          },
+          {
+            "phase": 3,
+            "time": 21.3833333333334
+          }
+        ],
+        "physicalHits": 9527
+      },
+      {
+        "seed": 89,
+        "policy": "random",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 85.81666666666308,
+        "duration": 45.833333333332014,
+        "outcome": "defeated",
+        "damageApplied": 3000,
+        "hits": 10169,
+        "firstHitAt": 0.09999999999999999,
+        "warnings": 29,
+        "shots": 27,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 14.150000000000283
+          },
+          {
+            "phase": 3,
+            "time": 36.1666666666659
+          }
+        ],
+        "physicalHits": 10169
+      },
+      {
+        "seed": 91,
+        "policy": "balanced",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 92.16666666666272,
+        "duration": 4.899999999999988,
+        "outcome": "defeated",
+        "damageApplied": 3000.000000000096,
+        "hits": 1659,
+        "firstHitAt": 0.11666666666666665,
+        "warnings": 3,
+        "shots": 3,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.7666666666666653,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 0.9500000000000013
+          },
+          {
+            "phase": 3,
+            "time": 2.666666666666662
+          }
+        ],
+        "physicalHits": 1659
+      },
+      {
+        "seed": 92,
+        "policy": "power",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 103.53333333332874,
+        "duration": 11.516666666666818,
+        "outcome": "defeated",
+        "damageApplied": 2999.9999999999995,
+        "hits": 1828,
+        "firstHitAt": 0.16666666666666666,
+        "warnings": 8,
+        "shots": 8,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 4.39999999999999
+          },
+          {
+            "phase": 3,
+            "time": 8.566666666666672
+          }
+        ],
+        "physicalHits": 1828
+      },
+      {
+        "seed": 93,
+        "policy": "ordnance",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 94.73333333332924,
+        "duration": 6.099999999999984,
+        "outcome": "defeated",
+        "damageApplied": 2999.999999999999,
+        "hits": 1098,
+        "firstHitAt": 0.11666666666666665,
+        "warnings": 4,
+        "shots": 4,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 2.3166666666666633
+          },
+          {
+            "phase": 3,
+            "time": 4.316666666666657
+          }
+        ],
+        "physicalHits": 1098
+      },
+      {
+        "seed": 94,
+        "policy": "spread",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 88.79999999999625,
+        "duration": 7.066666666666647,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000002647,
+        "hits": 5452,
+        "firstHitAt": 0.08333333333333333,
+        "warnings": 6,
+        "shots": 4,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 1.733333333333332
+          },
+          {
+            "phase": 3,
+            "time": 3.9999999999999907
+          }
+        ],
+        "physicalHits": 5452
+      },
+      {
+        "seed": 95,
+        "policy": "critPierce",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 100.16666666666227,
+        "duration": 6.883333333333314,
+        "outcome": "defeated",
+        "damageApplied": 2999.9999999999973,
+        "hits": 1217,
+        "firstHitAt": 0.15,
+        "warnings": 5,
+        "shots": 5,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 2.7833333333333283
+          },
+          {
+            "phase": 3,
+            "time": 5.149999999999987
+          }
+        ],
+        "physicalHits": 1217
+      },
+      {
+        "seed": 96,
+        "policy": "defense",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 83.68333333332987,
+        "duration": 6.766666666666648,
+        "outcome": "defeated",
+        "damageApplied": 2999.9999999998854,
+        "hits": 3310,
+        "firstHitAt": 0.09999999999999999,
+        "warnings": 6,
+        "shots": 4,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 1.5499999999999994
+          },
+          {
+            "phase": 3,
+            "time": 3.1999999999999935
+          }
+        ],
+        "physicalHits": 3310
+      },
+      {
+        "seed": 97,
+        "policy": "elemental",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 89.18333333332956,
+        "duration": 25.19999999999985,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000000186,
+        "hits": 4942,
+        "firstHitAt": 0.08333333333333333,
+        "warnings": 15,
+        "shots": 15,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 9.233333333333372
+          },
+          {
+            "phase": 3,
+            "time": 18.300000000000242
+          }
+        ],
+        "physicalHits": 4942
+      },
+      {
+        "seed": 98,
+        "policy": "economy",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 91.51666666666276,
+        "duration": 26.899999999999753,
+        "outcome": "defeated",
+        "damageApplied": 3000.0000000002824,
+        "hits": 8251,
+        "firstHitAt": 0.09999999999999999,
+        "warnings": 16,
+        "shots": 15,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 3.7999999999999914
+          },
+          {
+            "phase": 3,
+            "time": 16.25000000000036
+          }
+        ],
+        "physicalHits": 8251
+      },
+      {
+        "seed": 99,
+        "policy": "random",
+        "wave": 3,
+        "archetype": "juggernaut",
+        "maxHp": 3000,
+        "startedAt": 88.61666666666292,
+        "duration": 6.366666666666649,
+        "outcome": "defeated",
+        "damageApplied": 3000,
+        "hits": 1686,
+        "firstHitAt": 0.11666666666666665,
+        "warnings": 4,
+        "shots": 4,
+        "firstWarningAt": 1.0500000000000012,
+        "firstShotAt": 1.9833333333333312,
+        "phases": [
+          {
+            "phase": 1,
+            "time": 0
+          },
+          {
+            "phase": 2,
+            "time": 2.366666666666663
+          },
+          {
+            "phase": 3,
+            "time": 4.533333333333323
+          }
+        ],
+        "physicalHits": 1686
+      }
+    ]
+  },
+  "randomSearch": {
+    "runs": 200,
+    "medianSeconds": 450.3165,
+    "medianWave": 12,
+    "minSeconds": 319.85,
+    "maxSeconds": 593.083,
+    "censored": 0,
+    "invalid": 0,
+    "meanRecoveries": 1.14
+  },
+  "dominantSearch": {
+    "matchedSeeds": 10,
+    "orders": [
+      {
+        "policySeed": 20001,
+        "priorities": [
+          "ricochet",
+          "projectileSpeed",
+          "damage",
+          "armor"
+        ],
+        "runs": 10,
+        "medianSeconds": 471.74199999999996,
+        "medianWave": 12,
+        "minSeconds": 410.2,
+        "maxSeconds": 540.833,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1,
+        "wins": 0,
+        "winShare": 0
+      },
+      {
+        "policySeed": 20002,
+        "priorities": [
+          "multishot",
+          "projectileSpeed",
+          "armor",
+          "veteranTraining"
+        ],
+        "runs": 10,
+        "medianSeconds": 418.067,
+        "medianWave": 11,
+        "minSeconds": 371.1,
+        "maxSeconds": 469.467,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1.2,
+        "wins": 0,
+        "winShare": 0
+      },
+      {
+        "policySeed": 20003,
+        "priorities": [
+          "ricochet",
+          "multishot",
+          "armor",
+          "damage"
+        ],
+        "runs": 10,
+        "medianSeconds": 502.6165,
+        "medianWave": 13,
+        "minSeconds": 450.383,
+        "maxSeconds": 578.4,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1.1,
+        "wins": 1,
+        "winShare": 0.1
+      },
+      {
+        "policySeed": 20004,
+        "priorities": [
+          "veteranTraining",
+          "logistics",
+          "frost",
+          "taming"
+        ],
+        "runs": 10,
+        "medianSeconds": 333.375,
+        "medianWave": 9,
+        "minSeconds": 319.85,
+        "maxSeconds": 449.9,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1.3,
+        "wins": 0,
+        "winShare": 0
+      },
+      {
+        "policySeed": 20005,
+        "priorities": [
+          "fireRate",
+          "ricochet",
+          "piercing",
+          "heavyOrdnance"
+        ],
+        "runs": 10,
+        "medianSeconds": 534.1,
+        "medianWave": 12.5,
+        "minSeconds": 455.667,
+        "maxSeconds": 590.633,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1,
+        "wins": 4,
+        "winShare": 0.4
+      },
+      {
+        "policySeed": 20006,
+        "priorities": [
+          "piercing",
+          "heavyOrdnance",
+          "armor",
+          "multishot"
+        ],
+        "runs": 10,
+        "medianSeconds": 523.5415,
+        "medianWave": 14,
+        "minSeconds": 356.283,
+        "maxSeconds": 577.883,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1.1,
+        "wins": 2,
+        "winShare": 0.2
+      },
+      {
+        "policySeed": 20007,
+        "priorities": [
+          "multishot",
+          "veteranTraining",
+          "taming",
+          "damage"
+        ],
+        "runs": 10,
+        "medianSeconds": 426.4415,
+        "medianWave": 12,
+        "minSeconds": 328.1,
+        "maxSeconds": 466.267,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1.4,
+        "wins": 0,
+        "winShare": 0
+      },
+      {
+        "policySeed": 20008,
+        "priorities": [
+          "armor",
+          "fireRate",
+          "multishot",
+          "piercing"
+        ],
+        "runs": 10,
+        "medianSeconds": 466.95799999999997,
+        "medianWave": 12,
+        "minSeconds": 327.383,
+        "maxSeconds": 521.35,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1.2,
+        "wins": 0,
+        "winShare": 0
+      },
+      {
+        "policySeed": 20009,
+        "priorities": [
+          "frost",
+          "fireRate",
+          "damage",
+          "ricochet"
+        ],
+        "runs": 10,
+        "medianSeconds": 496.83349999999996,
+        "medianWave": 12,
+        "minSeconds": 455.583,
+        "maxSeconds": 565.067,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1.1,
+        "wins": 1,
+        "winShare": 0.1
+      },
+      {
+        "policySeed": 20010,
+        "priorities": [
+          "damage",
+          "logistics",
+          "veteranTraining",
+          "criticalChance"
+        ],
+        "runs": 10,
+        "medianSeconds": 394.5335,
+        "medianWave": 10.5,
+        "minSeconds": 379.783,
+        "maxSeconds": 450.25,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1.2,
+        "wins": 0,
+        "winShare": 0
+      },
+      {
+        "policySeed": 20011,
+        "priorities": [
+          "heavyOrdnance",
+          "logistics",
+          "veteranTraining",
+          "taming"
+        ],
+        "runs": 10,
+        "medianSeconds": 390.66700000000003,
+        "medianWave": 11,
+        "minSeconds": 372.6,
+        "maxSeconds": 439.067,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1.1,
+        "wins": 0,
+        "winShare": 0
+      },
+      {
+        "policySeed": 20012,
+        "priorities": [
+          "veteranTraining",
+          "damage",
+          "taming",
+          "logistics"
+        ],
+        "runs": 10,
+        "medianSeconds": 409.758,
+        "medianWave": 10.5,
+        "minSeconds": 383.7,
+        "maxSeconds": 426.55,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1.1,
+        "wins": 0,
+        "winShare": 0
+      },
+      {
+        "policySeed": 20013,
+        "priorities": [
+          "veteranTraining",
+          "frost",
+          "ricochet",
+          "multishot"
+        ],
+        "runs": 10,
+        "medianSeconds": 456.292,
+        "medianWave": 12,
+        "minSeconds": 411.767,
+        "maxSeconds": 541.7,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1.1,
+        "wins": 0,
+        "winShare": 0
+      },
+      {
+        "policySeed": 20014,
+        "priorities": [
+          "heavyOrdnance",
+          "logistics",
+          "ricochet",
+          "criticalChance"
+        ],
+        "runs": 10,
+        "medianSeconds": 464.8085,
+        "medianWave": 12,
+        "minSeconds": 440.4,
+        "maxSeconds": 545.9,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1,
+        "wins": 0,
+        "winShare": 0
+      },
+      {
+        "policySeed": 20015,
+        "priorities": [
+          "piercing",
+          "frost",
+          "heavyOrdnance",
+          "taming"
+        ],
+        "runs": 10,
+        "medianSeconds": 515.6335,
+        "medianWave": 12,
+        "minSeconds": 407.167,
+        "maxSeconds": 593.083,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1.1,
+        "wins": 2,
+        "winShare": 0.2
+      },
+      {
+        "policySeed": 20016,
+        "priorities": [
+          "taming",
+          "veteranTraining",
+          "armor",
+          "frost"
+        ],
+        "runs": 10,
+        "medianSeconds": 420.475,
+        "medianWave": 9,
+        "minSeconds": 379.967,
+        "maxSeconds": 497.35,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1.1,
+        "wins": 0,
+        "winShare": 0
+      },
+      {
+        "policySeed": 20017,
+        "priorities": [
+          "multishot",
+          "criticalChance",
+          "frost",
+          "armor"
+        ],
+        "runs": 10,
+        "medianSeconds": 431.225,
+        "medianWave": 11.5,
+        "minSeconds": 394.617,
+        "maxSeconds": 500.1,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1.2,
+        "wins": 0,
+        "winShare": 0
+      },
+      {
+        "policySeed": 20018,
+        "priorities": [
+          "armor",
+          "projectileSpeed",
+          "veteranTraining",
+          "criticalChance"
+        ],
+        "runs": 10,
+        "medianSeconds": 429.79200000000003,
+        "medianWave": 10,
+        "minSeconds": 386.5,
+        "maxSeconds": 469.283,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1.3,
+        "wins": 0,
+        "winShare": 0
+      },
+      {
+        "policySeed": 20019,
+        "priorities": [
+          "criticalChance",
+          "piercing",
+          "ricochet",
+          "taming"
+        ],
+        "runs": 10,
+        "medianSeconds": 443.192,
+        "medianWave": 11,
+        "minSeconds": 341.9,
+        "maxSeconds": 496.5,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1.2,
+        "wins": 0,
+        "winShare": 0
+      },
+      {
+        "policySeed": 20020,
+        "priorities": [
+          "taming",
+          "multishot",
+          "ricochet",
+          "piercing"
+        ],
+        "runs": 10,
+        "medianSeconds": 444.91650000000004,
+        "medianWave": 12,
+        "minSeconds": 397.917,
+        "maxSeconds": 511.517,
+        "censored": 0,
+        "invalid": 0,
+        "meanRecoveries": 1,
+        "wins": 0,
+        "winShare": 0
+      }
+    ],
+    "method": "Twenty fixed purchase orders share each environment seed. The longest-surviving order wins each seed; exact ties split one win. No order may win more than 30% of matched seeds."
+  },
+  "statistics": "Conventional median: average the middle pair for an even sample count. Censored runs remain flagged and fail duration gates.",
+  "elapsedWallSeconds": 2127.39,
+  "elapsedScope": "This process only; completed prior cohort records are retained without rerunning them.",
+  "attemptId": "feb57e39-64c2-4ae9-bf62-001b3091389e",
+  "resume": {
+    "requested": false,
+    "completedAtStart": 0,
+    "completedThisAttempt": 500,
+    "interruptedPriorAttempts": []
+  },
+  "errors": [],
+  "failures": [],
+  "acceptance": {
+    "technicalPass": true,
+    "coverageComplete": true,
+    "designChecks": {
+      "veteranRunWindow": true,
+      "difficultyOrdering": true,
+      "threeViableArchetypes": true,
+      "noFocusedPolicyOver15Percent": true,
+      "noDominantRandomOrder": false,
+      "openingBossCombat": false
+    },
+    "balancePass": false,
+    "designTargetSeconds": [
+      300,
+      600
+    ],
+    "note": "Simulation target misses fail the balance gate; even a passing simulation still needs natural gameplay and visual/performance acceptance."
+  }
+}

@@ -1,0 +1,71 @@
+diff --git a/src/combat-geometry.mjs b/src/combat-geometry.mjs
+index 160926d..6e5f98a 100644
+--- a/src/combat-geometry.mjs
++++ b/src/combat-geometry.mjs
+@@ -3,6 +3,7 @@
+ // Gameplay lanes are intentionally independent: narrow projectile queries need
+ // spatial columns, not the entire third of the road occupied by a lane.
+ import { vehicleBodyScreenHitTime } from './vehicle-hit-geometry.mjs';
++import { projectileWorldBounds } from './enemy-hit-geometry.mjs';
+ 
+ const GRID_MIN_X = -1.1;
+ const GRID_WIDTH = 2.2;
+@@ -242,13 +243,14 @@ export function collectProjectileHits(buckets, count, bullet, engagementY, paddi
+   if (padding === 0 && sweep && canUseScreenIndex(screen, buckets.usedRecords, sweepScreen)) {
+     return collectScreenProjectileHits(buckets, screen, bullet, engagementY, hits, sweep, sweepScreen);
+   }
++  const sweepBounds = sweep ? projectileWorldBounds(sweep) : null;
+   const radius = Math.max(0, bullet.radius || 0);
+   if (!sweep) padding += radius;
+   const columns = buckets.length / count;
+-  const firstColumn = columnFor((sweep?.bounds.minX ?? Math.min(bullet.previousX, bullet.x)) - padding, columns);
+-  const lastColumn = columnFor((sweep?.bounds.maxX ?? Math.max(bullet.previousX, bullet.x)) + padding, columns);
+-  const firstCell = depthCell((sweep?.bounds.minY ?? Math.min(bullet.previousY, bullet.y)) - padding, count);
+-  const lastCell = depthCell((sweep?.bounds.maxY ?? Math.max(bullet.previousY, bullet.y)) + padding, count);
++  const firstColumn = columnFor((sweepBounds?.minX ?? Math.min(bullet.previousX, bullet.x)) - padding, columns);
++  const lastColumn = columnFor((sweepBounds?.maxX ?? Math.max(bullet.previousX, bullet.x)) + padding, columns);
++  const firstCell = depthCell((sweepBounds?.minY ?? Math.min(bullet.previousY, bullet.y)) - padding, count);
++  const lastCell = depthCell((sweepBounds?.maxY ?? Math.max(bullet.previousY, bullet.y)) + padding, count);
+   const query = ++buckets.querySerial;
+   for (let column = firstColumn; column <= lastColumn; column++) {
+     const columnStart = column * count;
+@@ -262,9 +264,9 @@ export function collectProjectileHits(buckets, count, bullet, engagementY, paddi
+         if (enemy.dead || enemy.charmed || enemy.damageEligible === false || enemy.y < engagementY ||
+             enemy.id === bullet.lastHitId || bullet.hitIds?.includes(enemy.id)) continue;
+         const bounds = geometry?.bounds;
+-        if (sweep && padding === 0 && bounds &&
+-            (sweep.bounds.maxX < bounds.minX || sweep.bounds.minX > bounds.maxX ||
+-             sweep.bounds.maxY < bounds.minY || sweep.bounds.minY > bounds.maxY)) continue;
++        if (sweepBounds && padding === 0 && bounds &&
++            (sweepBounds.maxX < bounds.minX || sweepBounds.minX > bounds.maxX ||
++             sweepBounds.maxY < bounds.minY || sweepBounds.minY > bounds.maxY)) continue;
+         const t = sweep && geometry ? projectedEnemyHitTime(sweep, geometry) : circleProjectileHitTime(bullet, enemy, radius);
+         if (t !== Infinity) appendProjectileHit(hits, enemy, t);
+       }
+diff --git a/src/enemy-hit-geometry.mjs b/src/enemy-hit-geometry.mjs
+index b937beb..61e2a58 100644
+--- a/src/enemy-hit-geometry.mjs
++++ b/src/enemy-hit-geometry.mjs
+@@ -97,12 +97,20 @@ export function prepareProjectileSweep(projection, bullet, result = {}) {
+   const radius = Math.max(0, bullet.radius || 0);
+   const nearHalf = projection.width * projection.profile.nearRoadHalf;
+   result.radius = Math.max(.45, radius * Math.max(nearHalf * start.scale, nearHalf * end.scale));
+-  result.bounds ||= {};
+   const minX = Math.min(start.x, end.x) - result.radius;
+   const minY = Math.min(start.y, end.y) - result.radius;
+   const maxX = Math.max(start.x, end.x) + result.radius;
+   const maxY = Math.max(start.y, end.y) + result.radius;
+   writeScreenBounds(projection, result, minX, minY, maxX, maxY);
+-  worldBounds(projection, minX, minY, maxX, maxY, result.bounds);
+   return result;
+ }
++
++// The common projected-index route uses only screen bounds. Inverse-project
++// the same unpadded rectangle only when a query needs the world grid.
++export function projectileWorldBounds(sweep) {
++  const { start, end, radius, screenBounds } = sweep;
++  return worldBounds(screenBounds.projection,
++    Math.min(start.x, end.x) - radius, Math.min(start.y, end.y) - radius,
++    Math.max(start.x, end.x) + radius, Math.max(start.y, end.y) + radius,
++    sweep.bounds || (sweep.bounds = {}));
++}

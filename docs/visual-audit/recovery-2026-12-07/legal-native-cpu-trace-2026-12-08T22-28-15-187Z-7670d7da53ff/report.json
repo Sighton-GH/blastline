@@ -1,0 +1,4326 @@
+{
+  "startedAt": "2026-12-08T22:28:15.188Z",
+  "complete": true,
+  "collectionSucceeded": true,
+  "acceptanceEligible": false,
+  "scope": "Separate five-second CPU and four-second Chrome trace attribution of the actual native legal-build loop after six combat seconds. No frame probe or cadence measurement is installed. CPU and trace segments observe different evolving gameplay states. Not production frame-time, release or soak acceptance.",
+  "revision": "7670d7da53ff393d7f456764d797d4e1af5724ac",
+  "sourceSha256": "d0eab2447f5bc9b3953f269793b2e050ea386ae5a5bc26ff7f3488b14d7f570d",
+  "fixtureSha256": "d2696b420e460e3f6d9ebe6f4c344e7572671927f641dae992548216a3fe4cfc",
+  "tools": {
+    "tools/profile-legal-combat.mjs": "8a14f9b1852d4106bebb27cf90ec3da5a56e618b757ed0f70b187bf995d64c6f",
+    "tools/browser-metrics.mjs": "9424c7914e77af696efcc9aaecc0d857dfd1df82643e6d4a15f6eb1d3de0a3b2",
+    "tools/cpu-profile-analysis.mjs": "39011917bfb9527e5df165bec0ba07e11e8b57db1d6ecf688ffc04758ff7c846",
+    "tools/validation-snapshot.mjs": "13e975231dd1bd17ac5bb74c67f9651ce85fffba1a785d778b8e78b14030ea3e"
+  },
+  "lock": "/workspace/scratch/d24462a695cd/browser-validation.lock",
+  "viewport": {
+    "width": 1365,
+    "height": 768
+  },
+  "deviceScaleFactor": 1,
+  "cpuOnly": false,
+  "skipCadence": true,
+  "caseSchedule": [
+    4
+  ],
+  "traceCategories": "-*,devtools.timeline,disabled-by-default-devtools.timeline,blink,cc,gpu,toplevel,v8,disabled-by-default-v8.gc",
+  "phaseDurations": {
+    "warmupTargetCombatSeconds": 6,
+    "warmupMaximumWallMs": 90000,
+    "nativeCadenceMs": 0,
+    "cpuSamplingMs": 5000,
+    "chromeTraceMs": 4000
+  },
+  "fixtureOverrides": {
+    "formationDensity": 4,
+    "protectedFor": 1000000,
+    "frenzySeconds": 62,
+    "combatWave": 24,
+    "population": "Same production 180-enemy phase-three stress fixture as the full legal-build gate. Held protection and Frenzy are explicit QA workload conditions."
+  },
+  "environment": {
+    "platform": "linux",
+    "arch": "x64",
+    "cpus": [
+      "Intel(R) Core(TM) i7-6700 CPU @ 3.40GHz"
+    ],
+    "logicalCpus": 8,
+    "totalMemory": 33570279424
+  },
+  "cases": [
+    {
+      "cpuThrottlingRate": 4,
+      "beforeSetup": {
+        "observedAtUtc": "2026-12-08T22:28:16.332Z",
+        "timeOrigin": 1796768895335.8,
+        "wallNow": 996.4000000953674,
+        "clocks": {
+          "ambientTime": 0.35,
+          "simulationTime": 0.09999999999999999,
+          "lastTimestamp": 979.9,
+          "accumulator": 1.0408340855860843e-17,
+          "qaFrozen": false
+        },
+        "state": {
+          "state": "playing",
+          "seed": 1472566509,
+          "difficulty": "veteran",
+          "wave": 1,
+          "waveTime": 0.09999999999999999,
+          "bossTime": 0,
+          "boss": null,
+          "playerX": 0,
+          "troops": 14,
+          "visibleSquad": 14,
+          "fireRate": 5.2,
+          "projectiles": 1,
+          "pierce": 0,
+          "bulletSpeed": 1,
+          "power": 1,
+          "upgradeTiers": {},
+          "formationDensity": 0,
+          "protectedFor": 0,
+          "frenzyTimer": 0,
+          "renderScale": 1,
+          "enemies": 0,
+          "activeEnemies": 0,
+          "ineligibleEnemies": 0,
+          "bullets": 14,
+          "enemyBullets": 0,
+          "particles": 0,
+          "floaters": 0,
+          "telegraphs": 0,
+          "pool": {
+            "enemies": {
+              "created": 0,
+              "free": 0
+            },
+            "bullets": {
+              "created": 14,
+              "free": 0
+            },
+            "enemyBullets": {
+              "created": 0,
+              "free": 0
+            },
+            "particles": {
+              "created": 0,
+              "free": 0
+            },
+            "floaters": {
+              "created": 0,
+              "free": 0
+            },
+            "telegraphs": {
+              "created": 0,
+              "free": 0
+            }
+          },
+          "kills": 0,
+          "points": 0,
+          "score": 0
+        },
+        "firing": {
+          "pending": null,
+          "completedVolleys": 1,
+          "shotsEmitted": 14,
+          "lastVolley": {
+            "rounds": 14,
+            "logicalRounds": 14,
+            "multiplicity": 1,
+            "seconds": 0,
+            "firstDueAt": 0.08,
+            "lastDueAt": 0.08,
+            "deliveredAt": 0.08333333333333333
+          },
+          "logical": {
+            "due": 1,
+            "started": 1,
+            "completed": 1,
+            "debt": 0,
+            "debtGroups": 0,
+            "cancelled": 0,
+            "roundsEmitted": 14,
+            "bodyRoundsEmitted": 14,
+            "peakDebt": 1,
+            "maxPacketMultiplicity": 1,
+            "workPeak": 14,
+            "collisionWorkPeak": 0,
+            "maxDeliveryLag": 0.003333333333333327,
+            "activeRounds": 14,
+            "pendingTrajectories": 0,
+            "pendingTrajectoryRounds": 0,
+            "peakPendingTrajectories": 0,
+            "cancelledTrajectoryRounds": 0,
+            "maxTrajectoryDeliveryLag": 0,
+            "maxCollisionDeliveryLag": 0,
+            "oldestPendingSeconds": 0,
+            "returnsDue": 0,
+            "returnsEmitted": 0,
+            "returnsRejectedCapacity": 0,
+            "bossHits": 0
+          },
+          "physicalPacketMultiplicityHistogram": {
+            "1": 14
+          },
+          "hostileCapacity": {
+            "maximum": 150,
+            "unwarnedLimit": 148,
+            "allocated": 0,
+            "reserved": 0,
+            "rejectedByKind": {},
+            "warnedShotsDeferred": 0,
+            "warnedShotDeferrals": 0,
+            "maxWarnedShotDelay": 0
+          }
+        },
+        "audio": {
+          "supported": true,
+          "contextState": "running",
+          "muted": false,
+          "activeVoices": 1,
+          "peakVoices": 1,
+          "droppedVoices": 0,
+          "maxVoices": 32,
+          "ambience": true
+        }
+      },
+      "phases": {
+        "warmup": {
+          "before": {
+            "observedAtUtc": "2026-12-08T22:28:16.545Z",
+            "timeOrigin": 1796768895335.8,
+            "wallNow": 1210.1000000238419,
+            "clocks": {
+              "ambientTime": 0.44999999999999984,
+              "simulationTime": 0.08333333333333333,
+              "lastTimestamp": 1096.6,
+              "accumulator": 0.00006666666666652749,
+              "qaFrozen": false
+            },
+            "state": {
+              "state": "boss",
+              "seed": 909,
+              "difficulty": "elite",
+              "wave": 24,
+              "waveTime": 0,
+              "bossTime": 0.08333333333333333,
+              "boss": {
+                "x": 0,
+                "y": 0.75,
+                "hp": 999999325.5586122,
+                "maxHp": 1000000000,
+                "phase": 3,
+                "attackSerial": 7,
+                "attackTimer": 0.016666666666666687,
+                "stridePhase": 0.125
+              },
+              "playerX": 0,
+              "troops": 94,
+              "visibleSquad": 60,
+              "fireRate": 40,
+              "projectiles": 6,
+              "pierce": 24,
+              "bulletSpeed": 1,
+              "power": 1,
+              "upgradeTiers": {
+                "reinforcements": 10,
+                "fireRate": 87,
+                "multishot": 5,
+                "piercing": 24,
+                "ricochet": 3
+              },
+              "formationDensity": 4,
+              "protectedFor": 999999.9166666664,
+              "frenzyTimer": 61.91666666666667,
+              "renderScale": 0.72,
+              "enemies": 180,
+              "activeEnemies": 180,
+              "ineligibleEnemies": 98,
+              "bullets": 995,
+              "enemyBullets": 0,
+              "particles": 100,
+              "floaters": 0,
+              "telegraphs": 2,
+              "pool": {
+                "enemies": {
+                  "created": 180,
+                  "free": 0
+                },
+                "bullets": {
+                  "created": 1000,
+                  "free": 5
+                },
+                "enemyBullets": {
+                  "created": 0,
+                  "free": 0
+                },
+                "particles": {
+                  "created": 100,
+                  "free": 0
+                },
+                "floaters": {
+                  "created": 0,
+                  "free": 0
+                },
+                "telegraphs": {
+                  "created": 2,
+                  "free": 0
+                }
+              },
+              "kills": 0,
+              "points": 426,
+              "score": 426
+            },
+            "firing": {
+              "pending": {
+                "cursor": 16,
+                "soldiers": 60,
+                "emitted": 128,
+                "multiplicity": 1,
+                "firstDueAt": 0.08,
+                "lastDueAt": 0.08
+              },
+              "completedVolleys": 3,
+              "shotsEmitted": 1208,
+              "lastVolley": {
+                "rounds": 360,
+                "logicalRounds": 360,
+                "multiplicity": 1,
+                "seconds": 0.05,
+                "firstDueAt": 0,
+                "lastDueAt": 0,
+                "deliveredAt": 0.05
+              },
+              "logical": {
+                "due": 4,
+                "started": 4,
+                "completed": 3,
+                "debt": 0,
+                "debtGroups": 0,
+                "cancelled": 0,
+                "roundsEmitted": 1208,
+                "bodyRoundsEmitted": 1820.5333333333256,
+                "peakDebt": 1,
+                "maxPacketMultiplicity": 1,
+                "workPeak": 996,
+                "collisionWorkPeak": 90,
+                "maxDeliveryLag": 0.05,
+                "activeRounds": 995,
+                "pendingTrajectories": 0,
+                "pendingTrajectoryRounds": 0,
+                "peakPendingTrajectories": 0,
+                "cancelledTrajectoryRounds": 0,
+                "maxTrajectoryDeliveryLag": 0,
+                "maxCollisionDeliveryLag": 0,
+                "oldestPendingSeconds": 0.003333333333333327,
+                "returnsDue": 0,
+                "returnsEmitted": 0,
+                "returnsRejectedCapacity": 0,
+                "bossHits": 213
+              },
+              "physicalPacketMultiplicityHistogram": {
+                "1": 995
+              },
+              "hostileCapacity": {
+                "maximum": 150,
+                "unwarnedLimit": 148,
+                "allocated": 0,
+                "reserved": 2,
+                "rejectedByKind": {},
+                "warnedShotsDeferred": 0,
+                "warnedShotDeferrals": 0,
+                "maxWarnedShotDelay": 0
+              }
+            },
+            "audio": {
+              "supported": true,
+              "contextState": "running",
+              "muted": false,
+              "activeVoices": 2,
+              "peakVoices": 2,
+              "droppedVoices": 0,
+              "maxVoices": 32,
+              "ambience": true
+            }
+          },
+          "observations": [
+            {
+              "observedAtUtc": "2026-12-08T22:28:17.126Z",
+              "timeOrigin": 1796768895335.8,
+              "wallNow": 1790.4000000953674,
+              "ambientTime": 0.8998999999999999,
+              "simulationTime": 0.5166666666666666,
+              "lastTimestamp": 1646.6,
+              "accumulator": 0.0166333333333334,
+              "qaFrozen": false
+            },
+            {
+              "observedAtUtc": "2026-12-08T22:28:17.733Z",
+              "timeOrigin": 1796768895335.8,
+              "wallNow": 2397.8000000715256,
+              "ambientTime": 1.4665000000000001,
+              "simulationTime": 1.0833333333333344,
+              "lastTimestamp": 2213.2,
+              "accumulator": 0.016566666666666768,
+              "qaFrozen": false
+            },
+            {
+              "observedAtUtc": "2026-12-08T22:28:18.386Z",
+              "timeOrigin": 1796768895335.8,
+              "wallNow": 3050.600000023842,
+              "ambientTime": 2.0663000000000005,
+              "simulationTime": 1.6833333333333322,
+              "lastTimestamp": 2863.2,
+              "accumulator": 0.016366666666667095,
+              "qaFrozen": false
+            },
+            {
+              "observedAtUtc": "2026-12-08T22:28:18.947Z",
+              "timeOrigin": 1796768895335.8,
+              "wallNow": 3611.5,
+              "ambientTime": 2.5662000000000007,
+              "simulationTime": 2.1833333333333305,
+              "lastTimestamp": 3429.8,
+              "accumulator": 0.016266666666667314,
+              "qaFrozen": false
+            },
+            {
+              "observedAtUtc": "2026-12-08T22:28:19.501Z",
+              "timeOrigin": 1796768895335.8,
+              "wallNow": 4165.700000047684,
+              "ambientTime": 3.066200000000001,
+              "simulationTime": 2.6833333333333287,
+              "lastTimestamp": 4013.1,
+              "accumulator": 0.016266666666667453,
+              "qaFrozen": false
+            },
+            {
+              "observedAtUtc": "2026-12-08T22:28:20.095Z",
+              "timeOrigin": 1796768895335.8,
+              "wallNow": 4759.400000095367,
+              "ambientTime": 3.566100000000001,
+              "simulationTime": 3.183333333333327,
+              "lastTimestamp": 4546.4,
+              "accumulator": 0.016166666666667228,
+              "qaFrozen": false
+            },
+            {
+              "observedAtUtc": "2026-12-08T22:28:20.764Z",
+              "timeOrigin": 1796768895335.8,
+              "wallNow": 5429.100000023842,
+              "ambientTime": 4.066100000000001,
+              "simulationTime": 3.683333333333325,
+              "lastTimestamp": 5246.4,
+              "accumulator": 0.016166666666667367,
+              "qaFrozen": false
+            },
+            {
+              "observedAtUtc": "2026-12-08T22:28:21.402Z",
+              "timeOrigin": 1796768895335.8,
+              "wallNow": 6067.700000047684,
+              "ambientTime": 4.5661,
+              "simulationTime": 4.183333333333324,
+              "lastTimestamp": 5846.4,
+              "accumulator": 0.016166666666667506,
+              "qaFrozen": false
+            },
+            {
+              "observedAtUtc": "2026-12-08T22:28:22.005Z",
+              "timeOrigin": 1796768895335.8,
+              "wallNow": 6669.200000047684,
+              "ambientTime": 4.966099999999998,
+              "simulationTime": 4.583333333333322,
+              "lastTimestamp": 6463,
+              "accumulator": 0.016166666666667617,
+              "qaFrozen": false
+            },
+            {
+              "observedAtUtc": "2026-12-08T22:28:22.687Z",
+              "timeOrigin": 1796768895335.8,
+              "wallNow": 7351.900000095367,
+              "ambientTime": 5.466099999999996,
+              "simulationTime": 5.083333333333321,
+              "lastTimestamp": 7129.6,
+              "accumulator": 0.016166666666667755,
+              "qaFrozen": false
+            },
+            {
+              "observedAtUtc": "2026-12-08T22:28:23.323Z",
+              "timeOrigin": 1796768895335.8,
+              "wallNow": 7987.700000047684,
+              "ambientTime": 5.866099999999995,
+              "simulationTime": 5.483333333333319,
+              "lastTimestamp": 7763,
+              "accumulator": 0.016166666666667866,
+              "qaFrozen": false
+            },
+            {
+              "observedAtUtc": "2026-12-08T22:28:24.002Z",
+              "timeOrigin": 1796768895335.8,
+              "wallNow": 8666.400000095367,
+              "ambientTime": 6.266099999999994,
+              "simulationTime": 5.883333333333318,
+              "lastTimestamp": 8429.6,
+              "accumulator": 0.016166666666667977,
+              "qaFrozen": false
+            },
+            {
+              "observedAtUtc": "2026-12-08T22:28:24.637Z",
+              "timeOrigin": 1796768895335.8,
+              "wallNow": 9302.700000047684,
+              "ambientTime": 6.666099999999992,
+              "simulationTime": 6.283333333333316,
+              "lastTimestamp": 9096.2,
+              "accumulator": 0.01616666666666809,
+              "qaFrozen": false
+            }
+          ],
+          "after": {
+            "observedAtUtc": "2026-12-08T22:28:24.798Z",
+            "timeOrigin": 1796768895335.8,
+            "wallNow": 9462.5,
+            "clocks": {
+              "ambientTime": 6.766099999999992,
+              "simulationTime": 6.383333333333316,
+              "lastTimestamp": 9246.2,
+              "accumulator": 0.016166666666668116,
+              "qaFrozen": false
+            },
+            "state": {
+              "state": "boss",
+              "seed": 909,
+              "difficulty": "elite",
+              "wave": 24,
+              "waveTime": 0,
+              "bossTime": 6.383333333333316,
+              "boss": {
+                "x": 0,
+                "y": 0.75,
+                "hp": 999850833.9127136,
+                "maxHp": 1000000000,
+                "phase": 3,
+                "attackSerial": 13,
+                "attackTimer": 0.12180116402258606,
+                "stridePhase": 9.575000000000069
+              },
+              "playerX": 0,
+              "troops": 94,
+              "visibleSquad": 60,
+              "fireRate": 40,
+              "projectiles": 6,
+              "pierce": 24,
+              "bulletSpeed": 1,
+              "power": 1,
+              "upgradeTiers": {
+                "reinforcements": 10,
+                "fireRate": 87,
+                "multishot": 5,
+                "piercing": 24,
+                "ricochet": 3
+              },
+              "formationDensity": 4,
+              "protectedFor": 999993.6166666459,
+              "frenzyTimer": 55.61666666666703,
+              "renderScale": 0.72,
+              "enemies": 188,
+              "activeEnemies": 187,
+              "ineligibleEnemies": 23,
+              "bullets": 1000,
+              "enemyBullets": 2,
+              "particles": 98,
+              "floaters": 4,
+              "telegraphs": 0,
+              "pool": {
+                "enemies": {
+                  "created": 204,
+                  "free": 16
+                },
+                "bullets": {
+                  "created": 1000,
+                  "free": 0
+                },
+                "enemyBullets": {
+                  "created": 2,
+                  "free": 0
+                },
+                "particles": {
+                  "created": 100,
+                  "free": 2
+                },
+                "floaters": {
+                  "created": 4,
+                  "free": 0
+                },
+                "telegraphs": {
+                  "created": 2,
+                  "free": 2
+                }
+              },
+              "kills": 0,
+              "points": 319762,
+              "score": 319762
+            },
+            "firing": {
+              "pending": {
+                "cursor": 53,
+                "soldiers": 60,
+                "emitted": 424,
+                "multiplicity": 7,
+                "firstDueAt": 6.206760563380265,
+                "lastDueAt": 6.312394366197166
+              },
+              "completedVolleys": 82,
+              "shotsEmitted": 39424,
+              "lastVolley": {
+                "rounds": 480,
+                "logicalRounds": 3360,
+                "multiplicity": 7,
+                "seconds": 0.09999999999999964,
+                "firstDueAt": 6.083521126760547,
+                "lastDueAt": 6.189154929577448,
+                "deliveredAt": 6.299999999999983
+              },
+              "logical": {
+                "due": 362,
+                "started": 358,
+                "completed": 351,
+                "debt": 4,
+                "debtGroups": 1,
+                "cancelled": 0,
+                "roundsEmitted": 171088,
+                "bodyRoundsEmitted": 267965.86666666716,
+                "peakDebt": 7,
+                "maxPacketMultiplicity": 7,
+                "workPeak": 1280,
+                "collisionWorkPeak": 4096,
+                "maxDeliveryLag": 0.21647887323943582,
+                "activeRounds": 6798,
+                "pendingTrajectories": 0,
+                "pendingTrajectoryRounds": 0,
+                "peakPendingTrajectories": 0,
+                "cancelledTrajectoryRounds": 0,
+                "maxTrajectoryDeliveryLag": 0,
+                "maxCollisionDeliveryLag": 0.03333333333333333,
+                "oldestPendingSeconds": 0.17657276995305082,
+                "returnsDue": 0,
+                "returnsEmitted": 0,
+                "returnsRejectedCapacity": 0,
+                "bossHits": 159881
+              },
+              "physicalPacketMultiplicityHistogram": {
+                "6": 202,
+                "7": 798
+              },
+              "hostileCapacity": {
+                "maximum": 150,
+                "unwarnedLimit": 148,
+                "allocated": 2,
+                "reserved": 0,
+                "rejectedByKind": {},
+                "warnedShotsDeferred": 0,
+                "warnedShotDeferrals": 0,
+                "maxWarnedShotDelay": 0
+              }
+            },
+            "audio": {
+              "supported": true,
+              "contextState": "running",
+              "muted": false,
+              "activeVoices": 7,
+              "peakVoices": 13,
+              "droppedVoices": 0,
+              "maxVoices": 32,
+              "ambience": true
+            }
+          },
+          "wallDurationMs": 8252,
+          "combatSeconds": 6.299999999999983
+        },
+        "cpu": {
+          "before": {
+            "observedAtUtc": "2026-12-08T22:28:24.957Z",
+            "timeOrigin": 1796768895335.8,
+            "wallNow": 9622.200000047684,
+            "clocks": {
+              "ambientTime": 6.866099999999991,
+              "simulationTime": 6.483333333333316,
+              "lastTimestamp": 9396.2,
+              "accumulator": 0.016166666666668144,
+              "qaFrozen": false
+            },
+            "state": {
+              "state": "boss",
+              "seed": 909,
+              "difficulty": "elite",
+              "wave": 24,
+              "waveTime": 0,
+              "bossTime": 6.483333333333316,
+              "boss": {
+                "x": 0,
+                "y": 0.75,
+                "hp": 999848212.8650138,
+                "maxHp": 1000000000,
+                "phase": 3,
+                "attackSerial": 13,
+                "attackTimer": 0.02180116402258608,
+                "stridePhase": 9.72500000000007
+              },
+              "playerX": 0,
+              "troops": 94,
+              "visibleSquad": 60,
+              "fireRate": 40,
+              "projectiles": 6,
+              "pierce": 24,
+              "bulletSpeed": 1,
+              "power": 1,
+              "upgradeTiers": {
+                "reinforcements": 10,
+                "fireRate": 87,
+                "multishot": 5,
+                "piercing": 24,
+                "ricochet": 3
+              },
+              "formationDensity": 4,
+              "protectedFor": 999993.5166666455,
+              "frenzyTimer": 55.516666666667035,
+              "renderScale": 0.72,
+              "enemies": 187,
+              "activeEnemies": 186,
+              "ineligibleEnemies": 22,
+              "bullets": 998,
+              "enemyBullets": 2,
+              "particles": 99,
+              "floaters": 4,
+              "telegraphs": 0,
+              "pool": {
+                "enemies": {
+                  "created": 204,
+                  "free": 17
+                },
+                "bullets": {
+                  "created": 1000,
+                  "free": 2
+                },
+                "enemyBullets": {
+                  "created": 2,
+                  "free": 0
+                },
+                "particles": {
+                  "created": 100,
+                  "free": 1
+                },
+                "floaters": {
+                  "created": 4,
+                  "free": 0
+                },
+                "telegraphs": {
+                  "created": 2,
+                  "free": 2
+                }
+              },
+              "kills": 0,
+              "points": 325404,
+              "score": 325404
+            },
+            "firing": {
+              "pending": {
+                "cursor": 49,
+                "soldiers": 60,
+                "emitted": 392,
+                "multiplicity": 5,
+                "firstDueAt": 6.329999999999983,
+                "lastDueAt": 6.400422535211251
+              },
+              "completedVolleys": 83,
+              "shotsEmitted": 39872,
+              "lastVolley": {
+                "rounds": 480,
+                "logicalRounds": 3360,
+                "multiplicity": 7,
+                "seconds": 0.08333333333333304,
+                "firstDueAt": 6.206760563380265,
+                "lastDueAt": 6.312394366197166,
+                "deliveredAt": 6.399999999999983
+              },
+              "logical": {
+                "due": 367,
+                "started": 363,
+                "completed": 358,
+                "debt": 4,
+                "debtGroups": 1,
+                "cancelled": 0,
+                "roundsEmitted": 173440,
+                "bodyRoundsEmitted": 271650.66666666,
+                "peakDebt": 7,
+                "maxPacketMultiplicity": 7,
+                "workPeak": 1280,
+                "collisionWorkPeak": 4096,
+                "maxDeliveryLag": 0.21647887323943582,
+                "activeRounds": 6040,
+                "pendingTrajectories": 0,
+                "pendingTrajectoryRounds": 0,
+                "peakPendingTrajectories": 0,
+                "cancelledTrajectoryRounds": 0,
+                "maxTrajectoryDeliveryLag": 0,
+                "maxCollisionDeliveryLag": 0.03333333333333333,
+                "oldestPendingSeconds": 0.15333333333333243,
+                "returnsDue": 0,
+                "returnsEmitted": 0,
+                "returnsRejectedCapacity": 0,
+                "bossHits": 162702
+              },
+              "physicalPacketMultiplicityHistogram": {
+                "5": 392,
+                "6": 162,
+                "7": 444
+              },
+              "hostileCapacity": {
+                "maximum": 150,
+                "unwarnedLimit": 148,
+                "allocated": 2,
+                "reserved": 0,
+                "rejectedByKind": {},
+                "warnedShotsDeferred": 0,
+                "warnedShotDeferrals": 0,
+                "maxWarnedShotDelay": 0
+              }
+            },
+            "audio": {
+              "supported": true,
+              "contextState": "running",
+              "muted": false,
+              "activeVoices": 7,
+              "peakVoices": 13,
+              "droppedVoices": 0,
+              "maxVoices": 32,
+              "ambience": true
+            }
+          },
+          "heapBefore": {
+            "usedSize": 9681652,
+            "totalSize": 30023680,
+            "embedderHeapUsedSize": 3535600,
+            "backingStorageSize": 695494
+          },
+          "startRequestedAtUtc": "2026-12-08T22:28:25.425Z",
+          "startAcceptedAtUtc": "2026-12-08T22:28:25.933Z",
+          "stopRequestedAtUtc": "2026-12-08T22:28:30.936Z",
+          "stopAcceptedAtUtc": "2026-12-08T22:28:31.123Z",
+          "heapAfter": {
+            "usedSize": 15497140,
+            "totalSize": 30023680,
+            "embedderHeapUsedSize": 8473848,
+            "backingStorageSize": 759440
+          },
+          "after": {
+            "observedAtUtc": "2026-12-08T22:28:31.550Z",
+            "timeOrigin": 1796768895335.8,
+            "wallNow": 16214.800000071526,
+            "clocks": {
+              "ambientTime": 10.966099999999978,
+              "simulationTime": 10.583333333333439,
+              "lastTimestamp": 16012.6,
+              "accumulator": 0.016166666666669282,
+              "qaFrozen": false
+            },
+            "state": {
+              "state": "boss",
+              "seed": 909,
+              "difficulty": "elite",
+              "wave": 24,
+              "waveTime": 0,
+              "bossTime": 10.583333333333439,
+              "boss": {
+                "x": 0,
+                "y": 0.75,
+                "hp": 999756211.2126137,
+                "maxHp": 1000000000,
+                "phase": 3,
+                "attackSerial": 17,
+                "attackTimer": 0.2584678306892528,
+                "stridePhase": 15.875000000000158
+              },
+              "playerX": 0,
+              "troops": 94,
+              "visibleSquad": 60,
+              "fireRate": 40,
+              "projectiles": 6,
+              "pierce": 24,
+              "bulletSpeed": 1,
+              "power": 1,
+              "upgradeTiers": {
+                "reinforcements": 10,
+                "fireRate": 87,
+                "multishot": 5,
+                "piercing": 24,
+                "ricochet": 3
+              },
+              "formationDensity": 4,
+              "protectedFor": 999989.4166666322,
+              "frenzyTimer": 51.41666666666727,
+              "renderScale": 0.72,
+              "enemies": 185,
+              "activeEnemies": 180,
+              "ineligibleEnemies": 38,
+              "bullets": 998,
+              "enemyBullets": 2,
+              "particles": 98,
+              "floaters": 2,
+              "telegraphs": 0,
+              "pool": {
+                "enemies": {
+                  "created": 211,
+                  "free": 26
+                },
+                "bullets": {
+                  "created": 1000,
+                  "free": 2
+                },
+                "enemyBullets": {
+                  "created": 2,
+                  "free": 0
+                },
+                "particles": {
+                  "created": 100,
+                  "free": 2
+                },
+                "floaters": {
+                  "created": 5,
+                  "free": 3
+                },
+                "telegraphs": {
+                  "created": 2,
+                  "free": 2
+                }
+              },
+              "kills": 0,
+              "points": 525410,
+              "score": 525410
+            },
+            "firing": {
+              "pending": {
+                "cursor": 23,
+                "soldiers": 60,
+                "emitted": 184,
+                "multiplicity": 7,
+                "firstDueAt": 10.467323943662073,
+                "lastDueAt": 10.572957746478975
+              },
+              "completedVolleys": 118,
+              "shotsEmitted": 56464,
+              "lastVolley": {
+                "rounds": 480,
+                "logicalRounds": 2880,
+                "multiplicity": 6,
+                "seconds": 0.10000000000000497,
+                "firstDueAt": 10.361690140845166,
+                "lastDueAt": 10.44971830985925,
+                "deliveredAt": 10.566666666666771
+              },
+              "logical": {
+                "due": 600,
+                "started": 600,
+                "completed": 593,
+                "debt": 0,
+                "debtGroups": 0,
+                "cancelled": 0,
+                "roundsEmitted": 285568,
+                "bodyRoundsEmitted": 447317.8666667342,
+                "peakDebt": 9,
+                "maxPacketMultiplicity": 9,
+                "workPeak": 1288,
+                "collisionWorkPeak": 4096,
+                "maxDeliveryLag": 0.27798122065729025,
+                "activeRounds": 6678,
+                "pendingTrajectories": 0,
+                "pendingTrajectoryRounds": 0,
+                "peakPendingTrajectories": 0,
+                "cancelledTrajectoryRounds": 0,
+                "maxTrajectoryDeliveryLag": 0,
+                "maxCollisionDeliveryLag": 0.10000000000000012,
+                "oldestPendingSeconds": 0.11600938967136543,
+                "returnsDue": 0,
+                "returnsEmitted": 0,
+                "returnsRejectedCapacity": 0,
+                "bossHits": 262705
+              },
+              "physicalPacketMultiplicityHistogram": {
+                "6": 441,
+                "7": 441,
+                "8": 99,
+                "9": 17
+              },
+              "hostileCapacity": {
+                "maximum": 150,
+                "unwarnedLimit": 148,
+                "allocated": 2,
+                "reserved": 0,
+                "rejectedByKind": {},
+                "warnedShotsDeferred": 0,
+                "warnedShotDeferrals": 0,
+                "maxWarnedShotDelay": 0
+              }
+            },
+            "audio": {
+              "supported": true,
+              "contextState": "running",
+              "muted": false,
+              "activeVoices": 6,
+              "peakVoices": 13,
+              "droppedVoices": 0,
+              "maxVoices": 32,
+              "ambience": true
+            }
+          },
+          "profileSha256": "240d9a4cce54ae64ff044f35b02fa86111019c7f914d03f4e57a7e2252da22f9",
+          "profileTiming": {
+            "startTimeMicros": 673185452523,
+            "endTimeMicros": 673190982329,
+            "samplerDurationMs": 5529.806,
+            "scope": "QA boundary clocks/counters include CDP start/stop and observer scheduling; they are not exact sampler-interval counters."
+          },
+          "samples": 4804,
+          "warning": "Sampler-weighted durations include scheduling/throttling effects and are not unthrottled function costs. Inclusive counts overlap. Idle samples under CPU emulation do not prove free execution capacity.",
+          "topFunctions": [
+            {
+              "function": "(idle)",
+              "url": "",
+              "line": 0,
+              "selfSamples": 1759,
+              "inclusiveSamples": 1759,
+              "selfWeightedMs": 1891.2899999999997,
+              "inclusiveWeightedMs": 1891.2899999999997
+            },
+            {
+              "function": "collidePlayerBullets",
+              "url": "http://127.0.0.1:40279/src/game.js",
+              "line": 2560,
+              "selfSamples": 341,
+              "inclusiveSamples": 1709,
+              "selfWeightedMs": 360.4340000000004,
+              "inclusiveWeightedMs": 1836.9599999999996
+            },
+            {
+              "function": "collectProjectileHits",
+              "url": "http://127.0.0.1:40279/src/combat-geometry.mjs",
+              "line": 191,
+              "selfSamples": 333,
+              "inclusiveSamples": 377,
+              "selfWeightedMs": 355.71699999999987,
+              "inclusiveWeightedMs": 400.04399999999987
+            },
+            {
+              "function": "resolveStablePacketContacts",
+              "url": "http://127.0.0.1:40279/src/game.js",
+              "line": 2495,
+              "selfSamples": 325,
+              "inclusiveSamples": 748,
+              "selfWeightedMs": 356.71000000000015,
+              "inclusiveWeightedMs": 812.0960000000003
+            },
+            {
+              "function": "hit",
+              "url": "http://127.0.0.1:40279/src/audio.mjs",
+              "line": 129,
+              "selfSamples": 181,
+              "inclusiveSamples": 231,
+              "selfWeightedMs": 193.62400000000005,
+              "inclusiveWeightedMs": 248.21600000000012
+            },
+            {
+              "function": "update",
+              "url": "http://127.0.0.1:40279/src/game.js",
+              "line": 2741,
+              "selfSamples": 154,
+              "inclusiveSamples": 2273,
+              "selfWeightedMs": 157.80999999999995,
+              "inclusiveWeightedMs": 2440.233000000002
+            },
+            {
+              "function": "drawImage",
+              "url": "",
+              "line": 0,
+              "selfSamples": 145,
+              "inclusiveSamples": 145,
+              "selfWeightedMs": 158.23099999999994,
+              "inclusiveWeightedMs": 158.23099999999994
+            },
+            {
+              "function": "canReuseLogicalRound",
+              "url": "http://127.0.0.1:40279/src/fire-packets.mjs",
+              "line": 118,
+              "selfSamples": 128,
+              "inclusiveSamples": 128,
+              "selfWeightedMs": 138.0869999999999,
+              "inclusiveWeightedMs": 138.0869999999999
+            },
+            {
+              "function": "(program)",
+              "url": "",
+              "line": 0,
+              "selfSamples": 119,
+              "inclusiveSamples": 119,
+              "selfWeightedMs": 498.4739999999998,
+              "inclusiveWeightedMs": 498.4739999999998
+            },
+            {
+              "function": "indexEnemy",
+              "url": "http://127.0.0.1:40279/src/combat-geometry.mjs",
+              "line": 82,
+              "selfSamples": 46,
+              "inclusiveSamples": 46,
+              "selfWeightedMs": 49.580000000000005,
+              "inclusiveWeightedMs": 49.580000000000005
+            },
+            {
+              "function": "createBiquadFilter",
+              "url": "",
+              "line": 0,
+              "selfSamples": 44,
+              "inclusiveSamples": 44,
+              "selfWeightedMs": 47.135000000000005,
+              "inclusiveWeightedMs": 47.135000000000005
+            },
+            {
+              "function": "projectGround",
+              "url": "http://127.0.0.1:40279/src/projection.mjs",
+              "line": 74,
+              "selfSamples": 44,
+              "inclusiveSamples": 44,
+              "selfWeightedMs": 48.882000000000005,
+              "inclusiveWeightedMs": 48.882000000000005
+            },
+            {
+              "function": "burst",
+              "url": "http://127.0.0.1:40279/src/game.js",
+              "line": 1003,
+              "selfSamples": 42,
+              "inclusiveSamples": 42,
+              "selfWeightedMs": 47.371,
+              "inclusiveWeightedMs": 47.371
+            },
+            {
+              "function": "prepareEnemyHitGeometry",
+              "url": "http://127.0.0.1:40279/src/enemy-hit-geometry.mjs",
+              "line": 53,
+              "selfSamples": 39,
+              "inclusiveSamples": 66,
+              "selfWeightedMs": 43.082,
+              "inclusiveWeightedMs": 71.73700000000001
+            },
+            {
+              "function": "(garbage collector)",
+              "url": "",
+              "line": 0,
+              "selfSamples": 37,
+              "inclusiveSamples": 37,
+              "selfWeightedMs": 41.19200000000001,
+              "inclusiveWeightedMs": 41.19200000000001
+            },
+            {
+              "function": "projectedEnemyHitTime",
+              "url": "http://127.0.0.1:40279/src/combat-geometry.mjs",
+              "line": 173,
+              "selfSamples": 37,
+              "inclusiveSamples": 43,
+              "selfWeightedMs": 37.335,
+              "inclusiveWeightedMs": 42.81299999999999
+            },
+            {
+              "function": "arc",
+              "url": "",
+              "line": 0,
+              "selfSamples": 37,
+              "inclusiveSamples": 37,
+              "selfWeightedMs": 41.86199999999999,
+              "inclusiveWeightedMs": 41.86199999999999
+            },
+            {
+              "function": "projectileRenderGeometry",
+              "url": "http://127.0.0.1:40279/src/projectile-render.mjs",
+              "line": 18,
+              "selfSamples": 36,
+              "inclusiveSamples": 36,
+              "selfWeightedMs": 38.382999999999996,
+              "inclusiveWeightedMs": 38.382999999999996
+            },
+            {
+              "function": "rebuildBuckets",
+              "url": "http://127.0.0.1:40279/src/game.js",
+              "line": 2293,
+              "selfSamples": 33,
+              "inclusiveSamples": 176,
+              "selfWeightedMs": 37.228,
+              "inclusiveWeightedMs": 195.61000000000004
+            },
+            {
+              "function": "drainPlayerVolley",
+              "url": "http://127.0.0.1:40279/src/game.js",
+              "line": 1297,
+              "selfSamples": 32,
+              "inclusiveSamples": 145,
+              "selfWeightedMs": 34.08999999999999,
+              "inclusiveWeightedMs": 158.31199999999998
+            },
+            {
+              "function": "drawEnemy",
+              "url": "http://127.0.0.1:40279/src/game.js",
+              "line": 4310,
+              "selfSamples": 32,
+              "inclusiveSamples": 186,
+              "selfWeightedMs": 33.744,
+              "inclusiveWeightedMs": 198.71999999999989
+            },
+            {
+              "function": "drawPlayerBullets",
+              "url": "http://127.0.0.1:40279/src/game.js",
+              "line": 4683,
+              "selfSamples": 32,
+              "inclusiveSamples": 131,
+              "selfWeightedMs": 32.598,
+              "inclusiveWeightedMs": 140.399
+            },
+            {
+              "function": "loop",
+              "url": "http://127.0.0.1:40279/src/game.js",
+              "line": 5754,
+              "selfSamples": 31,
+              "inclusiveSamples": 2873,
+              "selfWeightedMs": 34.497,
+              "inclusiveWeightedMs": 3080.792000000008
+            },
+            {
+              "function": "normalizeLogicalRound",
+              "url": "http://127.0.0.1:40279/src/fire-packets.mjs",
+              "line": 139,
+              "selfSamples": 31,
+              "inclusiveSamples": 31,
+              "selfWeightedMs": 31.56200000000001,
+              "inclusiveWeightedMs": 31.56200000000001
+            },
+            {
+              "function": "worldBounds",
+              "url": "http://127.0.0.1:40279/src/enemy-hit-geometry.mjs",
+              "line": 38,
+              "selfSamples": 31,
+              "inclusiveSamples": 31,
+              "selfWeightedMs": 35.278000000000006,
+              "inclusiveWeightedMs": 35.278000000000006
+            },
+            {
+              "function": "packLogicalSurvivors",
+              "url": "http://127.0.0.1:40279/src/fire-packets.mjs",
+              "line": 175,
+              "selfSamples": 30,
+              "inclusiveSamples": 30,
+              "selfWeightedMs": 32.335,
+              "inclusiveWeightedMs": 32.335
+            },
+            {
+              "function": "projectedBossHitTime",
+              "url": "http://127.0.0.1:40279/src/projectiles.mjs",
+              "line": 126,
+              "selfSamples": 30,
+              "inclusiveSamples": 30,
+              "selfWeightedMs": 30.232999999999997,
+              "inclusiveWeightedMs": 30.232999999999997
+            },
+            {
+              "function": "fill",
+              "url": "",
+              "line": 0,
+              "selfSamples": 29,
+              "inclusiveSamples": 29,
+              "selfWeightedMs": 29.933000000000007,
+              "inclusiveWeightedMs": 29.933000000000007
+            },
+            {
+              "function": "bossHit",
+              "url": "http://127.0.0.1:40279/src/audio.mjs",
+              "line": 167,
+              "selfSamples": 28,
+              "inclusiveSamples": 57,
+              "selfWeightedMs": 30.419999999999998,
+              "inclusiveWeightedMs": 62.88200000000001
+            },
+            {
+              "function": "playerProjectileAlive",
+              "url": "http://127.0.0.1:40279/src/projectiles.mjs",
+              "line": 102,
+              "selfSamples": 27,
+              "inclusiveSamples": 27,
+              "selfWeightedMs": 29.290000000000006,
+              "inclusiveWeightedMs": 29.290000000000006
+            },
+            {
+              "function": "createGain",
+              "url": "",
+              "line": 0,
+              "selfSamples": 26,
+              "inclusiveSamples": 26,
+              "selfWeightedMs": 28.459000000000003,
+              "inclusiveWeightedMs": 28.459000000000003
+            },
+            {
+              "function": "drawBridgeFurniture",
+              "url": "http://127.0.0.1:40279/src/game.js",
+              "line": 3495,
+              "selfSamples": 24,
+              "inclusiveSamples": 74,
+              "selfWeightedMs": 27.061,
+              "inclusiveWeightedMs": 80.639
+            },
+            {
+              "function": "createBufferSource",
+              "url": "",
+              "line": 0,
+              "selfSamples": 24,
+              "inclusiveSamples": 24,
+              "selfWeightedMs": 28.523000000000007,
+              "inclusiveWeightedMs": 28.523000000000007
+            },
+            {
+              "function": "resolveProjectileContacts",
+              "url": "http://127.0.0.1:40279/src/game.js",
+              "line": 2334,
+              "selfSamples": 22,
+              "inclusiveSamples": 119,
+              "selfWeightedMs": 22.544999999999998,
+              "inclusiveWeightedMs": 126.65600000000005
+            },
+            {
+              "function": "activeLogicalRoundCount",
+              "url": "http://127.0.0.1:40279/src/fire-packets.mjs",
+              "line": 196,
+              "selfSamples": 18,
+              "inclusiveSamples": 18,
+              "selfWeightedMs": 22.304000000000006,
+              "inclusiveWeightedMs": 22.304000000000006
+            },
+            {
+              "function": "drawSprite",
+              "url": "http://127.0.0.1:40279/src/game.js",
+              "line": 3882,
+              "selfSamples": 17,
+              "inclusiveSamples": 84,
+              "selfWeightedMs": 18.202,
+              "inclusiveWeightedMs": 93.55999999999999
+            },
+            {
+              "function": "measureEnemyVisibility",
+              "url": "http://127.0.0.1:40279/src/enemy-visibility.mjs",
+              "line": 13,
+              "selfSamples": 16,
+              "inclusiveSamples": 16,
+              "selfWeightedMs": 17.727000000000004,
+              "inclusiveWeightedMs": 17.727000000000004
+            },
+            {
+              "function": "drawEnemies",
+              "url": "http://127.0.0.1:40279/src/game.js",
+              "line": 4551,
+              "selfSamples": 15,
+              "inclusiveSamples": 217,
+              "selfWeightedMs": 14.845,
+              "inclusiveWeightedMs": 229.3459999999999
+            },
+            {
+              "function": "drawDynamicEnvironment",
+              "url": "http://127.0.0.1:40279/src/game.js",
+              "line": 3775,
+              "selfSamples": 14,
+              "inclusiveSamples": 98,
+              "selfWeightedMs": 13.574000000000002,
+              "inclusiveWeightedMs": 105.056
+            },
+            {
+              "function": "drawPlayer",
+              "url": "http://127.0.0.1:40279/src/game.js",
+              "line": 4781,
+              "selfSamples": 14,
+              "inclusiveSamples": 75,
+              "selfWeightedMs": 13.42,
+              "inclusiveWeightedMs": 78.04999999999998
+            },
+            {
+              "function": "initializePacket",
+              "url": "http://127.0.0.1:40279/src/fire-packets.mjs",
+              "line": 55,
+              "selfSamples": 13,
+              "inclusiveSamples": 13,
+              "selfWeightedMs": 14.890999999999998,
+              "inclusiveWeightedMs": 14.890999999999998
+            },
+            {
+              "function": "stroke",
+              "url": "",
+              "line": 0,
+              "selfSamples": 13,
+              "inclusiveSamples": 13,
+              "selfWeightedMs": 14.404000000000003,
+              "inclusiveWeightedMs": 14.404000000000003
+            },
+            {
+              "function": "draw",
+              "url": "http://127.0.0.1:40279/src/game.js",
+              "line": 5167,
+              "selfSamples": 11,
+              "inclusiveSamples": 565,
+              "selfWeightedMs": 12.972999999999999,
+              "inclusiveWeightedMs": 601.6470000000004
+            },
+            {
+              "function": "roundRect",
+              "url": "",
+              "line": 0,
+              "selfSamples": 11,
+              "inclusiveSamples": 11,
+              "selfWeightedMs": 11.539,
+              "inclusiveWeightedMs": 11.539
+            },
+            {
+              "function": "launchVelocity",
+              "url": "http://127.0.0.1:40279/src/projectiles.mjs",
+              "line": 74,
+              "selfSamples": 11,
+              "inclusiveSamples": 11,
+              "selfWeightedMs": 11.129,
+              "inclusiveWeightedMs": 11.129
+            },
+            {
+              "function": "appendContactHistory",
+              "url": "http://127.0.0.1:40279/src/fire-packets.mjs",
+              "line": 25,
+              "selfSamples": 11,
+              "inclusiveSamples": 11,
+              "selfWeightedMs": 11.922999999999998,
+              "inclusiveWeightedMs": 11.922999999999998
+            },
+            {
+              "function": "clearEnemyBuckets",
+              "url": "http://127.0.0.1:40279/src/combat-geometry.mjs",
+              "line": 60,
+              "selfSamples": 10,
+              "inclusiveSamples": 10,
+              "selfWeightedMs": 12.019,
+              "inclusiveWeightedMs": 12.019
+            },
+            {
+              "function": "recordEnemyExposure",
+              "url": "http://127.0.0.1:40279/src/enemy-visibility.mjs",
+              "line": 35,
+              "selfSamples": 10,
+              "inclusiveSamples": 10,
+              "selfWeightedMs": 11.344999999999999,
+              "inclusiveWeightedMs": 11.344999999999999
+            },
+            {
+              "function": "ellipse",
+              "url": "",
+              "line": 0,
+              "selfSamples": 10,
+              "inclusiveSamples": 10,
+              "selfWeightedMs": 10.641000000000002,
+              "inclusiveWeightedMs": 10.641000000000002
+            },
+            {
+              "function": "restore",
+              "url": "",
+              "line": 0,
+              "selfSamples": 10,
+              "inclusiveSamples": 10,
+              "selfWeightedMs": 10.669,
+              "inclusiveWeightedMs": 10.669
+            },
+            {
+              "function": "addSafeCounter",
+              "url": "http://127.0.0.1:40279/src/core.mjs",
+              "line": 23,
+              "selfSamples": 10,
+              "inclusiveSamples": 12,
+              "selfWeightedMs": 9.605,
+              "inclusiveWeightedMs": 12.926
+            },
+            {
+              "function": "updateHud",
+              "url": "http://127.0.0.1:40279/src/game.js",
+              "line": 917,
+              "selfSamples": 9,
+              "inclusiveSamples": 15,
+              "selfWeightedMs": 8.817,
+              "inclusiveWeightedMs": 14.862
+            },
+            {
+              "function": "createOscillator",
+              "url": "",
+              "line": 0,
+              "selfSamples": 9,
+              "inclusiveSamples": 9,
+              "selfWeightedMs": 10.7,
+              "inclusiveWeightedMs": 10.7
+            },
+            {
+              "function": "source.onended",
+              "url": "http://127.0.0.1:40279/src/audio.mjs",
+              "line": 26,
+              "selfSamples": 9,
+              "inclusiveSamples": 11,
+              "selfWeightedMs": 9.988000000000001,
+              "inclusiveWeightedMs": 11.886000000000001
+            },
+            {
+              "function": "findAimTarget",
+              "url": "http://127.0.0.1:40279/src/combat-geometry.mjs",
+              "line": 138,
+              "selfSamples": 9,
+              "inclusiveSamples": 9,
+              "selfWeightedMs": 10.280000000000001,
+              "inclusiveWeightedMs": 10.280000000000001
+            }
+          ],
+          "topStacks": [
+            {
+              "samples": 1759,
+              "weightedMs": 1891.2899999999997,
+              "stack": [
+                {
+                  "function": "(idle)",
+                  "url": "",
+                  "line": 0
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 341,
+              "weightedMs": 360.4340000000004,
+              "stack": [
+                {
+                  "function": "collidePlayerBullets",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2560
+                },
+                {
+                  "function": "update",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2741
+                },
+                {
+                  "function": "loop",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5754
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 333,
+              "weightedMs": 355.71699999999987,
+              "stack": [
+                {
+                  "function": "collectProjectileHits",
+                  "url": "http://127.0.0.1:40279/src/combat-geometry.mjs",
+                  "line": 191
+                },
+                {
+                  "function": "collidePlayerBullets",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2560
+                },
+                {
+                  "function": "update",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2741
+                },
+                {
+                  "function": "loop",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5754
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 324,
+              "weightedMs": 355.9970000000001,
+              "stack": [
+                {
+                  "function": "resolveStablePacketContacts",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2495
+                },
+                {
+                  "function": "collidePlayerBullets",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2560
+                },
+                {
+                  "function": "update",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2741
+                },
+                {
+                  "function": "loop",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5754
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 173,
+              "weightedMs": 185.84500000000003,
+              "stack": [
+                {
+                  "function": "hit",
+                  "url": "http://127.0.0.1:40279/src/audio.mjs",
+                  "line": 129
+                },
+                {
+                  "function": "resolveStablePacketContacts",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2495
+                },
+                {
+                  "function": "collidePlayerBullets",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2560
+                },
+                {
+                  "function": "update",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2741
+                },
+                {
+                  "function": "loop",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5754
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 154,
+              "weightedMs": 157.80999999999995,
+              "stack": [
+                {
+                  "function": "update",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2741
+                },
+                {
+                  "function": "loop",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5754
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 119,
+              "weightedMs": 498.4739999999998,
+              "stack": [
+                {
+                  "function": "(program)",
+                  "url": "",
+                  "line": 0
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 106,
+              "weightedMs": 114.02399999999992,
+              "stack": [
+                {
+                  "function": "canReuseLogicalRound",
+                  "url": "http://127.0.0.1:40279/src/fire-packets.mjs",
+                  "line": 118
+                },
+                {
+                  "function": "resolveStablePacketContacts",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2495
+                },
+                {
+                  "function": "collidePlayerBullets",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2560
+                },
+                {
+                  "function": "update",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2741
+                },
+                {
+                  "function": "loop",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5754
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 45,
+              "weightedMs": 46.495,
+              "stack": [
+                {
+                  "function": "drawImage",
+                  "url": "",
+                  "line": 0
+                },
+                {
+                  "function": "drawActorShadow",
+                  "url": "http://127.0.0.1:40279/src/actor-shadow.mjs",
+                  "line": 75
+                },
+                {
+                  "function": "drawEnemy",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 4310
+                },
+                {
+                  "function": "drawEnemies",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 4551
+                },
+                {
+                  "function": "draw",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5167
+                },
+                {
+                  "function": "loop",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5754
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 41,
+              "weightedMs": 45.30500000000001,
+              "stack": [
+                {
+                  "function": "indexEnemy",
+                  "url": "http://127.0.0.1:40279/src/combat-geometry.mjs",
+                  "line": 82
+                },
+                {
+                  "function": "rebuildBuckets",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2293
+                },
+                {
+                  "function": "update",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2741
+                },
+                {
+                  "function": "loop",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5754
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 40,
+              "weightedMs": 46.148,
+              "stack": [
+                {
+                  "function": "drawImage",
+                  "url": "",
+                  "line": 0
+                },
+                {
+                  "function": "drawSprite",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 3882
+                },
+                {
+                  "function": "drawEnemy",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 4310
+                },
+                {
+                  "function": "drawEnemies",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 4551
+                },
+                {
+                  "function": "draw",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5167
+                },
+                {
+                  "function": "loop",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5754
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 37,
+              "weightedMs": 41.19200000000001,
+              "stack": [
+                {
+                  "function": "(garbage collector)",
+                  "url": "",
+                  "line": 0
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 36,
+              "weightedMs": 38.382999999999996,
+              "stack": [
+                {
+                  "function": "projectileRenderGeometry",
+                  "url": "http://127.0.0.1:40279/src/projectile-render.mjs",
+                  "line": 18
+                },
+                {
+                  "function": "drawPlayerBullets",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 4683
+                },
+                {
+                  "function": "draw",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5167
+                },
+                {
+                  "function": "loop",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5754
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 36,
+              "weightedMs": 35.961999999999996,
+              "stack": [
+                {
+                  "function": "projectedEnemyHitTime",
+                  "url": "http://127.0.0.1:40279/src/combat-geometry.mjs",
+                  "line": 173
+                },
+                {
+                  "function": "collectProjectileHits",
+                  "url": "http://127.0.0.1:40279/src/combat-geometry.mjs",
+                  "line": 191
+                },
+                {
+                  "function": "collidePlayerBullets",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2560
+                },
+                {
+                  "function": "update",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2741
+                },
+                {
+                  "function": "loop",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5754
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 35,
+              "weightedMs": 38.354,
+              "stack": [
+                {
+                  "function": "prepareEnemyHitGeometry",
+                  "url": "http://127.0.0.1:40279/src/enemy-hit-geometry.mjs",
+                  "line": 53
+                },
+                {
+                  "function": "rebuildBuckets",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2293
+                },
+                {
+                  "function": "update",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2741
+                },
+                {
+                  "function": "loop",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5754
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 35,
+              "weightedMs": 38.77099999999999,
+              "stack": [
+                {
+                  "function": "arc",
+                  "url": "",
+                  "line": 0
+                },
+                {
+                  "function": "drawPlayerBullets",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 4683
+                },
+                {
+                  "function": "draw",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5167
+                },
+                {
+                  "function": "loop",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5754
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 32,
+              "weightedMs": 33.744,
+              "stack": [
+                {
+                  "function": "drawEnemy",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 4310
+                },
+                {
+                  "function": "drawEnemies",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 4551
+                },
+                {
+                  "function": "draw",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5167
+                },
+                {
+                  "function": "loop",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5754
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 32,
+              "weightedMs": 32.598,
+              "stack": [
+                {
+                  "function": "drawPlayerBullets",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 4683
+                },
+                {
+                  "function": "draw",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5167
+                },
+                {
+                  "function": "loop",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5754
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 31,
+              "weightedMs": 35.138,
+              "stack": [
+                {
+                  "function": "burst",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 1003
+                },
+                {
+                  "function": "resolveStablePacketContacts",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2495
+                },
+                {
+                  "function": "collidePlayerBullets",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2560
+                },
+                {
+                  "function": "update",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2741
+                },
+                {
+                  "function": "loop",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5754
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 31,
+              "weightedMs": 34.497,
+              "stack": [
+                {
+                  "function": "loop",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5754
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 30,
+              "weightedMs": 32.335,
+              "stack": [
+                {
+                  "function": "packLogicalSurvivors",
+                  "url": "http://127.0.0.1:40279/src/fire-packets.mjs",
+                  "line": 175
+                },
+                {
+                  "function": "resolveStablePacketContacts",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2495
+                },
+                {
+                  "function": "collidePlayerBullets",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2560
+                },
+                {
+                  "function": "update",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2741
+                },
+                {
+                  "function": "loop",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5754
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 30,
+              "weightedMs": 31.52899999999999,
+              "stack": [
+                {
+                  "function": "drainPlayerVolley",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 1297
+                },
+                {
+                  "function": "update",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2741
+                },
+                {
+                  "function": "loop",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5754
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 29,
+              "weightedMs": 29.644999999999996,
+              "stack": [
+                {
+                  "function": "projectedBossHitTime",
+                  "url": "http://127.0.0.1:40279/src/projectiles.mjs",
+                  "line": 126
+                },
+                {
+                  "function": "collidePlayerBullets",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2560
+                },
+                {
+                  "function": "update",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2741
+                },
+                {
+                  "function": "loop",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5754
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 28,
+              "weightedMs": 30.156,
+              "stack": [
+                {
+                  "function": "projectGround",
+                  "url": "http://127.0.0.1:40279/src/projection.mjs",
+                  "line": 74
+                },
+                {
+                  "function": "collidePlayerBullets",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2560
+                },
+                {
+                  "function": "update",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2741
+                },
+                {
+                  "function": "loop",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5754
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            },
+            {
+              "samples": 28,
+              "weightedMs": 31.733999999999995,
+              "stack": [
+                {
+                  "function": "rebuildBuckets",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2293
+                },
+                {
+                  "function": "update",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 2741
+                },
+                {
+                  "function": "loop",
+                  "url": "http://127.0.0.1:40279/src/game.js",
+                  "line": 5754
+                },
+                {
+                  "function": "(root)",
+                  "url": "",
+                  "line": 0
+                }
+              ]
+            }
+          ]
+        },
+        "trace": {
+          "before": {
+            "observedAtUtc": "2026-12-08T22:28:31.717Z",
+            "timeOrigin": 1796768895335.8,
+            "wallNow": 16381.900000095367,
+            "clocks": {
+              "ambientTime": 11.066099999999977,
+              "simulationTime": 10.683333333333444,
+              "lastTimestamp": 16146,
+              "accumulator": 0.01616666666666931,
+              "qaFrozen": false
+            },
+            "state": {
+              "state": "boss",
+              "seed": 909,
+              "difficulty": "elite",
+              "wave": 24,
+              "waveTime": 0,
+              "bossTime": 10.683333333333444,
+              "boss": {
+                "x": 0,
+                "y": 0.75,
+                "hp": 999753983.0921236,
+                "maxHp": 1000000000,
+                "phase": 3,
+                "attackSerial": 17,
+                "attackTimer": 0.1584678306892528,
+                "stridePhase": 16.02500000000016
+              },
+              "playerX": 0,
+              "troops": 94,
+              "visibleSquad": 60,
+              "fireRate": 40,
+              "projectiles": 6,
+              "pierce": 24,
+              "bulletSpeed": 1,
+              "power": 1,
+              "upgradeTiers": {
+                "reinforcements": 10,
+                "fireRate": 87,
+                "multishot": 5,
+                "piercing": 24,
+                "ricochet": 3
+              },
+              "formationDensity": 4,
+              "protectedFor": 999989.3166666318,
+              "frenzyTimer": 51.316666666667274,
+              "renderScale": 0.72,
+              "enemies": 185,
+              "activeEnemies": 180,
+              "ineligibleEnemies": 32,
+              "bullets": 993,
+              "enemyBullets": 2,
+              "particles": 99,
+              "floaters": 2,
+              "telegraphs": 0,
+              "pool": {
+                "enemies": {
+                  "created": 211,
+                  "free": 26
+                },
+                "bullets": {
+                  "created": 1000,
+                  "free": 7
+                },
+                "enemyBullets": {
+                  "created": 2,
+                  "free": 0
+                },
+                "particles": {
+                  "created": 100,
+                  "free": 1
+                },
+                "floaters": {
+                  "created": 5,
+                  "free": 3
+                },
+                "telegraphs": {
+                  "created": 2,
+                  "free": 2
+                }
+              },
+              "kills": 0,
+              "points": 530270,
+              "score": 530270
+            },
+            "firing": {
+              "pending": {
+                "cursor": 13,
+                "soldiers": 60,
+                "emitted": 104,
+                "multiplicity": 6,
+                "firstDueAt": 10.590563380281797,
+                "lastDueAt": 10.67859154929588
+              },
+              "completedVolleys": 119,
+              "shotsEmitted": 56864,
+              "lastVolley": {
+                "rounds": 480,
+                "logicalRounds": 3360,
+                "multiplicity": 7,
+                "seconds": 0.08333333333333748,
+                "firstDueAt": 10.467323943662073,
+                "lastDueAt": 10.572957746478975,
+                "deliveredAt": 10.666666666666776
+              },
+              "logical": {
+                "due": 606,
+                "started": 606,
+                "completed": 600,
+                "debt": 0,
+                "debtGroups": 0,
+                "cancelled": 0,
+                "roundsEmitted": 288264,
+                "bodyRoundsEmitted": 451541.60000007227,
+                "peakDebt": 9,
+                "maxPacketMultiplicity": 9,
+                "workPeak": 1288,
+                "collisionWorkPeak": 4096,
+                "maxDeliveryLag": 0.27798122065729025,
+                "activeRounds": 6648,
+                "pendingTrajectories": 0,
+                "pendingTrajectoryRounds": 0,
+                "peakPendingTrajectories": 0,
+                "cancelledTrajectoryRounds": 0,
+                "maxTrajectoryDeliveryLag": 0,
+                "maxCollisionDeliveryLag": 0.10000000000000012,
+                "oldestPendingSeconds": 0.09276995305164704,
+                "returnsDue": 0,
+                "returnsEmitted": 0,
+                "returnsRejectedCapacity": 0,
+                "bossHits": 265135
+              },
+              "physicalPacketMultiplicityHistogram": {
+                "6": 385,
+                "7": 527,
+                "8": 80,
+                "9": 1
+              },
+              "hostileCapacity": {
+                "maximum": 150,
+                "unwarnedLimit": 148,
+                "allocated": 2,
+                "reserved": 0,
+                "rejectedByKind": {},
+                "warnedShotsDeferred": 0,
+                "warnedShotDeferrals": 0,
+                "maxWarnedShotDelay": 0
+              }
+            },
+            "audio": {
+              "supported": true,
+              "contextState": "running",
+              "muted": false,
+              "activeVoices": 5,
+              "peakVoices": 13,
+              "droppedVoices": 0,
+              "maxVoices": 32,
+              "ambience": true
+            }
+          },
+          "heapBefore": {
+            "usedSize": 12663908,
+            "totalSize": 30023680,
+            "embedderHeapUsedSize": 8966680,
+            "backingStorageSize": 763577
+          },
+          "startRequestedAtUtc": "2026-12-08T22:28:31.858Z",
+          "startAcceptedAtUtc": "2026-12-08T22:28:32.135Z",
+          "stopRequestedAtUtc": "2026-12-08T22:28:36.136Z",
+          "collectionCompletedAtUtc": "2026-12-08T22:28:36.506Z",
+          "heapAfter": {
+            "usedSize": 13716156,
+            "totalSize": 30023680,
+            "embedderHeapUsedSize": 13198328,
+            "backingStorageSize": 816025
+          },
+          "after": {
+            "observedAtUtc": "2026-12-08T22:28:36.783Z",
+            "timeOrigin": 1796768895335.8,
+            "wallNow": 21447.900000095367,
+            "clocks": {
+              "ambientTime": 14.566099999999965,
+              "simulationTime": 14.183333333333618,
+              "lastTimestamp": 21245.8,
+              "accumulator": 0.01616666666667028,
+              "qaFrozen": false
+            },
+            "state": {
+              "state": "boss",
+              "seed": 909,
+              "difficulty": "elite",
+              "wave": 24,
+              "waveTime": 0,
+              "bossTime": 14.183333333333618,
+              "boss": {
+                "x": 0,
+                "y": 0.75,
+                "hp": 999675039.5170394,
+                "maxHp": 1000000000,
+                "phase": 3,
+                "attackSerial": 21,
+                "attackTimer": 0.8518011640225869,
+                "stridePhase": 21.27499999999986
+              },
+              "playerX": 0,
+              "troops": 101,
+              "visibleSquad": 60,
+              "fireRate": 40,
+              "projectiles": 6,
+              "pierce": 24,
+              "bulletSpeed": 1,
+              "power": 1,
+              "upgradeTiers": {
+                "reinforcements": 10,
+                "fireRate": 87,
+                "multishot": 5,
+                "piercing": 24,
+                "ricochet": 3
+              },
+              "formationDensity": 4,
+              "protectedFor": 999985.8166666204,
+              "frenzyTimer": 47.81666666666747,
+              "renderScale": 0.72,
+              "enemies": 181,
+              "activeEnemies": 180,
+              "ineligibleEnemies": 27,
+              "bullets": 996,
+              "enemyBullets": 1,
+              "particles": 99,
+              "floaters": 3,
+              "telegraphs": 1,
+              "pool": {
+                "enemies": {
+                  "created": 211,
+                  "free": 30
+                },
+                "bullets": {
+                  "created": 1000,
+                  "free": 4
+                },
+                "enemyBullets": {
+                  "created": 2,
+                  "free": 1
+                },
+                "particles": {
+                  "created": 100,
+                  "free": 1
+                },
+                "floaters": {
+                  "created": 5,
+                  "free": 2
+                },
+                "telegraphs": {
+                  "created": 2,
+                  "free": 1
+                }
+              },
+              "kills": 0,
+              "points": 699912,
+              "score": 699912
+            },
+            "firing": {
+              "pending": {
+                "cursor": 46,
+                "soldiers": 60,
+                "emitted": 368,
+                "multiplicity": 7,
+                "firstDueAt": 14.023661971831263,
+                "lastDueAt": 14.129295774648165
+              },
+              "completedVolleys": 148,
+              "shotsEmitted": 71048,
+              "lastVolley": {
+                "rounds": 480,
+                "logicalRounds": 3360,
+                "multiplicity": 7,
+                "seconds": 0.10000000000000497,
+                "firstDueAt": 13.90042253521154,
+                "lastDueAt": 14.006056338028442,
+                "deliveredAt": 14.116666666666948
+              },
+              "logical": {
+                "due": 805,
+                "started": 802,
+                "completed": 795,
+                "debt": 3,
+                "debtGroups": 1,
+                "cancelled": 0,
+                "roundsEmitted": 383816,
+                "bodyRoundsEmitted": 603668.266666769,
+                "peakDebt": 12,
+                "maxPacketMultiplicity": 12,
+                "workPeak": 1824,
+                "collisionWorkPeak": 4096,
+                "maxDeliveryLag": 0.31201877934273625,
+                "activeRounds": 6906,
+                "pendingTrajectories": 0,
+                "pendingTrajectoryRounds": 0,
+                "peakPendingTrajectories": 0,
+                "cancelledTrajectoryRounds": 0,
+                "maxTrajectoryDeliveryLag": 0,
+                "maxCollisionDeliveryLag": 0.10000000000000012,
+                "oldestPendingSeconds": 0.15967136150235461,
+                "returnsDue": 0,
+                "returnsEmitted": 0,
+                "returnsRejectedCapacity": 0,
+                "bossHits": 349956
+              },
+              "physicalPacketMultiplicityHistogram": {
+                "3": 57,
+                "6": 169,
+                "7": 683,
+                "8": 26,
+                "12": 61
+              },
+              "hostileCapacity": {
+                "maximum": 150,
+                "unwarnedLimit": 148,
+                "allocated": 1,
+                "reserved": 1,
+                "rejectedByKind": {},
+                "warnedShotsDeferred": 0,
+                "warnedShotDeferrals": 0,
+                "maxWarnedShotDelay": 0
+              }
+            },
+            "audio": {
+              "supported": true,
+              "contextState": "running",
+              "muted": false,
+              "activeVoices": 5,
+              "peakVoices": 13,
+              "droppedVoices": 0,
+              "maxVoices": 32,
+              "ambience": true
+            }
+          },
+          "traceSha256": "f514f028f1887f215a955287978708b1094773c7bd2a85f436eac06777a35b48",
+          "events": 23174,
+          "warning": "Trace event durations are inclusive and may overlap across nesting and threads. Do not sum them as a wall-clock or CPU budget. A missing GPU event is not evidence of zero GPU work.",
+          "topEvents": [
+            {
+              "thread": "CrRendererMain",
+              "event": "RunTask",
+              "count": 1414,
+              "totalMs": 3762.168000000004,
+              "threadCpuMs": 3759.5740000000415,
+              "maxMs": 203.448
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "ThreadControllerImpl::RunTask",
+              "count": 1415,
+              "totalMs": 2314.200999999979,
+              "threadCpuMs": 2313.331999999997,
+              "maxMs": 128.989
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "v8.callFunction",
+              "count": 167,
+              "totalMs": 2270.1489999999976,
+              "threadCpuMs": 2264.2000000000007,
+              "maxMs": 124.005
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "ProxyMain::BeginMainFrame",
+              "count": 27,
+              "totalMs": 2263.743,
+              "threadCpuMs": 2263.708,
+              "maxMs": 128.982
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "Blink.Animate.UpdateTime",
+              "count": 28,
+              "totalMs": 2259.6059999999998,
+              "threadCpuMs": 2254.3639999999996,
+              "maxMs": 124.06
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "PageAnimator::serviceScriptedAnimations",
+              "count": 28,
+              "totalMs": 2259.413,
+              "threadCpuMs": 2254.2019999999998,
+              "maxMs": 124.053
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "FrameRequestCallbackCollection::ExecuteFrameCallbacks",
+              "count": 28,
+              "totalMs": 2255.7650000000003,
+              "threadCpuMs": 2250.6370000000006,
+              "maxMs": 124.028
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "FunctionCall",
+              "count": 167,
+              "totalMs": 2255.716999999999,
+              "threadCpuMs": 2250.621,
+              "maxMs": 123.984
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "FireAnimationFrame",
+              "count": 28,
+              "totalMs": 2254.9339999999997,
+              "threadCpuMs": 2249.841,
+              "maxMs": 124.024
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "AsyncTask Run",
+              "count": 28,
+              "totalMs": 2253.854999999999,
+              "threadCpuMs": 2248.79,
+              "maxMs": 124.019
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "WebFrameWidgetImpl::BeginMainFrame",
+              "count": 27,
+              "totalMs": 2183.5480000000002,
+              "threadCpuMs": 2184.8279999999995,
+              "maxMs": 124.747
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "CanvasRenderingContext2D::FinalizeFrame",
+              "count": 27,
+              "totalMs": 1491.8150000000003,
+              "threadCpuMs": 1495.4580000000003,
+              "maxMs": 72.965
+            },
+            {
+              "thread": "VizCompositorThread",
+              "event": "RunTask",
+              "count": 838,
+              "totalMs": 359.90199999999953,
+              "threadCpuMs": 355.54899999999975,
+              "maxMs": 10.719
+            },
+            {
+              "thread": "VizCompositorThread",
+              "event": "ThreadControllerImpl::RunTask",
+              "count": 838,
+              "totalMs": 353.98399999999936,
+              "threadCpuMs": 351.78399999999885,
+              "maxMs": 10.709
+            },
+            {
+              "thread": "ThreadPoolForegroundWorker",
+              "event": "ThreadPool_RunTask",
+              "count": 223,
+              "totalMs": 192.62399999999994,
+              "threadCpuMs": 185.405,
+              "maxMs": 51.279
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "WebFrameWidgetImpl::UpdateLifecycle",
+              "count": 28,
+              "totalMs": 65.597,
+              "threadCpuMs": 64.72699999999999,
+              "maxMs": 3.707
+            },
+            {
+              "thread": "Compositor",
+              "event": "RunTask",
+              "count": 772,
+              "totalMs": 51.142,
+              "threadCpuMs": 41.44699999999999,
+              "maxMs": 3.372
+            },
+            {
+              "thread": "Compositor",
+              "event": "ThreadControllerImpl::RunTask",
+              "count": 772,
+              "totalMs": 46.720000000000034,
+              "threadCpuMs": 38.36300000000002,
+              "maxMs": 3.367
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "MinorGC",
+              "count": 18,
+              "totalMs": 41.056999999999995,
+              "threadCpuMs": 40.136,
+              "maxMs": 3.09
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "V8.GCScavenger",
+              "count": 18,
+              "totalMs": 30.599,
+              "threadCpuMs": 29.763999999999996,
+              "maxMs": 2.962
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "LocalFrameView::RunStyleAndLayoutLifecyclePhases",
+              "count": 50,
+              "totalMs": 28.67500000000001,
+              "threadCpuMs": 28.342,
+              "maxMs": 1.832
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "V8.GC_SCAVENGER",
+              "count": 18,
+              "totalMs": 28.441,
+              "threadCpuMs": 27.645999999999997,
+              "maxMs": 2.947
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "LocalFrameView::UpdateStyleAndLayout",
+              "count": 54,
+              "totalMs": 28.253000000000007,
+              "threadCpuMs": 28.011000000000003,
+              "maxMs": 2.413
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "V8.GC_SCAVENGER_SCAVENGE",
+              "count": 18,
+              "totalMs": 26.519000000000002,
+              "threadCpuMs": 25.782999999999998,
+              "maxMs": 2.914
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "Blink.Layout.UpdateTime",
+              "count": 23,
+              "totalMs": 25.595000000000002,
+              "threadCpuMs": 25.441999999999997,
+              "maxMs": 1.807
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "LocalFrameView::layout",
+              "count": 23,
+              "totalMs": 24.630000000000003,
+              "threadCpuMs": 24.415000000000003,
+              "maxMs": 1.793
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "Layout",
+              "count": 23,
+              "totalMs": 24.470999999999997,
+              "threadCpuMs": 24.359,
+              "maxMs": 1.788
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "LocalFrameView::RunPaintLifecyclePhase",
+              "count": 28,
+              "totalMs": 24.297999999999995,
+              "threadCpuMs": 24.064999999999998,
+              "maxMs": 1.532
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "LocalFrameView::performLayout",
+              "count": 23,
+              "totalMs": 23.774000000000004,
+              "threadCpuMs": 23.7,
+              "maxMs": 1.774
+            },
+            {
+              "thread": "Compositor",
+              "event": "EpollEvent",
+              "count": 286,
+              "totalMs": 22.498000000000008,
+              "threadCpuMs": 19.974000000000004,
+              "maxMs": 0.572
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "Blink.Style.UpdateTime",
+              "count": 23,
+              "totalMs": 21.113000000000003,
+              "threadCpuMs": 13.995999999999999,
+              "maxMs": 10.848
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "UpdateLayoutTree",
+              "count": 23,
+              "totalMs": 20.128,
+              "threadCpuMs": 13.213,
+              "maxMs": 10.223
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "Document::updateStyle",
+              "count": 23,
+              "totalMs": 19.450000000000003,
+              "threadCpuMs": 12.582,
+              "maxMs": 10.188
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL_PHASE",
+              "count": 18,
+              "totalMs": 17.432,
+              "threadCpuMs": 16.953,
+              "maxMs": 1.605
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "Blink.Paint.UpdateTime",
+              "count": 28,
+              "totalMs": 14.892999999999999,
+              "threadCpuMs": 14.769000000000002,
+              "maxMs": 1.12
+            },
+            {
+              "thread": "Compositor",
+              "event": "SimpleWatcher::OnHandleReady",
+              "count": 286,
+              "totalMs": 14.76099999999999,
+              "threadCpuMs": 13.478000000000009,
+              "maxMs": 0.305
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "Commit",
+              "count": 28,
+              "totalMs": 13.349000000000002,
+              "threadCpuMs": 12.987000000000002,
+              "maxMs": 1.111
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "EventHandler::handleMouseMoveEvent",
+              "count": 22,
+              "totalMs": 12.575000000000003,
+              "threadCpuMs": 12.305000000000005,
+              "maxMs": 1.128
+            },
+            {
+              "thread": "Chrome_ChildIOThread",
+              "event": "EpollEvent",
+              "count": 425,
+              "totalMs": 11.768999999999995,
+              "threadCpuMs": 10.121999999999991,
+              "maxMs": 0.241
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "Paint",
+              "count": 70,
+              "totalMs": 11.648999999999996,
+              "threadCpuMs": 11.788999999999996,
+              "maxMs": 0.902
+            },
+            {
+              "thread": "ThreadPoolForegroundWorker",
+              "event": "TaskGraphRunner::RunTask",
+              "count": 116,
+              "totalMs": 11.113000000000003,
+              "threadCpuMs": 10.636999999999993,
+              "maxMs": 0.615
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "BlinkScheduler_PerformMicrotaskCheckpoint",
+              "count": 1416,
+              "totalMs": 10.862000000000034,
+              "threadCpuMs": 10.190000000000008,
+              "maxMs": 0.787
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "PrePaint",
+              "count": 50,
+              "totalMs": 10.642999999999999,
+              "threadCpuMs": 10.450999999999999,
+              "maxMs": 0.977
+            },
+            {
+              "thread": "Compositor",
+              "event": "auto cc::Scheduler::FinishImplFrame()::(lambda)::operator()()::(lambda)::operator()(uint32_t) const",
+              "count": 240,
+              "totalMs": 10.31699999999999,
+              "threadCpuMs": 9.408999999999999,
+              "maxMs": 0.237
+            },
+            {
+              "thread": "Compositor",
+              "event": "Receive mojo message",
+              "count": 286,
+              "totalMs": 10.057999999999993,
+              "threadCpuMs": 9.250999999999998,
+              "maxMs": 0.127
+            },
+            {
+              "thread": "ThreadPoolForegroundWorker",
+              "event": "RasterizerTaskImpl::RunOnWorkerThread",
+              "count": 47,
+              "totalMs": 10.052999999999999,
+              "threadCpuMs": 9.789,
+              "maxMs": 0.61
+            },
+            {
+              "thread": "ThreadPoolForegroundWorker",
+              "event": "RasterTask",
+              "count": 47,
+              "totalMs": 9.615000000000002,
+              "threadCpuMs": 9.384,
+              "maxMs": 0.601
+            },
+            {
+              "thread": "ThreadPoolForegroundWorker",
+              "event": "ZeroCopyRasterBuffer::Playback",
+              "count": 47,
+              "totalMs": 9.235,
+              "threadCpuMs": 9.057999999999996,
+              "maxMs": 0.594
+            },
+            {
+              "thread": "Compositor",
+              "event": "ProxyImpl::ReadyToCommit",
+              "count": 23,
+              "totalMs": 9.036000000000001,
+              "threadCpuMs": 7.767999999999998,
+              "maxMs": 0.791
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "LocalFrameView::pushPaintArtifactToCompositor",
+              "count": 28,
+              "totalMs": 8.859,
+              "threadCpuMs": 8.8,
+              "maxMs": 0.951
+            },
+            {
+              "thread": "VizCompositorThread",
+              "event": "SimpleWatcher::OnHandleReady",
+              "count": 314,
+              "totalMs": 8.707999999999993,
+              "threadCpuMs": 8.249999999999986,
+              "maxMs": 0.149
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "Blink.CompositingCommit.UpdateTime",
+              "count": 28,
+              "totalMs": 8.591000000000001,
+              "threadCpuMs": 8.531,
+              "maxMs": 0.946
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "LayoutView::HitTest",
+              "count": 22,
+              "totalMs": 8.584000000000001,
+              "threadCpuMs": 8.33,
+              "maxMs": 0.934
+            },
+            {
+              "thread": "Compositor",
+              "event": "DidNotSubmitInLastFrame",
+              "count": 217,
+              "totalMs": 8.516,
+              "threadCpuMs": 7.92799999999999,
+              "maxMs": 0.231
+            },
+            {
+              "thread": "CrRendererMain",
+              "event": "Layerize",
+              "count": 28,
+              "totalMs": 7.968,
+              "threadCpuMs": 7.984,
+              "maxMs": 0.942
+            },
+            {
+              "thread": "ThreadPoolForegroundWorker",
+              "event": "DisplayItemList::Raster",
+              "count": 47,
+              "totalMs": 7.543000000000002,
+              "threadCpuMs": 7.531,
+              "maxMs": 0.549
+            },
+            {
+              "thread": "Compositor",
+              "event": "ProxyImpl::ScheduledActionDraw",
+              "count": 23,
+              "totalMs": 7.403,
+              "threadCpuMs": 4.056,
+              "maxMs": 3.348
+            },
+            {
+              "thread": "Compositor",
+              "event": "auto cc::Scheduler::SendDidNotProduceFrame(const viz::BeginFrameArgs &, FrameSkippedReason)::(lambda)::operator()()::(lambda)::operator()(uint32_t) const",
+              "count": 217,
+              "totalMs": 7.359999999999994,
+              "threadCpuMs": 7.046999999999999,
+              "maxMs": 0.226
+            },
+            {
+              "thread": "Compositor",
+              "event": "MainFrame.Draw",
+              "count": 23,
+              "totalMs": 7.276,
+              "threadCpuMs": 3.9749999999999996,
+              "maxMs": 3.343
+            },
+            {
+              "thread": "Compositor",
+              "event": "Scheduler::BeginImplFrame",
+              "count": 240,
+              "totalMs": 7.083999999999992,
+              "threadCpuMs": 6.155999999999993,
+              "maxMs": 0.255
+            }
+          ]
+        }
+      },
+      "complete": true,
+      "build": {
+        "kind": "Funded late-run four-line build purchased through production rules; not a naturally played run.",
+        "prerequisites": {
+          "wave": 192,
+          "bossesDefeated": 64,
+          "suppliedPoints": 1000000000
+        },
+        "lines": [
+          "fireRate",
+          "multishot",
+          "piercing",
+          "ricochet"
+        ],
+        "items": 119,
+        "itemCap": 134,
+        "visits": 65,
+        "pointsSpent": 31392620,
+        "purchases": [
+          {
+            "id": "reinforcements",
+            "visit": 1,
+            "cost": 240,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "reinforcements",
+            "visit": 1,
+            "cost": 612,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "reinforcements",
+            "visit": 2,
+            "cost": 1058,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "reinforcements",
+            "visit": 2,
+            "cost": 1560,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "reinforcements",
+            "visit": 3,
+            "cost": 2108,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "reinforcements",
+            "visit": 3,
+            "cost": 2696,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "reinforcements",
+            "visit": 4,
+            "cost": 3320,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "reinforcements",
+            "visit": 4,
+            "cost": 3975,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "reinforcements",
+            "visit": 5,
+            "cost": 4661,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "reinforcements",
+            "visit": 5,
+            "cost": 5373,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 6,
+            "cost": 300,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 6,
+            "cost": 1045,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 7,
+            "cost": 2167,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 7,
+            "cost": 3638,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 8,
+            "cost": 5436,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 8,
+            "cost": 7547,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 9,
+            "cost": 9961,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 9,
+            "cost": 12667,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 10,
+            "cost": 15659,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 10,
+            "cost": 18929,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 11,
+            "cost": 22471,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 11,
+            "cost": 26281,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 12,
+            "cost": 30354,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 12,
+            "cost": 34686,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 13,
+            "cost": 39272,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 13,
+            "cost": 44110,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 14,
+            "cost": 49196,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 14,
+            "cost": 54527,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 15,
+            "cost": 60100,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 15,
+            "cost": 65914,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 16,
+            "cost": 71964,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 16,
+            "cost": 78250,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 17,
+            "cost": 84768,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 17,
+            "cost": 91517,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 18,
+            "cost": 98495,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 18,
+            "cost": 105700,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 19,
+            "cost": 113130,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 19,
+            "cost": 120783,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 20,
+            "cost": 128658,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 20,
+            "cost": 136754,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 21,
+            "cost": 145068,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 21,
+            "cost": 153600,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 22,
+            "cost": 162348,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 22,
+            "cost": 171310,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 23,
+            "cost": 180486,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 23,
+            "cost": 189874,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 24,
+            "cost": 199473,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 24,
+            "cost": 209282,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 25,
+            "cost": 219299,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 25,
+            "cost": 229525,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 26,
+            "cost": 239956,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 26,
+            "cost": 250594,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 27,
+            "cost": 261435,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 27,
+            "cost": 272481,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 28,
+            "cost": 283729,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 28,
+            "cost": 295179,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 29,
+            "cost": 306830,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 29,
+            "cost": 318680,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 30,
+            "cost": 330730,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 30,
+            "cost": 342979,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 31,
+            "cost": 355425,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 31,
+            "cost": 368067,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 32,
+            "cost": 380906,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 32,
+            "cost": 393940,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 33,
+            "cost": 407168,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 33,
+            "cost": 420591,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 34,
+            "cost": 434206,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 34,
+            "cost": 448014,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 35,
+            "cost": 462014,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 35,
+            "cost": 476205,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 36,
+            "cost": 490586,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 36,
+            "cost": 505157,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 37,
+            "cost": 519917,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 37,
+            "cost": 534866,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 38,
+            "cost": 550003,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 38,
+            "cost": 565328,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 39,
+            "cost": 580839,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 39,
+            "cost": 596537,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 40,
+            "cost": 612420,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 40,
+            "cost": 628489,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 41,
+            "cost": 644742,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 41,
+            "cost": 661180,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 42,
+            "cost": 677801,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 42,
+            "cost": 694606,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 43,
+            "cost": 711593,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 43,
+            "cost": 728762,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 44,
+            "cost": 746113,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 44,
+            "cost": 763645,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 45,
+            "cost": 781358,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 45,
+            "cost": 799251,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 46,
+            "cost": 817324,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 46,
+            "cost": 835576,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 47,
+            "cost": 854008,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 47,
+            "cost": 872618,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 48,
+            "cost": 891406,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "fireRate",
+            "visit": 48,
+            "cost": 910371,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "fireRate",
+            "visit": 49,
+            "cost": 929514,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "multishot",
+            "visit": 49,
+            "cost": 720,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "multishot",
+            "visit": 50,
+            "cost": 2339,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "multishot",
+            "visit": 50,
+            "cost": 4661,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "multishot",
+            "visit": 51,
+            "cost": 7600,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "multishot",
+            "visit": 51,
+            "cost": 11107,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "piercing",
+            "visit": 52,
+            "cost": 540,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "piercing",
+            "visit": 52,
+            "cost": 2015,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "piercing",
+            "visit": 53,
+            "cost": 4354,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "piercing",
+            "visit": 53,
+            "cost": 7522,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "piercing",
+            "visit": 54,
+            "cost": 11493,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "piercing",
+            "visit": 54,
+            "cost": 16251,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "piercing",
+            "visit": 55,
+            "cost": 21781,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "piercing",
+            "visit": 55,
+            "cost": 28071,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "piercing",
+            "visit": 56,
+            "cost": 35112,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "piercing",
+            "visit": 56,
+            "cost": 42894,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "piercing",
+            "visit": 57,
+            "cost": 51409,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "piercing",
+            "visit": 57,
+            "cost": 60651,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "piercing",
+            "visit": 58,
+            "cost": 70613,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "piercing",
+            "visit": 58,
+            "cost": 81290,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "piercing",
+            "visit": 59,
+            "cost": 92676,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "piercing",
+            "visit": 59,
+            "cost": 104766,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "piercing",
+            "visit": 60,
+            "cost": 117557,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "piercing",
+            "visit": 60,
+            "cost": 131042,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "piercing",
+            "visit": 61,
+            "cost": 145220,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "piercing",
+            "visit": 61,
+            "cost": 160085,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "piercing",
+            "visit": 62,
+            "cost": 175635,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "piercing",
+            "visit": 62,
+            "cost": 191865,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "piercing",
+            "visit": 63,
+            "cost": 208774,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "piercing",
+            "visit": 63,
+            "cost": 226358,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "ricochet",
+            "visit": 64,
+            "cost": 460,
+            "picksThisVisit": 1
+          },
+          {
+            "id": "ricochet",
+            "visit": 64,
+            "cost": 1495,
+            "picksThisVisit": 2
+          },
+          {
+            "id": "ricochet",
+            "visit": 65,
+            "cost": 2978,
+            "picksThisVisit": 1
+          }
+        ],
+        "player": {
+          "x": 0,
+          "targetX": 0,
+          "troops": 94,
+          "power": 1,
+          "fireRate": 40,
+          "projectiles": 6,
+          "bulletSpeed": 1,
+          "pierce": 24,
+          "criticalChance": 0,
+          "armor": 2,
+          "plates": 2,
+          "platesMax": 2,
+          "ricochet": 3,
+          "shock": 0,
+          "frost": 0,
+          "formationDensity": 0,
+          "veterans": 0,
+          "frenzyDuration": 4.2,
+          "recovery": 0,
+          "speed": 2.05,
+          "protectedFor": 0
+        },
+        "upgradeTiers": {
+          "reinforcements": 10,
+          "fireRate": 87,
+          "multishot": 5,
+          "piercing": 24,
+          "ricochet": 3
+        },
+        "purchaseCounts": {
+          "reinforcements": 10,
+          "fireRate": 87,
+          "multishot": 5,
+          "piercing": 24,
+          "ricochet": 3
+        },
+        "rules": {
+          "maximumLines": 4,
+          "maximumPicksPerVisit": 2
+        }
+      },
+      "afterSetup": {
+        "observedAtUtc": "2026-12-08T22:28:16.426Z",
+        "timeOrigin": 1796768895335.8,
+        "wallNow": 1090.9000000953674,
+        "clocks": {
+          "ambientTime": 0.39999999999999986,
+          "simulationTime": 0.03333333333333333,
+          "lastTimestamp": 1046.6,
+          "accumulator": 0.00006666666666652749,
+          "qaFrozen": false
+        },
+        "state": {
+          "state": "boss",
+          "seed": 909,
+          "difficulty": "elite",
+          "wave": 24,
+          "waveTime": 0,
+          "bossTime": 0.03333333333333333,
+          "boss": {
+            "x": 0,
+            "y": 0.75,
+            "hp": 1000000000,
+            "maxHp": 1000000000,
+            "phase": 3,
+            "attackSerial": 7,
+            "attackTimer": 0.06666666666666668,
+            "stridePhase": 0.05
+          },
+          "playerX": 0,
+          "troops": 94,
+          "visibleSquad": 60,
+          "fireRate": 40,
+          "projectiles": 6,
+          "pierce": 24,
+          "bulletSpeed": 1,
+          "power": 1,
+          "upgradeTiers": {
+            "reinforcements": 10,
+            "fireRate": 87,
+            "multishot": 5,
+            "piercing": 24,
+            "ricochet": 3
+          },
+          "formationDensity": 4,
+          "protectedFor": 999999.9666666666,
+          "frenzyTimer": 61.96666666666667,
+          "renderScale": 0.72,
+          "enemies": 180,
+          "activeEnemies": 180,
+          "ineligibleEnemies": 98,
+          "bullets": 996,
+          "enemyBullets": 0,
+          "particles": 80,
+          "floaters": 0,
+          "telegraphs": 2,
+          "pool": {
+            "enemies": {
+              "created": 180,
+              "free": 0
+            },
+            "bullets": {
+              "created": 996,
+              "free": 0
+            },
+            "enemyBullets": {
+              "created": 0,
+              "free": 0
+            },
+            "particles": {
+              "created": 80,
+              "free": 0
+            },
+            "floaters": {
+              "created": 0,
+              "free": 0
+            },
+            "telegraphs": {
+              "created": 2,
+              "free": 0
+            }
+          },
+          "kills": 0,
+          "points": 0,
+          "score": 0
+        },
+        "firing": {
+          "pending": {
+            "cursor": 46,
+            "soldiers": 60,
+            "emitted": 276,
+            "multiplicity": 1,
+            "firstDueAt": 0,
+            "lastDueAt": 0
+          },
+          "completedVolleys": 2,
+          "shotsEmitted": 996,
+          "lastVolley": {
+            "rounds": 360,
+            "logicalRounds": 360,
+            "multiplicity": 1,
+            "seconds": 0,
+            "firstDueAt": 0,
+            "lastDueAt": 0,
+            "deliveredAt": 0
+          },
+          "logical": {
+            "due": 3,
+            "started": 3,
+            "completed": 2,
+            "debt": 0,
+            "debtGroups": 0,
+            "cancelled": 0,
+            "roundsEmitted": 996,
+            "bodyRoundsEmitted": 1494,
+            "peakDebt": 0,
+            "maxPacketMultiplicity": 1,
+            "workPeak": 996,
+            "collisionWorkPeak": 0,
+            "maxDeliveryLag": 0,
+            "activeRounds": 996,
+            "pendingTrajectories": 0,
+            "pendingTrajectoryRounds": 0,
+            "peakPendingTrajectories": 0,
+            "cancelledTrajectoryRounds": 0,
+            "maxTrajectoryDeliveryLag": 0,
+            "maxCollisionDeliveryLag": 0,
+            "oldestPendingSeconds": 0.03333333333333333,
+            "returnsDue": 0,
+            "returnsEmitted": 0,
+            "returnsRejectedCapacity": 0,
+            "bossHits": 0
+          },
+          "physicalPacketMultiplicityHistogram": {
+            "1": 996
+          },
+          "hostileCapacity": {
+            "maximum": 150,
+            "unwarnedLimit": 148,
+            "allocated": 0,
+            "reserved": 2,
+            "rejectedByKind": {},
+            "warnedShotsDeferred": 0,
+            "warnedShotDeferrals": 0,
+            "maxWarnedShotDelay": 0
+          }
+        },
+        "audio": {
+          "supported": true,
+          "contextState": "running",
+          "muted": false,
+          "activeVoices": 0,
+          "peakVoices": 1,
+          "droppedVoices": 0,
+          "maxVoices": 32,
+          "ambience": true
+        }
+      },
+      "finalHeap": {
+        "usedSize": 13613424,
+        "totalSize": 30023680,
+        "embedderHeapUsedSize": 13659840,
+        "backingStorageSize": 820401
+      },
+      "afterScreenshot": {
+        "observedAtUtc": "2026-12-08T22:28:37.725Z",
+        "timeOrigin": 1796768895335.8,
+        "wallNow": 22389.5,
+        "clocks": {
+          "ambientTime": 15.549399999999956,
+          "simulationTime": 15.166666666667,
+          "lastTimestamp": 22345.7,
+          "accumulator": 0.016133333333336438,
+          "qaFrozen": false
+        },
+        "state": {
+          "state": "boss",
+          "seed": 909,
+          "difficulty": "elite",
+          "wave": 24,
+          "waveTime": 0,
+          "bossTime": 15.166666666667,
+          "boss": {
+            "x": 0,
+            "y": 0.75,
+            "hp": 999653050.8310643,
+            "maxHp": 1000000000,
+            "phase": 3,
+            "attackSerial": 22,
+            "attackTimer": 0.938467830689254,
+            "stridePhase": 22.749999999999776
+          },
+          "playerX": 0,
+          "troops": 101,
+          "visibleSquad": 60,
+          "fireRate": 40,
+          "projectiles": 6,
+          "pierce": 24,
+          "bulletSpeed": 1,
+          "power": 1,
+          "upgradeTiers": {
+            "reinforcements": 10,
+            "fireRate": 87,
+            "multishot": 5,
+            "piercing": 24,
+            "ricochet": 3
+          },
+          "formationDensity": 4,
+          "protectedFor": 999984.8333332839,
+          "frenzyTimer": 46.833333333334195,
+          "renderScale": 0.72,
+          "enemies": 180,
+          "activeEnemies": 180,
+          "ineligibleEnemies": 25,
+          "bullets": 1000,
+          "enemyBullets": 1,
+          "particles": 99,
+          "floaters": 2,
+          "telegraphs": 1,
+          "pool": {
+            "enemies": {
+              "created": 211,
+              "free": 31
+            },
+            "bullets": {
+              "created": 1000,
+              "free": 0
+            },
+            "enemyBullets": {
+              "created": 2,
+              "free": 1
+            },
+            "particles": {
+              "created": 100,
+              "free": 1
+            },
+            "floaters": {
+              "created": 5,
+              "free": 3
+            },
+            "telegraphs": {
+              "created": 2,
+              "free": 1
+            }
+          },
+          "kills": 0,
+          "points": 744454,
+          "score": 744454
+        },
+        "firing": {
+          "pending": {
+            "cursor": 41,
+            "soldiers": 60,
+            "emitted": 328,
+            "multiplicity": 7,
+            "firstDueAt": 14.974366197183423,
+            "lastDueAt": 15.080000000000325
+          },
+          "completedVolleys": 156,
+          "shotsEmitted": 74848,
+          "lastVolley": {
+            "rounds": 480,
+            "logicalRounds": 3840,
+            "multiplicity": 8,
+            "seconds": 0.10000000000000497,
+            "firstDueAt": 14.833521126760882,
+            "lastDueAt": 14.9567605633806,
+            "deliveredAt": 15.066666666666995
+          },
+          "logical": {
+            "due": 860,
+            "started": 856,
+            "completed": 849,
+            "debt": 4,
+            "debtGroups": 1,
+            "cancelled": 0,
+            "roundsEmitted": 409456,
+            "bodyRoundsEmitted": 646828.9333333913,
+            "peakDebt": 12,
+            "maxPacketMultiplicity": 12,
+            "workPeak": 1824,
+            "collisionWorkPeak": 4096,
+            "maxDeliveryLag": 0.31201877934273625,
+            "activeRounds": 7044,
+            "pendingTrajectories": 0,
+            "pendingTrajectoryRounds": 0,
+            "peakPendingTrajectories": 0,
+            "cancelledTrajectoryRounds": 0,
+            "maxTrajectoryDeliveryLag": 0,
+            "maxCollisionDeliveryLag": 0.10000000000000012,
+            "oldestPendingSeconds": 0.19230046948357682,
+            "returnsDue": 0,
+            "returnsEmitted": 0,
+            "returnsRejectedCapacity": 0,
+            "bossHits": 372227
+          },
+          "physicalPacketMultiplicityHistogram": {
+            "6": 196,
+            "7": 564,
+            "8": 240
+          },
+          "hostileCapacity": {
+            "maximum": 150,
+            "unwarnedLimit": 148,
+            "allocated": 1,
+            "reserved": 1,
+            "rejectedByKind": {},
+            "warnedShotsDeferred": 0,
+            "warnedShotDeferrals": 0,
+            "maxWarnedShotDelay": 0
+          }
+        },
+        "audio": {
+          "supported": true,
+          "contextState": "running",
+          "muted": false,
+          "activeVoices": 4,
+          "peakVoices": 13,
+          "droppedVoices": 0,
+          "maxVoices": 32,
+          "ambience": true
+        }
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "case:4:legalPurchaseRules",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "case:4:legalBuildApplied",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "case:4:unfrozenNativeLoop",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "case:4:warmupReachedActualCombatTime",
+      "pass": true,
+      "details": {
+        "combatSeconds": 6.299999999999983,
+        "wallDurationMs": 8252
+      }
+    },
+    {
+      "name": "case:4:allSegmentsAdvanceNativeSimulation",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "case:4:allSegmentsRemainUnfrozen",
+      "pass": true,
+      "details": null
+    },
+    {
+      "name": "noBrowserConsoleErrors",
+      "pass": true,
+      "details": []
+    },
+    {
+      "name": "noHttpErrorResponses",
+      "pass": true,
+      "details": []
+    }
+  ],
+  "errors": [],
+  "httpErrors": [],
+  "console": [],
+  "phase": "browser-closed",
+  "updatedAt": "2026-12-08T22:28:37.813Z",
+  "browser": {
+    "version": "159.0.8154.6",
+    "executable": "Playwright bundled Chromium",
+    "customFlags": []
+  },
+  "systemInfo": {
+    "gpu": {
+      "devices": [
+        {
+          "vendorId": 65535,
+          "deviceId": 65535,
+          "vendorString": "Google Inc. (Google)",
+          "deviceString": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+          "driverVendor": "SwANGLE",
+          "driverVersion": "5.0.0"
+        }
+      ],
+      "auxAttributes": {
+        "amdSwitchable": false,
+        "canSupportThreadedTextureMailbox": false,
+        "directRenderingVersion": "",
+        "displayType": "ANGLE_SWIFTSHADER",
+        "glExtensions": "GL_AMD_performance_monitor GL_ANGLE_base_vertex_base_instance_shader_builtin GL_ANGLE_blob_cache GL_ANGLE_client_arrays GL_ANGLE_clip_cull_distance GL_ANGLE_compressed_texture_etc GL_ANGLE_copy_texture_3d GL_ANGLE_depth_texture GL_ANGLE_framebuffer_blit GL_ANGLE_framebuffer_multisample GL_ANGLE_get_image GL_ANGLE_get_serialized_context_string GL_ANGLE_get_tex_level_parameter GL_ANGLE_instanced_arrays GL_ANGLE_memory_object_flags GL_ANGLE_memory_size GL_ANGLE_multi_draw GL_ANGLE_pack_reverse_row_order GL_ANGLE_polygon_mode GL_ANGLE_program_binary_readiness_query GL_ANGLE_program_cache_control GL_ANGLE_read_only_depth_stencil_feedback_loops GL_ANGLE_relaxed_vertex_attribute_type GL_ANGLE_renderability_validation GL_ANGLE_request_extension GL_ANGLE_rgbx_internal_format GL_ANGLE_robust_client_memory GL_ANGLE_robust_fragment_shader_output GL_ANGLE_robust_resource_initialization GL_ANGLE_shader_pixel_local_storage GL_ANGLE_shader_pixel_local_storage_coherent GL_ANGLE_stencil_texturing GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ANGLE_texture_multisample GL_ANGLE_texture_usage GL_ANGLE_translated_shader_source GL_ANGLE_vulkan_image GL_ANGLE_yuv_internal_format GL_APPLE_clip_distance GL_ARM_rgba8 GL_ARM_shader_framebuffer_fetch GL_ARM_shader_framebuffer_fetch_depth_stencil GL_CHROMIUM_bind_generates_resource GL_CHROMIUM_bind_uniform_location GL_CHROMIUM_copy_compressed_texture GL_CHROMIUM_copy_texture GL_CHROMIUM_lose_context GL_EXT_EGL_image_array GL_EXT_EGL_image_external_wrap_modes GL_EXT_EGL_image_storage GL_EXT_base_instance GL_EXT_blend_minmax GL_EXT_buffer_storage GL_EXT_clear_texture GL_EXT_clip_control GL_EXT_clip_cull_distance GL_EXT_color_buffer_float GL_EXT_color_buffer_half_float GL_EXT_compressed_ETC1_RGB8_sub_texture GL_EXT_conservative_depth GL_EXT_copy_image GL_EXT_debug_label GL_EXT_debug_marker GL_EXT_depth_clamp GL_EXT_discard_framebuffer GL_EXT_disjoint_timer_query GL_EXT_draw_buffers GL_EXT_draw_buffers_indexed GL_EXT_draw_elements_base_vertex GL_EXT_float_blend GL_EXT_frag_depth GL_EXT_instanced_arrays GL_EXT_map_buffer_range GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_occlusion_query_boolean GL_EXT_polygon_offset_clamp GL_EXT_read_format_bgra GL_EXT_robustness GL_EXT_sRGB GL_EXT_sRGB_write_control GL_EXT_semaphore GL_EXT_semaphore_fd GL_EXT_separate_shader_objects GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_non_constant_global_initializers GL_EXT_shader_texture_lod GL_EXT_shadow_samplers GL_EXT_texture_border_clamp GL_EXT_texture_compression_bptc GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc_srgb GL_EXT_texture_filter_anisotropic GL_EXT_texture_format_BGRA8888 GL_EXT_texture_lod_bias GL_EXT_texture_mirror_clamp_to_edge GL_EXT_texture_rg GL_EXT_texture_sRGB_R8 GL_EXT_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_storage GL_EXT_texture_type_2_10_10_10_REV GL_EXT_unpack_subimage GL_KHR_blend_equation_advanced GL_KHR_debug GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_NV_fence GL_NV_framebuffer_blit GL_NV_pack_subimage GL_NV_pixel_buffer_object GL_NV_polygon_mode GL_NV_read_depth GL_NV_read_depth_stencil GL_NV_read_stencil GL_NV_shader_noperspective_interpolation GL_OES_EGL_image GL_OES_EGL_image_external GL_OES_EGL_image_external_essl3 GL_OES_EGL_sync GL_OES_compressed_ETC1_RGB8_texture GL_OES_compressed_paletted_texture GL_OES_copy_image GL_OES_depth24 GL_OES_depth32 GL_OES_depth_texture GL_OES_depth_texture_cube_map GL_OES_draw_buffers_indexed GL_OES_draw_elements_base_vertex GL_OES_element_index_uint GL_OES_fbo_render_mipmap GL_OES_get_program_binary GL_OES_mapbuffer GL_OES_packed_depth_stencil GL_OES_required_internalformat GL_OES_rgb8_rgba8 GL_OES_sample_shading GL_OES_sample_variables GL_OES_shader_multisample_interpolation GL_OES_standard_derivatives GL_OES_surfaceless_context GL_OES_texture_3D GL_OES_texture_border_clamp GL_OES_texture_float GL_OES_texture_float_linear GL_OES_texture_half_float GL_OES_texture_half_float_linear GL_OES_texture_npot GL_OES_texture_stencil8 GL_OES_texture_storage_multisample_2d_array GL_OES_vertex_array_object GL_OES_vertex_half_float GL_OES_vertex_type_10_10_10_2 GL_OVR_multiview GL_OVR_multiview2 GL_QCOM_texture_lod_bias ",
+        "glImplementationParts": "(gl=egl-angle,angle=swiftshader)",
+        "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0)",
+        "glResetNotificationStrategy": 33362,
+        "glVendor": "Google Inc. (Google)",
+        "glVersion": "OpenGL ES 3.0 (ANGLE 2.1.29394 git hash: 29d18232e803)",
+        "glWsExtensions": "EGL_EXT_create_context_robustness EGL_ANGLE_surface_orientation EGL_KHR_create_context EGL_KHR_image EGL_KHR_image_base EGL_EXT_image_gl_colorspace EGL_KHR_gl_colorspace EGL_KHR_gl_texture_2D_image EGL_KHR_gl_texture_cubemap_image EGL_KHR_gl_renderbuffer_image EGL_KHR_get_all_proc_addresses EGL_KHR_fence_sync EGL_KHR_wait_sync EGL_ANGLE_create_context_webgl_compatibility EGL_CHROMIUM_create_context_bind_generates_resource EGL_KHR_swap_buffers_with_damage EGL_EXT_pixel_format_float EGL_KHR_surfaceless_context EGL_ANGLE_display_texture_share_group EGL_ANGLE_display_semaphore_share_group EGL_ANGLE_create_context_client_arrays EGL_ANGLE_program_cache_control EGL_ANGLE_robust_resource_initialization EGL_ANGLE_create_context_extensions_enabled EGL_ANDROID_blob_cache EGL_ANDROID_recordable EGL_ANGLE_create_context_backwards_compatible EGL_KHR_no_config_context EGL_IMG_context_priority EGL_KHR_create_context_no_error EGL_KHR_reusable_sync EGL_EXT_buffer_age EGL_ANGLE_create_surface_swap_interval EGL_ANGLE_vulkan_image EGL_KHR_partial_update EGL_ANGLE_global_fence_sync EGL_ANGLE_memory_usage_report EGL_ANGLE_query_renderer_strings ",
+        "glWsVendor": "Google Inc. (Google)",
+        "glWsVersion": "1.5 (ANGLE 2.1.29394 git hash: 29d18232e803)",
+        "hardwareSupportsVulkan": false,
+        "inProcessGpu": false,
+        "initializationTime": 0.01915,
+        "isAsan": false,
+        "isClangCoverage": false,
+        "jpegDecodeAcceleratorSupported": false,
+        "optimus": false,
+        "passthroughCmdDecoder": true,
+        "pixelShaderVersion": "3.00",
+        "processCrashCount": 0,
+        "sandboxed": false,
+        "skiaBackendType": "None",
+        "subpixelFontRendering": true,
+        "targetCpuBits": 64,
+        "vertexShaderVersion": "3.00",
+        "visibilityCallbackCallCount": 0
+      },
+      "featureStatus": {
+        "2d_canvas": "unavailable_software",
+        "direct_rendering_display_compositor": "disabled_off_ok",
+        "gpu_compositing": "disabled_software",
+        "multiple_raster_threads": "enabled_on",
+        "opengl": "disabled_off",
+        "rasterization": "disabled_software",
+        "skia_graphite": "disabled_off",
+        "trees_in_viz": "disabled_off",
+        "video_decode": "disabled_software",
+        "video_encode": "disabled_software",
+        "vulkan": "disabled_off",
+        "webgl": "unavailable_software",
+        "webgpu": "unavailable_software",
+        "webgpu_on_vk_via_gl_interop": "disabled_off",
+        "webnn": "unavailable_software"
+      },
+      "driverBugWorkarounds": [],
+      "videoDecoding": [],
+      "videoEncoding": []
+    },
+    "modelName": "",
+    "modelVersion": "",
+    "commandLine": "/home/bryan/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --enable-unsafe-swiftshader --edge-skip-compat-layer-relaunch --disable-stack-profiler --disable-infobars --disable-sync --do-not-de-elevate --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --user-data-dir=/tmp/playwright_chromiumdev_profile-23B0L4 --remote-debugging-pipe --no-startup-window --use-gl=angle --use-angle=swiftshader-webgl --ozone-platform=headless --allow-pre-commit-input"
+  },
+  "endedAt": "2026-12-08T22:28:37.770Z",
+  "changedOnDisk": []
+}

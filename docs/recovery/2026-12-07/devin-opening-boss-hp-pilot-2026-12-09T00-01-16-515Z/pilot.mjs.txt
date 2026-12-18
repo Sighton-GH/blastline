@@ -1,0 +1,125 @@
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import http from 'node:http';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const root = '/media/bryan/OptiData1/VS Code/Personal Projects/blastline';
+assert.equal(process.env.BLASTLINE_BROWSER_LOCK_HELD, '1', 'Run under the BLASTLINE browser lock');
+const revision = '565f830d040c17e4b0580d3cc8c7246282657c86';
+const git = (...args) => execFileSync('git', args, { cwd: root, maxBuffer: 128 * 1024 * 1024 });
+const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+const { chromium } = createRequire(path.join(root, 'package.json'))('playwright');
+const { captureRuntimeSnapshot, snapshotMatchesGitTree } = await import(pathToFileURL(path.join(root, 'tools/validation-snapshot.mjs')));
+const source = fs.mkdtempSync(path.join(os.tmpdir(), 'blastline-opening-runtime-'));
+execFileSync('tar', ['-x', '-C', source], { input: git('archive', revision, 'index.html', 'styles.css', 'src', 'assets') });
+const snapshot = captureRuntimeSnapshot(source);
+assert.ok(snapshotMatchesGitTree(snapshot, git('ls-tree', '-r', revision).toString()));
+const originalCore = snapshot.read('src/core.mjs').toString();
+const originalHealth = 'export const BOSS_OPENING_HP = 3_000;';
+assert.equal(originalCore.split(originalHealth).length, 2);
+const arms = new Map([[ 'control', originalCore ], [ '4200', originalCore.replace(originalHealth, 'export const BOSS_OPENING_HP = 4_200;') ]]);
+
+const baseHarness = git('show', `${revision}:tools/runtime-balance-validation.mjs`).toString();
+const policySource = git('show', `${revision}:tools/runtime-policy.mjs`).toString();
+const { createRuntimePolicy } = await import(`data:text/javascript;base64,${Buffer.from(policySource).toString('base64')}`);
+const start = baseHarness.indexOf('function runPolicy(');
+const end = baseHarness.indexOf('function summaryFor(', start);
+assert.ok(start >= 0 && end > start);
+const loop = '    if (state.state === \'game-over\') break;';
+const policyRunner = baseHarness.slice(start, end).trim();
+assert.equal(policyRunner.split(loop).length, 2);
+const runOpening = policyRunner.replace(loop, `${loop}\n    if (state.bossHistory.some(boss => boss.wave === 3 && boss.outcome)) break;`);
+
+const standardPolicies = ['balanced', 'power', 'ordnance', 'spread', 'critPierce', 'defense', 'elemental', 'economy', 'random', 'weak'];
+const jobs = Array.from({ length: 100 }, (_, i) => ({ seed: i + 1, policy: standardPolicies[i % 10], difficulty: 'veteran' }))
+  .filter(job => job.policy !== 'weak');
+for (const [difficulty, seeds] of [['recruit', [43, 73, 83, 98]], ['elite', [53, 73, 87, 93]]]) {
+  for (const seed of seeds) jobs.push({ seed, difficulty, policy: standardPolicies[(seed - 1) % 10] });
+}
+const output = path.join(root, 'docs/recovery/2026-12-07', `devin-opening-boss-hp-pilot-${new Date().toISOString().replace(/[:.]/g, '-')}`);
+fs.mkdirSync(output);
+const rowsPath = path.join(output, 'runs.ndjson');
+const parameters = { secondsLimit: 200, decisionSeconds: .5, auditWaves: false };
+const report = {
+  revision, acceptanceEligible: false,
+  scope: 'Paired accelerated Wave 3 opening-boss diagnostic. Both arms use the exact same production runtime except for BOSS_OPENING_HP, and the same production balance policy and decision interval. The runner stops after the opening boss; no claims about natural play, full-game balance or frame timing.',
+  viewport: { width: 1365, height: 768 }, dpr: 1, jobs, parameters,
+  hashes: {
+    baselineRuntime: snapshot.sha256, baseHarness: sha(baseHarness), runner: sha(runOpening),
+    policySource: sha(policySource), pilot: sha(fs.readFileSync(fileURLToPath(import.meta.url))),
+    coreByArm: Object.fromEntries([...arms].map(([name, core]) => [name, sha(core)])),
+  },
+  complete: false, completed: 0, errors: [],
+};
+const save = () => fs.writeFileSync(path.join(output, 'report.json'), JSON.stringify(report, null, 2) + '\n');
+fs.writeFileSync(path.join(output, 'runtime-manifest.json'), JSON.stringify(snapshot.manifest, null, 2) + '\n');
+fs.writeFileSync(path.join(output, 'runner.mjs.txt'), runOpening + '\n');
+fs.copyFileSync(fileURLToPath(import.meta.url), path.join(output, 'pilot.mjs.txt'));
+save();
+console.log(output);
+
+const mime = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png' };
+const server = http.createServer((request, response) => {
+  const [arm, ...parts] = new URL(request.url, 'http://localhost').pathname.slice(1).split('/');
+  const file = parts.join('/') || 'index.html';
+  const bytes = arms.has(arm) && (file === 'src/core.mjs' ? arms.get(arm) : snapshot.read(file));
+  if (!bytes) return response.writeHead(404).end();
+  response.writeHead(200, { 'Content-Type': mime[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' }).end(bytes);
+});
+
+await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+let browser;
+try {
+  browser = await chromium.launch({ headless: true });
+  report.browser = browser.version();
+  const work = jobs.flatMap((job, i) => (i % 2 ? ['4200', 'control'] : ['control', '4200']).map(arm => ({ arm, job })));
+  let next = 0;
+  await Promise.all([0, 1].map(async worker => {
+    const context = await browser.newContext({ viewport: report.viewport, deviceScaleFactor: report.dpr });
+    try {
+      await context.addInitScript({ content: `globalThis.__blastlinePolicyFactory = (${createRuntimePolicy.toString()});` });
+      const pages = new Map();
+      for (const arm of arms.keys()) {
+        const page = await context.newPage();
+        page.on('pageerror', error => report.errors.push({ worker, arm, message: error.message }));
+        page.on('requestfailed', request => report.errors.push({ worker, arm, url: request.url(), failure: request.failure() }));
+        page.on('response', response => {
+          if (response.status() >= 400 && !response.url().endsWith('/favicon.ico')) {
+            report.errors.push({ worker, arm, url: response.url(), status: response.status() });
+          }
+        });
+        await page.goto(`http://127.0.0.1:${server.address().port}/${arm}/?qa=1`);
+        await page.waitForFunction(() => globalThis.__blastlineTest?.getState().assetsReady === 'true');
+        await page.evaluate(() => __blastlineTest.freeze(true));
+        pages.set(arm, page);
+      }
+      while (next < work.length) {
+        const { arm, job } = work[next++];
+        const run = await pages.get(arm).evaluate(({ body, args }) => (new Function(`return (${body})`)())(args),
+          { body: runOpening, args: { ...job, ...parameters } });
+        fs.appendFileSync(rowsPath, JSON.stringify({ arm, ...run }) + '\n');
+        report.completed++;
+        if (report.completed % 10 === 0) {
+          save();
+          console.log(`${report.completed}/${work.length}`);
+        }
+      }
+    } finally {
+      await context.close();
+    }
+  }));
+  report.complete = report.completed === jobs.length * arms.size;
+} catch (error) {
+  report.errors.push({ message: error.stack });
+} finally {
+  await browser?.close();
+  await new Promise(resolve => server.close(resolve));
+  fs.rmSync(source, { recursive: true, force: true });
+  save();
+  if (!report.complete || report.errors.length) process.exitCode = 1;
+}

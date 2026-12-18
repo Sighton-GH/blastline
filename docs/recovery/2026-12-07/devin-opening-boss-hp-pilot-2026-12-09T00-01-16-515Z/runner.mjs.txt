@@ -1,0 +1,73 @@
+function runPolicy({ seed, policySeed = seed, difficulty, policy, secondsLimit, decisionSeconds, auditWaves = null }) {
+  const qa = globalThis.__blastlineTest;
+  if (typeof qa.setSteeringTarget !== 'function') throw new Error('Missing target-only steering QA hook');
+  qa.freeze(true);
+  if (auditWaves !== null) {
+    if (auditWaves && typeof qa.auditWaves !== 'function') throw Error('Missing wave observation API');
+    qa.auditWaves?.(auditWaves);
+  }
+  let state = qa.reset(seed, difficulty);
+  qa.freeze(true);
+  const strategy = globalThis.__blastlinePolicyFactory({ policy, policySeed });
+  const priorities = strategy.priorities;
+  const samples = [], purchases = [], gateChoices = [], invalid = [];
+  const waveMetrics = new Map();
+  const observeWave = () => { if (auditWaves) { const value = qa.waveMetrics(); if (value) waveMetrics.set(value.wave, value); } };
+  let tick = 0, recoveries = 0, lastState = state.state, lastWave = 0, emptyArmories = 0;
+  const budget = Math.ceil(secondsLimit / decisionSeconds) + 500;
+  const starting = { troops: state.troops, power: state.power, armor: state.armor, points: state.skillPoints, lives: state.lives };
+  const choose = (cards, free) => {
+    const id = strategy.chooseUpgrade(cards.map(card => card.dataset.upgrade), state, free);
+    return cards.find(card => card.dataset.upgrade === id) || null;
+  };
+  const steer = () => {
+    const target = strategy.steeringTarget(state, qa.enemyBulletList());
+    qa.setSteeringTarget(target);
+    const lane = [-.58, 0, .58].indexOf(target);
+    if (state.gates.some(g => !g.hit && g.y > .7) && gateChoices.at(-1)?.pair !== state.gates[0]?.pairId) gateChoices.push({ pair: state.gates[0].pairId, wave: state.wave, lane });
+  };
+  while (qa.ambient() < secondsLimit && tick < budget) {
+    observeWave();
+    tick += 1;
+    if (state.state === 'game-over') break;
+    if (state.bossHistory.some(boss => boss.wave === 3 && boss.outcome)) break;
+    if (state.wave !== lastWave) { samples.push({ seconds: +qa.ambient().toFixed(2), wave: state.wave, troops: state.troops, points: state.skillPoints, power: state.power, armor: state.armor, upgrades: state.upgradeTiers }); lastWave = state.wave; }
+    if (state.state === 'armory') {
+      for (let pick = 0; pick < 4; pick += 1) {
+        state = qa.getState();
+        const cards = [...document.querySelectorAll('#rewardCards .reward-card:not([disabled])')];
+        const free = document.querySelector('#rewardCards .synergy')?.textContent === 'FREE UPGRADE';
+        const card = choose(cards, free);
+        if (!card) break;
+        const prior = state.skillPoints;
+        const id = card.dataset.upgrade;
+        card.click();
+        state = qa.getState();
+        purchases.push({ wave: state.wave, id, free, cost: prior - state.skillPoints, tier: state.upgradeTiers[id] || 0 });
+      }
+      const button = document.querySelector('#rewardFooter .armory-continue');
+      if (!button || button.disabled) { invalid.push({ reason: 'armory cannot continue', state: state.state, wave: state.wave }); break; }
+      button.click();
+      const next = qa.getState();
+      if (next.state === 'armory') { if (++emptyArmories > 2) { invalid.push({ reason: 'armory transition stuck', wave: state.wave }); break; } } else emptyArmories = 0;
+      state = next;
+      continue;
+    }
+    if (!['playing', 'boss', 'recovery'].includes(state.state)) { invalid.push({ reason: 'unexpected state', state: state.state }); break; }
+    steer();
+    state = qa.advance(decisionSeconds);
+    if (state.state === 'recovery' && lastState !== 'recovery') recoveries += 1;
+    lastState = state.state;
+    for (const key of ['troops', 'skillPoints', 'score', 'power', 'fireRate', 'armor', 'playerX']) if (!Number.isFinite(state[key])) invalid.push({ reason: 'nonfinite value', key, value: String(state[key]) });
+    if (invalid.length) break;
+  }
+  observeWave();
+  return {
+    seed, policySeed, difficulty, policy, priorities, starting, seconds: +qa.ambient().toFixed(3), state: state.state, censored: state.state !== 'game-over', wave: state.wave,
+    kills: state.kills, score: state.score, points: state.skillPoints, troops: state.troops, lives: state.lives, recoveries,
+    volleyDrops: state.volleyDrops, boatsDeliveredTroops: state.boatsDeliveredTroops, onScreenKills: state.killViz?.onScreen || 0,
+    recordedKills: state.killViz?.kills || 0, meanVisibleLife: state.killViz?.kills ? state.killViz.visibleSum / state.killViz.kills : 0,
+    bossHistory: state.bossHistory || [], firing: qa.projectileAudit?.().logical || null,
+    purchases, gateChoices, samples, invalid, waveMetrics: auditWaves ? [...waveMetrics.values()] : null,
+  };
+}

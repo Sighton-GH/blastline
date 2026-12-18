@@ -1,0 +1,2024 @@
+{
+  "events": 23174,
+  "threads": [
+    {
+      "id": "0:0",
+      "name": "swapper"
+    },
+    {
+      "id": "1809065:1809065",
+      "name": "CrBrowserMain"
+    },
+    {
+      "id": "1809065:1809069",
+      "name": "PerfettoTrace"
+    },
+    {
+      "id": "1809093:1809093",
+      "name": "CrGpuMain"
+    },
+    {
+      "id": "1809093:1809106",
+      "name": "PerfettoTrace"
+    },
+    {
+      "id": "1809065:1809075",
+      "name": "Chrome_IOThread"
+    },
+    {
+      "id": "1809093:1809112",
+      "name": "VizCompositorThread"
+    },
+    {
+      "id": "1809093:1809111",
+      "name": "Chrome_ChildIOThread"
+    },
+    {
+      "id": "1809125:1809125",
+      "name": "CrRendererMain"
+    },
+    {
+      "id": "1809125:1809133",
+      "name": "Compositor"
+    },
+    {
+      "id": "1809125:1809126",
+      "name": "PerfettoTrace"
+    },
+    {
+      "id": "1809065:1809091",
+      "name": "DevToolsPipeHandlerWriteThread"
+    },
+    {
+      "id": "1809125:1809131",
+      "name": "Chrome_ChildIOThread"
+    },
+    {
+      "id": "1809065:1809070",
+      "name": "ThreadPoolServiceThread"
+    },
+    {
+      "id": "1809065:1809071",
+      "name": "ThreadPoolForegroundWorker"
+    },
+    {
+      "id": "1809125:1809128",
+      "name": "ThreadPoolForegroundWorker"
+    },
+    {
+      "id": "1809125:1809132",
+      "name": "ThreadPoolForegroundWorker"
+    },
+    {
+      "id": "1809125:1809137",
+      "name": "ThreadPoolForegroundWorker"
+    },
+    {
+      "id": "1809125:1809143",
+      "name": "ThreadPoolForegroundWorker"
+    },
+    {
+      "id": "1809125:1809142",
+      "name": "ThreadPoolForegroundWorker"
+    },
+    {
+      "id": "1809125:1809138",
+      "name": "ThreadPoolForegroundWorker"
+    },
+    {
+      "id": "1809125:1809136",
+      "name": "ThreadPoolForegroundWorker"
+    }
+  ],
+  "warning": "Trace event durations are inclusive and may overlap across nesting and threads. Do not sum them as a wall-clock or CPU budget. A missing GPU event is not evidence of zero GPU work.",
+  "timings": [
+    {
+      "thread": "CrRendererMain",
+      "event": "RunTask",
+      "count": 1414,
+      "totalMs": 3762.168000000004,
+      "threadCpuMs": 3759.5740000000415,
+      "maxMs": 203.448
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "ThreadControllerImpl::RunTask",
+      "count": 1415,
+      "totalMs": 2314.200999999979,
+      "threadCpuMs": 2313.331999999997,
+      "maxMs": 128.989
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "v8.callFunction",
+      "count": 167,
+      "totalMs": 2270.1489999999976,
+      "threadCpuMs": 2264.2000000000007,
+      "maxMs": 124.005
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "ProxyMain::BeginMainFrame",
+      "count": 27,
+      "totalMs": 2263.743,
+      "threadCpuMs": 2263.708,
+      "maxMs": 128.982
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Blink.Animate.UpdateTime",
+      "count": 28,
+      "totalMs": 2259.6059999999998,
+      "threadCpuMs": 2254.3639999999996,
+      "maxMs": 124.06
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "PageAnimator::serviceScriptedAnimations",
+      "count": 28,
+      "totalMs": 2259.413,
+      "threadCpuMs": 2254.2019999999998,
+      "maxMs": 124.053
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "FrameRequestCallbackCollection::ExecuteFrameCallbacks",
+      "count": 28,
+      "totalMs": 2255.7650000000003,
+      "threadCpuMs": 2250.6370000000006,
+      "maxMs": 124.028
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "FunctionCall",
+      "count": 167,
+      "totalMs": 2255.716999999999,
+      "threadCpuMs": 2250.621,
+      "maxMs": 123.984
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "FireAnimationFrame",
+      "count": 28,
+      "totalMs": 2254.9339999999997,
+      "threadCpuMs": 2249.841,
+      "maxMs": 124.024
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "AsyncTask Run",
+      "count": 28,
+      "totalMs": 2253.854999999999,
+      "threadCpuMs": 2248.79,
+      "maxMs": 124.019
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "WebFrameWidgetImpl::BeginMainFrame",
+      "count": 27,
+      "totalMs": 2183.5480000000002,
+      "threadCpuMs": 2184.8279999999995,
+      "maxMs": 124.747
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "CanvasRenderingContext2D::FinalizeFrame",
+      "count": 27,
+      "totalMs": 1491.8150000000003,
+      "threadCpuMs": 1495.4580000000003,
+      "maxMs": 72.965
+    },
+    {
+      "thread": "VizCompositorThread",
+      "event": "RunTask",
+      "count": 838,
+      "totalMs": 359.90199999999953,
+      "threadCpuMs": 355.54899999999975,
+      "maxMs": 10.719
+    },
+    {
+      "thread": "VizCompositorThread",
+      "event": "ThreadControllerImpl::RunTask",
+      "count": 838,
+      "totalMs": 353.98399999999936,
+      "threadCpuMs": 351.78399999999885,
+      "maxMs": 10.709
+    },
+    {
+      "thread": "ThreadPoolForegroundWorker",
+      "event": "ThreadPool_RunTask",
+      "count": 223,
+      "totalMs": 192.62399999999994,
+      "threadCpuMs": 185.405,
+      "maxMs": 51.279
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "WebFrameWidgetImpl::UpdateLifecycle",
+      "count": 28,
+      "totalMs": 65.597,
+      "threadCpuMs": 64.72699999999999,
+      "maxMs": 3.707
+    },
+    {
+      "thread": "Compositor",
+      "event": "RunTask",
+      "count": 772,
+      "totalMs": 51.142,
+      "threadCpuMs": 41.44699999999999,
+      "maxMs": 3.372
+    },
+    {
+      "thread": "Compositor",
+      "event": "ThreadControllerImpl::RunTask",
+      "count": 772,
+      "totalMs": 46.720000000000034,
+      "threadCpuMs": 38.36300000000002,
+      "maxMs": 3.367
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "MinorGC",
+      "count": 18,
+      "totalMs": 41.056999999999995,
+      "threadCpuMs": 40.136,
+      "maxMs": 3.09
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GCScavenger",
+      "count": 18,
+      "totalMs": 30.599,
+      "threadCpuMs": 29.763999999999996,
+      "maxMs": 2.962
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LocalFrameView::RunStyleAndLayoutLifecyclePhases",
+      "count": 50,
+      "totalMs": 28.67500000000001,
+      "threadCpuMs": 28.342,
+      "maxMs": 1.832
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_SCAVENGER",
+      "count": 18,
+      "totalMs": 28.441,
+      "threadCpuMs": 27.645999999999997,
+      "maxMs": 2.947
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LocalFrameView::UpdateStyleAndLayout",
+      "count": 54,
+      "totalMs": 28.253000000000007,
+      "threadCpuMs": 28.011000000000003,
+      "maxMs": 2.413
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_SCAVENGER_SCAVENGE",
+      "count": 18,
+      "totalMs": 26.519000000000002,
+      "threadCpuMs": 25.782999999999998,
+      "maxMs": 2.914
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Blink.Layout.UpdateTime",
+      "count": 23,
+      "totalMs": 25.595000000000002,
+      "threadCpuMs": 25.441999999999997,
+      "maxMs": 1.807
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LocalFrameView::layout",
+      "count": 23,
+      "totalMs": 24.630000000000003,
+      "threadCpuMs": 24.415000000000003,
+      "maxMs": 1.793
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Layout",
+      "count": 23,
+      "totalMs": 24.470999999999997,
+      "threadCpuMs": 24.359,
+      "maxMs": 1.788
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LocalFrameView::RunPaintLifecyclePhase",
+      "count": 28,
+      "totalMs": 24.297999999999995,
+      "threadCpuMs": 24.064999999999998,
+      "maxMs": 1.532
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LocalFrameView::performLayout",
+      "count": 23,
+      "totalMs": 23.774000000000004,
+      "threadCpuMs": 23.7,
+      "maxMs": 1.774
+    },
+    {
+      "thread": "Compositor",
+      "event": "EpollEvent",
+      "count": 286,
+      "totalMs": 22.498000000000008,
+      "threadCpuMs": 19.974000000000004,
+      "maxMs": 0.572
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Blink.Style.UpdateTime",
+      "count": 23,
+      "totalMs": 21.113000000000003,
+      "threadCpuMs": 13.995999999999999,
+      "maxMs": 10.848
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "UpdateLayoutTree",
+      "count": 23,
+      "totalMs": 20.128,
+      "threadCpuMs": 13.213,
+      "maxMs": 10.223
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Document::updateStyle",
+      "count": 23,
+      "totalMs": 19.450000000000003,
+      "threadCpuMs": 12.582,
+      "maxMs": 10.188
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL_PHASE",
+      "count": 18,
+      "totalMs": 17.432,
+      "threadCpuMs": 16.953,
+      "maxMs": 1.605
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Blink.Paint.UpdateTime",
+      "count": 28,
+      "totalMs": 14.892999999999999,
+      "threadCpuMs": 14.769000000000002,
+      "maxMs": 1.12
+    },
+    {
+      "thread": "Compositor",
+      "event": "SimpleWatcher::OnHandleReady",
+      "count": 286,
+      "totalMs": 14.76099999999999,
+      "threadCpuMs": 13.478000000000009,
+      "maxMs": 0.305
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Commit",
+      "count": 28,
+      "totalMs": 13.349000000000002,
+      "threadCpuMs": 12.987000000000002,
+      "maxMs": 1.111
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "EventHandler::handleMouseMoveEvent",
+      "count": 22,
+      "totalMs": 12.575000000000003,
+      "threadCpuMs": 12.305000000000005,
+      "maxMs": 1.128
+    },
+    {
+      "thread": "Chrome_ChildIOThread",
+      "event": "EpollEvent",
+      "count": 425,
+      "totalMs": 11.768999999999995,
+      "threadCpuMs": 10.121999999999991,
+      "maxMs": 0.241
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Paint",
+      "count": 70,
+      "totalMs": 11.648999999999996,
+      "threadCpuMs": 11.788999999999996,
+      "maxMs": 0.902
+    },
+    {
+      "thread": "ThreadPoolForegroundWorker",
+      "event": "TaskGraphRunner::RunTask",
+      "count": 116,
+      "totalMs": 11.113000000000003,
+      "threadCpuMs": 10.636999999999993,
+      "maxMs": 0.615
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "BlinkScheduler_PerformMicrotaskCheckpoint",
+      "count": 1416,
+      "totalMs": 10.862000000000034,
+      "threadCpuMs": 10.190000000000008,
+      "maxMs": 0.787
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "PrePaint",
+      "count": 50,
+      "totalMs": 10.642999999999999,
+      "threadCpuMs": 10.450999999999999,
+      "maxMs": 0.977
+    },
+    {
+      "thread": "Compositor",
+      "event": "auto cc::Scheduler::FinishImplFrame()::(lambda)::operator()()::(lambda)::operator()(uint32_t) const",
+      "count": 240,
+      "totalMs": 10.31699999999999,
+      "threadCpuMs": 9.408999999999999,
+      "maxMs": 0.237
+    },
+    {
+      "thread": "Compositor",
+      "event": "Receive mojo message",
+      "count": 286,
+      "totalMs": 10.057999999999993,
+      "threadCpuMs": 9.250999999999998,
+      "maxMs": 0.127
+    },
+    {
+      "thread": "ThreadPoolForegroundWorker",
+      "event": "RasterizerTaskImpl::RunOnWorkerThread",
+      "count": 47,
+      "totalMs": 10.052999999999999,
+      "threadCpuMs": 9.789,
+      "maxMs": 0.61
+    },
+    {
+      "thread": "ThreadPoolForegroundWorker",
+      "event": "RasterTask",
+      "count": 47,
+      "totalMs": 9.615000000000002,
+      "threadCpuMs": 9.384,
+      "maxMs": 0.601
+    },
+    {
+      "thread": "ThreadPoolForegroundWorker",
+      "event": "ZeroCopyRasterBuffer::Playback",
+      "count": 47,
+      "totalMs": 9.235,
+      "threadCpuMs": 9.057999999999996,
+      "maxMs": 0.594
+    },
+    {
+      "thread": "Compositor",
+      "event": "ProxyImpl::ReadyToCommit",
+      "count": 23,
+      "totalMs": 9.036000000000001,
+      "threadCpuMs": 7.767999999999998,
+      "maxMs": 0.791
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LocalFrameView::pushPaintArtifactToCompositor",
+      "count": 28,
+      "totalMs": 8.859,
+      "threadCpuMs": 8.8,
+      "maxMs": 0.951
+    },
+    {
+      "thread": "VizCompositorThread",
+      "event": "SimpleWatcher::OnHandleReady",
+      "count": 314,
+      "totalMs": 8.707999999999993,
+      "threadCpuMs": 8.249999999999986,
+      "maxMs": 0.149
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Blink.CompositingCommit.UpdateTime",
+      "count": 28,
+      "totalMs": 8.591000000000001,
+      "threadCpuMs": 8.531,
+      "maxMs": 0.946
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LayoutView::HitTest",
+      "count": 22,
+      "totalMs": 8.584000000000001,
+      "threadCpuMs": 8.33,
+      "maxMs": 0.934
+    },
+    {
+      "thread": "Compositor",
+      "event": "DidNotSubmitInLastFrame",
+      "count": 217,
+      "totalMs": 8.516,
+      "threadCpuMs": 7.92799999999999,
+      "maxMs": 0.231
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Layerize",
+      "count": 28,
+      "totalMs": 7.968,
+      "threadCpuMs": 7.984,
+      "maxMs": 0.942
+    },
+    {
+      "thread": "ThreadPoolForegroundWorker",
+      "event": "DisplayItemList::Raster",
+      "count": 47,
+      "totalMs": 7.543000000000002,
+      "threadCpuMs": 7.531,
+      "maxMs": 0.549
+    },
+    {
+      "thread": "Compositor",
+      "event": "ProxyImpl::ScheduledActionDraw",
+      "count": 23,
+      "totalMs": 7.403,
+      "threadCpuMs": 4.056,
+      "maxMs": 3.348
+    },
+    {
+      "thread": "Compositor",
+      "event": "auto cc::Scheduler::SendDidNotProduceFrame(const viz::BeginFrameArgs &, FrameSkippedReason)::(lambda)::operator()()::(lambda)::operator()(uint32_t) const",
+      "count": 217,
+      "totalMs": 7.359999999999994,
+      "threadCpuMs": 7.046999999999999,
+      "maxMs": 0.226
+    },
+    {
+      "thread": "Compositor",
+      "event": "MainFrame.Draw",
+      "count": 23,
+      "totalMs": 7.276,
+      "threadCpuMs": 3.9749999999999996,
+      "maxMs": 3.343
+    },
+    {
+      "thread": "Compositor",
+      "event": "Scheduler::BeginImplFrame",
+      "count": 240,
+      "totalMs": 7.083999999999992,
+      "threadCpuMs": 6.155999999999993,
+      "maxMs": 0.255
+    },
+    {
+      "thread": "ThreadPoolForegroundWorker",
+      "event": "V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL",
+      "count": 107,
+      "totalMs": 6.518,
+      "threadCpuMs": 6.136999999999997,
+      "maxMs": 0.311
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Document::recalcStyle",
+      "count": 23,
+      "totalMs": 6.511,
+      "threadCpuMs": 6.504,
+      "maxMs": 0.84
+    },
+    {
+      "thread": "Compositor",
+      "event": "LayerTreeHostImpl::DidNotProduceFrame",
+      "count": 217,
+      "totalMs": 6.005999999999991,
+      "threadCpuMs": 5.929999999999993,
+      "maxMs": 0.22
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LocalFrameView::RunCompositingInputsLifecyclePhase",
+      "count": 50,
+      "totalMs": 5.766,
+      "threadCpuMs": 4.888999999999997,
+      "maxMs": 0.916
+    },
+    {
+      "thread": "Compositor",
+      "event": "LayerTreeHostImpl::CommitComplete",
+      "count": 23,
+      "totalMs": 5.524,
+      "threadCpuMs": 4.599,
+      "maxMs": 0.637
+    },
+    {
+      "thread": "Compositor",
+      "event": "auto cc::LayerTreeHostImpl::PrepareTiles()::(lambda)::operator()()::(lambda)::operator()(uint32_t) const",
+      "count": 45,
+      "totalMs": 5.369,
+      "threadCpuMs": 4.689,
+      "maxMs": 0.215
+    },
+    {
+      "thread": "Compositor",
+      "event": "auto cc::TileManager::PrepareTiles(const GlobalStateThatImpactsTilePriority &)::(lambda)::operator()()::(lambda)::operator()(uint32_t) const",
+      "count": 45,
+      "totalMs": 5.162,
+      "threadCpuMs": 4.555000000000001,
+      "maxMs": 0.211
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "CanvasResourceDispatcher::DispatchFrame",
+      "count": 27,
+      "totalMs": 5.1400000000000015,
+      "threadCpuMs": 5.0489999999999995,
+      "maxMs": 0.766
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_SCAVENGER_SCAVENGE_PARALLEL",
+      "count": 18,
+      "totalMs": 4.989000000000001,
+      "threadCpuMs": 4.987,
+      "maxMs": 0.876
+    },
+    {
+      "thread": "Compositor",
+      "event": "TileManager::PrepareTiles",
+      "count": 45,
+      "totalMs": 4.953,
+      "threadCpuMs": 4.381,
+      "maxMs": 0.207
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Blink.CompositingInputs.UpdateTime",
+      "count": 50,
+      "totalMs": 4.812999999999998,
+      "threadCpuMs": 4.733999999999999,
+      "maxMs": 0.9
+    },
+    {
+      "thread": "Compositor",
+      "event": "Scheduler::BeginFrame",
+      "count": 240,
+      "totalMs": 4.650999999999997,
+      "threadCpuMs": 4.339999999999995,
+      "maxMs": 0.096
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "InlineNode::ShapeTextIncludingFirstLine",
+      "count": 70,
+      "totalMs": 4.6279999999999974,
+      "threadCpuMs": 4.564999999999997,
+      "maxMs": 0.729
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Receive mojo message",
+      "count": 107,
+      "totalMs": 4.621999999999997,
+      "threadCpuMs": 4.568999999999998,
+      "maxMs": 0.742
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LocalFrameView::RunPrePaintLifecyclePhase",
+      "count": 50,
+      "totalMs": 4.539999999999999,
+      "threadCpuMs": 4.463999999999998,
+      "maxMs": 0.802
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Blink.PrePaint.UpdateTime",
+      "count": 50,
+      "totalMs": 4.334999999999998,
+      "threadCpuMs": 4.311999999999999,
+      "maxMs": 0.799
+    },
+    {
+      "thread": "VizCompositorThread",
+      "event": "Receive mojo message",
+      "count": 314,
+      "totalMs": 4.235999999999985,
+      "threadCpuMs": 4.041999999999985,
+      "maxMs": 0.117
+    },
+    {
+      "thread": "Compositor",
+      "event": "TileManager::CheckForCompletedTasksAndIssueSignals",
+      "count": 68,
+      "totalMs": 4.087999999999999,
+      "threadCpuMs": 3.4629999999999996,
+      "maxMs": 0.193
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LocalFrameView::ScheduleAnimation",
+      "count": 56,
+      "totalMs": 3.9809999999999977,
+      "threadCpuMs": 3.9259999999999993,
+      "maxMs": 0.771
+    },
+    {
+      "thread": "PerfettoTrace",
+      "event": "RunTask",
+      "count": 87,
+      "totalMs": 3.64,
+      "threadCpuMs": 3.4329999999999985,
+      "maxMs": 0.241
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LayerTreeHost::DoUpdateLayers",
+      "count": 23,
+      "totalMs": 3.3810000000000002,
+      "threadCpuMs": 3.2230000000000003,
+      "maxMs": 0.802
+    },
+    {
+      "thread": "CrBrowserMain",
+      "event": "RunTask",
+      "count": 28,
+      "totalMs": 3.345999999999999,
+      "threadCpuMs": 2.5209999999999986,
+      "maxMs": 1.855
+    },
+    {
+      "thread": "Chrome_IOThread",
+      "event": "EpollEvent",
+      "count": 69,
+      "totalMs": 3.326999999999999,
+      "threadCpuMs": 2.634,
+      "maxMs": 0.102
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "HitTest",
+      "count": 26,
+      "totalMs": 3.2439999999999993,
+      "threadCpuMs": 3.234999999999999,
+      "maxMs": 0.746
+    },
+    {
+      "thread": "Compositor",
+      "event": "TileManager::CheckPendingGpuWorkAndIssueSignals",
+      "count": 91,
+      "totalMs": 3.108999999999999,
+      "threadCpuMs": 2.6689999999999974,
+      "maxMs": 0.168
+    },
+    {
+      "thread": "PerfettoTrace",
+      "event": "ThreadControllerImpl::RunTask",
+      "count": 87,
+      "totalMs": 2.9909999999999997,
+      "threadCpuMs": 2.9709999999999988,
+      "maxMs": 0.236
+    },
+    {
+      "thread": "CrBrowserMain",
+      "event": "ThreadControllerImpl::RunTask",
+      "count": 28,
+      "totalMs": 2.7329999999999988,
+      "threadCpuMs": 2.2249999999999996,
+      "maxMs": 1.748
+    },
+    {
+      "thread": "Compositor",
+      "event": "TileManager::ScheduleTasks",
+      "count": 45,
+      "totalMs": 2.7199999999999998,
+      "threadCpuMs": 2.3180000000000005,
+      "maxMs": 0.132
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_SCAVENGER_SCAVENGE_ROOTS",
+      "count": 18,
+      "totalMs": 2.519,
+      "threadCpuMs": 2.5309999999999997,
+      "maxMs": 0.639
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Document::UpdateStyleAndLayout",
+      "count": 4,
+      "totalMs": 2.4559999999999995,
+      "threadCpuMs": 2.429,
+      "maxMs": 2.425
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Blink.ForcedStyleAndLayout.UpdateTime",
+      "count": 4,
+      "totalMs": 2.4379999999999997,
+      "threadCpuMs": 2.4120000000000004,
+      "maxMs": 2.418
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "SoftwareImageDecodeCache::ReduceCacheUsageUntilWithinLimit",
+      "count": 224,
+      "totalMs": 2.319999999999991,
+      "threadCpuMs": 2.2199999999999793,
+      "maxMs": 0.717
+    },
+    {
+      "thread": "Compositor",
+      "event": "ProxyImpl::Commit",
+      "count": 23,
+      "totalMs": 2.2820000000000005,
+      "threadCpuMs": 2.0930000000000004,
+      "maxMs": 0.157
+    },
+    {
+      "thread": "Compositor",
+      "event": "ProxyImpl::ScheduledActionPrepareTiles",
+      "count": 22,
+      "totalMs": 2.204,
+      "threadCpuMs": 1.84,
+      "maxMs": 0.131
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_SCAVENGER_SCAVENGE_WEAK_GLOBAL_HANDLES_IDENTIFY",
+      "count": 18,
+      "totalMs": 2.074,
+      "threadCpuMs": 2.0269999999999992,
+      "maxMs": 0.48
+    },
+    {
+      "thread": "Compositor",
+      "event": "LayerTreeHostImpl::ActivateSyncTree",
+      "count": 23,
+      "totalMs": 2.0490000000000004,
+      "threadCpuMs": 1.7700000000000002,
+      "maxMs": 0.123
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "UpdateLayer",
+      "count": 115,
+      "totalMs": 1.952999999999998,
+      "threadCpuMs": 1.412999999999998,
+      "maxMs": 0.754
+    },
+    {
+      "thread": "Compositor",
+      "event": "Scheduler::ScheduleBeginImplFrameDeadline",
+      "count": 263,
+      "totalMs": 1.6089999999999953,
+      "threadCpuMs": 1.478999999999997,
+      "maxMs": 0.034
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_HEAP_EXTERNAL_EPILOGUE",
+      "count": 18,
+      "totalMs": 1.5899999999999996,
+      "threadCpuMs": 1.5699999999999998,
+      "maxMs": 0.591
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_SCAVENGER_SCAVENGE_COLLECT_OLD_TO_NEW_PAGES",
+      "count": 18,
+      "totalMs": 1.563,
+      "threadCpuMs": 1.5529999999999997,
+      "maxMs": 0.823
+    },
+    {
+      "thread": "PerfettoTrace",
+      "event": "SimpleWatcher::OnHandleReady",
+      "count": 38,
+      "totalMs": 1.5579999999999998,
+      "threadCpuMs": 1.766,
+      "maxMs": 0.072
+    },
+    {
+      "thread": "Compositor",
+      "event": "LayerTreeImpl::UpdateDrawProperties",
+      "count": 23,
+      "totalMs": 1.554,
+      "threadCpuMs": 1.0910000000000004,
+      "maxMs": 0.392
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_SCAVENGER_SCAVENGE_FINALIZE",
+      "count": 18,
+      "totalMs": 1.494,
+      "threadCpuMs": 1.475,
+      "maxMs": 0.283
+    },
+    {
+      "thread": "Compositor",
+      "event": "LayerTreeHostImpl::FinishCommit",
+      "count": 23,
+      "totalMs": 1.4649999999999999,
+      "threadCpuMs": 1.319,
+      "maxMs": 0.092
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LocalFrameView::UpdateViewportIntersectionsForSubtree",
+      "count": 28,
+      "totalMs": 1.408,
+      "threadCpuMs": 1.3539999999999996,
+      "maxMs": 0.809
+    },
+    {
+      "thread": "Compositor",
+      "event": "LayerTreeHostImpl::PrepareToDraw",
+      "count": 23,
+      "totalMs": 1.401,
+      "threadCpuMs": 1.2490000000000003,
+      "maxMs": 0.088
+    },
+    {
+      "thread": "Compositor",
+      "event": "LayerTreeImpl::PullProperties",
+      "count": 23,
+      "totalMs": 1.3310000000000002,
+      "threadCpuMs": 1.2260000000000002,
+      "maxMs": 0.081
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "CanvasResourceDispatcher::PrepareFrame",
+      "count": 27,
+      "totalMs": 1.283,
+      "threadCpuMs": 1.2559999999999998,
+      "maxMs": 0.739
+    },
+    {
+      "thread": "Compositor",
+      "event": "TileManager::AssignGpuMemoryToTiles",
+      "count": 45,
+      "totalMs": 1.2530000000000003,
+      "threadCpuMs": 1.219,
+      "maxMs": 0.074
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LocalFrameView::performPostLayoutTasks",
+      "count": 23,
+      "totalMs": 0.9640000000000001,
+      "threadCpuMs": 0.932,
+      "maxMs": 0.804
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LayoutView::commitPendingSelection",
+      "count": 50,
+      "totalMs": 0.9530000000000001,
+      "threadCpuMs": 0.934,
+      "maxMs": 0.873
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.DeoptimizeCode",
+      "count": 11,
+      "totalMs": 0.9230000000000002,
+      "threadCpuMs": 0.9190000000000002,
+      "maxMs": 0.726
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "WidgetBase::WillBeginMainFrame",
+      "count": 27,
+      "totalMs": 0.907,
+      "threadCpuMs": 0.893,
+      "maxMs": 0.732
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Blink.IntersectionObservation.UpdateTime",
+      "count": 28,
+      "totalMs": 0.8910000000000001,
+      "threadCpuMs": 0.8800000000000001,
+      "maxMs": 0.803
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "MainFrameAborted",
+      "count": 5,
+      "totalMs": 0.885,
+      "threadCpuMs": 0.879,
+      "maxMs": 0.763
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_SCAVENGER_SCAVENGE_WEAK_GLOBAL_HANDLES_PROCESS",
+      "count": 18,
+      "totalMs": 0.8480000000000003,
+      "threadCpuMs": 0.8060000000000003,
+      "maxMs": 0.245
+    },
+    {
+      "thread": "Compositor",
+      "event": "TreeSynchronizer::PushLayerPropertiesTo.Active",
+      "count": 23,
+      "totalMs": 0.8350000000000003,
+      "threadCpuMs": 0.7680000000000002,
+      "maxMs": 0.06
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LocalFrameView::DidFinishLifecycleUpdate",
+      "count": 28,
+      "totalMs": 0.8270000000000001,
+      "threadCpuMs": 0.808,
+      "maxMs": 0.766
+    },
+    {
+      "thread": "Compositor",
+      "event": "LayerTreeImpl::UpdateDrawProperties::Occlusion",
+      "count": 23,
+      "totalMs": 0.8000000000000004,
+      "threadCpuMs": 0.4500000000000002,
+      "maxMs": 0.345
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "CanvasResource::PrepareTransferableResource",
+      "count": 27,
+      "totalMs": 0.793,
+      "threadCpuMs": 0.779,
+      "maxMs": 0.726
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LocalFrameView::NotifyResizeObservers",
+      "count": 28,
+      "totalMs": 0.792,
+      "threadCpuMs": 0.778,
+      "maxMs": 0.48
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "ClientSharedImage::Map",
+      "count": 27,
+      "totalMs": 0.774,
+      "threadCpuMs": 0.756,
+      "maxMs": 0.584
+    },
+    {
+      "thread": "Chrome_IOThread",
+      "event": "SimpleWatcher::OnHandleReady",
+      "count": 30,
+      "totalMs": 0.7540000000000003,
+      "threadCpuMs": 0.7050000000000003,
+      "maxMs": 0.037
+    },
+    {
+      "thread": "Compositor",
+      "event": "Scheduler::OnBeginImplFrameDeadline",
+      "count": 240,
+      "totalMs": 0.7160000000000005,
+      "threadCpuMs": 0.6240000000000004,
+      "maxMs": 0.005
+    },
+    {
+      "thread": "Compositor",
+      "event": "AnimationHost::TickAnimations",
+      "count": 263,
+      "totalMs": 0.7050000000000005,
+      "threadCpuMs": 0.44400000000000034,
+      "maxMs": 0.097
+    },
+    {
+      "thread": "Compositor",
+      "event": "TileTaskManagerImpl::ScheduleTasks",
+      "count": 45,
+      "totalMs": 0.6980000000000003,
+      "threadCpuMs": 0.6270000000000003,
+      "maxMs": 0.048
+    },
+    {
+      "thread": "Compositor",
+      "event": "TileTaskManagerImpl::CheckForCompletedTasks",
+      "count": 91,
+      "totalMs": 0.6540000000000002,
+      "threadCpuMs": 0.5490000000000003,
+      "maxMs": 0.036
+    },
+    {
+      "thread": "Compositor",
+      "event": "LayerTreeImpl::UpdateDrawProperties::CalculateDrawProperties",
+      "count": 23,
+      "totalMs": 0.6300000000000002,
+      "threadCpuMs": 0.5410000000000003,
+      "maxMs": 0.044
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LocalFrameView::RunAccessibilitySteps",
+      "count": 28,
+      "totalMs": 0.6170000000000001,
+      "threadCpuMs": 0.5730000000000001,
+      "maxMs": 0.405
+    },
+    {
+      "thread": "Compositor",
+      "event": "LayerTreeHostImpl::CalculateRenderPasses",
+      "count": 23,
+      "totalMs": 0.5960000000000003,
+      "threadCpuMs": 0.5900000000000002,
+      "maxMs": 0.039
+    },
+    {
+      "thread": "Compositor",
+      "event": "ProxyImpl::BeginMainFrameAbortedOnImplThread",
+      "count": 5,
+      "totalMs": 0.582,
+      "threadCpuMs": 0.551,
+      "maxMs": 0.145
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Document::rebuildLayoutTree",
+      "count": 23,
+      "totalMs": 0.5560000000000002,
+      "threadCpuMs": 0.5410000000000001,
+      "maxMs": 0.145
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "TimerBase::run",
+      "count": 4,
+      "totalMs": 0.537,
+      "threadCpuMs": 0.535,
+      "maxMs": 0.523
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_SCAVENGER_TRACED_HANDLES_COMPUTE_WEAKNESS_PARALLEL",
+      "count": 18,
+      "totalMs": 0.5010000000000001,
+      "threadCpuMs": 0.5080000000000001,
+      "maxMs": 0.332
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "OverlayInterstitialAdDetector::MaybeFireDetection",
+      "count": 4,
+      "totalMs": 0.491,
+      "threadCpuMs": 0.486,
+      "maxMs": 0.37
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Blink.Accessibility.UpdateTime",
+      "count": 28,
+      "totalMs": 0.4860000000000001,
+      "threadCpuMs": 0.4710000000000001,
+      "maxMs": 0.399
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Parallel scavenge started",
+      "count": 18,
+      "totalMs": 0.48000000000000004,
+      "threadCpuMs": 0.46900000000000003,
+      "maxMs": 0.445
+    },
+    {
+      "thread": "Compositor",
+      "event": "LayerTreeHostImpl::BeginCommit",
+      "count": 23,
+      "totalMs": 0.4680000000000002,
+      "threadCpuMs": 0.4220000000000002,
+      "maxMs": 0.052
+    },
+    {
+      "thread": "Compositor",
+      "event": "auto cc::(anonymous namespace)::InsertNodeForTask(TaskGraph *, TileTask *, uint16_t, uint16_t, size_t, bool)::(lambda)::operator()()::(lambda)::operator()(uint32_t) const",
+      "count": 182,
+      "totalMs": 0.4660000000000003,
+      "threadCpuMs": 0.3760000000000002,
+      "maxMs": 0.031
+    },
+    {
+      "thread": "Compositor",
+      "event": "TileManager::PrepareToDraw",
+      "count": 23,
+      "totalMs": 0.46300000000000013,
+      "threadCpuMs": 0.3640000000000001,
+      "maxMs": 0.036
+    },
+    {
+      "thread": "CrBrowserMain",
+      "event": "SimpleWatcher::OnHandleReady",
+      "count": 24,
+      "totalMs": 0.4500000000000002,
+      "threadCpuMs": 0.4130000000000002,
+      "maxMs": 0.03
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "ProxyMain::BeginMainFrame::commit",
+      "count": 23,
+      "totalMs": 0.4170000000000001,
+      "threadCpuMs": 0.4090000000000001,
+      "maxMs": 0.228
+    },
+    {
+      "thread": "PerfettoTrace",
+      "event": "Receive mojo message",
+      "count": 29,
+      "totalMs": 0.41500000000000015,
+      "threadCpuMs": 1.2619999999999998,
+      "maxMs": 0.039
+    },
+    {
+      "thread": "Compositor",
+      "event": "ProxyImpl::ScheduledActionSendBeginMainFrame",
+      "count": 28,
+      "totalMs": 0.41300000000000014,
+      "threadCpuMs": 0.3550000000000001,
+      "maxMs": 0.037
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_SCAVENGER_FREE_REMEMBERED_SET",
+      "count": 18,
+      "totalMs": 0.3940000000000001,
+      "threadCpuMs": 0.3960000000000001,
+      "maxMs": 0.313
+    },
+    {
+      "thread": "Compositor",
+      "event": "TileManager::DidFinishRunningTileTasksRequiredForActivation",
+      "count": 45,
+      "totalMs": 0.38600000000000023,
+      "threadCpuMs": 0.36800000000000016,
+      "maxMs": 0.024
+    },
+    {
+      "thread": "Compositor",
+      "event": "DiscardableImageMap::Generate",
+      "count": 47,
+      "totalMs": 0.3810000000000002,
+      "threadCpuMs": 0.3560000000000002,
+      "maxMs": 0.027
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_SCAVENGER_TRACED_HANDLES_RESET_PARALLEL",
+      "count": 18,
+      "totalMs": 0.3610000000000001,
+      "threadCpuMs": 0.3520000000000001,
+      "maxMs": 0.228
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "AnimationHost::TickAnimations",
+      "count": 28,
+      "totalMs": 0.315,
+      "threadCpuMs": 0.304,
+      "maxMs": 0.241
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "RootScrollerController::PerformRootScrollerSelection",
+      "count": 50,
+      "totalMs": 0.30600000000000005,
+      "threadCpuMs": 0.26700000000000007,
+      "maxMs": 0.202
+    },
+    {
+      "thread": "Compositor",
+      "event": "ProxyImpl::SetNeedsCommitOnImplThread",
+      "count": 28,
+      "totalMs": 0.2860000000000001,
+      "threadCpuMs": 0.2450000000000001,
+      "maxMs": 0.025
+    },
+    {
+      "thread": "Compositor",
+      "event": "RasterSource::PerformSolidColorAnalysis",
+      "count": 47,
+      "totalMs": 0.27900000000000014,
+      "threadCpuMs": 0.2550000000000001,
+      "maxMs": 0.021
+    },
+    {
+      "thread": "Compositor",
+      "event": "TileManager::DidFinishRunningTileTasksRequiredForDraw",
+      "count": 45,
+      "totalMs": 0.27100000000000013,
+      "threadCpuMs": 0.2740000000000001,
+      "maxMs": 0.019
+    },
+    {
+      "thread": "ThreadPoolForegroundWorker",
+      "event": "TaskSetFinishedTaskImpl::RunOnWorkerThread",
+      "count": 46,
+      "totalMs": 0.2680000000000001,
+      "threadCpuMs": 0.24800000000000016,
+      "maxMs": 0.019
+    },
+    {
+      "thread": "Chrome_IOThread",
+      "event": "Receive mojo message",
+      "count": 30,
+      "totalMs": 0.2460000000000001,
+      "threadCpuMs": 0.22600000000000012,
+      "maxMs": 0.011
+    },
+    {
+      "thread": "Compositor",
+      "event": "LayerTreeHostImpl::NotifyTileStateChanged",
+      "count": 94,
+      "totalMs": 0.23700000000000015,
+      "threadCpuMs": 0.1500000000000001,
+      "maxMs": 0.014
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_HEAP_EXTERNAL_PROLOGUE",
+      "count": 18,
+      "totalMs": 0.2360000000000001,
+      "threadCpuMs": 0.094,
+      "maxMs": 0.061
+    },
+    {
+      "thread": "ThreadPoolForegroundWorker",
+      "event": "ClientSharedImage::Map",
+      "count": 47,
+      "totalMs": 0.23100000000000015,
+      "threadCpuMs": 0.19400000000000012,
+      "maxMs": 0.018
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "OffscreenCanvasRenderingContext2D::FinalizeFrame",
+      "count": 28,
+      "totalMs": 0.22400000000000006,
+      "threadCpuMs": 0.15000000000000005,
+      "maxMs": 0.025
+    },
+    {
+      "thread": "Compositor",
+      "event": "auto cc::ResourcePool::OnResourceReleased(size_t, const gpu::SyncToken &, bool)::(lambda)::operator()()::(lambda)::operator()(uint32_t) const",
+      "count": 47,
+      "totalMs": 0.22300000000000014,
+      "threadCpuMs": 0.1900000000000001,
+      "maxMs": 0.024
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "PaintController::commitNewDisplayItems",
+      "count": 23,
+      "totalMs": 0.21400000000000008,
+      "threadCpuMs": 0.20600000000000007,
+      "maxMs": 0.131
+    },
+    {
+      "thread": "Compositor",
+      "event": "TileManager::IsReadyToActivate",
+      "count": 23,
+      "totalMs": 0.21000000000000002,
+      "threadCpuMs": 0.19600000000000004,
+      "maxMs": 0.022
+    },
+    {
+      "thread": "Compositor",
+      "event": "LayerTreeImpl::UpdateTiles",
+      "count": 23,
+      "totalMs": 0.20600000000000004,
+      "threadCpuMs": 0.19300000000000006,
+      "maxMs": 0.012
+    },
+    {
+      "thread": "Compositor",
+      "event": "Scheduler::NotifyReadyToCommit",
+      "count": 23,
+      "totalMs": 0.196,
+      "threadCpuMs": 0.18600000000000005,
+      "maxMs": 0.02
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "CullRectUpdate",
+      "count": 28,
+      "totalMs": 0.19400000000000006,
+      "threadCpuMs": 0.17900000000000005,
+      "maxMs": 0.019
+    },
+    {
+      "thread": "Compositor",
+      "event": "TreeSynchronizer::PushLayerPropertiesTo.Main",
+      "count": 23,
+      "totalMs": 0.18700000000000003,
+      "threadCpuMs": 0.17800000000000005,
+      "maxMs": 0.021
+    },
+    {
+      "thread": "Compositor",
+      "event": "draw_property_utils::ComputeDrawPropertiesOfVisibleLayers",
+      "count": 23,
+      "totalMs": 0.18000000000000005,
+      "threadCpuMs": 0.1680000000000001,
+      "maxMs": 0.015
+    },
+    {
+      "thread": "ThreadPoolForegroundWorker",
+      "event": "cc::TaskGraphWorkQueue::ScheduleTasks",
+      "count": 60,
+      "totalMs": 0.1790000000000001,
+      "threadCpuMs": 0.14800000000000008,
+      "maxMs": 0.016
+    },
+    {
+      "thread": "Compositor",
+      "event": "cc::TaskGraphWorkQueue::ScheduleTasks",
+      "count": 45,
+      "totalMs": 0.1650000000000001,
+      "threadCpuMs": 0.12500000000000008,
+      "maxMs": 0.018
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "ComputeWeaknessProcessor start",
+      "count": 18,
+      "totalMs": 0.15900000000000003,
+      "threadCpuMs": 0.14700000000000002,
+      "maxMs": 0.127
+    },
+    {
+      "thread": "Compositor",
+      "event": "LayerTreeImpl::PushPropertyTreesTo",
+      "count": 23,
+      "totalMs": 0.15000000000000008,
+      "threadCpuMs": 0.14100000000000004,
+      "maxMs": 0.013
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "AsyncTask Scheduled",
+      "count": 28,
+      "totalMs": 0.14900000000000005,
+      "threadCpuMs": 0.13600000000000004,
+      "maxMs": 0.067
+    },
+    {
+      "thread": "Compositor",
+      "event": "ProxyImpl::OnCanDrawStateChanged",
+      "count": 46,
+      "totalMs": 0.14900000000000005,
+      "threadCpuMs": 0.10100000000000005,
+      "maxMs": 0.017
+    },
+    {
+      "thread": "CrGpuMain",
+      "event": "RunTask",
+      "count": 1,
+      "totalMs": 0.149,
+      "threadCpuMs": 0.119,
+      "maxMs": 0.149
+    },
+    {
+      "thread": "Compositor",
+      "event": "LayerTreeHostImpl::BuildHitTestData",
+      "count": 23,
+      "totalMs": 0.14400000000000004,
+      "threadCpuMs": 0.11800000000000004,
+      "maxMs": 0.018
+    },
+    {
+      "thread": "Compositor",
+      "event": "TaskSetFinishedTaskImpl::RunOnWorkerThread",
+      "count": 44,
+      "totalMs": 0.14200000000000007,
+      "threadCpuMs": 0.12000000000000005,
+      "maxMs": 0.017
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LayerTreeHost::WaitForCommitCompletion",
+      "count": 27,
+      "totalMs": 0.14200000000000004,
+      "threadCpuMs": 0.12900000000000003,
+      "maxMs": 0.064
+    },
+    {
+      "thread": "Compositor",
+      "event": "TileManager::DidFinishRunningAllTileTasks",
+      "count": 45,
+      "totalMs": 0.13500000000000006,
+      "threadCpuMs": 0.11800000000000006,
+      "maxMs": 0.015
+    },
+    {
+      "thread": "CrBrowserMain",
+      "event": "Receive mojo message",
+      "count": 24,
+      "totalMs": 0.12600000000000003,
+      "threadCpuMs": 0.11000000000000004,
+      "maxMs": 0.018
+    },
+    {
+      "thread": "DevToolsPipeHandlerWriteThread",
+      "event": "RunTask",
+      "count": 2,
+      "totalMs": 0.121,
+      "threadCpuMs": 0.057,
+      "maxMs": 0.065
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LayerTreeHost::ApplyCompositorChanges",
+      "count": 27,
+      "totalMs": 0.11900000000000005,
+      "threadCpuMs": 0.10600000000000004,
+      "maxMs": 0.012
+    },
+    {
+      "thread": "CrGpuMain",
+      "event": "ThreadControllerImpl::RunTask",
+      "count": 1,
+      "totalMs": 0.117,
+      "threadCpuMs": 0.111,
+      "maxMs": 0.117
+    },
+    {
+      "thread": "Compositor",
+      "event": "CalculateRenderSurfaceLayerList",
+      "count": 23,
+      "totalMs": 0.11500000000000003,
+      "threadCpuMs": 0.12000000000000005,
+      "maxMs": 0.006
+    },
+    {
+      "thread": "Compositor",
+      "event": "LayerTreeImpl::PushPropertiesTo",
+      "count": 23,
+      "totalMs": 0.11400000000000003,
+      "threadCpuMs": 0.10300000000000002,
+      "maxMs": 0.018
+    },
+    {
+      "thread": "Compositor",
+      "event": "auto cc::SchedulerStateMachine::SetNeedsBeginMainFrame(bool, bool)::(lambda)::operator()()::(lambda)::operator()(uint32_t) const",
+      "count": 28,
+      "totalMs": 0.11200000000000004,
+      "threadCpuMs": 0.10100000000000003,
+      "maxMs": 0.013
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_SCAVENGER_SCAVENGE_RESTORE_AND_QUARANTINE_PINNED",
+      "count": 18,
+      "totalMs": 0.10500000000000004,
+      "threadCpuMs": 0.09300000000000004,
+      "maxMs": 0.025
+    },
+    {
+      "thread": "CrGpuMain",
+      "event": "Scheduler::RunTask",
+      "count": 1,
+      "totalMs": 0.101,
+      "threadCpuMs": 0.097,
+      "maxMs": 0.101
+    },
+    {
+      "thread": "Compositor",
+      "event": "SoftwareImageDecodeCache::ReduceCacheUsageUntilWithinLimit",
+      "count": 45,
+      "totalMs": 0.09900000000000006,
+      "threadCpuMs": 0.06900000000000005,
+      "maxMs": 0.003
+    },
+    {
+      "thread": "ThreadPoolForegroundWorker",
+      "event": "V8.GC_BACKGROUND_YOUNG_ARRAY_BUFFER_SWEEP",
+      "count": 8,
+      "totalMs": 0.096,
+      "threadCpuMs": 0.08099999999999999,
+      "maxMs": 0.033
+    },
+    {
+      "thread": "Compositor",
+      "event": "SchedulerStateMachine::SetNeedsPrepareTiles",
+      "count": 46,
+      "totalMs": 0.09300000000000004,
+      "threadCpuMs": 0.06700000000000003,
+      "maxMs": 0.01
+    },
+    {
+      "thread": "Compositor",
+      "event": "ProxyImpl::DidReceiveCompositorFrameAckOnImplThread",
+      "count": 23,
+      "totalMs": 0.09000000000000005,
+      "threadCpuMs": 0.07800000000000004,
+      "maxMs": 0.006
+    },
+    {
+      "thread": "PerfettoTrace",
+      "event": "Receive mojo reply",
+      "count": 11,
+      "totalMs": 0.087,
+      "threadCpuMs": 0.07100000000000001,
+      "maxMs": 0.02
+    },
+    {
+      "thread": "CrGpuMain",
+      "event": "GpuChannel::ExecuteDeferredRequest",
+      "count": 1,
+      "totalMs": 0.087,
+      "threadCpuMs": 0.085,
+      "maxMs": 0.087
+    },
+    {
+      "thread": "Compositor",
+      "event": "TileManager::IsReadyToDraw",
+      "count": 23,
+      "totalMs": 0.08500000000000003,
+      "threadCpuMs": 0.07000000000000003,
+      "maxMs": 0.005
+    },
+    {
+      "thread": "Compositor",
+      "event": "LayerTreeHost::AnimationHost::PushProperties",
+      "count": 23,
+      "totalMs": 0.08500000000000002,
+      "threadCpuMs": 0.07700000000000001,
+      "maxMs": 0.006
+    },
+    {
+      "thread": "Compositor",
+      "event": "LayerTreeImpl::InvalidateRegionForImages",
+      "count": 23,
+      "totalMs": 0.08200000000000003,
+      "threadCpuMs": 0.06800000000000003,
+      "maxMs": 0.005
+    },
+    {
+      "thread": "Chrome_ChildIOThread",
+      "event": "SimpleWatcher::OnHandleReady",
+      "count": 1,
+      "totalMs": 0.082,
+      "threadCpuMs": 0.079,
+      "maxMs": 0.082
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "RecordingSource::FinishDisplayItemListUpdate",
+      "count": 47,
+      "totalMs": 0.08100000000000006,
+      "threadCpuMs": 0.055000000000000035,
+      "maxMs": 0.003
+    },
+    {
+      "thread": "Compositor",
+      "event": "ScrollTree::CollectScrollDeltas",
+      "count": 28,
+      "totalMs": 0.08100000000000004,
+      "threadCpuMs": 0.05700000000000003,
+      "maxMs": 0.011
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_HEAP_EPILOGUE",
+      "count": 18,
+      "totalMs": 0.08000000000000002,
+      "threadCpuMs": 0.07500000000000004,
+      "maxMs": 0.006
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LocalFrameView::UpdateLifecyclePhases - start of lifecycle tasks",
+      "count": 28,
+      "totalMs": 0.07800000000000003,
+      "threadCpuMs": 0.06700000000000003,
+      "maxMs": 0.028
+    },
+    {
+      "thread": "Compositor",
+      "event": "Scheduler::NotifyBeginMainFrameStarted",
+      "count": 28,
+      "totalMs": 0.07800000000000003,
+      "threadCpuMs": 0.060000000000000026,
+      "maxMs": 0.009
+    },
+    {
+      "thread": "ThreadPoolForegroundWorker",
+      "event": "DidFinishRunningAllTilesTask::RunOnWorkerThread",
+      "count": 23,
+      "totalMs": 0.07600000000000003,
+      "threadCpuMs": 0.06500000000000002,
+      "maxMs": 0.015
+    },
+    {
+      "thread": "Compositor",
+      "event": "DidFinishRunningAllTilesTask::RunOnWorkerThread",
+      "count": 22,
+      "totalMs": 0.07400000000000002,
+      "threadCpuMs": 0.06700000000000002,
+      "maxMs": 0.018
+    },
+    {
+      "thread": "CrGpuMain",
+      "event": "SharedImageStub::OnCreateSharedImageWithBuffer",
+      "count": 1,
+      "totalMs": 0.074,
+      "threadCpuMs": 0.073,
+      "maxMs": 0.074
+    },
+    {
+      "thread": "Compositor",
+      "event": "draw_property_utils::FindLayersThatNeedUpdates",
+      "count": 23,
+      "totalMs": 0.07200000000000004,
+      "threadCpuMs": 0.07700000000000003,
+      "maxMs": 0.004
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "WidgetBase::DidCommitAndDrawCompositorFrame",
+      "count": 23,
+      "totalMs": 0.07200000000000004,
+      "threadCpuMs": 0.06300000000000003,
+      "maxMs": 0.023
+    },
+    {
+      "thread": "Compositor",
+      "event": "InputHandler::ClearCurrentlyScrollingNode",
+      "count": 23,
+      "totalMs": 0.07000000000000002,
+      "threadCpuMs": 0.04500000000000002,
+      "maxMs": 0.017
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "AnimationTimeline::serviceAnimations",
+      "count": 28,
+      "totalMs": 0.06700000000000003,
+      "threadCpuMs": 0.058000000000000024,
+      "maxMs": 0.008
+    },
+    {
+      "thread": "CrGpuMain",
+      "event": "SharedImageStub::CreateSharedImage",
+      "count": 1,
+      "totalMs": 0.066,
+      "threadCpuMs": 0.065,
+      "maxMs": 0.066
+    },
+    {
+      "thread": "Compositor",
+      "event": "ImageAnimationController::AnimateImagesForSyncTree",
+      "count": 23,
+      "totalMs": 0.06500000000000003,
+      "threadCpuMs": 0.05400000000000002,
+      "maxMs": 0.005
+    },
+    {
+      "thread": "Chrome_ChildIOThread",
+      "event": "Receive mojo message",
+      "count": 1,
+      "totalMs": 0.064,
+      "threadCpuMs": 0.062,
+      "maxMs": 0.064
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Document::updateActiveStyle",
+      "count": 23,
+      "totalMs": 0.06300000000000003,
+      "threadCpuMs": 0.06100000000000001,
+      "maxMs": 0.016
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "LocalFrameView::WillStartLifecycleUpdate",
+      "count": 28,
+      "totalMs": 0.06300000000000003,
+      "threadCpuMs": 0.04900000000000003,
+      "maxMs": 0.003
+    },
+    {
+      "thread": "Compositor",
+      "event": "ProcessUIResourceRequestQueue",
+      "count": 23,
+      "totalMs": 0.06300000000000001,
+      "threadCpuMs": 0.05200000000000001,
+      "maxMs": 0.006
+    },
+    {
+      "thread": "ThreadPoolServiceThread",
+      "event": "EpollEvent",
+      "count": 1,
+      "totalMs": 0.063,
+      "threadCpuMs": 0.017,
+      "maxMs": 0.063
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_HEAP_EPILOGUE_SAFEPOINT",
+      "count": 18,
+      "totalMs": 0.061000000000000026,
+      "threadCpuMs": 0.055000000000000014,
+      "maxMs": 0.005
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_HEAP_PROLOGUE",
+      "count": 18,
+      "totalMs": 0.058000000000000024,
+      "threadCpuMs": 0.048000000000000015,
+      "maxMs": 0.004
+    },
+    {
+      "thread": "Compositor",
+      "event": "ImageAnimationController::WillActivate",
+      "count": 23,
+      "totalMs": 0.04900000000000003,
+      "threadCpuMs": 0.033000000000000015,
+      "maxMs": 0.006
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "ResourceLoadPriorityOptimizer::UpdateImagePrioritiesAndSpeculativeDecodes",
+      "count": 23,
+      "totalMs": 0.049000000000000016,
+      "threadCpuMs": 0.03700000000000001,
+      "maxMs": 0.004
+    },
+    {
+      "thread": "Chrome_ChildIOThread",
+      "event": "GpuChannelMessageFilter::FlushDeferredRequests",
+      "count": 1,
+      "totalMs": 0.049,
+      "threadCpuMs": 0.048,
+      "maxMs": 0.049
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "ClearWeaknessProcessor start",
+      "count": 18,
+      "totalMs": 0.04800000000000002,
+      "threadCpuMs": 0.03500000000000002,
+      "maxMs": 0.016
+    },
+    {
+      "thread": "Compositor",
+      "event": "DrawLayers.FrameViewerTracing",
+      "count": 23,
+      "totalMs": 0.04600000000000002,
+      "threadCpuMs": 0.03400000000000001,
+      "maxMs": 0.005
+    },
+    {
+      "thread": "Compositor",
+      "event": "Scheduler::BeginMainFrameAborted",
+      "count": 5,
+      "totalMs": 0.046,
+      "threadCpuMs": 0.045,
+      "maxMs": 0.02
+    },
+    {
+      "thread": "Compositor",
+      "event": "ProxyImpl::DidActivateSyncTreeOnImplThread",
+      "count": 23,
+      "totalMs": 0.04100000000000002,
+      "threadCpuMs": 0.033000000000000015,
+      "maxMs": 0.002
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_SCAVENGER_SWEEP_ARRAY_BUFFERS",
+      "count": 8,
+      "totalMs": 0.040999999999999995,
+      "threadCpuMs": 0.036000000000000004,
+      "maxMs": 0.006
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_SCAVENGER_RESIZE_NEW_SPACE",
+      "count": 18,
+      "totalMs": 0.03800000000000002,
+      "threadCpuMs": 0.02800000000000001,
+      "maxMs": 0.004
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_HEAP_DUMP_STATISTICS",
+      "count": 18,
+      "totalMs": 0.037000000000000005,
+      "threadCpuMs": 0.023000000000000007,
+      "maxMs": 0.003
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_TIME_TO_SAFEPOINT",
+      "count": 18,
+      "totalMs": 0.03600000000000001,
+      "threadCpuMs": 0.02500000000000001,
+      "maxMs": 0.005
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_HEAP_PROLOGUE_SAFEPOINT",
+      "count": 18,
+      "totalMs": 0.03600000000000001,
+      "threadCpuMs": 0.02700000000000001,
+      "maxMs": 0.004
+    },
+    {
+      "thread": "Chrome_ChildIOThread",
+      "event": "Scheduler::ScheduleTask",
+      "count": 1,
+      "totalMs": 0.032,
+      "threadCpuMs": 0.031,
+      "maxMs": 0.032
+    },
+    {
+      "thread": "DevToolsPipeHandlerWriteThread",
+      "event": "ThreadControllerImpl::RunTask",
+      "count": 2,
+      "totalMs": 0.032,
+      "threadCpuMs": 0.032,
+      "maxMs": 0.017
+    },
+    {
+      "thread": "ThreadPoolForegroundWorker",
+      "event": "V8.GC_MINOR_MS_BACKGROUND_SWEEPING",
+      "count": 8,
+      "totalMs": 0.027,
+      "threadCpuMs": 0.037000000000000005,
+      "maxMs": 0.004
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "SimpleWatcher::OnHandleReady",
+      "count": 1,
+      "totalMs": 0.018,
+      "threadCpuMs": 0.017,
+      "maxMs": 0.018
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "V8.GC_SCAVENGER_COMPLETE_SWEEP_ARRAY_BUFFERS",
+      "count": 2,
+      "totalMs": 0.018,
+      "threadCpuMs": 0.016,
+      "maxMs": 0.009
+    },
+    {
+      "thread": "ThreadPoolForegroundWorker",
+      "event": "ArrayBufferSweeper Finished",
+      "count": 8,
+      "totalMs": 0.017,
+      "threadCpuMs": 0.013000000000000001,
+      "maxMs": 0.003
+    },
+    {
+      "thread": "ThreadPoolServiceThread",
+      "event": "RunTask",
+      "count": 1,
+      "totalMs": 0.014,
+      "threadCpuMs": 0.012,
+      "maxMs": 0.014
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Closed mojo endpoint",
+      "count": 1,
+      "totalMs": 0.008,
+      "threadCpuMs": 0.008,
+      "maxMs": 0.008
+    },
+    {
+      "thread": "CrRendererMain",
+      "event": "Blink.UpdateViewportIntersection.UpdateTime",
+      "count": 3,
+      "totalMs": 0.008,
+      "threadCpuMs": 0.008,
+      "maxMs": 0.003
+    },
+    {
+      "thread": "ThreadPoolServiceThread",
+      "event": "ThreadControllerImpl::RunTask",
+      "count": 1,
+      "totalMs": 0.007,
+      "threadCpuMs": 0.007,
+      "maxMs": 0.007
+    },
+    {
+      "thread": "CrGpuMain",
+      "event": "Scheduler::FinishTask",
+      "count": 1,
+      "totalMs": 0.003,
+      "threadCpuMs": 0.003,
+      "maxMs": 0.003
+    }
+  ]
+}

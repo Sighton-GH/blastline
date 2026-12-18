@@ -1,0 +1,86 @@
+diff --git a/assets/blastline/characters/shot-hostile-shell-core.webp b/assets/blastline/characters/shot-hostile-shell-core.webp
+new file mode 100644
+index 0000000..3565d75
+Binary files /dev/null and b/assets/blastline/characters/shot-hostile-shell-core.webp differ
+diff --git a/assets/blastline/characters/shot-reflected-shot-core.webp b/assets/blastline/characters/shot-reflected-shot-core.webp
+new file mode 100644
+index 0000000..84d5c1f
+Binary files /dev/null and b/assets/blastline/characters/shot-reflected-shot-core.webp differ
+diff --git a/src/game.js b/src/game.js
+index 36ed881..3378d14 100644
+--- a/src/game.js
++++ b/src/game.js
+@@ -92,7 +92,7 @@ import { gateChoiceView, gateSignLines } from './gate-labels.mjs';
+ import { MAX_PACKET_VOLLEYS, MAX_LOGICAL_ROUND_WORK, MAX_LOGICAL_COLLISION_WORK, MAX_ACTIVE_LOGICAL_ROUNDS, advanceFireClock, initializePacket, packetHitDamage, rollPacketShocks, packetArcDamage, rerollRicochetPacket, unpackLogicalRound, canReuseLogicalRound, resetLogicalRound, survivorRouteKey, sameSurvivorRoute, packLogicalSurvivors, activeLogicalRoundCount, createVolleyBodyState, updateVolleyBodyState, createContactHistoryCache, beginContactHistory, appendContactHistory } from './fire-packets.mjs';
+ import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize, groupedHitDamage } from './projectiles.mjs';
+ import { createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet } from './boats.mjs';
+-import { PLAYER_PROJECTILE_TINTS, playerProjectileTintIndex, projectileRenderGeometry } from './projectile-render.mjs';
++import { PLAYER_PROJECTILE_TINTS, playerProjectileTintIndex, projectileRenderGeometry, drawHostileShotCore } from './projectile-render.mjs';
+ import { MUZZLE_FLASH_LIFETIME, markMuzzleFlash, advanceMuzzleFlashes, muzzleFlashPower } from './muzzle-flashes.mjs';
+ import { prepareActorMasks, actorMask, tintActor, orderActors, prepareEnemyIdentities, enemyIdentity, freezeActorSurfaces } from './actor-render.mjs';
+ import { prepareActorShadow, shareActorShadow, drawActorShadow } from './actor-shadow.mjs';
+@@ -135,6 +135,8 @@ const RUNTIME_ASSET_PATHS = Object.freeze({
+   boatFoam: 'assets/blastline/environment/boat-foam.webp',
+   squadHitFx: 'assets/blastline/characters/fx-squad-hit.webp',
+   plateBlockFx: 'assets/blastline/characters/fx-plate-block.webp',
++  hostileShell: 'assets/blastline/characters/shot-hostile-shell-core.webp',
++  reflectedShot: 'assets/blastline/characters/shot-reflected-shot-core.webp',
+   playerRun1: 'assets/blastline/characters/player-run-1.webp',
+   playerRun2: 'assets/blastline/characters/player-run-2.webp',
+   playerRun3: 'assets/blastline/characters/player-run-3.webp',
+@@ -4722,7 +4724,8 @@ function drawEnemyBullets() {
+     const { head, tail, radius } = geometry;
+     // A near miss has no further collision. Let it dissipate instead of
+     // showing an intact damaging core reappear behind the formation.
+-    const opacity = bullet.collisionResolved ? 1 - entryOpacity(geometry.y, SQUAD_INTERCEPT_Y, .965) : 1;
++    const missed = bullet.collisionResolved && geometry.y >= SQUAD_INTERCEPT_Y;
++    const opacity = missed ? .85 * (1 - entryOpacity(geometry.y, SQUAD_INTERCEPT_Y, .965)) : 1;
+     if (!head.visible || opacity <= 0) continue;
+     // Only the opaque core is a gameplay object. Its transverse size is the
+     // same radius used at the squad's interception line. Exhaust is faint.
+@@ -4730,12 +4733,17 @@ function drawEnemyBullets() {
+     ctx.strokeStyle = bullet.color || '#ff6b3b';
+     ctx.lineWidth = Math.max(.7, radius * 1.3);
+     ctx.beginPath(); ctx.moveTo(tail.x, tail.y); ctx.lineTo(head.x, head.y); ctx.stroke();
++    if (missed) continue; // Only a fading trail passes the squad line after a miss.
+     ctx.globalAlpha = opacity;
+     ctx.fillStyle = bullet.kind === 'hazard' ? '#ff6049' : '#ff8663';
+     ctx.beginPath(); ctx.arc(head.x, head.y, radius, 0, Math.PI * 2); ctx.fill();
+     ctx.strokeStyle = '#6d251a'; ctx.lineWidth = Math.max(.6, radius * .13); ctx.stroke();
+-    ctx.fillStyle = '#fff4ca';
+-    ctx.beginPath(); ctx.arc(head.x - radius * .16, head.y - radius * .19, radius * .38, 0, Math.PI * 2); ctx.fill();
++    const sprite = bullet.kind === 'reflect' ? runtimeAssets.reflectedShot
++      : bullet.kind === 'hazard' || bullet.kind === 'lane' ? runtimeAssets.hostileShell : null;
++    if (!drawHostileShotCore(ctx, geometry, sprite)) {
++      ctx.fillStyle = '#fff4ca';
++      ctx.beginPath(); ctx.arc(head.x - radius * .16, head.y - radius * .19, radius * .38, 0, Math.PI * 2); ctx.fill();
++    }
+     // Hazard shells have a distinct ring, independent of colour perception.
+     if (bullet.kind === 'hazard') {
+       ctx.strokeStyle = '#ffed9d'; ctx.lineWidth = Math.max(.6, radius * .12);
+diff --git a/src/projectile-render.mjs b/src/projectile-render.mjs
+index 7dcdebb..4747103 100644
+--- a/src/projectile-render.mjs
++++ b/src/projectile-render.mjs
+@@ -27,3 +27,21 @@ export function projectileRenderGeometry(projection, bullet, alpha = 1, result =
+   result.y = y;
+   return result;
+ }
++
++// The illustration rotates within the circular damage marker, never outside it.
++export function drawHostileShotCore(target, geometry, sprite) {
++  const { head, tail, radius } = geometry;
++  if (!sprite || radius < 2) return false;
++  const scale = 1.92 * radius / Math.hypot(sprite.width, sprite.height);
++  const width = sprite.width * scale;
++  const height = sprite.height * scale;
++  const dx = head.x - tail.x, dy = head.y - tail.y;
++  const length = Math.hypot(dx, dy);
++  const ux = length > 0 ? dx / length : 0;
++  const uy = length > 0 ? dy / length : 1;
++  target.save();
++  target.transform(-uy, ux, -ux, -uy, head.x, head.y);
++  target.drawImage(sprite, -width * .5, -height * .5, width, height);
++  target.restore();
++  return true;
++}
