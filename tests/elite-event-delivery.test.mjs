@@ -245,3 +245,22 @@ test('a due normal refill keeps its timer while descendants occupy the next slot
   assert.equal(f.c.hordeSerial, 1);
   assert.ok(f.c.run.enemies.length > 1);
 });
+
+test('a normal refill retries after dead actors release a full physical pool', () => {
+  const f = fixture();
+  f.fill(true);
+  f.c.run.events = [];
+  f.c.config.activeTarget = core.MAX_ACTIVE_ENEMIES;
+  f.c.run.spawnTimer = 0;
+
+  f.c.update(1 / 60);
+  assert.equal(f.c.run.enemies.length, 0);
+  assert.equal(f.c.hordeSerial, 0);
+  assert.equal(f.draws(), 0, 'a refused refill must not draw cadence jitter');
+  assert.ok(f.c.run.spawnTimer <= 0);
+
+  f.c.update(1 / 60);
+  assert.equal(f.c.hordeSerial, 1);
+  assert.ok(f.c.run.enemies.length > 0);
+  assert.ok(f.c.run.spawnTimer > 0);
+});
