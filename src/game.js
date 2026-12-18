@@ -230,6 +230,7 @@ let renderAlpha = 1;
 let accumulator = 0;
 let lastTimestamp = 0;
 let ambientTime = 0;
+let combatTime = 0;
 let roadScroll = 0;
 let boatFleet = createBoatFleet();
 let cachedGeometry = null;
@@ -607,6 +608,7 @@ function startRun(seed = Date.now() >>> 0, difficulty = selectedDifficulty) {
   clearTransient();
   selectedDifficulty = normalizeDifficulty(difficulty);
   run = createCleanRun(seed, selectedDifficulty);
+  combatTime = 0;
   const bonuses = startingBonuses(profile);
   run.player.power += bonuses.power;
   run.player.troops = Math.min(MAX_TROOPS, run.player.troops + bonuses.troops);
@@ -1673,7 +1675,7 @@ function collidePlayerBullets() {
           const allies = run.enemies.reduce((n, e) => n + (!e.dead && e.charmed ? 1 : 0), 0);
           if (allies < 1 + bullet.taming && rng() < .06 * bullet.taming) {
             enemy.charmed = true;
-            enemy.charmedUntil = ambientTime + TAME_DURATION_SECONDS;
+            enemy.charmedUntil = combatTime + TAME_DURATION_SECONDS;
             enemy.charmedShot = .4;
             enemy.hitFlash = .12;
             if (!stressMode) burst(enemy.x, enemy.y, '#7dff8a', 8);
@@ -1855,6 +1857,7 @@ function update(dt) {
     updateRecovery(dt);
     return;
   }
+  combatTime += dt;
   roadScroll += dt * (102 + Math.log2(run.wave + 1) * 8);
   updateBoatFleet(boatFleet, dt, {
     wave: run.wave,
@@ -1953,9 +1956,9 @@ function update(dt) {
     // burn out - the burnout is a visible collapse on the field (no reward:
     // a tamed enemy was never killed), never an off-screen cleanup.
     if (enemy.charmed) {
-      if (ambientTime >= (enemy.charmedUntil || 0)) {
+      if (combatTime >= (enemy.charmedUntil || 0)) {
         enemy.dead = true;
-        enemy.deathLife = 0;
+        enemy.deathLife = .28;
         if (!stressMode) burst(enemy.x, enemy.y, '#7dff8a', 10);
         continue;
       }
