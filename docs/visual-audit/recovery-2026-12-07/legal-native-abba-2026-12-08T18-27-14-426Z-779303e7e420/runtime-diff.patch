@@ -1,0 +1,37 @@
+diff --git a/src/combat-geometry.mjs b/src/combat-geometry.mjs
+index c325182..56f6277 100644
+--- a/src/combat-geometry.mjs
++++ b/src/combat-geometry.mjs
+@@ -98,6 +98,11 @@ export function projectedEnemyHitTime(sweep, geometry) {
+   const radiusY = Math.max(current.radiusY, previous.radiusY) + radius;
+   const x0 = start.x - previous.x, y0 = start.y - previous.y;
+   const x1 = end.x - current.x, y1 = end.y - current.y;
++  // Grid cells are conservative, so nearby cells often produce actors the
++  // relative sweep cannot reach. Leave subpixel boundary cases to the solver.
++  const outsideX = radiusX + 1, outsideY = radiusY + 1;
++  if ((x0 > outsideX && x1 > outsideX) || (x0 < -outsideX && x1 < -outsideX)
++    || (y0 > outsideY && y1 > outsideY) || (y0 < -outsideY && y1 < -outsideY)) return Infinity;
+   // Spatial cells can contain a nearby vehicle without its conservative body
+   // envelope crossing this sweep. Reject those before the finer contour work.
+   if (geometry.kind === 'vehicle' && boxSegmentTime(x0,y0,x1,y1,radiusX,radiusY) === Infinity) return Infinity;
+diff --git a/src/enemy-hit-geometry.mjs b/src/enemy-hit-geometry.mjs
+index 3332ac3..e9e168a 100644
+--- a/src/enemy-hit-geometry.mjs
++++ b/src/enemy-hit-geometry.mjs
+@@ -1,4 +1,4 @@
+-import { projectGround, roadHalfWidth } from './projection.mjs';
++import { projectGround } from './projection.mjs';
+ import { vehicleCollisionModel } from './vehicle-hit-geometry.mjs';
+ 
+ // The approved source sprites are bottom-centred. Their collision hull follows
+@@ -80,7 +80,9 @@ export function prepareProjectileSweep(projection, bullet, result = {}) {
+   const start = projectGround(projection, bullet.previousX, bullet.previousY, result.start || (result.start = {}));
+   const end = projectGround(projection, bullet.x, bullet.y, result.end || (result.end = {}));
+   const radius = Math.max(0, bullet.radius || 0);
+-  result.radius = Math.max(.45, radius * Math.max(roadHalfWidth(projection, bullet.previousY), roadHalfWidth(projection, bullet.y)));
++  // Both projected endpoints already carry the exact road-width scale.
++  const nearHalfWidth = projection.width * projection.profile.nearRoadHalf;
++  result.radius = Math.max(.45, radius * Math.max(nearHalfWidth * start.scale, nearHalfWidth * end.scale));
+   result.bounds ||= {};
+   worldBounds(projection, Math.min(start.x, end.x) - result.radius, Math.min(start.y, end.y) - result.radius,
+     Math.max(start.x, end.x) + result.radius, Math.max(start.y, end.y) + result.radius, result.bounds);

@@ -1,0 +1,76 @@
+{
+  "phase": "progression:started",
+  "details": null,
+  "revision": "dc1a58ed2c918fc9fbf2cfb563aab38b94a926ec",
+  "dirty": false,
+  "runtimeMatchesRevision": true,
+  "sourceSnapshot": {
+    "capturedAt": "2026-12-08T18:11:46.226Z",
+    "sha256": "71e0184f1dfc2add6d5627feb87e815db0629bf5f45c3f6e443878f5303a13f4",
+    "bytes": 33210503,
+    "servedFrozenRuntime": true
+  },
+  "browser": {
+    "name": "firefox",
+    "version": "159.0"
+  },
+  "scope": "functional-only",
+  "fullSoak": false,
+  "durations": {
+    "normalMs": 3000,
+    "stressMs": 8000,
+    "soakMs": 15000
+  },
+  "sectionProgress": {
+    "interaction": {
+      "status": "finished",
+      "startedAt": "2026-12-08T18:11:47.256Z",
+      "finishedAt": "2026-12-08T18:12:04.792Z"
+    },
+    "progression": {
+      "status": "running",
+      "startedAt": "2026-12-08T18:12:04.792Z"
+    }
+  },
+  "checks": {
+    "homeRecordLabels": true,
+    "difficultySelectionVisual": true,
+    "difficultySelectionRuntime": true,
+    "keyboardSteeringAcrossLanes": true,
+    "touchSteeringAcrossLanes": true,
+    "pauseFreezesSimulation": true,
+    "pauseHasNoShop": true,
+    "pauseShopOpensWithoutAdvancingWave": true,
+    "pauseShopFreezesSimulation": true,
+    "pauseShopBackReturnsToPause": true,
+    "resumeFromDashboard": true,
+    "armoryPurchaseSpendsPoints": true,
+    "armoryContinuesRun": true,
+    "bossRewardOffersThreeFreeUniqueCards": true,
+    "bossRewardPickUnlocksArmoryShop": true,
+    "bossRewardContinueAdvancesWave": true,
+    "laneLockedTradeoffGate": true,
+    "enemyFormationLaneOwnership": true,
+    "gunnerFireAimsAtSquadLane": true,
+    "comboScoringAndBadge": true,
+    "comboExpiresCleanly": true,
+    "bossPhasesAndDamage": true,
+    "threeFreeBossRewards": true,
+    "completeArmoryCatalog": true,
+    "bossArmoryTransition": true,
+    "extraLifeStartsProtectedRecovery": true,
+    "recoveryReturnsToRun": true,
+    "gameOverOnlyWithoutReserve": true,
+    "cleanRetry": true
+  },
+  "failures": [],
+  "performanceEvidence": {},
+  "captureNames": [],
+  "consoleErrors": [],
+  "failedRequests": [],
+  "httpErrors": [],
+  "updatedAt": "2026-12-08T18:12:04.792Z",
+  "incomplete": true,
+  "pass": null,
+  "automatedFullMatrixPassed": false
+}
