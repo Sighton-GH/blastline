@@ -13,3 +13,8 @@ bun.lockb
 wrangler.jsonc
 wrangler.toml
 *.log
+.probe/
+tools/
+.agents/
+.gitignore
+.assetsignore
