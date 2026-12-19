@@ -875,8 +875,9 @@ function setState(next) {
   }
   dom.hud.inert = modalOpen;
   canvas.inert = modalOpen || next === GAME_STATE.HOME;
-  setText(dom.pauseBtn, next === GAME_STATE.PAUSED ? '▶' : '❚❚');
-  dom.pauseBtn.setAttribute('aria-label', next === GAME_STATE.PAUSED ? 'Resume game' : 'Pause game');
+  const pausedView = next === GAME_STATE.PAUSED || next === GAME_STATE.PAUSED_SHOP;
+  setText(dom.pauseBtn, pausedView ? '▶' : '❚❚');
+  dom.pauseBtn.setAttribute('aria-label', pausedView ? 'Resume game' : 'Pause game');
   focusPanelForState(next);
   updateGateChoices();
   refreshEngagementY();
@@ -3166,7 +3167,8 @@ function pauseGame() {
   if (!ACTIVE_STATES.includes(state)) return;
   resumeState = state;
   setState(GAME_STATE.PAUSED);
-  renderPauseDashboard();
+  // The HUD refreshes on a 100 ms timer; force it so it matches the dashboard.
+  updateHud(true);
 }
 
 function openPauseShop() {
@@ -5429,8 +5431,14 @@ addEventListener('pointerup', releaseSteeringPointer);
 addEventListener('pointercancel', releaseSteeringPointer);
 addEventListener('blur', resetInput);
 canvas.addEventListener('lostpointercapture', releaseSteeringPointer);
+// The supply cache pays for time away. Stamp the moment the player leaves so
+// the next visit does not also pay for the time spent playing this session.
+function markProfileSeen() {
+  profile = saveProfile({ ...profile, lastSeen: Date.now() });
+}
+addEventListener('pagehide', markProfileSeen);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) { resetInput(); if (ACTIVE_STATES.includes(state)) pauseGame(); }
+  if (document.hidden) { markProfileSeen(); resetInput(); if (ACTIVE_STATES.includes(state)) pauseGame(); }
 });
 
 dom.difficultyPicker.addEventListener('click', event => {
