@@ -482,13 +482,42 @@ function setWidth(element, value) {
   element.style.width = value;
 }
 
-function loadImage(path) {
+// A request that never finishes would leave DEPLOY on LOADING forever. Give up
+// on whatever is still pending once nothing has finished for ASSET_STALL_MS:
+// slow but progressing connections keep loading, a hung request falls back to
+// the existing missing-artwork path.
+const ASSET_STALL_MS = 30_000;
+function loadImagesWithStallLimit(paths) {
   return new Promise(resolve => {
-    const image = new Image();
-    image.decoding = 'async';
-    image.onload = () => resolve(image);
-    image.onerror = () => resolve(null);
-    image.src = path;
+    const results = new Array(paths.length).fill(undefined);
+    const images = [];
+    let remaining = paths.length, timer = 0;
+    const finish = () => {
+      clearTimeout(timer);
+      for (let index = 0; index < results.length; index += 1) {
+        if (results[index] !== undefined) continue;
+        results[index] = null;
+        images[index].src = '';
+      }
+      resolve(results);
+    };
+    const arm = () => { clearTimeout(timer); timer = setTimeout(finish, ASSET_STALL_MS); };
+    if (!remaining) { resolve(results); return; }
+    paths.forEach((path, index) => {
+      const image = new Image();
+      images[index] = image;
+      image.decoding = 'async';
+      const settle = value => {
+        if (results[index] !== undefined) return;
+        results[index] = value;
+        remaining -= 1;
+        if (!remaining) finish(); else arm();
+      };
+      image.onload = () => settle(image);
+      image.onerror = () => settle(null);
+      image.src = path;
+    });
+    arm();
   });
 }
 
@@ -532,7 +561,8 @@ function createLitVariant(image, rimTint, warmTint) {
 }
 
 async function loadRuntimeAssets() {
-  const entries = await Promise.all(Object.entries(RUNTIME_ASSET_PATHS).map(async ([name, path]) => [name, await loadImage(path)]));
+  const loaded = await loadImagesWithStallLimit(Object.values(RUNTIME_ASSET_PATHS));
+  const entries = Object.keys(RUNTIME_ASSET_PATHS).map((name, index) => [name, loaded[index]]);
   for (const [name, image] of entries) runtimeAssets[name] = image;
   const missing = entries.filter(([, image]) => !image).map(([name]) => name);
   canvas.dataset.assetCount = String(entries.length - missing.length);
