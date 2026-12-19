@@ -33,3 +33,7 @@ test('developer probes and tooling are not published as site assets', () => {
     assert.ok(assetsIgnore.includes(entry), `${entry} is ignored`);
   }
 });
+
+test('the QA reward hook defaults to the first offered card, not its wrapper', () => {
+  assert.match(game, /chooseReward\(id\) \{ const pick = id \|\| dom\.rewardCards\.querySelector\('\[data-upgrade\]'\)\?\.dataset\.upgrade;/);
+});

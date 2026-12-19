@@ -5791,7 +5791,7 @@ if (qaMode) {
     setBossPhase(value) { if (!run.boss) this.forceBoss(); const phase = clamp(Math.round(value), 1, 3); run.boss.hp = run.boss.maxHp * (phase === 1 ? .9 : phase === 2 ? .55 : .2); updateBossPhase(); updateHud(true); return run.boss.phase; },
     setBossHp(value) { if (run.boss) { run.boss.hp = clamp(Number(value) || 0, 0, run.boss.maxHp); updateBossPhase(); updateHud(true); } return run.boss?.hp ?? null; },
     defeatBoss() { if (!run.boss) this.forceBoss(); run.boss.hp = 0; finishBoss(); return state; },
-    chooseReward(id) { const pick = id || dom.rewardCards.firstElementChild?.dataset.upgrade; return armoryMode === 'reward' ? chooseFreeReward(pick) : chooseBossReward(pick); },
+    chooseReward(id) { const pick = id || dom.rewardCards.querySelector('[data-upgrade]')?.dataset.upgrade; return armoryMode === 'reward' ? chooseFreeReward(pick) : chooseBossReward(pick); },
     forceReward() { armoryMode = 'shop'; armoryRewardPicked = false; run.rewardChoices = null; setState(GAME_STATE.BOSS_REWARD); showBossRewards(true); return state; },
     purchase(id) { if (state !== GAME_STATE.BOSS_REWARD) openArmory(); return buyFromShop(id); },
     damageTroops(value) { damageSquad(value, run.player.x); return run.player.troops; },
