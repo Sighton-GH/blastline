@@ -25,7 +25,7 @@ test('the HUD pause control shows the resume state in the paused Armory too', ()
 test('the supply cache only counts time away, not time spent playing', () => {
   assert.match(game, /addEventListener\('pagehide', markProfileSeen\)/);
   assert.match(game, /if \(document\.hidden\) \{ markProfileSeen\(\);/);
-  assert.match(functionBody('markProfileSeen'), /saveProfile\(\{ \.\.\.profile, lastSeen: Date\.now\(\) \}\)/);
+  assert.match(functionBody('markProfileSeen'), /saveProfile\(\{ \.\.\.latestProfile\(\), lastSeen: Date\.now\(\) \}\)/);
 });
 
 test('developer probes and tooling are not published as site assets', () => {
