@@ -669,6 +669,15 @@ function resize() {
 }
 
 addEventListener('resize', resize, { passive: true });
+// Moving the window to a monitor with a different pixel density (or some zoom
+// changes) can change devicePixelRatio without a resize event. Re-render the
+// canvas at the new density so it never stays blurry.
+function watchPixelDensity() {
+  if (typeof matchMedia !== 'function') return;
+  const query = matchMedia(`(resolution: ${devicePixelRatio}dppx)`);
+  query.addEventListener?.('change', () => { resize(); watchPixelDensity(); }, { once: true });
+}
+watchPixelDensity();
 // Repaint the cached environment whenever its pixels could have been lost:
 // GPU context loss/restore, returning to a backgrounded tab, or a bfcache restore.
 for (const surface of [canvas, environmentCanvas]) {

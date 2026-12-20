@@ -771,8 +771,25 @@ button:disabled { filter: saturate(.55); }
   #comboBadge { top: max(102px,calc(env(safe-area-inset-top) + 96px)); bottom: auto; right: 8px; width: 98px; min-width: 98px; padding: 5px 7px; }
 }
 @media (orientation: landscape) and (max-height: 560px) {
-  #bossHud { top: max(110px,calc(env(safe-area-inset-top) + 102px)); left: max(8px,env(safe-area-inset-left)); width: clamp(150px,25vw,210px); padding: 7px 8px; }
+  #bossHud { top: max(118px,calc(env(safe-area-inset-top) + 110px)); left: max(8px,env(safe-area-inset-left)); width: clamp(150px,25vw,210px); padding: 7px 8px; }
   .boss-heading { font-size: 9px; letter-spacing: .015em; white-space: normal; }
   .boss-heading b { font-size: 9px; }
   #bossHud .boss-hint { font-size: 9px; }
 }
+
+/* Large screens: the HUD and menus are sized in pixels for 1080p. Grow them in
+   steps beyond it so 1440p, 4K and ultrawide monitors stay readable. Script
+   measurements use getBoundingClientRect, which includes zoom. */
+:root { --ui-zoom: 1; }
+@media (min-width: 2400px) and (min-height: 1350px) { :root { --ui-zoom: 1.25; } }
+@media (min-width: 2880px) and (min-height: 1620px) { :root { --ui-zoom: 1.5; } }
+@media (min-width: 3360px) and (min-height: 1890px) { :root { --ui-zoom: 1.75; } }
+@media (min-width: 3840px) and (min-height: 2160px) { :root { --ui-zoom: 2; } }
+#hud, #floatingStats, #frenzyBadge, #comboBadge, #bossHud, #gateChoices, .recovery-core, .overlay > .card, .home-shell { zoom: var(--ui-zoom); }
+
+/* Touch screens (tablets held upright included): finger-sized HUD buttons. */
+@media (pointer: coarse) { .icon-btn { min-width: 44px; min-height: 44px; } }
+
+/* Upright tablets: keep the centred boss bar clear of the Frenzy badge
+   (12px inset + 86px badge + 8px gap on each side). */
+@media (orientation: portrait) and (min-width: 701px) { #bossHud { width: min(560px, calc(100vw - 212px)); } }
