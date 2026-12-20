@@ -96,6 +96,10 @@ export function createProjection(width, height, requestedProfile = null) {
   return Object.freeze({
     width,
     height,
+    // Sprite, effect and text sizes are tuned in pixels for 1080p. Above it,
+    // grow them with the screen so soldiers and enemies keep the same share of
+    // the bridge (and the same hit geometry) on 1440p, 4K and ultrawide.
+    pixelScale: Math.max(1, Math.min(width / 1920, height / 1080)),
     centerX: width / 2,
     horizon,
     deckBottom: height * 1.025,
@@ -131,7 +135,7 @@ export function roadHalfWidthAtRow(projection, screenY) {
 }
 
 export function projectedPixels(projection, worldY, nearPixelSize) {
-  return nearPixelSize * depthScale(projection.profile, worldY);
+  return nearPixelSize * depthScale(projection.profile, worldY) * (projection.pixelScale ?? 1);
 }
 
 export function horizonFade(projection, worldY, fadeWorldDepth = .16) {

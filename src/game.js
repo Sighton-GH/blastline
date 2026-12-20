@@ -84,6 +84,7 @@ import { drawBlueSoldier, drawBossCombatant } from './production-render.mjs';
 import { drawEnemyCombatant } from './enemy-render.mjs';
 import { loadProfile, saveProfile, normalizeProfile, offlineAccrual, recordRunEnd, startingBonuses, purchaseMeta, metaCost, metaTier, META_TRACKS, META_KEY } from './meta.mjs';
 import { EMPTY_RECORDS, normalizeRecords } from './records.mjs';
+import { RUN_SAVE_KEY, serializeRunCheckpoint, restoreRewardChoices, loadRunCheckpoint, writeRunCheckpoint, clearRunCheckpoint } from './run-save.mjs';
 import * as audio from './audio.mjs';
 import { createEnemyBuckets, clearEnemyBuckets, indexEnemy, findAimTarget, collectProjectileHits } from './combat-geometry.mjs';
 import { enemyHull, prepareEnemyHitGeometry, prepareProjectileSweep } from './enemy-hit-geometry.mjs';
@@ -178,7 +179,7 @@ const dom = Object.fromEntries([
   'rateLabel', 'armorLabel', 'scoreLabel', 'pointsLabel', 'livesLabel', 'livesHud', 'pausePoints', 'runBrief',
   'comboBadge', 'comboLabel', 'comboTimerLabel', 'homeBestScore', 'homeBestWave', 'homeBestCombo', 'recordCallout',
   'buildSummary', 'shopGrid', 'shopMessage', 'finalScore', 'finalWave', 'finalKills',
-  'finalDifficulty', 'finalBestCombo',
+  'finalDifficulty', 'finalBestCombo', 'continueRunBtn', 'continueRunDetail',
 ].map(id => [id, document.querySelector(`#${id}`)]));
 
 const runtimeAssets = Object.create(null);
@@ -669,6 +670,15 @@ function resize() {
 }
 
 addEventListener('resize', resize, { passive: true });
+// Moving the window to a monitor with a different pixel density (or some zoom
+// changes) can change devicePixelRatio without a resize event. Re-render the
+// canvas at the new density so it never stays blurry.
+function watchPixelDensity() {
+  if (typeof matchMedia !== 'function') return;
+  const query = matchMedia(`(resolution: ${devicePixelRatio}dppx)`);
+  query.addEventListener?.('change', () => { resize(); watchPixelDensity(); }, { once: true });
+}
+watchPixelDensity();
 // Repaint the cached environment whenever its pixels could have been lost:
 // GPU context loss/restore, returning to a backgrounded tab, or a bfcache restore.
 for (const surface of [canvas, environmentCanvas]) {
@@ -841,6 +851,60 @@ function resetRunTiming() {
   shakeTrauma = 0;
 }
 
+// Resume where you left off (src/run-save.mjs). Checkpoints are taken when a
+// wave starts and while the between-wave Armory is open; mid-wave progress is
+// not saved, so a resumed run restarts the wave it was on with the same build.
+// QA captures and the stress scene never touch the player's save.
+function saveRunCheckpoint(kind = state === GAME_STATE.BOSS_REWARD ? 'armory' : null) {
+  if (!kind || captureMode || stressMode || runCommitted) return;
+  writeRunCheckpoint(serializeRunCheckpoint(run, { kind, armoryMode, rewardPicked: armoryRewardPicked }));
+}
+
+function renderResumeOffer() {
+  const saved = loadRunCheckpoint();
+  dom.continueRunBtn.hidden = !saved;
+  if (saved) {
+    setText(dom.continueRunDetail, `WAVE ${format(saved.wave)} · ${DIFFICULTIES[saved.difficulty].label.toUpperCase()} · ${formatCompact(saved.score)} PTS`);
+    dom.continueRunBtn.setAttribute('aria-label', `Resume run: wave ${format(saved.wave)}, ${DIFFICULTIES[saved.difficulty].label}, score ${format(saved.score)}`);
+  }
+  updateDifficultyPicker();
+  return saved;
+}
+
+function resumeRun() {
+  const saved = loadRunCheckpoint();
+  if (!saved) { renderResumeOffer(); return false; }
+  clearTransient();
+  resetRunTiming();
+  selectedDifficulty = saved.difficulty;
+  run = createCleanRun(saved.seed, saved.difficulty);
+  for (const key of ['wave', 'lives', 'points', 'score', 'skillPoints', 'bossesDefeated', 'kills', 'bestCombo', 'ecoUnspent']) run[key] = saved[key];
+  run.purchaseCounts = { ...saved.purchaseCounts };
+  run.upgradeTiers = { ...saved.upgradeTiers };
+  Object.assign(run.player, saved.player);
+  // A fresh stream per wave: resuming must not replay the exact same rolls.
+  rng = mulberry32((saved.seed ^ Math.imul(saved.wave, 0x9e3779b1) ^ saved.savedAt) >>> 0);
+  enemySerial = 0;
+  hordeSerial = 0;
+  gateSerial = 0;
+  roadScroll = 0;
+  boatFleet = createBoatFleet();
+  stressMode = false;
+  runCommitted = false;
+  config = getWaveConfig(run.wave, run.difficulty);
+  updateDifficultyPicker();
+  if (saved.kind === 'wave') { startWave(); return true; }
+  clearPlayerVolley();
+  run.armoryPicks = saved.armoryPicks;
+  armoryRewardPicked = false;
+  run.rewardChoices = saved.rewardChoices ? restoreRewardChoices(saved.rewardChoices, run) : null;
+  armoryMode = run.rewardChoices?.length ? 'reward' : 'shop';
+  setState(GAME_STATE.BOSS_REWARD);
+  showBossRewards(true);
+  updateHud(true);
+  return true;
+}
+
 function startRun(seed = Date.now() >>> 0, difficulty = selectedDifficulty) {
   clearTransient();
   resetRunTiming();
@@ -886,6 +950,7 @@ function startWave() {
   }
   setState(GAME_STATE.PLAYING);
   updateHud(true);
+  saveRunCheckpoint('wave');
 }
 
 function setState(next) {
@@ -902,6 +967,7 @@ function setState(next) {
   dom.menu.classList.toggle('visible', next === GAME_STATE.HOME);
   if (next === GAME_STATE.HOME) {
     renderMetaPanel();
+    renderResumeOffer();
     if (dom.cacheBanner) {
       if (returningCache.salvage > 0) {
         dom.cacheBanner.textContent = `SUPPLY CACHE${returningCache.capped ? ' (FULL)' : ''}: +${format(returningCache.salvage)} salvage collected while you were away`;
@@ -937,6 +1003,10 @@ function setState(next) {
   refreshEngagementY();
 }
 
+function primaryHomeButton() {
+  return dom.continueRunBtn && !dom.continueRunBtn.hidden ? dom.continueRunBtn : dom.playBtn;
+}
+
 function focusPanelForState(next) {
   requestAnimationFrame(() => {
     if (state !== next) return;
@@ -944,7 +1014,7 @@ function focusPanelForState(next) {
       next === GAME_STATE.PAUSED ? dom.resumeBtn :
       next === GAME_STATE.GAME_OVER ? dom.retryBtn :
       (next === GAME_STATE.BOSS_REWARD || next === GAME_STATE.PAUSED_SHOP) ? (dom.rewardCards.querySelector('.reward-card:not([disabled])') || dom.rewardPanel.querySelector('.armory-continue')) :
-      next === GAME_STATE.HOME ? dom.playBtn : ACTIVE_STATES.includes(next) ? canvas : null;
+      next === GAME_STATE.HOME ? primaryHomeButton() : ACTIVE_STATES.includes(next) ? canvas : null;
     if (target && typeof target.focus === 'function') target.focus({ preventScroll: true });
   });
 }
@@ -1957,6 +2027,7 @@ function openBossRewards() {
   if (!run.rewardChoices.length) armoryMode = 'shop';
   showBossRewards(true);
   updateHud(true);
+  saveRunCheckpoint('armory');
 }
 
 // Eco line payout: banked points earn supply when a wave is truly cleared
@@ -1986,6 +2057,7 @@ function openArmory() {
   run.rewardChoices = null;
   setState(GAME_STATE.BOSS_REWARD);
   showBossRewards(true);
+  saveRunCheckpoint('armory');
 }
 
 let upgradeInfoReturnFocus = null;
@@ -2137,6 +2209,7 @@ function chooseBossReward(id) {
   run = result.session;
   syncQueuedRoster();
   audio.purchase(); updateHud(true); showBossRewards();
+  if (state === GAME_STATE.BOSS_REWARD) saveRunCheckpoint('armory');
   return true;
 }
 
@@ -2151,6 +2224,7 @@ function chooseFreeReward(id) {
   run.rewardChoices = null;
   armoryMode = 'shop';
   audio.purchase(); updateHud(true); showBossRewards(true);
+  saveRunCheckpoint('armory');
   return true;
 }
 
@@ -2373,6 +2447,8 @@ function triggerRevival() {
 
 function gameOver() {
   if (state === GAME_STATE.GAME_OVER) return;
+  // The run is over: nothing is left to resume.
+  clearRunCheckpoint();
   if (run.boss?.audit) { run.boss.audit.duration = run.bossTime; run.boss.audit.outcome = 'squad-defeated'; }
   clearPlayerVolley();
   run.player.troops = 0;
@@ -3352,7 +3428,8 @@ function updateDifficultyPicker() {
     option.classList.toggle('selected', selected);
     option.setAttribute('aria-checked', String(selected));
   }
-  setText(dom.playDifficulty, `${DIFFICULTIES[selectedDifficulty].label.toUpperCase()} RUN`);
+  const fresh = dom.continueRunBtn && !dom.continueRunBtn.hidden ? 'NEW ' : '';
+  setText(dom.playDifficulty, `${fresh}${DIFFICULTIES[selectedDifficulty].label.toUpperCase()} RUN`);
 }
 
 function selectDifficulty(value) {
@@ -5442,10 +5519,10 @@ addEventListener('keydown', event => {
   if (steering) keys[key] = true;
   if (steering || key === 'p' || isSpace) event.preventDefault();
   if (isSpace && !event.repeat) {
-    if (state === GAME_STATE.HOME) dom.playBtn.click();
+    if (state === GAME_STATE.HOME) primaryHomeButton().click();
     else if (state === GAME_STATE.PAUSED) resumeGame();
     else if (ACTIVE_STATES.includes(state)) pauseGame();
-  } else if (event.key === 'Enter' && state === GAME_STATE.HOME) dom.playBtn.click();
+  } else if (event.key === 'Enter' && state === GAME_STATE.HOME) primaryHomeButton().click();
   else if (key === 'p' && !event.repeat) {
     if (state === GAME_STATE.PAUSED_SHOP) closePauseShop();
     else state === GAME_STATE.PAUSED ? resumeGame() : pauseGame();
@@ -5489,12 +5566,14 @@ canvas.addEventListener('lostpointercapture', releaseSteeringPointer);
 // the next visit does not also pay for the time spent playing this session.
 function markProfileSeen() {
   profile = saveProfile({ ...latestProfile(), lastSeen: Date.now() });
+  saveRunCheckpoint();
 }
 addEventListener('pagehide', markProfileSeen);
 // Keep other open tabs showing the same salvage, upgrades and bests.
 addEventListener('storage', event => {
   if (event.key === null || event.key === META_KEY) { profile = latestProfile(); if (state === GAME_STATE.HOME) renderMetaPanel(); }
   if (event.key === null || event.key === RECORDS_KEY) { records = latestRecords(); renderRecords(); }
+  if ((event.key === null || event.key === RUN_SAVE_KEY) && state === GAME_STATE.HOME) renderResumeOffer();
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { markProfileSeen(); resetInput(); if (ACTIVE_STATES.includes(state)) pauseGame(); }
@@ -5511,6 +5590,7 @@ dom.playBtn.onclick = () => {
 };
 dom.pauseBtn.onclick = () => { audio.uiClick(); if (state === GAME_STATE.PAUSED_SHOP) closePauseShop(); else state === GAME_STATE.PAUSED ? resumeGame() : pauseGame(); };
 dom.pauseShopBtn.onclick = () => { audio.uiClick(); openPauseShop(); };
+dom.continueRunBtn.onclick = () => { if (!runtimeReady) return; audio.unlock(); resumeRun(); };
 dom.resumeBtn.onclick = () => { audio.uiClick(); resumeGame(); };
 dom.restartBtn.onclick = () => { audio.uiClick(); startRun(Date.now() >>> 0, run.difficulty); };
 dom.retryBtn.onclick = () => { audio.uiClick(); startRun(Date.now() >>> 0, run.difficulty); };
@@ -6007,6 +6087,7 @@ function loop(timestamp) {
 async function boot() {
   try {
     renderRecords();
+    renderResumeOffer();
     await loadRuntimeAssets();
     updateDifficultyPicker();
     prepareCapture(captureMode);
