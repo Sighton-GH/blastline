@@ -32,7 +32,7 @@ export function createLoopFixture(source) {
     updateEnemyAttacks: noop, updateTelegraphs: noop, rebuildBuckets: noop,
     collidePlayerBullets: () => false, drainProjectileTrajectories: noop, drainPlayerVolley: noop,
     updateEffects: noop, updateHud: noop, updateGateChoices: () => false, refreshEngagementY: noop, adaptRenderQuality: noop, applyScreenShake: noop,
-    draw: noop, requestAnimationFrame: noop, renderPauseDashboard: noop, markProfileSeen: noop,
+    draw: noop, requestAnimationFrame: noop, renderPauseDashboard: noop, markProfileSeen: noop, saveRunCheckpoint: noop,
     performance: { now: () => context.now }, now: 1000,
     setState: next => { context.state = next; },
     fireBurst: count => { run.logicalVolleysStarted = (run.logicalVolleysStarted || 0) + count; },

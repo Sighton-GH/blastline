@@ -265,6 +265,15 @@ h1, h2 { margin: 0; color: #fff; font-size: clamp(36px, 6vw, 58px); font-weight:
 .difficulty-option.selected::before { position: absolute; top: -7px; left: 50%; padding: 1px 6px; border-radius: 5px; content: "SELECTED"; color: #563100; font-size: 6px; font-weight: 1000; letter-spacing: .08em; background: #ffd75a; transform: translateX(-50%); }
 .play-button { display: grid; width: min(310px, 82%); min-height: 70px; align-content: center; margin: 0 auto; border-color: #fff2a2; background: linear-gradient(180deg, #ffe45e, #ffb313 52%, #df7607); box-shadow: 0 7px 0 #a95305, 0 16px 30px rgba(178,94,3,.35), inset 0 3px rgba(255,255,255,.42); text-shadow: 0 3px 0 rgba(133,64,0,.55); }
 .play-button span { font-size: 30px; line-height: 1; }
+.continue-run-button { display: grid; width: min(310px, 82%); min-height: 50px; align-content: center; margin: 0 auto 12px; }
+.continue-run-button[hidden] { display: none; }
+.continue-run-button span { font-size: 20px; line-height: 1; }
+.continue-run-button small { margin-top: 3px; font-size: 9px; letter-spacing: .12em; }
+/* Short landscape screens (phones on their side): stacked, the two buttons
+   push DEPLOY below the fold, so put them side by side. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .continue-run-button:not([hidden]), .continue-run-button:not([hidden]) + .play-button { display: inline-grid; width: calc(50% - 12px); min-height: 52px; margin: 0 4px; padding-block: 7px; vertical-align: top; }
+}
 .play-button small { margin-top: 3px; font-size: 8px; letter-spacing: .17em; }
 .asset-status { margin: 10px 0 0; color: #d5f1ff; font-size: 12px; line-height: 1.4; text-align: center; }
 .controls { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 11px; margin: 12px auto 7px; color: #d7eaf4; font-size: 9px; font-weight: 900; letter-spacing: .06em; }

@@ -17,7 +17,7 @@ function memoryStorage(initial = {}) {
 function runtime(names, overrides = {}) {
   const context = { addSafeCounter, EMPTY_RECORDS, normalizeRecords, RECORDS_KEY, META_KEY, normalizeProfile, recordRunEnd, purchaseMeta,
     saveProfile: profile => saveProfile(profile, context.localStorage), Number, Math, JSON, Date: { now: () => 5_000 },
-    renderRecords() {}, ...overrides };
+    renderRecords() {}, saveRunCheckpoint() {}, ...overrides };
   vm.createContext(context);
   for (const name of names) {
     const match = source.match(new RegExp(`function ${name}\\([^]*?\\n}`));
