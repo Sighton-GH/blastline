@@ -50,7 +50,7 @@ test('actual record loader tolerates corrupt JSON and unavailable storage withou
 
 test('actual record commit is once-only, exact at the rail and preserves better earlier results', () => {
   const saves = [];
-  const c = runtime(['commitRunRecords'], { runCommitted: false,
+  const c = runtime(['latestRecords', 'commitRunRecords'], { runCommitted: false,
     records: { bestScore: 5000, bestWave: 9, bestCombo: 30, runs: Number.MAX_SAFE_INTEGER }, run: { score: 8000, wave: 4, bestCombo: 40 },
     localStorage: { setItem(key, value) { saves.push({ key, value }); } } });
   assert.deepEqual(JSON.parse(JSON.stringify(c.commitRunRecords())), { score: true, wave: false, combo: true });

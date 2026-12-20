@@ -82,7 +82,7 @@ import {
 } from './encounters.mjs';
 import { drawBlueSoldier, drawBossCombatant } from './production-render.mjs';
 import { drawEnemyCombatant } from './enemy-render.mjs';
-import { loadProfile, saveProfile, offlineAccrual, recordRunEnd, startingBonuses, purchaseMeta, metaCost, metaTier, META_TRACKS } from './meta.mjs';
+import { loadProfile, saveProfile, normalizeProfile, offlineAccrual, recordRunEnd, startingBonuses, purchaseMeta, metaCost, metaTier, META_TRACKS, META_KEY } from './meta.mjs';
 import { EMPTY_RECORDS, normalizeRecords } from './records.mjs';
 import * as audio from './audio.mjs';
 import { createEnemyBuckets, clearEnemyBuckets, indexEnemy, findAimTarget, collectProjectileHits } from './combat-geometry.mjs';
@@ -326,6 +326,17 @@ function loadRecords() {
   } catch { return { ...EMPTY_RECORDS }; }
 }
 
+// Another tab may have saved since this one loaded. Read the stored copy just
+// before each write so a stale tab cannot overwrite newer progress; fall back
+// to memory when storage is empty, blocked or corrupt (session-only mode).
+function latestRecords() {
+  try {
+    const raw = localStorage.getItem(RECORDS_KEY);
+    if (raw !== null) return normalizeRecords(JSON.parse(raw));
+  } catch {}
+  return records;
+}
+
 function renderRecords() {
   setCounterText(dom.homeBestScore, records.bestScore);
   setCounterText(dom.homeBestWave, records.bestWave);
@@ -335,6 +346,11 @@ function renderRecords() {
 function commitRunRecords() {
   if (runCommitted) return { score: false, wave: false, combo: false };
   runCommitted = true;
+  const stored = latestRecords();
+  Object.assign(records, {
+    bestScore: Math.max(records.bestScore, stored.bestScore), bestWave: Math.max(records.bestWave, stored.bestWave),
+    bestCombo: Math.max(records.bestCombo, stored.bestCombo), runs: Math.max(records.runs, stored.runs),
+  });
   const result = {
     score: run.score > records.bestScore,
     wave: run.wave > records.bestWave,
@@ -466,13 +482,42 @@ function setWidth(element, value) {
   element.style.width = value;
 }
 
-function loadImage(path) {
+// A request that never finishes would leave DEPLOY on LOADING forever. Give up
+// on whatever is still pending once nothing has finished for ASSET_STALL_MS:
+// slow but progressing connections keep loading, a hung request falls back to
+// the existing missing-artwork path.
+const ASSET_STALL_MS = 30_000;
+function loadImagesWithStallLimit(paths) {
   return new Promise(resolve => {
-    const image = new Image();
-    image.decoding = 'async';
-    image.onload = () => resolve(image);
-    image.onerror = () => resolve(null);
-    image.src = path;
+    const results = new Array(paths.length).fill(undefined);
+    const images = [];
+    let remaining = paths.length, timer = 0;
+    const finish = () => {
+      clearTimeout(timer);
+      for (let index = 0; index < results.length; index += 1) {
+        if (results[index] !== undefined) continue;
+        results[index] = null;
+        images[index].src = '';
+      }
+      resolve(results);
+    };
+    const arm = () => { clearTimeout(timer); timer = setTimeout(finish, ASSET_STALL_MS); };
+    if (!remaining) { resolve(results); return; }
+    paths.forEach((path, index) => {
+      const image = new Image();
+      images[index] = image;
+      image.decoding = 'async';
+      const settle = value => {
+        if (results[index] !== undefined) return;
+        results[index] = value;
+        remaining -= 1;
+        if (!remaining) finish(); else arm();
+      };
+      image.onload = () => settle(image);
+      image.onerror = () => settle(null);
+      image.src = path;
+    });
+    arm();
   });
 }
 
@@ -516,7 +561,8 @@ function createLitVariant(image, rimTint, warmTint) {
 }
 
 async function loadRuntimeAssets() {
-  const entries = await Promise.all(Object.entries(RUNTIME_ASSET_PATHS).map(async ([name, path]) => [name, await loadImage(path)]));
+  const loaded = await loadImagesWithStallLimit(Object.values(RUNTIME_ASSET_PATHS));
+  const entries = Object.keys(RUNTIME_ASSET_PATHS).map((name, index) => [name, loaded[index]]);
   for (const [name, image] of entries) runtimeAssets[name] = image;
   const missing = entries.filter(([, image]) => !image).map(([name]) => name);
   canvas.dataset.assetCount = String(entries.length - missing.length);
@@ -762,11 +808,19 @@ function renderMetaPanel() {
     button.disabled = capped || profile.salvage < cost;
     button.innerHTML = `<b>${track.title} <span class="meta-tier">T${tier}</span></b><small>${track.short}</small><span class="meta-cost${capped ? ' owned' : ''}">${capped ? 'MAX' : `⬡ ${format(cost)}`}</span>`;
     if (!capped) button.addEventListener('click', () => {
-      const result = purchaseMeta(profile, track.id);
+      const result = purchaseMeta(latestProfile(), track.id);
       if (result.ok) { profile = result.profile; saveProfile(profile); renderMetaPanel(); audio.bossHit?.(); }
     });
     dom.metaPanel.append(button);
   }
+}
+
+function latestProfile() {
+  try {
+    const raw = localStorage.getItem(META_KEY);
+    if (raw) return normalizeProfile(JSON.parse(raw));
+  } catch {}
+  return profile;
 }
 
 function resetInput() {
@@ -2330,7 +2384,7 @@ function gameOver() {
   setCounterText(dom.finalKills, run.kills);
   setText(dom.finalDifficulty, DIFFICULTIES[run.difficulty].label);
   setCounterText(dom.finalBestCombo, Math.max(1, run.bestCombo), 'BEST COMBO ×');
-  const runEnd = recordRunEnd(profile, { score: run.score, wave: run.wave, bossesDefeated: run.bossesDefeated }, Date.now());
+  const runEnd = recordRunEnd(latestProfile(), { score: run.score, wave: run.wave, bossesDefeated: run.bossesDefeated }, Date.now());
   profile = runEnd.profile;
   saveProfile(profile);
   setCounterText(dom.finalScore, run.score);
@@ -5434,9 +5488,14 @@ canvas.addEventListener('lostpointercapture', releaseSteeringPointer);
 // The supply cache pays for time away. Stamp the moment the player leaves so
 // the next visit does not also pay for the time spent playing this session.
 function markProfileSeen() {
-  profile = saveProfile({ ...profile, lastSeen: Date.now() });
+  profile = saveProfile({ ...latestProfile(), lastSeen: Date.now() });
 }
 addEventListener('pagehide', markProfileSeen);
+// Keep other open tabs showing the same salvage, upgrades and bests.
+addEventListener('storage', event => {
+  if (event.key === null || event.key === META_KEY) { profile = latestProfile(); if (state === GAME_STATE.HOME) renderMetaPanel(); }
+  if (event.key === null || event.key === RECORDS_KEY) { records = latestRecords(); renderRecords(); }
+});
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { markProfileSeen(); resetInput(); if (ACTIVE_STATES.includes(state)) pauseGame(); }
 });
@@ -5732,7 +5791,7 @@ if (qaMode) {
     setBossPhase(value) { if (!run.boss) this.forceBoss(); const phase = clamp(Math.round(value), 1, 3); run.boss.hp = run.boss.maxHp * (phase === 1 ? .9 : phase === 2 ? .55 : .2); updateBossPhase(); updateHud(true); return run.boss.phase; },
     setBossHp(value) { if (run.boss) { run.boss.hp = clamp(Number(value) || 0, 0, run.boss.maxHp); updateBossPhase(); updateHud(true); } return run.boss?.hp ?? null; },
     defeatBoss() { if (!run.boss) this.forceBoss(); run.boss.hp = 0; finishBoss(); return state; },
-    chooseReward(id) { const pick = id || dom.rewardCards.firstElementChild?.dataset.upgrade; return armoryMode === 'reward' ? chooseFreeReward(pick) : chooseBossReward(pick); },
+    chooseReward(id) { const pick = id || dom.rewardCards.querySelector('[data-upgrade]')?.dataset.upgrade; return armoryMode === 'reward' ? chooseFreeReward(pick) : chooseBossReward(pick); },
     forceReward() { armoryMode = 'shop'; armoryRewardPicked = false; run.rewardChoices = null; setState(GAME_STATE.BOSS_REWARD); showBossRewards(true); return state; },
     purchase(id) { if (state !== GAME_STATE.BOSS_REWARD) openArmory(); return buyFromShop(id); },
     damageTroops(value) { damageSquad(value, run.player.x); return run.player.troops; },

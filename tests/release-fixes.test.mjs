@@ -25,11 +25,15 @@ test('the HUD pause control shows the resume state in the paused Armory too', ()
 test('the supply cache only counts time away, not time spent playing', () => {
   assert.match(game, /addEventListener\('pagehide', markProfileSeen\)/);
   assert.match(game, /if \(document\.hidden\) \{ markProfileSeen\(\);/);
-  assert.match(functionBody('markProfileSeen'), /saveProfile\(\{ \.\.\.profile, lastSeen: Date\.now\(\) \}\)/);
+  assert.match(functionBody('markProfileSeen'), /saveProfile\(\{ \.\.\.latestProfile\(\), lastSeen: Date\.now\(\) \}\)/);
 });
 
 test('developer probes and tooling are not published as site assets', () => {
   for (const entry of ['.probe/', 'tools/', '.agents/', '.gitignore', '.assetsignore']) {
     assert.ok(assetsIgnore.includes(entry), `${entry} is ignored`);
   }
+});
+
+test('the QA reward hook defaults to the first offered card, not its wrapper', () => {
+  assert.match(game, /chooseReward\(id\) \{ const pick = id \|\| dom\.rewardCards\.querySelector\('\[data-upgrade\]'\)\?\.dataset\.upgrade;/);
 });
