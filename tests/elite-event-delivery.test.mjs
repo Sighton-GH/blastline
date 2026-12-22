@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
+import * as fronts from '../src/wave-fronts.mjs';
 import * as core from '../src/core.mjs';
 import { eliteForWave, eliteRewardPoints, planWaveEvents } from '../src/encounters.mjs';
 import { recordEnemyDeath } from '../src/enemy-visibility.mjs';
@@ -26,6 +27,7 @@ function fixture() {
   const feedback = [], awards = [];
   let draws = 0, opened = 0;
   Object.assign(c, {
+    ...fronts, records: { bestWave: 0, bestScore: 0 },
     enemySerial: 500, hordeSerial: 0, eliteForWave, eliteRewardPoints, planWaveEvents, recordEnemyDeath,
     waveAuditEnabled: false, compactHintShown: true,
     rng: () => { draws++; return .6; },

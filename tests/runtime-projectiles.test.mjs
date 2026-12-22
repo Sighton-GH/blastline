@@ -34,6 +34,7 @@ function runtime(names, overrides={}) {
     ...overrides};
   vm.createContext(context);
   const functions=new Set(names);
+  if(functions.has('chooseBossReward'))context.confirmPurchase??=()=>{};
   if(functions.has('damageSquad')){context.dropSoldiers??=()=>{};context.buzz??=()=>{};}
   if(functions.has('collidePlayerBullets')){functions.add('resolveProjectileContacts');functions.add('resolveStablePacketContacts');}
   if(functions.has('addTelegraph') || functions.has('updateTelegraphs'))functions.add('warnedShotRadius');

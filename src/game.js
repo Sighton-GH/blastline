@@ -103,6 +103,7 @@ import { PLAYER_PROJECTILE_TINTS, PLAYER_TRACER_CORES, PLAYER_TRACER_GLOWS, play
 import { MUZZLE_FLASH_LIFETIME, markMuzzleFlash, advanceMuzzleFlashes, muzzleFlashPower } from './muzzle-flashes.mjs';
 import { prepareActorMasks, actorMask, tintActor, orderActors, prepareEnemyIdentities, enemyIdentity, freezeActorSurfaces, ELITE_IDENTITIES, SPECIAL_IDENTITIES } from './actor-render.mjs';
 import { QUALITY_STEPS, createQualityGovernor, drawInterval, frameDue, observeFrame } from './quality.mjs';
+import { applyFront, waveFront } from './wave-fronts.mjs';
 import { TAP_MS, beginThumbDrag, moveThumbDrag } from './touch-steer.mjs';
 import { FALL_SECONDS, FALLEN_CAP, fallPose, joinScale, countStyle, trackSquad } from './squad-fx.mjs';
 import { prepareActorShadow, shareActorShadow, drawActorShadow, setShadowStrength } from './actor-shadow.mjs';
@@ -356,6 +357,9 @@ function renderRecords() {
   setCounterText(dom.homeBestScore, records.bestScore);
   setCounterText(dom.homeBestWave, records.bestWave);
   setCounterText(dom.homeBestCombo, records.bestCombo, '×');
+  // Nobody's first screen should be a row of zeros.
+  const strip = document.querySelector('#careerStrip');
+  if (strip) strip.hidden = !(records.bestScore > 0);
 }
 
 function commitRunRecords() {
@@ -850,10 +854,18 @@ function renderMetaPanel() {
     button.type = 'button';
     button.className = 'meta-card';
     button.disabled = capped || profile.salvage < cost;
-    button.innerHTML = `<b>${track.title} <span class="meta-tier">T${tier}</span></b><small>${track.short}</small><span class="meta-cost${capped ? ' owned' : ''}">${capped ? 'MAX' : `⬡ ${format(cost)}`}</span>`;
+    button.innerHTML = `<b>${track.title} <span class="meta-tier">T${tier}</span></b><small>${track.short}</small><span class="meta-cost${capped ? ' owned' : ''}">${capped ? 'MAX' : button.disabled ? `⬡ ${format(profile.salvage)} / ${format(cost)}` : `⬡ ${format(cost)}`}</span>`;
+    button.dataset.track = track.id;
+    // How close it is, drawn from the same two numbers.
+    if (!capped && button.disabled) button.style.setProperty('--saved', clamp(profile.salvage / cost, 0, 1).toFixed(3));
     if (!capped) button.addEventListener('click', () => {
       const result = purchaseMeta(latestProfile(), track.id);
-      if (result.ok) { profile = result.profile; saveProfile(profile); renderMetaPanel(); audio.purchase(); }
+      if (!result.ok) return;
+      profile = result.profile; saveProfile(profile); renderMetaPanel(); audio.purchase();
+      // The panel was rebuilt: keep the keyboard where it was and let the card answer.
+      const card = [...dom.metaPanel.querySelectorAll('[data-track]')].find(item => item.dataset.track === track.id);
+      (card?.disabled ? primaryHomeButton() : card)?.focus?.({ preventScroll: true });
+      if (!REDUCED_MOTION) card?.animate?.([{ boxShadow: '0 0 0 3px #ffe06b', filter: 'brightness(1.5)' }, { boxShadow: '0 0 0 3px rgba(255,224,107,0)', filter: 'brightness(1)' }], { duration: 420, easing: 'ease-out' });
     });
     dom.metaPanel.append(button);
   }
@@ -961,7 +973,8 @@ function startRun(seed = Date.now() >>> 0, difficulty = selectedDifficulty) {
 
 function startWave() {
   clearTransient();
-  config = getWaveConfig(run.wave, run.difficulty);
+  const front = waveFront(run.seed, run.wave);
+  config = applyFront(getWaveConfig(run.wave, run.difficulty), front);
   run.waveIndex = run.wave - 1;
   run.waveTime = 0;
   run.bossTime = 0;
@@ -983,7 +996,15 @@ function startWave() {
   run.player._shot = .08;
   run.player.protectedFor = Math.max(0, run.player.protectedFor || 0);
   if (run.wave > 1 && (run.wave - 1) % WAVES_PER_SKY === 0) {
-    run.combatBanner = { title: `CHAPTER ${format((run.wave - 1) / WAVES_PER_SKY + 1)}`, detail: SKY_CHAPTERS[skyChapterForWave(run.wave)].name, life: 1.8, maxLife: 1.8, celebrate: true };
+    const sky = SKY_CHAPTERS[skyChapterForWave(run.wave)].name;
+    run.combatBanner = { title: `CHAPTER ${format((run.wave - 1) / WAVES_PER_SKY + 1)}`, detail: front ? `${sky} · ${front.name}` : sky, life: 1.8, maxLife: 1.8, celebrate: true };
+  } else if (front) {
+    run.combatBanner = { title: front.name, detail: front.short, life: 1.8, maxLife: 1.8, celebrate: true };
+  }
+  // Said the moment it is true, not only on the results screen.
+  if (records.bestWave > 1 && run.wave === records.bestWave + 1) {
+    addFloater(0, .6, 'YOUR BEST WAVE YET', '#ffe06b', 30, 1.8);
+    audio.streak(4);
   }
   if (run.wave === 3 && !compactHintShown) {
     compactHintShown = true;
@@ -1104,6 +1125,16 @@ function updateGateChoices() {
   return changed;
 }
 
+// A number that moves says which way: green for up, red for down.
+const shownStats = new Map();
+function showStat(element, value, text) {
+  const before = shownStats.get(element);
+  setText(element, text);
+  shownStats.set(element, value);
+  if (before === undefined || Math.abs(before - value) < .05 || REDUCED_MOTION || !ACTIVE_STATES.includes(state)) return;
+  element?.animate?.([{ color: value > before ? '#8effa0' : '#ff7868', transform: 'scale(1.22)' }, { color: '#ffffff', transform: 'none' }], { duration: 380, easing: 'ease-out' });
+}
+
 function updateHud(force = false) {
   const activeEnemies = run.enemies.reduce((total, enemy) => total + (!enemy.dead ? 1 : 0), 0);
   const hudVisible = ACTIVE_STATES.includes(state) || state === GAME_STATE.PAUSED;
@@ -1115,18 +1146,24 @@ function updateHud(force = false) {
   setText(dom.phaseLabel, state === GAME_STATE.BOSS ? 'BOSS' : state === GAME_STATE.RECOVERY ? 'RECOVERY' : 'HORDE');
   const progress = state === GAME_STATE.BOSS ? 1 : clamp(run.waveTime / config.duration, 0, 1);
   setWidth(dom.waveProgress, `${(progress * 100).toFixed(1)}%`);
-  setText(dom.troopsLabel, formatCompact(run.player.troops));
-  setText(dom.powerLabel, formatCompact(run.player.power));
-  setText(dom.rateLabel, run.player.fireRate.toFixed(1));
-  setText(dom.armorLabel, `${run.player.plates ?? 0}/${run.player.platesMax ?? 0}`);
+  showStat(dom.troopsLabel, run.player.troops, formatCompact(run.player.troops));
+  showStat(dom.powerLabel, run.player.power, formatCompact(run.player.power));
+  showStat(dom.rateLabel, run.player.fireRate, run.player.fireRate.toFixed(1));
+  showStat(dom.armorLabel, run.player.plates ?? 0, `${run.player.plates ?? 0}/${run.player.platesMax ?? 0}`);
   setCounterText(dom.scoreLabel, run.score);
   setCounterText(dom.pointsLabel, run.points);
   setText(dom.livesLabel, format(run.lives));
+  if (records.bestScore > 0 && run.score > records.bestScore && !run.scoreBeaten && ACTIVE_STATES.includes(state)) {
+    run.scoreBeaten = true;
+    addFloater(0, .6, 'NEW HIGH SCORE', '#ffe06b', 30, 1.8);
+    audio.streak(4);
+  }
   const frenzyActive = run.frenzyTimer > 0;
   const frenzyShare = frenzyActive ? run.frenzyTimer / Math.max(.1, run.player.frenzyDuration) : run.frenzy / frenzyChargeTarget(run.wave);
   setText(dom.frenzyTimeLabel, frenzyActive ? run.frenzyTimer.toFixed(1) : String(Math.min(99, Math.floor(frenzyShare * 100))));
   setText(dom.frenzyUnitLabel, frenzyActive ? 's' : '%');
   dom.frenzyBadge.classList.toggle('charging', !frenzyActive);
+  dom.frenzyBadge.classList.toggle('close', !frenzyActive && frenzyShare >= .85);
   dom.frenzyBadge.style.setProperty('--fill', clamp(frenzyShare, 0, 1).toFixed(3));
   setText(dom.comboLabel, `×${streakMultiplier(run.combo)}`);
   setText(dom.comboTimerLabel, `${format(run.combo)} KILLS`);
@@ -1664,7 +1701,7 @@ function spawnFormation(forcedType, forcedCount) {
   // Early waves lean into huge low-HP melt swarms (Bryan): more bodies on the
   // road, each dying fast, so the opening minutes are constant visible melting.
   // Later waves keep mixed, tougher formations instead of bigger ones.
-  const swarmWave = !forcedType && run.wave <= 6 && rng() < .6;
+  const swarmWave = !forcedType && run.wave <= 6 && rng() < (config.front ? .45 : .6);
   const swarmSprinters = swarmWave && config.composition.sprinter > 0;
   const formation = forcedType || (swarmWave ? 'wall' : FORMATIONS[Math.floor(rng() * FORMATIONS.length)]);
   const baseDesired = forcedCount ?? Math.min(config.hordeSize, Math.max(0, config.activeTarget - active));
@@ -2227,7 +2264,12 @@ function showBossRewards(resetScroll = false) {
   dom.rewardUnlock.hidden = !unlock;
   if (unlock) setText(dom.rewardUnlock, `Clear Wave ${unlock.wave} for ${unlock.items.map(item => item.title).join(', ')}.`);
   const nextBoss = shopOpen && (run.wave + 1) % 3 === 0 ? bossArchetypeForWave(run.wave + 1) : null;
-  dom.upcomingBoss.hidden = !nextBoss;
+  const nextFront = shopOpen && state === GAME_STATE.BOSS_REWARD ? waveFront(run.seed, run.wave + 1) : null;
+  dom.upcomingBoss.hidden = !nextBoss && !nextFront;
+  if (nextFront) {
+    setText(dom.upcomingBossName, `NEXT WAVE: ${nextFront.name}`);
+    setText(dom.upcomingBossAdvice, nextFront.advice);
+  }
   if (nextBoss) {
     setText(dom.upcomingBossName, `NEXT: ${nextBoss.name}`);
     setText(dom.upcomingBossAdvice, nextBoss.advice);
@@ -2270,7 +2312,7 @@ function showBossRewards(resetScroll = false) {
     else if (run.points < cost) status = `Need ${formatCompact(cost - run.points)} more`;
     else if (supplyBreak) status = 'Supply breaks item cap';
     appendArmoryCard(item, rank, `${formatCompact(cost)} pts`, chooseBossReward, disabled, status,
-      capped || lineLocked ? '' : bossCounterTag(item.id) || (state === GAME_STATE.BOSS_REWARD && isNewThisVisit(run, item.id) ? 'NEW' : ''));
+      capped || lineLocked ? '' : (nextFront?.counters.includes(item.id) ? 'GOOD NEXT WAVE' : '') || bossCounterTag(item.id) || (state === GAME_STATE.BOSS_REWARD && isNewThisVisit(run, item.id) ? 'NEW' : ''));
   }
   const continueButton = document.createElement('button');
   continueButton.type = 'button'; continueButton.className = 'primary armory-continue';
@@ -2297,8 +2339,17 @@ function chooseBossReward(id) {
   run = result.session;
   syncQueuedRoster();
   audio.purchase(); updateHud(true); showBossRewards();
+  confirmPurchase(id);
   if (state === GAME_STATE.BOSS_REWARD) saveRunCheckpoint('armory');
   return true;
+}
+
+// The card you bought answers, so a tap never leaves you wondering.
+function confirmPurchase(id) {
+  const card = [...dom.rewardCards.querySelectorAll('[data-upgrade]')].find(button => button.dataset.upgrade === id);
+  if (REDUCED_MOTION) return;
+  card?.animate?.([{ boxShadow: '0 0 0 3px #ffe06b', filter: 'brightness(1.5)', transform: 'scale(1.03)' }, { boxShadow: '0 0 0 3px rgba(255,224,107,0)', filter: 'brightness(1)', transform: 'none' }], { duration: 420, easing: 'ease-out' });
+  dom.rewardBalance.animate?.([{ transform: 'scale(1.12)' }, { transform: 'none' }], { duration: 260, easing: 'ease-out' });
 }
 
 function chooseFreeReward(id) {
@@ -3816,7 +3867,7 @@ function drawBridgeStructure(target, geometry) {
         ['rgba(255,158,126,.8)', .3, -.34],
       ];
       for (const [color, widthFactor, lift] of passes) {
-        let previous = null;
+        let previous = null, before = null;
         for (let i = 0; i <= railSegments; i += 1) {
           const y = BRIDGE_FAR + (1.04 - BRIDGE_FAR) * i / railSegments;
           const p = edgePoint(side, y);
@@ -3827,7 +3878,14 @@ function drawBridgeStructure(target, geometry) {
             target.lineWidth = w;
             target.beginPath(); target.moveTo(previous.x, previous.y); target.lineTo(point.x, point.y); target.stroke();
           }
-          previous = point;
+          before = previous; previous = point;
+        }
+        // On a phone held sideways the rail stands so tall that its near end was
+        // still in view, cut off over the water. Run it out of the picture.
+        if (previous.y < H + 20 && previous.y > before.y) {
+          const reach = (H + 20 - previous.y) / (previous.y - before.y);
+          target.beginPath(); target.moveTo(previous.x, previous.y);
+          target.lineTo(previous.x + (previous.x - before.x) * reach, H + 20); target.stroke();
         }
       }
     }
@@ -3860,7 +3918,7 @@ function drawBridgeFurniture(target) {
     // Batch the identical materials across the posts. Geometry and scroll phase
     // are unchanged; six compound paths replace more than a thousand tiny fills.
     let postCount = 0, detailFrom = 0;
-    for (let y = farPost + postOffset; y < 1; y += postSpacing) {
+    for (let y = farPost + postOffset; y < 1.07; y += postSpacing) {
       const ground = perspectiveY(y), height = railHeight(y), width = Math.max(.9, projectedPixels(sceneProjection, y, 5.4));
       if (ground + Math.max(1.4, width * .7) < -2 || ground - height > H + 2) continue;
       if (width < 2.1) detailFrom = (postCount + 1) * 4;
@@ -3926,7 +3984,7 @@ function drawBridgeFurniture(target) {
     // round end caps, while all pickets share one material submission.
     target.fillStyle = 'rgba(52,60,66,.85)';
     target.beginPath();
-    for (let y = farPicket + picketOffset; y < .99; y += picketSpacing) {
+    for (let y = farPicket + picketOffset; y < 1.07; y += picketSpacing) {
       const p = edgePoint(side, y);
       const rh = railHeight(y);
       const w = Math.max(.4, projectedPixels(sceneProjection, y, 1.1));
@@ -4873,9 +4931,14 @@ function drawEnemy(enemy) {
       ctx.translate(pose.x, pose.y);
       ctx.rotate(pose.rotation);
     } else {
-      ctx.globalAlpha *= fade;
-      ctx.translate(screen.x, baseline + (enemy.dead ? (1 - fade) * height * .08 : 0));
-      if (enemy.dead) ctx.rotate((1 - fade) * (enemy.x >= 0 ? .14 : -.14));
+      ctx.globalAlpha *= enemy.dead ? Math.min(1, fade * 2.2) : fade;
+      // Hit from the front, a body goes over backwards: it shortens onto the road
+      // and keeps its colour until it is down.
+      ctx.translate(screen.x, baseline);
+      if (enemy.dead) {
+        ctx.rotate((1 - fade) * (enemy.x >= 0 ? .34 : -.34));
+        ctx.scale(1, 1 - .58 * (1 - fade) * (2 - (1 - fade)));
+      }
     }
     if (image) drawSprite(image, 0, 0, height);
     else drawEnemyCombatant(ctx, enemy, { x: 0, y: 0 }, height, clock);
@@ -5666,7 +5729,10 @@ function drawCombatBanner() {
   const y = top + height * .507;
   const centerX = x + width / 2;
   banner.bounds = { left:x, right:x+width, top, bottom:top+height };
-  const titleSize = banner.celebrate ? Math.min(height * .44, width * .092) : Math.min(30, width * .08);
+  let titleSize = banner.celebrate ? Math.min(height * .44, width * .092) : Math.min(30, width * .08);
+  // A long name shrinks to fit instead of touching the frame.
+  const measured = combatText.bounds(banner.title, '#ffda72', titleSize);
+  titleSize *= Math.min(1, width * .88 / Math.max(1, measured.left + measured.right));
   const detailSize = banner.celebrate ? Math.max(12, height * .185) : Math.max(11, Math.min(14, width * .04));
   ctx.save();
   ctx.globalAlpha = clamp(banner.life / .3, 0, 1);

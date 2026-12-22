@@ -657,6 +657,7 @@ button:disabled { filter: saturate(.55); }
 .meta-card b { font-size: 12px; }
 .meta-card .meta-cost { display: block; font-size: 11px; }
 .meta-card { min-height: 80px; }
+.meta-card:disabled { background: linear-gradient(90deg, #ffcf5c, #ff9d3c) left bottom / calc(var(--saved, 0) * 100%) 3px no-repeat, linear-gradient(180deg, rgba(24,64,86,.8), rgba(9,26,38,.9)); }
 .controls, .fresh-run-note { font-size: 11px; line-height: 1.4; }
 .difficulty-option span { font-size: 10px; }
 .difficulty-option.selected::before { font-size: 8px; top: -9px; }
@@ -827,6 +828,9 @@ button:disabled { filter: saturate(.55); }
     linear-gradient(180deg, rgba(8,85,113,.96), rgba(3,35,58,.98));
 }
 #frenzyBadge.charging { border-color: rgba(120,212,240,.5); box-shadow: 0 3px 0 #05233b, inset 0 1px rgba(255,255,255,.2); }
+/* Nearly there: the badge breathes for the last stretch. */
+#frenzyBadge.close { animation: frenzy-near .7s ease-in-out infinite alternate; }
+@keyframes frenzy-near { to { border-color: #ffd65c; box-shadow: 0 0 14px rgba(255,206,82,.55), inset 0 1px rgba(255,255,255,.3); } }
 #comboBadge {
   background:
     linear-gradient(90deg, #ffcf4d, #ff7a2c) left bottom / calc(var(--fill, 0) * 100%) 3px no-repeat,

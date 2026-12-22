@@ -7,14 +7,16 @@ Every deployment is a fresh run. Redeploying resets the run's score, points, res
 ## Play
 
 - Choose Recruit, Veteran, or Elite. Veteran is the default.
-- Drag, touch, use A/D, or use Left/Right to steer freely.
+- Drag, touch, use A/D, or use Left/Right to steer freely. On an upright phone the squad follows your finger. On tablets and sideways phones, rest a thumb anywhere and a short drag covers the whole road; a tap sends the squad to that spot.
 - Shooting and forward travel are automatic.
 - Use the top-right control, Space, or P to pause and open the run dashboard.
 - Keep a kill streak alive to multiply score, up to ×10 at 300 kills. Fill the Frenzy meter for a burst of extra fire.
 - Music and sound effects start with your first tap. The menu and the pause screen have a switch for each.
-- Spend points in the Armory after each wave clear, by click, tap or the number keys. Cards say when they are new and when they beat the next boss. You start with five upgrade options and unlock the full catalog by clearing Wave 6. Boss victories also grant one free upgrade before the shop. Open Shop from the pause dashboard to use any paid picks left from the previous clear.
+- Spend points in the Armory after each wave clear, by click, tap or the number keys. Cards say when they are new, when they suit the next wave, and when they beat the next boss. You start with five upgrade options and unlock the full catalog by clearing Wave 6. Boss victories also grant one free upgrade before the shop. Open Shop from the pause dashboard to use any paid picks left from the previous clear.
 - Up to two reserve lives can restore a protected, difficulty-scaled squad after defeat.
-- Reinforcement boats sail in beside the bridge during play, tie up mid-deck, and offload a small wave-scaled squad top-up.
+- Reinforcement boats sail in beside the bridge during play, tie up at the rail, and put a small wave-scaled squad top-up ashore.
+- From Wave 4, some waves are fronts that lean on one kind of enemy. Every run deals them in its own order, and the Armory names the next one before you buy.
+- The results say what cost you the most soldiers and how close the next goal is. Your best wave and score are called out the moment you pass them.
 
 The sky moves on after every boss, from morning through sunset to a moonlit night.
 
@@ -27,7 +29,7 @@ There is no final wave. Continue from the Armory to start the next wave.
 - Fixed-step simulation with clamped catch-up and render interpolation.
 - Pooled combat entities, a 12×16 spatial collision grid, swept projectile collision, sprite LOD, and bounded effect/audio/text caches.
 - An original score (`src/music.mjs`) and every sound effect (`src/sound-bank.mjs`) are computed in the browser. There are no audio files to load or license.
-- One canvas draw per animation callback; full squad and enemy representation remains present during stress validation.
+- One canvas draw per animation callback in play. Menus draw a few times a second, and 120 Hz touch screens draw at 60. Sharpness follows measured frame times in four steps (`src/quality.mjs`). The full squad and enemy representation remains present during stress validation.
 - Runtime WebP assets under `assets/blastline/`; source masters are never requested by the game.
 
 ## Verify

@@ -48,7 +48,7 @@ The design target remains finite well-played runs around 5–10 minutes with mea
 
 ## 5. Steering, lanes and camera
 
-Canonical lane centers are −0.58, 0, +0.58 with logical half-width 0.255. Continuous steering is bounded to ±0.86; it does not snap to lanes. A/D, arrows, mouse and touch use one screen/world mapping. Hold-to-compact tightens the formation while allowing steering; ordinary touch drags must not accidentally trigger the hold gesture. Keyboard activation of focused buttons must retain native behavior.
+Canonical lane centers are −0.58, 0, +0.58 with logical half-width 0.255. Continuous steering is bounded to ±0.86; it does not snap to lanes. A/D, arrows, mouse and touch on upright phones use one screen/world mapping. Where the road is wider than a resting thumb can cross, touch drags are relative and a quick tap still goes to that spot (`src/touch-steer.mjs`). Hold-to-compact tightens the formation while allowing steering; ordinary touch drags must not accidentally trigger the hold gesture. Keyboard activation of focused buttons must retain native behavior.
 
 Lane-bound enemies, gates and warnings keep legal placement, with reachable safe space. Enemies do not laterally chase the player after choosing a formation lane. Hostile aimed volleys may target the squad's lane with a readable warning.
 
@@ -101,7 +101,9 @@ From Wave 7, Heavies fire warned rifle shots. From Wave 10, Bulwarks fire slower
 
 From wave 4, deterministic wave events add a surge, strafe or elite. The rotating elite roster is Warden Prime, Bulwark Prime and the Demolisher. Boss waves do not also schedule an elite. Fresh pooled enemies/particles must reset every optional field; a recycled/dead source cannot emit another object's queued attack.
 
-Reinforcement boats first launch after nine combat seconds, then every 24 seconds, alternating channels with at most two active. They approach in the ocean, hold beside the bridge, deliver once, unload and leave. The award is 3–8 troops depending on the launch wave. Boats, arrival awards and timing reset correctly between runs.
+Reinforcement boats first launch after nine combat seconds, then every 24 seconds, alternating channels with at most two active. They approach in the ocean, hold beside the bridge, deliver once, unload and leave. The award is 3–8 troops depending on the launch wave. Boats, arrival awards and timing reset correctly between runs. A boat comes alongside the rail to unload, and its soldiers are seen crossing to the squad.
+
+Fronts (`src/wave-fronts.mjs`) give each run its own order of themed horde waves from Wave 4: one per chapter, then both horde waves from Wave 10. A front raises the share of one enemy kind and lowers the crowd so that the total fight stays level. Boss waves and the first chapter never carry one. The Armory names the next front and tags cards that suit it.
 
 ## 10. Bosses and rewards
 
@@ -135,6 +137,8 @@ The base offline rate is 10 salvage/hour, capped at eight hours away; the home s
 ## 12. Interface, presentation and acceptance
 
 Home, meta cards, all difficulty choices, combat HUD, pause dashboard, pause shop, complete armory, upgrade details, boss reward, boss hints/health, recovery and Run Over must fit the mandate's viewport matrix and remain keyboard/touch usable. Hidden panels cannot receive input. Stats remain accurate and legible. Mute, reduced motion, visible focus, meaningful disabled explanations and recoverable loading failures are required.
+
+The picture has to make sense as a place. The sun or moon stands upper left, where the artwork is lit from, and shadows fall lower right and touch every foot. Street lamps burn from sunset. Shots leave a visible muzzle. Marks on the road move with it. Soldiers fall, enemies go over backwards, and nothing appears or vanishes in place. Shadows are baked without canvas filters, which Safari ignores.
 
 The pause dashboard keeps the battlefield visible and unblurred around a centered panel. On short screens, the stats scroll without moving the action buttons.
 
