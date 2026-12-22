@@ -76,7 +76,7 @@ function buildGraph() {
   ceiling.curve = ceilingCurve();
   ceiling.connect(ctx.destination);
   // The compressor adds its own make-up gain; the next stage takes it back out.
-  const trim = gainNode(.86, ceiling);
+  const trim = gainNode(.82, ceiling);
   const glue = ctx.createDynamicsCompressor();
   glue.threshold.value = -15; glue.knee.value = 10; glue.ratio.value = 6;
   glue.attack.value = .004; glue.release.value = .17;

@@ -26,6 +26,18 @@ export function paintStarburst(target, size, { points = 8, inner = .16, outer = 
   star(.68, core);
 }
 
+/** A tracer pointing up: soft light around a hot line, brightest at the head and thin at the tail. */
+export function paintTracer(target, size, core, glow) {
+  const middle = size / 2;
+  target.lineCap = 'round';
+  const fade = colour => { const run = target.createLinearGradient(0, 0, 0, size); run.addColorStop(0, colour); run.addColorStop(.55, colour); run.addColorStop(1, 'rgba(0,0,0,0)'); return run; };
+  for (const [width, alpha, colour] of [[.72, .16, glow], [.5, .26, glow], [.32, .4, glow], [.17, 1, core]]) {
+    target.globalAlpha = alpha; target.strokeStyle = fade(colour); target.lineWidth = size * width;
+    target.beginPath(); target.moveTo(middle, size * .38); target.lineTo(middle, size * .82); target.stroke();
+  }
+  target.globalAlpha = 1;
+}
+
 export function paintGlow(target, size, color) {
   const middle = size / 2;
   const glow = target.createRadialGradient(middle, middle, 0, middle, middle, middle);

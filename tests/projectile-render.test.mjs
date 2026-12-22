@@ -56,7 +56,7 @@ test('shared projectile geometry preserves every tracer and damage-core position
       roadHalfWidth: y => roadHalfWidth(sceneProjection, y),
       projectToScreen: (x, y, out) => projectGround(sceneProjection, x, y, out),
       projectileRenderGeometry: (...args) => { projections++; return projectileRenderGeometry(...args); },
-      bulletRenderScratch: { head: {}, tail: {} }, playerBulletDrawGeometry: [],
+      bulletRenderScratch: { head: {}, tail: {} }, playerBulletDrawGeometry: [], fxSprite: name => ({ name }), paintTracer() {}, DPR: 1,
       PLAYER_PROJECTILE_TINTS, PLAYER_TRACER_CORES, PLAYER_TRACER_GLOWS, playerProjectileTintIndex, playerBulletGroupsPerBand: groupsPerBand,
       playerBulletDrawGroups: Array.from({ length: renderer === baseline ? 16 : 8 * groupsPerBand }, () => []),
       run: { arcFlashes },
@@ -87,11 +87,14 @@ test('shared projectile geometry preserves every tracer and damage-core position
 
   for (const viewport of [[390, 844], [1365, 768]]) {
     const before = record(baseline, viewport), after = record(current, viewport);
-    // Stroke width, glow and the extra hot core are free to change. Where each
-    // round is drawn, and the size and colour of its damage core, are not.
-    const placed = commands => commands.filter(([name]) => ['frame', 'moveTo', 'lineTo', 'arc', 'fillStyle', 'fill'].includes(name));
-    assert.deepEqual(placed(after.commands), placed(before.commands), `${viewport}: exact positions, core colours and order`);
-    assert.ok(after.commands.some(([name, value]) => name === 'strokeStyle' && PLAYER_TRACER_CORES.includes(value)), 'tracers carry a hot core');
+    // How the streak is painted is free to change. Where each round is drawn,
+    // and the size and colour of its damage core, are not.
+    const cores = commands => commands.filter(([name]) => ['frame', 'arc', 'fillStyle'].includes(name));
+    assert.deepEqual(cores(after.commands), cores(before.commands), `${viewport}: exact core positions, sizes, colours and order`);
+    const heads = new Set(before.commands.filter(([name]) => name === 'lineTo').map(([, x, y]) => `${x}:${y}`));
+    const streaks = after.commands.filter(([name, , , , , x]) => name === 'setTransform' && x !== 0);
+    assert.ok(streaks.length > 500 && streaks.every(([, , , , , x, y]) => heads.has(`${x}:${y}`)), 'every streak ends on its round');
+    assert.deepEqual(after.commands.filter(([name]) => name === 'setTransform').at(-1), ['setTransform', 1, 0, 0, 1, 0, 0], 'the view transform is put back');
     assert.ok(after.commands.some(command => command[0] === 'arc'), 'actual rifle and Ordnance circles were painted');
     assert.ok(after.commands.some(command => command[0] === 'fillStyle' && command[1] === '#fff2b9'), 'Ordnance glint remained in the command stream');
     for (const [index, sample] of after.counts.entries()) {
@@ -120,7 +123,7 @@ test('the actual renderer keeps each coexisting ammunition color and damage core
   const context = vm.createContext({
     ctx, clamp, lerp, sceneProjection, projectileRenderGeometry, renderAlpha: 1,
     roadHalfWidth: y => roadHalfWidth(sceneProjection, y),
-    run: { bullets }, playerBulletDrawGeometry: [],
+    run: { bullets }, playerBulletDrawGeometry: [], fxSprite: name => ({ name }), paintTracer() {}, DPR: 1,
     PLAYER_PROJECTILE_TINTS, PLAYER_TRACER_CORES, PLAYER_TRACER_GLOWS, playerProjectileTintIndex, playerBulletGroupsPerBand: groupsPerBand,
     playerBulletDrawGroups: Array.from({ length: 8 * groupsPerBand }, () => []),
   });

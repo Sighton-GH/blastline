@@ -90,7 +90,7 @@ import * as audio from './audio.mjs';
 import { createEnemyBuckets, clearEnemyBuckets, indexEnemy, findAimTarget, collectProjectileHits } from './combat-geometry.mjs';
 import { enemyHull, prepareEnemyHitGeometry, prepareProjectileSweep } from './enemy-hit-geometry.mjs';
 import { frenzyChargeTarget, runOverHooks, streakMilestone, streakMultiplier } from './momentum.mjs';
-import { createSpriteBank, killPopPose, paintGlow, paintShockRing, paintStarburst } from './fx-sprites.mjs';
+import { createSpriteBank, killPopPose, paintGlow, paintShockRing, paintStarburst, paintTracer } from './fx-sprites.mjs';
 import { frenzyLook, paintFrenzyEdge, traceFrenzyStreaks, FRENZY_RELEASE } from './frenzy-fx.mjs';
 import { SKY_CHAPTERS, WAVES_PER_SKY, skyChapterForWave, paintMistySky, fadeDown, paintSeaLight, paintAmbientLight } from './sky.mjs';
 import { enemyOpacity, measureEnemyVisibility, recordEnemyExposure, recordEnemyDraw, recordEnemyDeath } from './enemy-visibility.mjs';
@@ -3759,13 +3759,17 @@ function drawBridgeFurniture(target) {
   const picketSpacing = .011;
   const picketOffset = disp % picketSpacing;
   const alpha = target.globalAlpha;
+  // Nothing shows above the mist, and a post thinner than a couple of pixels
+  // has no visible bevel, foot plate or shadow, so those passes skip it.
+  const farPost = -.74 - ((-.74 + 1.1) % postSpacing), farPicket = -.74 - ((-.74 + 1.1) % picketSpacing);
   for (const side of [-1, 1]) {
     // Batch the identical materials across the posts. Geometry and scroll phase
     // are unchanged; six compound paths replace more than a thousand tiny fills.
-    let postCount = 0;
-    for (let y = -1.1 + postOffset; y < 1; y += postSpacing) {
+    let postCount = 0, detailFrom = 0;
+    for (let y = farPost + postOffset; y < 1; y += postSpacing) {
       const ground = perspectiveY(y), height = railHeight(y), width = Math.max(.9, projectedPixels(sceneProjection, y, 5.4));
       if (ground + Math.max(1.4, width * .7) < -2 || ground - height > H + 2) continue;
+      if (width < 2.1) detailFrom = (postCount + 1) * 4;
       const offset = postCount++ * 4;
       bridgePostGeometry[offset] = W / 2 + side * bridgeHalfWidth(y) * 1.02;
       bridgePostGeometry[offset + 1] = ground;
@@ -3774,7 +3778,7 @@ function drawBridgeFurniture(target) {
     }
     target.fillStyle = 'rgba(16,26,33,.3)';
     target.beginPath();
-    for (let i = 0; i < postCount * 4; i += 4) {
+    for (let i = detailFrom; i < postCount * 4; i += 4) {
       const x = bridgePostGeometry[i], y = bridgePostGeometry[i + 1], w = bridgePostGeometry[i + 3];
       target.moveTo(x + w * 1.9, y + w * .28);
       target.ellipse(x + w * .3, y + w * .28, w * 1.6, Math.max(.5, w * .42), 0, 0, Math.PI * 2);
@@ -3782,14 +3786,14 @@ function drawBridgeFurniture(target) {
     target.fill();
     target.fillStyle = '#767f85';
     target.beginPath();
-    for (let i = 0; i < postCount * 4; i += 4) {
+    for (let i = detailFrom; i < postCount * 4; i += 4) {
       const x = bridgePostGeometry[i], y = bridgePostGeometry[i + 1], h = bridgePostGeometry[i + 2], w = bridgePostGeometry[i + 3];
       target.rect(x - w * .9, y - Math.max(1, h * .07), w * 1.8, Math.max(1.4, h * .13));
     }
     target.fill();
     target.fillStyle = 'rgba(255,255,255,.25)';
     target.beginPath();
-    for (let i = 0; i < postCount * 4; i += 4) {
+    for (let i = detailFrom; i < postCount * 4; i += 4) {
       const x = bridgePostGeometry[i], y = bridgePostGeometry[i + 1], h = bridgePostGeometry[i + 2], w = bridgePostGeometry[i + 3];
       target.rect(x - w * .9, y - Math.max(1, h * .07), w * 1.8, Math.max(.6, h * .03));
     }
@@ -3806,7 +3810,7 @@ function drawBridgeFurniture(target) {
     target.fill();
     target.fillStyle = 'rgba(255,151,114,.5)';
     target.beginPath();
-    for (let i = 0; i < postCount * 4; i += 4) {
+    for (let i = detailFrom; i < postCount * 4; i += 4) {
       const x = bridgePostGeometry[i], y = bridgePostGeometry[i + 1], h = bridgePostGeometry[i + 2], w = bridgePostGeometry[i + 3];
       target.moveTo(x - w / 2, y);
       target.lineTo(x - w * .29, y - h);
@@ -3816,7 +3820,7 @@ function drawBridgeFurniture(target) {
     target.fill();
     target.fillStyle = 'rgba(40,14,12,.45)';
     target.beginPath();
-    for (let i = 0; i < postCount * 4; i += 4) {
+    for (let i = detailFrom; i < postCount * 4; i += 4) {
       const x = bridgePostGeometry[i], y = bridgePostGeometry[i + 1], h = bridgePostGeometry[i + 2], w = bridgePostGeometry[i + 3];
       target.moveTo(x + w / 2, y);
       target.lineTo(x + w * .29, y - h);
@@ -3828,13 +3832,15 @@ function drawBridgeFurniture(target) {
     // round end caps, while all pickets share one material submission.
     target.fillStyle = 'rgba(52,60,66,.85)';
     target.beginPath();
-    for (let y = -1.1 + picketOffset; y < .99; y += picketSpacing) {
+    for (let y = farPicket + picketOffset; y < .99; y += picketSpacing) {
       const p = edgePoint(side, y);
       const rh = railHeight(y);
       const w = Math.max(.4, projectedPixels(sceneProjection, y, 1.1));
       const top = p.y - rh * .92 - w / 2, height = rh * .82 + w;
       if (top + height < -2 || top > H + 2) continue;
-      target.roundRect(p.x - w / 2, top, w, height, w / 2);
+      // Round ends only where they are big enough to see.
+      if (w < 1.6) target.rect(p.x - w / 2, top + w * .2, w, height - w * .4);
+      else target.roundRect(p.x - w / 2, top, w, height, w / 2);
     }
     target.fill();
     // Repeat the spacing rather than moving a visible lamp back to the horizon.
@@ -3884,12 +3890,14 @@ function drawBridgeFurniture(target) {
         target.fill();
         // Warm glow and lit core.
         const glowR = p.glow;
-        const glow = target.createRadialGradient(lx, ly + pw * .4, 0, lx, ly + pw * .4, glowR);
-        glow.addColorStop(0, 'rgba(255,216,120,.8)');
-        glow.addColorStop(.4, 'rgba(255,196,92,.26)');
-        glow.addColorStop(1, 'rgba(255,196,92,0)');
-        target.fillStyle = glow;
-        target.beginPath(); target.arc(lx, ly + pw * .4, glowR, 0, Math.PI * 2); target.fill();
+        const glow = fxSprite('lamp-glow', 64, sprite => {
+          const light = sprite.createRadialGradient(32, 32, 0, 32, 32, 32);
+          light.addColorStop(0, 'rgba(255,216,120,.8)');
+          light.addColorStop(.4, 'rgba(255,196,92,.26)');
+          light.addColorStop(1, 'rgba(255,196,92,0)');
+          sprite.fillStyle = light; sprite.fillRect(0, 0, 64, 64);
+        });
+        target.drawImage(glow, lx - glowR, ly + pw * .4 - glowR, glowR * 2, glowR * 2);
         target.fillStyle = '#ffe9ad';
         target.beginPath(); target.arc(lx, ly + pw * .4, Math.max(1.4, pw * .48), 0, Math.PI * 2); target.fill();
         // Pooled light on the deck below the head.
@@ -4052,6 +4060,7 @@ function ensureEnvironment() {
   void environmentSnapshot.refresh(environmentCanvas);
 }
 
+const glintBands = [[], [], [], []];
 function drawDynamicEnvironment() {
   const horizon = sceneHorizon();
   const waterClock = ambientTime * 18;
@@ -4066,13 +4075,19 @@ function drawDynamicEnvironment() {
     const side = index % 2 ? -1 : 1;
     const center = W / 2 + side * lerp(W * .19, W * .47, ((index * 53) % 97) / 97);
     const width = lerp(5, 34, depth) * (.75 + (index % 5) * .09);
+    // Four depth bands share one stroke each instead of thirty-four of their own.
+    const path = glintBands[Math.min(3, Math.floor(depth * 4))];
+    path.push(center - width / 2, y, center, y - lerp(.5, 3, depth), center + width / 2);
+  }
+  glintBands.forEach((path, band) => {
+    const depth = (band + .5) / 4;
     ctx.strokeStyle = `rgba(225,251,255,${lerp(.14,.44,depth)})`;
     ctx.lineWidth = lerp(.6, 1.8, depth);
     ctx.beginPath();
-    ctx.moveTo(center - width / 2, y);
-    ctx.quadraticCurveTo(center, y - lerp(.5, 3, depth), center + width / 2, y);
+    for (let i = 0; i < path.length; i += 5) { ctx.moveTo(path[i], path[i + 1]); ctx.quadraticCurveTo(path[i + 2], path[i + 3], path[i + 4], path[i + 1]); }
     ctx.stroke();
-  }
+    path.length = 0;
+  });
   const whitecaps = runtimeAssets.oceanWhitecaps;
   if (whitecaps) {
     ctx.globalCompositeOperation = 'screen';
@@ -4094,29 +4109,30 @@ function drawDynamicEnvironment() {
   drawBridgeFurniture(ctx);
 
   const phase = (roadScroll / 720) % .12;
+  ctx.fillStyle = 'rgba(247,248,239,.9)';
+  ctx.beginPath();
   for (const separator of [-.29, .29]) {
     // Dashes continue past the far gameplay plane (worldY 0) toward the horizon;
     // stopping at 0 leaves a long bare strip of road on tall screens (Bryan).
-    for (let index = -19; index < 11; index += 1) {
+    // Beyond -.74 the mist covers them.
+    for (let index = -7; index < 11; index += 1) {
       const y0 = index * .12 + phase;
       const y1 = y0 + .05;
-      if (y1 <= -2.2 || y0 >= 1) continue;
-      const a = clamp(y0, -2.2, 1);
-      const b = clamp(y1, -2.2, 1);
+      if (y0 >= 1) continue;
+      const a = y0;
+      const b = Math.min(1, y1);
       const start = worldToScreen(separator, a);
       const end = worldToScreen(separator, b);
       const w0 = Math.max(.6, projectedPixels(sceneProjection, a, 3.4));
       const w1 = Math.max(.6, projectedPixels(sceneProjection, b, 3.4));
-      ctx.fillStyle = 'rgba(247,248,239,.9)';
-      ctx.beginPath();
       ctx.moveTo(start.x - w0, start.y);
       ctx.lineTo(start.x + w0, start.y);
       ctx.lineTo(end.x + w1, end.y);
       ctx.lineTo(end.x - w1, end.y);
       ctx.closePath();
-      ctx.fill();
     }
   }
+  ctx.fill();
 }
 
 function deliverBoatReinforcements(boat) {
@@ -4997,29 +5013,29 @@ function drawPlayerBullets() {
     const visualGroup = index % playerBulletGroupsPerBand;
     const ordnance = visualGroup >= PLAYER_PROJECTILE_TINTS.length;
     const tint = PLAYER_PROJECTILE_TINTS[visualGroup % PLAYER_PROJECTILE_TINTS.length];
-    // Grouped decorative streaks; the actual cores below use exact radii.
-    ctx.strokeStyle = hot ? '#1f8dff' : PLAYER_TRACER_GLOWS[visualGroup % PLAYER_PROJECTILE_TINTS.length];
+    // One baked streak per colour, glow and hot centre together, stretched along
+    // each round's own path. Stamping it costs less than stroking two paths.
+    const colour = visualGroup % PLAYER_PROJECTILE_TINTS.length;
+    const streak = fxSprite(hot ? 'tracer-hot' : `tracer-${colour}`, 64, target => paintTracer(target, 64,
+      hot ? '#e2fbff' : PLAYER_TRACER_CORES[colour], hot ? '#1f8dff' : PLAYER_TRACER_GLOWS[colour]));
     ctx.globalCompositeOperation = 'lighter';
-    // Two strokes of one path: a wide soft glow, then a hot narrow core. The
-    // single 1.7px line that stood here was all but invisible on the road.
     const bandHalf = roadHalfWidth((Math.floor(index / playerBulletGroupsPerBand) + .5) / 8);
-    ctx.globalAlpha = hot ? .7 : .5;
-    ctx.lineWidth = Math.max(2.8, bandHalf * (ordnance ? .03 : .019)) * (hot ? 1.45 : 1);
-    ctx.beginPath();
+    const glowHalf = Math.max(2.8, bandHalf * (ordnance ? .03 : .019)) * (hot ? 1.45 : 1) * .75;
     const groupStart = geometryCount;
     for (const bullet of group) {
       const record = (playerBulletDrawGeometry[geometryCount] ??= { head: {}, tail: {} });
       geometryCount += 1;
-      const geometry = projectileRenderGeometry(sceneProjection, bullet, renderAlpha, record);
-      if (!geometry.head.visible) continue;
-      ctx.moveTo(geometry.tail.x, geometry.tail.y); ctx.lineTo(geometry.head.x, geometry.head.y);
+      const { head, tail } = projectileRenderGeometry(sceneProjection, bullet, renderAlpha, record);
+      if (!head.visible) continue;
+      const length = Math.hypot(head.x - tail.x, head.y - tail.y);
+      if (length < .5) continue;
+      const ux = (head.x - tail.x) / length, uy = (head.y - tail.y) / length;
+      // The streak's own axis is up; turn it onto the flight path without a save and restore.
+      ctx.setTransform(-uy * DPR, ux * DPR, -ux * DPR, -uy * DPR, head.x * DPR, head.y * DPR);
+      ctx.drawImage(streak, -glowHalf, -glowHalf, glowHalf * 2, length + glowHalf * 2);
     }
-    ctx.stroke();
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = hot ? '#e2fbff' : PLAYER_TRACER_CORES[visualGroup % PLAYER_PROJECTILE_TINTS.length];
-    ctx.lineWidth = Math.max(.9, bandHalf * (ordnance ? .01 : .0052));
-    ctx.stroke();
     ctx.fillStyle = tint;
     ctx.beginPath();
     for (let i = groupStart; i < geometryCount; i += 1) {
@@ -5193,7 +5209,7 @@ function drawPlayer() {
       const star = run.frenzyTimer > 0
         ? fxSprite('muzzle-star-hot', 64, target => paintStarburst(target, 64, { points: 6, inner: .13, outer: .48, core: '#ffffff', edge: '70,190,255' }))
         : fxSprite('muzzle-star', 64, target => paintStarburst(target, 64, { points: 6, inner: .11, outer: .46, edge: '255,176,54' }));
-      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      ctx.globalCompositeOperation = 'lighter';
       for (let barrel = -1; barrel <= 1; barrel++) {
         const point = playerMuzzlePoints[slot.index * 3 + barrel + 1];
         if (!point?.power) continue;
@@ -5204,7 +5220,7 @@ function drawPlayer() {
         ctx.globalAlpha = Math.min(1, point.power * 1.4);
         ctx.drawImage(star, point.x - size / 2, point.y - size / 2, size, size);
       }
-      ctx.restore();
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     }
   }
   const label = worldToScreen(run.player.x, .965);
@@ -5258,9 +5274,10 @@ function drawFrenzyGround() {
     shade.addColorStop(.6, 'rgba(7,19,58,1)'); shade.addColorStop(1, 'rgba(7,19,58,1)');
     target.fillStyle = shade; target.fillRect(0, 0, 64, 64);
   });
-  const veilTop = perspectiveY(-.3), veilEnd = perspectiveY(.5);
+  // Whole pixels, so the two parts meet without a line between them.
+  const veilTop = Math.round(perspectiveY(-.3)), veilEnd = Math.round(perspectiveY(.5));
   ctx.globalAlpha = .36 * look.power;
-  ctx.drawImage(veil, 0, 1, 64, 62, 0, veilTop, W, veilEnd - veilTop + 1);
+  ctx.drawImage(veil, 0, 1, 64, 62, 0, veilTop, W, veilEnd - veilTop);
   ctx.fillStyle = '#07133a';
   ctx.fillRect(0, veilEnd, W, H - veilEnd);
   if (look.streaks > 0) {
