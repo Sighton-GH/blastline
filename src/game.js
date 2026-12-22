@@ -15,6 +15,7 @@ import {
   SHOP_CATALOG,
   armoryOptions,
   nextArmoryUnlock,
+  isNewThisVisit,
   applyBossReward,
   applyGate,
   applyTroopDamage,
@@ -89,8 +90,9 @@ import { RUN_SAVE_KEY, serializeRunCheckpoint, restoreRewardChoices, loadRunChec
 import * as audio from './audio.mjs';
 import { createEnemyBuckets, clearEnemyBuckets, indexEnemy, findAimTarget, collectProjectileHits } from './combat-geometry.mjs';
 import { enemyHull, prepareEnemyHitGeometry, prepareProjectileSweep } from './enemy-hit-geometry.mjs';
+import { frenzyChargeTarget, runOverHooks, streakMilestone, streakMultiplier } from './momentum.mjs';
 import { createSpriteBank, killPopPose, paintShockRing, paintStarburst } from './fx-sprites.mjs';
-import { SKY_CHAPTERS, skyChapterForWave, paintSky, paintSeaLight, paintAmbientLight, withAlpha } from './sky.mjs';
+import { SKY_CHAPTERS, WAVES_PER_SKY, skyChapterForWave, paintSky, paintSeaLight, paintAmbientLight, withAlpha } from './sky.mjs';
 import { enemyOpacity, measureEnemyVisibility, recordEnemyExposure, recordEnemyDraw, recordEnemyDeath } from './enemy-visibility.mjs';
 import { splitDeathPose } from './split-death-presentation.mjs';
 import { gateChoiceView, gateSignLines } from './gate-labels.mjs';
@@ -105,7 +107,7 @@ import { vehicleArtDefinition, vehicleArtLayout, vehicleWeaponGeometry } from '.
 import { vehicleCollisionModel } from './vehicle-hit-geometry.mjs';
 import { createCombatTextCache } from './combat-text.mjs';
 import { bossRigDefinition, drawArticulatedBoss, bossRigHitShape } from './boss-rig.mjs';
-import { mergeCombatFeedback, feedbackText, combatBannerLayout } from './combat-feedback.mjs';
+import { mergeCombatFeedback, feedbackText, combatBannerLayout, celebrationBannerLayout } from './combat-feedback.mjs';
 import { createImmutableSurfaceStore, createReplaceableSurfaceSnapshot } from './immutable-surfaces.mjs';
 import { visibleBossEntry } from './boss-entry.mjs';
 import { BOSS_IMPACT_MASK, bossImpactAlpha } from './boss-impact.mjs';
@@ -173,7 +175,7 @@ const canvas = document.querySelector('#game');
 const stageElement = document.querySelector('#stage');
 const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
 const dom = Object.fromEntries([
-  'menu', 'hud', 'floatingStats', 'frenzyBadge', 'frenzyTimeLabel', 'bossHud', 'bossName', 'bossHint', 'gateChoices',
+  'menu', 'hud', 'floatingStats', 'frenzyBadge', 'frenzyTimeLabel', 'frenzyUnitLabel', 'runHooks', 'bossHud', 'bossName', 'bossHint', 'gateChoices',
   'bossPhaseText', 'bossHealthText', 'bossHealthFill', 'pausePanel', 'rewardPanel', 'rewardKind', 'rewardCards', 'upgradeInfo', 'upgradeInfoTitle', 'upgradeInfoTier', 'upgradeInfoBody', 'upgradeInfoClose',
   'rewardWave', 'rewardFooter', 'rewardUnlock', 'rewardBalance', 'rewardBalanceValue', 'recoveryPanel', 'recoveryCount', 'recoveryReserves', 'gameOverPanel', 'playBtn', 'playLabel', 'playDifficulty', 'assetStatus',
   'upcomingBoss', 'upcomingBossName', 'upcomingBossAdvice',
@@ -199,12 +201,9 @@ const actorDrawOrder = [];
 const textCache = new WeakMap();
 const styleCache = new WeakMap();
 const keys = Object.create(null);
-// Kills of charge needed to trigger Frenzy. Calibrated from live playthrough
-// timing: 18 fired every ~15s in early waves and the melt swarms pushed it
-// toward near-continuous; 44 lands around every ~25-35s across early waves
-// (swarm waves charge faster, which reads as earned) and tightens later as
-// squads grow - a power spike, not a routine state.
-const FRENZY_CHARGE_TARGET = 44;
+// The quiet moment between the last kill of a wave and the Armory.
+const WAVE_CLEAR_SECONDS = 1.05;
+const COMBO_SECONDS = 2.6;
 const SIM_STEP = 1 / 60;
 const MAX_CATCHUP_STEPS = 6;
 const MAX_PLAYER_BULLETS = 1000;
@@ -946,12 +945,18 @@ function startWave() {
     peakActive: 0, peakPositiveDepth: 0, peakOpaque: 0, peakExposedBody: 0,
     peakEligible: 0, hudBottom: null, pulses: [], truncatedPulses: 0,
   } : null;
+  run.clearBeat = null;
+  run.waveLosses = 0;
+  run.combatBanner = null;
   run.events = planWaveEvents(rng, run.wave, config.duration);
   run.delayedStrikes = [];
   run.player.x = 0;
   run.player.targetX = 0;
   run.player._shot = .08;
   run.player.protectedFor = Math.max(0, run.player.protectedFor || 0);
+  if (run.wave > 1 && (run.wave - 1) % WAVES_PER_SKY === 0) {
+    run.combatBanner = { title: `CHAPTER ${format((run.wave - 1) / WAVES_PER_SKY + 1)}`, detail: SKY_CHAPTERS[skyChapterForWave(run.wave)].name, life: 1.8, maxLife: 1.8, celebrate: true };
+  }
   if (run.wave === 3 && !compactHintShown) {
     compactHintShown = true;
     addFloater(0, .62, 'HOLD to tighten your formation', '#91ebff', 19);
@@ -992,7 +997,7 @@ function setState(next) {
   dom.recoveryPanel.classList.toggle('hidden', next !== GAME_STATE.RECOVERY);
   dom.hud.classList.toggle('hidden', !hudVisible);
   dom.floatingStats.classList.toggle('hidden', !hudVisible);
-  dom.frenzyBadge.classList.toggle('hidden', !hudVisible || run.frenzyTimer <= 0);
+  dom.frenzyBadge.classList.toggle('hidden', !hudVisible);
   dom.comboBadge.classList.toggle('hidden', state !== GAME_STATE.PLAYING || run.combo < 2 || run.comboTimer <= 0);
   dom.bossHud.classList.toggle('hidden', !bossVisible);
   const modalOpen = [GAME_STATE.PAUSED, GAME_STATE.PAUSED_SHOP, GAME_STATE.BOSS_REWARD, GAME_STATE.GAME_OVER].includes(next);
@@ -1089,11 +1094,17 @@ function updateHud(force = false) {
   setCounterText(dom.scoreLabel, run.score);
   setCounterText(dom.pointsLabel, run.points);
   setText(dom.livesLabel, format(run.lives));
-  setText(dom.frenzyTimeLabel, run.frenzyTimer.toFixed(1));
-  setText(dom.comboLabel, `×${Math.min(5, 1 + Math.floor(run.combo / 5))}`);
-  setText(dom.comboTimerLabel, `${run.comboTimer.toFixed(1)}s`);
+  const frenzyActive = run.frenzyTimer > 0;
+  const frenzyShare = frenzyActive ? run.frenzyTimer / Math.max(.1, run.player.frenzyDuration) : run.frenzy / frenzyChargeTarget(run.wave);
+  setText(dom.frenzyTimeLabel, frenzyActive ? run.frenzyTimer.toFixed(1) : String(Math.min(99, Math.floor(frenzyShare * 100))));
+  setText(dom.frenzyUnitLabel, frenzyActive ? 's' : '%');
+  dom.frenzyBadge.classList.toggle('charging', !frenzyActive);
+  dom.frenzyBadge.style.setProperty('--fill', clamp(frenzyShare, 0, 1).toFixed(3));
+  setText(dom.comboLabel, `×${streakMultiplier(run.combo)}`);
+  setText(dom.comboTimerLabel, `${format(run.combo)} KILLS`);
+  dom.comboBadge.style.setProperty('--fill', clamp(run.comboTimer / COMBO_SECONDS, 0, 1).toFixed(3));
   dom.comboBadge.classList.toggle('hidden', state !== GAME_STATE.PLAYING || run.combo < 2 || run.comboTimer <= 0);
-  dom.frenzyBadge.classList.toggle('hidden', !hudVisible || run.frenzyTimer <= 0);
+  dom.frenzyBadge.classList.toggle('hidden', !hudVisible);
   if (run.boss) {
     const hp = Math.max(0, run.boss.hp);
     setText(dom.bossName, run.boss.name);
@@ -1936,17 +1947,17 @@ function reframeBoss() {
 
 const BOSS_ARCHETYPES = [
   { id: 'juggernaut', name: 'REDLINE JUGGERNAUT', hint: 'ARMORED HULL - PIERCE + CRIT PUNCH THROUGH',
-    advice: 'Pierce and Critical cut resistance.',
+    advice: 'Pierce and Critical cut resistance.', counters: ['piercing', 'criticalChance'],
     openingGate: p => Math.min(1, .42 + (p.pierce || 0) * .075 + (p.criticalChance || 0) * .95),
     gate: p => Math.min(1, .35 + (p.pierce || 0) * .14 + (p.criticalChance || 0) * 1.4) },
   { id: 'reaper', name: 'BRIDGE REAPER', hint: 'FAST HULL - RATE + VELOCITY KEEP UP',
-    advice: 'Fire Rate and Velocity cut resistance.',
+    advice: 'Fire Rate and Velocity cut resistance.', counters: ['fireRate', 'projectileSpeed'],
     gate: p => Math.min(1, .3 + (p.fireRate || 0) / 45 + (p.bulletSpeed || 1) / 14) },
   { id: 'marshal', name: 'IRON MARSHAL', hint: 'MULTISHOT WEAKENS SHIELD - WATCH RETURN FIRE',
-    advice: 'Use Multishot. Watch return fire.',
+    advice: 'Use Multishot. Watch return fire.', counters: ['multishot'],
     gate: p => Math.min(1, .5 + (p.projectiles || 1) * .09) },
   { id: 'engine', name: 'SCARLET ENGINE', hint: 'INTACT PLATES WEAKEN THE SIEGE HULL',
-    advice: 'Intact Plates cut hull resistance.',
+    advice: 'Intact Plates cut hull resistance.', counters: ['armor'],
     gate: p => Math.min(1, .5 + (p.plates || 0) * .04) },
 ];
 
@@ -2020,7 +2031,7 @@ function finishBoss() {
   burst(boss.x - .09, boss.y - .03, '#ff8a3c', 30);
   burst(boss.x + .09, boss.y - .05, '#fff07a', 30);
   run.bossDefeatFx = { ...boss, life: 1.25, maxLife: 1.25 };
-  run.combatBanner = { title: 'BOSS DOWN', detail: 'ARMORY UNLOCKED', life: 1.45, maxLife: 1.45 };
+  run.combatBanner = { title: 'BOSS DOWN', detail: 'FREE UPGRADE EARNED', life: 1.45, maxLife: 1.45 };
   addTrauma(.85);
   audio.explosion();
   releaseAll(run.enemyBullets, pools.enemyBullets);
@@ -2066,6 +2077,19 @@ function awardEcoInterest() {
 
 let armoryMode = 'shop';
 let armoryRewardPicked = false;
+
+// A cleared wave used to cut straight to a full panel in the same frame.
+function celebrateWaveClear() {
+  run.clearBeat = WAVE_CLEAR_SECONDS;
+  run.gates.length = 0;
+  releaseAll(run.enemyBullets, pools.enemyBullets);
+  releaseAll(run.telegraphs, pools.telegraphs);
+  const flawless = !run.waveLosses;
+  const bonus = flawless ? run.wave * 150 : 0;
+  if (bonus) run.score = addSafeCounter(run.score, bonus);
+  run.combatBanner = { title: `WAVE ${format(run.wave)} CLEARED`, detail: flawless ? `FLAWLESS · +${format(bonus)} SCORE` : 'ARMORY OPENING', life: WAVE_CLEAR_SECONDS + .1, maxLife: WAVE_CLEAR_SECONDS + .1, celebrate: true };
+  audio.waveClear(flawless);
+}
 
 function openArmory() {
   clearPlayerVolley();
@@ -2119,7 +2143,7 @@ function attachInfoControl(cell, upgradeId, tierText) {
 dom.upgradeInfoClose.addEventListener('click', () => closeUpgradeInfo());
 dom.upgradeInfo.addEventListener('pointerdown', event => { if (event.target === dom.upgradeInfo) closeUpgradeInfo(); });
 
-function appendArmoryCard(item, rank, detail, select, disabled = false, status = '') {
+function appendArmoryCard(item, rank, detail, select, disabled = false, status = '', tag = '') {
   const cell = document.createElement('div');
   cell.className = 'reward-cell';
   const button = document.createElement('button');
@@ -2134,6 +2158,14 @@ function appendArmoryCard(item, rank, detail, select, disabled = false, status =
   const description = document.createElement('span');
   description.className = 'description'; description.textContent = status || item.short;
   copy.append(title, description);
+  if (tag) {
+    const badge = document.createElement('span');
+    badge.className = 'reward-tag'; badge.textContent = tag;
+    copy.append(badge);
+  }
+  // Desktop shortcut: the digit on the card picks it.
+  const position = dom.rewardCards.children.length + 1;
+  if (position <= 9) { button.dataset.key = String(position); button.setAttribute('aria-keyshortcuts', String(position)); }
   const meta = document.createElement('span'); meta.className = 'reward-meta';
   const tier = document.createElement('span'); tier.className = 'tier'; tier.textContent = rank;
   const price = document.createElement('span'); price.className = 'synergy'; price.textContent = detail;
@@ -2143,6 +2175,13 @@ function appendArmoryCard(item, rank, detail, select, disabled = false, status =
   cell.append(button);
   attachInfoControl(cell, item.id, rank);
   dom.rewardCards.append(cell);
+}
+
+// Which cards cut the next boss's resistance. The advice line named them; now
+// the cards themselves do, from the Armory visit in which it still matters.
+function bossCounterTag(id) {
+  const next = Math.ceil((run.wave + (state === GAME_STATE.PAUSED_SHOP ? 0 : 1)) / 3) * 3;
+  return bossArchetypeForWave(next).counters.includes(id) ? 'BEATS NEXT BOSS' : '';
 }
 
 function showBossRewards(resetScroll = false) {
@@ -2167,11 +2206,12 @@ function showBossRewards(resetScroll = false) {
   dom.rewardBalance.hidden = !shopOpen;
   if (shopOpen) setText(dom.rewardBalanceValue, format(run.points));
   dom.rewardCards.replaceChildren();
+  dom.rewardCards.classList.toggle('free-picks', !shopOpen);
   if (resetScroll) dom.rewardCards.scrollTop = 0;
   if (armoryMode === 'reward' && Array.isArray(run.rewardChoices) && run.rewardChoices.length) {
     for (const item of run.rewardChoices) {
       const rank = UNCAPPED_UPGRADES.includes(item.id) ? `Tier ${item.tier}` : `Tier ${item.tier}/${item.maxTier}`;
-      appendArmoryCard(item, rank, 'FREE UPGRADE', chooseFreeReward);
+      appendArmoryCard(item, rank, 'FREE', chooseFreeReward, false, '', bossCounterTag(item.id));
     }
     const continueButton = document.createElement('button');
     continueButton.type = 'button'; continueButton.className = 'primary armory-continue';
@@ -2200,7 +2240,8 @@ function showBossRewards(resetScroll = false) {
     else if (visitCapped) status = 'Picks used';
     else if (run.points < cost) status = `Need ${formatCompact(cost - run.points)} more`;
     else if (supplyBreak) status = 'Supply breaks item cap';
-    appendArmoryCard(item, rank, `${formatCompact(cost)} pts`, chooseBossReward, disabled, status);
+    appendArmoryCard(item, rank, `${formatCompact(cost)} pts`, chooseBossReward, disabled, status,
+      capped || lineLocked ? '' : bossCounterTag(item.id) || (state === GAME_STATE.BOSS_REWARD && isNewThisVisit(run, item.id) ? 'NEW' : ''));
   }
   const continueButton = document.createElement('button');
   continueButton.type = 'button'; continueButton.className = 'primary armory-continue';
@@ -2331,7 +2372,7 @@ function defeatEnemy(enemy, impactX, impactY) {
     addTrauma(.12);
     audio.explosion();
   } else {
-    audio.kill();
+    audio.kill(run.combo);
   }
   run.kills += 1;
   if (enemy.elite) {
@@ -2350,9 +2391,9 @@ function defeatEnemy(enemy, impactX, impactY) {
   }
   recordEnemyDeath(run, enemy, simulationTime);
   run.combo = run.comboTimer > 0 ? run.combo + 1 : 1;
-  run.comboTimer = 2.6;
+  run.comboTimer = COMBO_SECONDS;
   run.bestCombo = Math.max(run.bestCombo, run.combo);
-  const comboMultiplier = Math.min(5, 1 + Math.floor(run.combo / 5));
+  const comboMultiplier = streakMultiplier(run.combo);
   const claim = claimKillReward(enemy, run.kills, config.density);
   enemy.rewarded = claim.enemy.rewarded;
   if (!claim.reward) return;
@@ -2362,17 +2403,23 @@ function defeatEnemy(enemy, impactX, impactY) {
   // calibrated model and making every armory card affordable from wave ~4).
   awardPoints(claim.reward.points);
   if (comboMultiplier > 1) run.score = addSafeCounter(run.score, claim.reward.points * (comboMultiplier - 1));
-  if (run.combo === 5 || run.combo === 10 || run.combo === 20 || run.combo === 30) {
-    addFloater(enemy.x, enemy.y - .035, `${run.combo} KILL STREAK · ×${comboMultiplier}`, '#fff07a', 19);
-    addTrauma(.07);
-    audio.streak(comboMultiplier);
+  const milestone = streakMilestone(run.combo);
+  if (milestone) {
+    // Centre stage, above the squad: at the kill itself the text was too small
+    // and too far up the road to read.
+    addFloater(0, .47, `${milestone.name} ×${milestone.multiplier}`, milestone.level >= 4 ? '#ffb23e' : '#fff07a', 40 + Math.min(16, milestone.level * 2), 1.1);
+    addTrauma(.07 + milestone.level * .02);
+    audio.streak(milestone.multiplier);
   }
-  run.frenzy += claim.reward.frenzy;
+  // Frenzy never charges itself: the meter waits until the current one ends.
+  if (run.frenzyTimer <= 0) run.frenzy += claim.reward.frenzy;
   if (claim.reward.points) addCombatFloater('points', enemy.x, enemy.y, claim.reward.points);
-  if (run.frenzy >= FRENZY_CHARGE_TARGET) {
+  if (run.frenzy >= frenzyChargeTarget(run.wave)) {
     run.frenzy = 0;
     run.frenzyTimer = run.player.frenzyDuration;
-    addFloater(0, .53, 'FRENZY!', '#79e5ff', 31);
+    addFloater(0, .58, 'FRENZY!', '#79e5ff', 54, 1.1);
+    addTrauma(.3);
+    audio.frenzy();
   }
 }
 
@@ -2422,6 +2469,7 @@ function damageSquad(amount, x, y = SQUAD_INTERCEPT_Y, projectile = false) {
   }
   if (result.absorbed) addCombatFloater('plates', x, y - .035, result.absorbed);
   if (result.lost) {
+    run.waveLosses = (run.waveLosses || 0) + result.lost;
     addCombatFloater('loss', x, y - .025, result.lost);
     addTrauma(.55);
     triggerHitStop(.08);
@@ -2463,6 +2511,16 @@ function triggerRevival() {
   updateHud(true);
 }
 
+// Name the nearest goal on the screen where the next run gets decided.
+function renderRunHooks(best) {
+  if (!dom.runHooks) return;
+  const tracks = META_TRACKS.filter(track => metaTier(profile, track.id) < track.maxTier)
+    .map(track => ({ title: track.title, cost: metaCost(track.id, metaTier(profile, track.id)) }));
+  const hooks = runOverHooks({ wave: run.wave, score: run.score, ...best, salvage: profile.salvage, tracks, format });
+  dom.runHooks.replaceChildren(...hooks.map(text => { const item = document.createElement('li'); item.textContent = text; return item; }));
+  dom.runHooks.hidden = !hooks.length;
+}
+
 function gameOver() {
   if (state === GAME_STATE.GAME_OVER) return;
   // The run is over: nothing is left to resume.
@@ -2495,7 +2553,9 @@ function gameOver() {
     salvageLine.hidden = false;
   }
   renderMetaPanel();
+  const bestBefore = { bestWave: records.bestWave, bestScore: records.bestScore };
   const recordsHit = saveIsolated() ? {} : commitRunRecords();
+  renderRunHooks(bestBefore);
   const callout = recordsHit.score ? 'NEW HIGH SCORE' : recordsHit.wave ? 'NEW BEST WAVE' : recordsHit.combo ? 'NEW BEST COMBO' : '';
   setText(dom.recordCallout, callout);
   dom.recordCallout.hidden = !callout;
@@ -3009,17 +3069,19 @@ function update(dt) {
     run.spawnTimer -= dt;
     const gatePending = run.gateTimer <= 0;
     const active = run.enemies.reduce((total, enemy) => total + (!enemy.dead ? 1 : 0), 0);
+    // The next pulse sets off once a gate is close enough to have been read, so
+    // the road is not empty for seconds after every gate.
     // Pay existing child and wave-event obligations before the regular refill.
     // A later event reserves no capacity.
     const spawningEventDue = run.events?.some(event => (event.kind === 'elite' || event.kind === 'surge') && event.at <= run.waveTime);
-    if (!run.pendingDescendants.length && !spawningEventDue && !gatePending && run.gates.length === 0 && run.spawnTimer <= 0 && active < config.activeTarget && run.waveTime < config.duration - 5) {
+    if (!run.pendingDescendants.length && !spawningEventDue && !gatePending && run.gates.every(gate => gate.y > .5) && run.spawnTimer <= 0 && active < config.activeTarget && run.waveTime < config.duration - 5) {
       if (spawnFormation() > 0) run.spawnTimer = config.spawnInterval * (.88 + rng() * .2);
     }
     const decisionZoneClear = !run.enemies.some(enemy => !enemy.dead && enemy.y > -.02 && enemy.y < .38);
     if (gatePending && run.gates.length === 0 && decisionZoneClear && run.waveTime < config.duration - 5) {
       spawnGateEncounter();
       run.gateTimer = 7.4 + rng() * 1.4;
-      run.spawnTimer = 2.8;
+      run.spawnTimer = 2.4;
     }
     if (run.delayedStrikes?.length) {
       for (const strike of run.delayedStrikes) {
@@ -3062,10 +3124,11 @@ function update(dt) {
             eligible: run.waveAudit.peakEligible,
           },
         });
-        awardEcoInterest();
-        if (run.wave % 3 === 0) spawnBoss();
-        else openArmory();
-        return;
+        if (run.wave % 3 === 0) { awardEcoInterest(); spawnBoss(); return; }
+        // Let the last kill land before the panel covers it.
+        if (run.clearBeat == null) { awardEcoInterest(); celebrateWaveClear(); }
+        run.clearBeat -= dt;
+        if (run.clearBeat <= 0) { openArmory(); return; }
       }
     }
   }
@@ -5262,6 +5325,19 @@ function drawBossDefeat() {
       ctx.lineTo(screen.x + Math.cos(angle) * distance, screen.y - height * .5 + Math.sin(angle) * distance * .7);
     }
     ctx.stroke();
+    // A run of blasts walks over the hull as it goes down.
+    const star = fxSprite('kill-star', 96, target => paintStarburst(target, 96));
+    ctx.globalCompositeOperation = 'lighter';
+    const elapsed = effect.maxLife - effect.life;
+    for (let index = 0; index < 8; index += 1) {
+      const life = .34 - (elapsed - index * .12);
+      if (life <= 0 || life > .34) continue;
+      const blast = killPopPose(life, .34, killPopScratch);
+      const size = height * (index === 7 ? 1.15 : .46 + (index % 3) * .1) * blast.scale;
+      const x = screen.x + Math.sin(index * 2.4) * height * (index === 7 ? 0 : .24), y = screen.y - height * (index === 7 ? .4 : .2 + (index * .37 % 1) * .55);
+      ctx.globalAlpha = blast.alpha;
+      ctx.drawImage(star, x - size / 2, y - size / 2, size, size);
+    }
   }
   ctx.restore();
 }
@@ -5323,21 +5399,26 @@ function drawCombatBanner() {
   }
   if (banner.viewportWidth !== W || banner.viewportHeight !== H) {
     const hudBounds = dom.bossHud.classList.contains('hidden') ? null : dom.bossHud.getBoundingClientRect();
-    banner.layout = combatBannerLayout(sceneProjection, hudBounds);
+    banner.layout = banner.celebrate ? celebrationBannerLayout(sceneProjection) : combatBannerLayout(sceneProjection, hudBounds);
     banner.viewportWidth = W; banner.viewportHeight = H;
   }
-  const { left: x, top, width } = banner.layout;
-  const y = top + 35;
+  const { left: x, top, width, height } = banner.layout;
+  const y = top + height * .507;
   const centerX = x + width / 2;
-  banner.bounds = { left:x, right:x+width, top:y-35, bottom:y+34 };
-  const titleSize = Math.min(30, width * .08);
-  const detailSize = Math.max(11, Math.min(14, width * .04));
+  banner.bounds = { left:x, right:x+width, top, bottom:top+height };
+  const titleSize = banner.celebrate ? Math.min(height * .44, width * .092) : Math.min(30, width * .08);
+  const detailSize = banner.celebrate ? Math.max(12, height * .185) : Math.max(11, Math.min(14, width * .04));
   ctx.save();
   ctx.globalAlpha = clamp(banner.life / .3, 0, 1);
   ctx.fillStyle = 'rgba(5,24,37,.91)'; ctx.strokeStyle = '#efbc48'; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.roundRect(x, y - 35, width, 69, 12); ctx.fill(); ctx.stroke();
-  combatText.draw(ctx, banner.title, '#ffda72', titleSize, centerX, y - 4);
-  combatText.draw(ctx, banner.detail, '#e5f7ff', detailSize, centerX, y + 20);
+  if (banner.celebrate) {
+    // Drops in quickly, then settles.
+    const age = Math.max(0, banner.maxLife - banner.life), pop = 1 + .16 * Math.pow(Math.max(0, 1 - age / .16), 2);
+    ctx.translate(centerX, y); ctx.scale(pop, pop); ctx.translate(-centerX, -y);
+  }
+  ctx.beginPath(); ctx.roundRect(x, top, width, height, 12); ctx.fill(); ctx.stroke();
+  combatText.draw(ctx, banner.title, '#ffda72', titleSize, centerX, y - height * .06 + (banner.celebrate ? titleSize * .1 : 0));
+  combatText.draw(ctx, banner.detail, '#e5f7ff', detailSize, centerX, y + height * .3);
   ctx.restore();
 }
 
@@ -5518,6 +5599,11 @@ addEventListener('keydown', event => {
     return;
   }
   if (infoOpen) return;
+  if (/^[1-9]$/.test(event.key) && !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey && dom.rewardPanel.classList.contains('visible')) {
+    const card = dom.rewardCards.querySelector(`[data-key="${event.key}"]`);
+    if (card && !card.disabled) { event.preventDefault(); card.click(); }
+    return;
+  }
   if (state === GAME_STATE.HOME && typingTarget?.matches?.('[data-difficulty]') && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
     event.preventDefault();
     const options = [...dom.difficultyPicker.querySelectorAll('[data-difficulty]')];

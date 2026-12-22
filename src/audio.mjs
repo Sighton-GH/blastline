@@ -135,10 +135,32 @@ export function hit() {
 }
 
 let lastKillAt = -Infinity;
-export function kill() {
+let lastKillToneAt = -Infinity;
+// Five notes that agree with each other in any order, so a fast streak climbs
+// like a tune instead of a siren.
+const STREAK_SCALE = [0, 2, 4, 7, 9];
+export function streakPitch(streak = 0) {
+  const step = Math.max(0, Math.min(14, Math.floor((Number(streak) || 0) / 4)));
+  return 220 * 2 ** ((STREAK_SCALE[step % 5] + 12 * Math.floor(step / 5)) / 12);
+}
+export function kill(streak = 0) {
   if (!ctx || ctx.currentTime - lastKillAt < .04) return;
   lastKillAt = ctx.currentTime;
   playNoiseBurst({ duration: .12, gain: .045, freqStart: 1200, freqEnd: 300 });
+  if (streak < 2 || ctx.currentTime - lastKillToneAt < .09) return;
+  lastKillToneAt = ctx.currentTime;
+  const pitch = streakPitch(streak);
+  playTone({ type: 'triangle', freqStart: pitch, freqEnd: pitch * 1.02, duration: .09, gain: .016 });
+}
+
+export function frenzy() {
+  playTone({ type: 'sawtooth', freqStart: 160, freqEnd: 880, duration: .34, gain: .034 });
+  [587.33, 739.99, 880, 1174.66].forEach((freq, index) => playTone({ type: 'triangle', freqStart: freq, duration: .2, gain: .034, delay: .1 + index * .055 }));
+}
+
+export function waveClear(flawless = false) {
+  const notes = flawless ? [523.25, 659.25, 783.99, 1046.5, 1318.51] : [392, 523.25, 659.25];
+  notes.forEach((freq, index) => playTone({ type: 'triangle', freqStart: freq, duration: index === notes.length - 1 ? .42 : .15, gain: .042, delay: index * .085 }));
 }
 
 let lastExplosionAt = -Infinity;
@@ -198,11 +220,11 @@ export function purchase() {
 }
 
 export function streak(level = 2) {
-  const tier = Math.max(2, Math.min(5, Math.round(level)));
+  const tier = Math.max(2, Math.min(10, Math.round(level)));
   const root = 392 * (1 + (tier - 2) * .08);
   [1, 1.26, 1.5].forEach((ratio, index) => playTone({
     type: 'triangle', freqStart: root * ratio, freqEnd: root * ratio * 1.04,
-    duration: .12 + index * .025, gain: .027 + tier * .004, delay: index * .035,
+    duration: .12 + index * .025, gain: .027 + Math.min(5, tier) * .004, delay: index * .035,
   }));
 }
 

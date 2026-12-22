@@ -8,6 +8,8 @@ import { execFileSync } from 'node:child_process';
 import * as core from '../src/core.mjs';
 import { eliteForWave, eliteRewardPoints, planWaveEvents } from '../src/encounters.mjs';
 import { recordEnemyDeath } from '../src/enemy-visibility.mjs';
+import * as momentum from '../src/momentum.mjs';
+import { SKY_CHAPTERS, WAVES_PER_SKY, skyChapterForWave } from '../src/sky.mjs';
 import { createLoopFixture } from '../tools/runtime-loop-fixture.mjs';
 
 const source = process.env.BLASTLINE_ELITE_EVENT_REVISION
@@ -30,9 +32,9 @@ function fixture() {
     addFloater: (...args) => feedback.push(args), addCombatFloater() {}, addTrauma() {},
     burst() {}, debrisBurst() {}, addScorch() {}, triggerHitStop() {},
     awardEcoInterest() {}, openArmory: () => { opened++; c.state = core.GAME_STATE.BOSS_REWARD; },
-    audio: { bossPhase() {}, kill() {}, explosion() {}, streak() {} },
+    audio: { bossPhase() {}, kill() {}, explosion() {}, streak() {}, frenzy() {}, waveClear() {} },
     setText() {}, reframeBoss() {}, bossArchetypeForWave: () => ({ id: 'engine', name: 'SCARLET ENGINE', gate: () => .5 }),
-    dom: { bossHint: {} }, FRENZY_CHARGE_TARGET: 44,
+    dom: { bossHint: {} }, ...momentum, COMBO_SECONDS: 2.6, WAVES_PER_SKY, SKY_CHAPTERS, skyChapterForWave,
   });
   c.run.wave = 13;
   c.run.waveTime = 12;

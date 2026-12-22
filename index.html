@@ -91,12 +91,12 @@
       <div class="stat armor"><span>PLATES</span><b id="armorLabel">2/2</b></div>
     </section>
 
-    <section id="frenzyBadge" class="panel hidden" aria-label="Frenzy time remaining">
-      <small>FRENZY</small><b id="frenzyTimeLabel">0.0</b><span>s</span>
+    <section id="frenzyBadge" class="panel hidden" aria-label="Frenzy charge or time remaining">
+      <small>FRENZY</small><b id="frenzyTimeLabel">0</b><span id="frenzyUnitLabel">%</span>
     </section>
 
     <section id="comboBadge" class="panel hidden" aria-label="Kill combo">
-      <small>HOT STREAK</small><b id="comboLabel">×2</b><span id="comboTimerLabel">2.4s</span>
+      <small>HOT STREAK</small><b id="comboLabel">×2</b><span id="comboTimerLabel">5 KILLS</span>
     </section>
 
     <aside id="gateChoices" class="gate-choices hidden" aria-label="Approaching gate choices" aria-live="polite" hidden></aside>
@@ -199,6 +199,7 @@
         <p id="finalSalvage" class="final-salvage" hidden>+0 SALVAGE</p>
         <p id="recordCallout" class="record-callout">PERSONAL BEST</p>
         <p id="finalBestCombo" class="final-best-combo">BEST COMBO ×1</p>
+        <ul id="runHooks" class="run-hooks" aria-label="Your next goals" hidden></ul>
         <div class="button-row"><button id="retryBtn" class="primary danger-button" type="button">REDEPLOY</button><button id="gameOverHomeBtn" class="secondary" type="button">CHANGE MODE</button></div>
         <p class="fresh-run-note">Redeploying resets score, points, lives, and every upgrade.</p>
       </div>

@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import * as core from '../src/core.mjs';
 import { createProjection, projectGround as worldToScreen, projectedPixels } from '../src/projection.mjs';
 import { recordEnemyDeath } from '../src/enemy-visibility.mjs';
+import * as momentum from '../src/momentum.mjs';
 import { splitDeathPose } from '../src/split-death-presentation.mjs';
 
 test('instant split corpses separate their bodies without mutating gameplay state', () => {
@@ -45,8 +46,8 @@ function runtime(recycled=null) {
     TYPE_STATS:{grunt:{scale:1,speed:1},swarmer:{scale:1.02,speed:.82},transport:{scale:1.6,speed:.5}},
     pools:{enemies:{take:values=>recycled?Object.assign(recycled,values):({...values})}},
     burst:noop,debrisBurst:noop,addScorch:noop,addTrauma:noop,awardPoints:noop,addCombatFloater:noop,
-    addFloater:noop,triggerHitStop:noop,FRENZY_CHARGE_TARGET:1000,
-    audio:{kill:noop,explosion:noop,streak:noop,bossPhase:noop}};
+    addFloater:noop,triggerHitStop:noop,...momentum,COMBO_SECONDS:2.6,
+    audio:{kill:noop,explosion:noop,streak:noop,frenzy:noop,bossPhase:noop}};
   vm.createContext(context);
   for(const name of ['spawnEnemy','admitDescendant','spawnDescendants','deliverPendingDescendants','enemyMarchFrame','enemySpriteName','defeatEnemy']) {
     const match=source.match(new RegExp(`function ${name}\\([^]*?\\n}`));assert.ok(match);

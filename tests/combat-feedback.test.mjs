@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mergeCombatFeedback, feedbackText, combatBannerLayout } from '../src/combat-feedback.mjs';
+import { mergeCombatFeedback, feedbackText, combatBannerLayout, celebrationBannerLayout } from '../src/combat-feedback.mjs';
 import { createProjection, roadHalfWidthAtRow } from '../src/projection.mjs';
 
 test('landscape announcements remain outside the projected firing road and below their HUD', () => {
@@ -20,6 +20,14 @@ test('landscape announcements remain outside the projected firing road and below
       assert.ok(bounds.left + bounds.width <= width / 2 - half - 10, `${width}: left water`);
       assert.ok(bounds.top >= bottom + 8, `${width}: boss HUD gap`);
     }
+  }
+});
+
+test('celebrations sit centred, on screen and below the HUD on every layout', () => {
+  for (const [width, height] of [[320, 568], [390, 844], [568, 320], [844, 390], [1365, 768], [3840, 2160]]) {
+    const box = celebrationBannerLayout(createProjection(width, height));
+    assert.ok(Math.abs(box.left * 2 + box.width - width) < 1e-9);
+    assert.ok(box.left >= 16 && box.top > 66 && box.top + box.height < height * .62, `${width}x${height}`);
   }
 });
 

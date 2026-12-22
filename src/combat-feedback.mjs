@@ -19,6 +19,15 @@ export function combatBannerLayout(projection, bossHud = null) {
   return { left: compact ? viewportWidth - outerMargin - width : outerMargin, top, width, height: 69 };
 }
 
+// Between fights the road is empty, so good news takes the middle of the screen.
+export function celebrationBannerLayout(projection) {
+  const { width: viewportWidth, height: viewportHeight } = projection;
+  const compact = viewportHeight <= 560;
+  const width = Math.min(viewportWidth - 32, compact ? 330 : 470);
+  const height = compact ? 72 : viewportWidth < viewportHeight ? 84 : 104;
+  return { left: (viewportWidth - width) / 2, top: Math.round(viewportHeight * (viewportWidth < viewportHeight ? .36 : .29)), width, height };
+}
+
 // Coalesce a burst of real events into one readable total. This changes only
 // feedback: callers already applied every reward, absorbed hit or casualty.
 export function mergeCombatFeedback(floaters, key, value, now, window = .24) {

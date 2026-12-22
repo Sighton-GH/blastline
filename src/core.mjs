@@ -193,7 +193,7 @@ export const BOSS_ENRAGE_MIN = .25;
 export const BOSS_OPENING_HP = 4_000;
 // Later encounters retain their separate chapter basis. Changing the teaching
 // fight must not silently multiply every later boss's health by the same ratio.
-export const BOSS_CHAPTER_HP_BASE = 6_000;
+export const BOSS_CHAPTER_HP_BASE = 9_500;
 export const BOSS_CHAPTER_HP_GROWTH = 2.4;
 export const MAX_PLATES = 40;
 
@@ -370,6 +370,12 @@ function armoryClearedWave(session) {
 export function armoryOptions(session) {
   const cleared = armoryClearedWave(session);
   return ARMORY_UNLOCKS.filter(({ wave }) => wave <= cleared).flatMap(({ items }) => items);
+}
+
+// True only in the visit right after the wave that unlocked this card.
+export function isNewThisVisit(session, id) {
+  const wave = ARMORY_UNLOCK_WAVE.get(id);
+  return wave > 1 && wave === armoryClearedWave(session);
 }
 
 export function nextArmoryUnlock(session) {
