@@ -89,3 +89,28 @@ test('the lesson names what really cost the most, and stays quiet when nothing s
   const run = createCleanRun(1); run.lossesBy = { breach: 7, other: 4, lane: -1 };
   assert.deepEqual(parseRunCheckpoint(JSON.stringify(serializeRunCheckpoint(run))).lossesBy, { breach: 7 });
 });
+
+test('fire leaves the barrel, goes where the squad stands and hits what is right in front of it', async () => {
+  const { createProjection, projectGround, projectedPixels } = await import('../src/projection.mjs');
+  const { spriteMuzzle, SQUAD_FIRE_HEIGHT } = await import('../src/projectiles.mjs');
+  const { projectileRenderGeometry } = await import('../src/projectile-render.mjs');
+  const drain = source.slice(source.indexOf('function drainPlayerVolley('), source.indexOf('function chooseEnemyType('));
+  assert.match(drain, /const line = \{ x: origin\.lineX \?\? origin\.x, y: origin\.lineY \?\? origin\.y \};/);
+  assert.match(drain, /findAimTarget\(enemyBuckets, Y_BUCKETS, line, engageWorldY\)/);
+  assert.match(drain, /launchVelocity\(line, target,/);
+  for (const [width, height] of [[390, 844], [844, 390], [820, 1180], [1440, 900]]) {
+    const projection = createProjection(width, height), tall = projectedPixels(projection, .9, Math.min(height * .2, width * .28, 145));
+    for (const lane of [-.58, 0, .58]) for (const anchor of SQUAD_MUZZLE_ANCHORS) {
+      const barrel = spriteMuzzle(projection, lane, .9, tall, anchor.x, anchor.y);
+      const chest = spriteMuzzle(projection, lane, .9, tall, 0, SQUAD_FIRE_HEIGHT);
+      // The raised barrel reaches past enemies at arm's length; the round must not.
+      assert.ok(chest.y > barrel.y);
+      const vy = -1.02, at = age => ({ x: lane, y: chest.y + vy * age, previousX: lane, previousY: chest.y + vy * age,
+        originX: barrel.x, originY: barrel.y, vx: 0, vy, age, lastHitId: -1, radius: .004 });
+      const muzzle = projectGround(projection, barrel.x, barrel.y), first = projectileRenderGeometry(projection, at(0)).head;
+      assert.ok(Math.hypot(first.x - muzzle.x, first.y - muzzle.y) < 1e-6);
+      const settled = projectileRenderGeometry(projection, at(.2)).head, path = projectGround(projection, lane, chest.y + vy * .2);
+      assert.ok(Math.hypot(settled.x - path.x, settled.y - path.y) < 1e-6);
+    }
+  }
+});

@@ -22,6 +22,8 @@ export function playerProjectileTintIndex(bullet) {
   return Number(bullet.kind === 'ordnance');
 }
 
+const BARREL_SETTLE = .11, settleBarrel = {}, settleStart = {};
+
 // The light trail represents a fixed amount of travel time, not a fraction of
 // the current render interpolation. At exactly 60Hz alpha is often zero; using
 // previous→interpolated for both ends made live bullets disappear every frame.
@@ -33,6 +35,15 @@ export function projectileRenderGeometry(projection, bullet, alpha = 1, result =
   const trailTime = Math.min(duration, age);
   result.head = projectGround(projection, x, y, result.head || {});
   result.tail = projectGround(projection, x - bullet.vx * trailTime, y - bullet.vy * trailTime, result.tail || {});
+  // A squad round leaves the raised barrel and settles onto its path at once.
+  if (age < BARREL_SETTLE && bullet.lastHitId === -1 && bullet.originY !== undefined) {
+    const barrel = projectGround(projection, bullet.originX, bullet.originY, settleBarrel);
+    const start = projectGround(projection, x - bullet.vx * age, y - bullet.vy * age, settleStart);
+    const lift = 1 - age / BARREL_SETTLE, back = 1 - (age - trailTime) / BARREL_SETTLE;
+    const dx = barrel.x - start.x, dy = barrel.y - start.y;
+    result.head.x += dx * lift; result.head.y += dy * lift;
+    result.tail.x += dx * back; result.tail.y += dy * back;
+  }
   result.radius = Math.max(.45, (bullet.radius ?? RIFLE_RADIUS) * roadHalfWidth(projection, y));
   result.y = y;
   return result;

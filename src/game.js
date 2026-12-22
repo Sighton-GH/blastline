@@ -97,7 +97,7 @@ import { enemyOpacity, measureEnemyVisibility, recordEnemyExposure, recordEnemyD
 import { splitDeathPose } from './split-death-presentation.mjs';
 import { gateChoiceView, gateSignLines } from './gate-labels.mjs';
 import { MAX_PACKET_VOLLEYS, MAX_LOGICAL_ROUND_WORK, MAX_LOGICAL_COLLISION_WORK, MAX_ACTIVE_LOGICAL_ROUNDS, advanceFireClock, initializePacket, packetHitDamage, rollPacketShocks, packetArcDamage, rerollRicochetPacket, unpackLogicalRound, canReuseLogicalRound, resetLogicalRound, survivorRouteKey, sameSurvivorRoute, packLogicalSurvivors, activeLogicalRoundCount, createVolleyBodyState, updateVolleyBodyState, createContactHistoryCache, beginContactHistory, appendContactHistory } from './fire-packets.mjs';
-import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS, SQUAD_VETERAN_BARREL_OFFSET, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize, groupedHitDamage } from './projectiles.mjs';
+import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_FIRE_HEIGHT, SQUAD_MUZZLE_ANCHORS, SQUAD_VETERAN_BARREL_OFFSET, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize, groupedHitDamage } from './projectiles.mjs';
 import { BOAT_TUNING, createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet } from './boats.mjs';
 import { PLAYER_PROJECTILE_TINTS, PLAYER_TRACER_CORES, PLAYER_TRACER_GLOWS, playerProjectileTintIndex, projectileRenderGeometry, drawHostileShotCore } from './projectile-render.mjs';
 import { MUZZLE_FLASH_LIFETIME, markMuzzleFlash, advanceMuzzleFlashes, muzzleFlashPower } from './muzzle-flashes.mjs';
@@ -1389,9 +1389,15 @@ function squadAnimationFrame(slot) {
 function squadMuzzle(slot, veteran = false, barrel = 0) {
   const height = soldierHeightAt(slot.y) * (veteran ? VETERAN_SCALE : 1);
   const bob = Math.sin((run.waveTime + run.bossTime) * 10.5 + slot.phase) * height * .016 + height * .012;
-  const anchor = SQUAD_MUZZLE_ANCHORS[squadAnimationFrame(slot)];
-  return spriteMuzzle(sceneProjection, squadSlotWorldX(slot), slot.y, height,
+  const anchor = SQUAD_MUZZLE_ANCHORS[squadAnimationFrame(slot)], lineX = squadSlotWorldX(slot);
+  const muzzle = spriteMuzzle(sceneProjection, lineX, slot.y, height,
     anchor.x + barrel * SQUAD_VETERAN_BARREL_OFFSET, anchor.y, { bob, lean: run.player._visualLean || 0 });
+  // Where the round flies on the road's flat plane: chest high, straight ahead
+  // of the soldier. The raised barrel itself, on that plane, would lie further
+  // out and further up the road, past anything already at arm's length.
+  muzzle.lineX = lineX;
+  muzzle.lineY = spriteMuzzle(sceneProjection, lineX, slot.y, height, 0, SQUAD_FIRE_HEIGHT, { bob }).y;
+  return muzzle;
 }
 
 function bossPose(boss, y = boss.y, x = boss.x, alpha = 1) {
@@ -1585,7 +1591,10 @@ function drainPlayerVolley() {
     const launchSources = (veteran ? [-1, 1] : [0]).map(barrel => {
       const visibleBarrel = visibleVeteran ? (barrel || -1) : 0;
       const origin = squadMuzzle(slot, visibleVeteran, visibleBarrel);
-      let target = findAimTarget(enemyBuckets, Y_BUCKETS, origin, engageWorldY);
+      // Fire goes where you stand, and hits what is right in front of you. The
+      // picture of the round starts at the barrel and joins this path at once.
+      const line = { x: origin.lineX ?? origin.x, y: origin.lineY ?? origin.y };
+      let target = findAimTarget(enemyBuckets, Y_BUCKETS, line, engageWorldY);
       target = target?.hitGeometry?.aim || target;
       let maxAngle = Math.PI / 5;
       if (!target && run.boss) {
@@ -1595,14 +1604,14 @@ function drainPlayerVolley() {
         target = spriteMuzzle(sceneProjection, run.boss.x, run.boss.y, pose.height, pose.rig?.aim.x ?? 0, pose.rig?.aim.y ?? -.48, pose);
         maxAngle = Math.PI * 85 / 180;
       }
-      return { barrel, visibleBarrel, origin, target, maxAngle };
+      return { barrel, visibleBarrel, origin, line, target, maxAngle };
     });
     let emittedBarrels = 0;
     for (const { offset, bonus } of volley.offsets) {
-      for (const { barrel, visibleBarrel, origin, target, maxAngle } of launchSources) {
-        const velocity = launchVelocity(origin, target, speed, offset * .72 + barrel * .0048, maxAngle);
+      for (const { barrel, visibleBarrel, origin, line, target, maxAngle } of launchSources) {
+        const velocity = launchVelocity(line, target, speed, offset * .72 + barrel * .0048, maxAngle);
         const bullet=pools.bullets.take({
-          x: origin.x, y: origin.y, previousX: origin.x, previousY: origin.y, originX: origin.x, originY: origin.y,
+          x: line.x, y: line.y, previousX: line.x, previousY: line.y, originX: origin.x, originY: origin.y,
           vx: velocity.vx, vy: velocity.vy, age: 0, previousAge: 0, deliveryDelay: 0,
           kind: volley.kind,
           radius: volley.kind === 'ordnance' ? ORDNANCE_RADIUS : RIFLE_RADIUS,

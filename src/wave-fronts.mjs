@@ -65,7 +65,7 @@ export function applyFront(config, front) {
   for (const type of Object.keys(front.boost)) if (config.composition[type] > 0) composition[type] = Math.max(composition[type], .16 * Math.min(1, front.boost[type] / 3));
   const total = Object.values(composition).reduce((sum, share) => sum + share, 0);
   for (const type of Object.keys(composition)) composition[type] /= total;
-  const level = clamp(.92 * work(config.composition) / work(composition), .6, 1);
+  const level = clamp(.86 * work(config.composition) / work(composition), .55, 1);
   return Object.freeze({ ...config, front, composition: Object.freeze(composition),
     activeTarget: Math.max(24, Math.round(Math.min(config.activeCap, config.activeTarget * level))),
     hordeSize: Math.max(18, Math.round(config.hordeSize * level)) });

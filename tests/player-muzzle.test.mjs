@@ -238,6 +238,8 @@ test('actual original and repaired firing preserve complete gameplay state, RNG 
     counts.push(r.c.drainPlayerVolley());
     counts.push(r.c.fireBurst(2, { player: old }));
     const { muzzleFlashes, ...gameplay } = r.run;
+    // The path is meant to differ: rounds now fly chest high down the soldier's own lane.
+    gameplay.bullets = gameplay.bullets.map(({ x, y, previousX, previousY, vx, vy, ...round }) => round);
     return exact({ gameplay, counts, rolls: r.rolls, events: r.events });
   }
   for (const scenario of scenarios) for (const seed of [1, 19, 341])

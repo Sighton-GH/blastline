@@ -138,7 +138,7 @@ The base offline rate is 10 salvage/hour, capped at eight hours away; the home s
 
 Home, meta cards, all difficulty choices, combat HUD, pause dashboard, pause shop, complete armory, upgrade details, boss reward, boss hints/health, recovery and Run Over must fit the mandate's viewport matrix and remain keyboard/touch usable. Hidden panels cannot receive input. Stats remain accurate and legible. Mute, reduced motion, visible focus, meaningful disabled explanations and recoverable loading failures are required.
 
-The picture has to make sense as a place. The sun or moon stands upper left, where the artwork is lit from, and shadows fall lower right and touch every foot. Street lamps burn from sunset. Shots leave a visible muzzle. Marks on the road move with it. Soldiers fall, enemies go over backwards, and nothing appears or vanishes in place. Shadows are baked without canvas filters, which Safari ignores.
+The picture has to make sense as a place. The sun or moon stands upper left, where the artwork is lit from, and shadows fall lower right and touch every foot. Street lamps burn from sunset. Shots leave a visible muzzle, then fly chest high straight up the squad's lane, so they reach enemies at arm's length. Marks on the road move with it. Soldiers fall, enemies go over backwards, and nothing appears or vanishes in place. Shadows are baked without canvas filters, which Safari ignores.
 
 The pause dashboard keeps the battlefield visible and unblurred around a centered panel. On short screens, the stats scroll without moving the action buttons.
 
