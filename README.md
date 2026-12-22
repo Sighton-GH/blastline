@@ -11,6 +11,7 @@ Every deployment is a fresh run. Redeploying resets the run's score, points, res
 - Shooting and forward travel are automatic.
 - Use the top-right control, Space, or P to pause and open the run dashboard.
 - Keep a kill streak alive to multiply score, up to ×10 at 300 kills. Fill the Frenzy meter for a burst of extra fire.
+- Music and sound effects start with your first tap. The menu and the pause screen have a switch for each.
 - Spend points in the Armory after each wave clear, by click, tap or the number keys. Cards say when they are new and when they beat the next boss. You start with five upgrade options and unlock the full catalog by clearing Wave 6. Boss victories also grant one free upgrade before the shop. Open Shop from the pause dashboard to use any paid picks left from the previous clear.
 - Up to two reserve lives can restore a protected, difficulty-scaled squad after defeat.
 - Reinforcement boats sail in beside the bridge during play, tie up mid-deck, and offload a small wave-scaled squad top-up.
@@ -25,6 +26,7 @@ There is no final wave. Continue from the Armory to start the next wave.
 - Static environment prerendered to an offscreen canvas and composited into the combat canvas every frame, with context-loss, visibility, and bfcache recovery so the background can never stick black.
 - Fixed-step simulation with clamped catch-up and render interpolation.
 - Pooled combat entities, a 12×16 spatial collision grid, swept projectile collision, sprite LOD, and bounded effect/audio/text caches.
+- An original score (`src/music.mjs`) and every sound effect (`src/sound-bank.mjs`) are computed in the browser. There are no audio files to load or license.
 - One canvas draw per animation callback; full squad and enemy representation remains present during stress validation.
 - Runtime WebP assets under `assets/blastline/`; source masters are never requested by the game.
 

@@ -170,14 +170,14 @@ function chordNotes(low, count) {
 export function unlock() {
   const context = ensureContext();
   if (!context) return;
-  if (context.state !== 'running' && context.state !== 'closed') context.resume?.()?.catch?.(() => {});
+  if (!isMuted()) wake();
   startSea();
 }
 /** Computes the next sound while the menu is idle. Returns false when all are ready. */
 export function prepare() { return prepareNextSound(); }
 /** A hidden page goes silent and stops spending battery on sound. */
 export function sleep() { if (ctx?.state === 'running') ctx.suspend?.()?.catch?.(() => {}); }
-export function wake() { if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume?.()?.catch?.(() => {}); }
+export function wake() { if (ctx && !isMuted() && ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume?.()?.catch?.(() => {}); }
 
 export function isSupported() { return Boolean(globalThis.AudioContext || globalThis.webkitAudioContext); }
 export function isMusicMuted() { return musicMuted; }
@@ -191,12 +191,19 @@ export function setEffectsMuted(value) {
   effectsMuted = Boolean(value);
   store(EFFECTS_KEY, effectsMuted);
   if (effectsBus) glide(effectsBus.gain, effectsMuted ? 0 : EFFECTS_LEVEL);
+  rest();
 }
 export function setMusicMuted(value) {
   musicMuted = Boolean(value);
   store(MUSIC_KEY, musicMuted);
   if (musicBus) glide(musicBus.gain, musicMuted ? 0 : MUSIC_LEVEL);
   if (musicMuted) player.running = false;
+  rest();
+}
+/** With both switches off the sound engine stops, once the fade is over. */
+function rest() {
+  if (!isMuted()) wake();
+  else setTimeout(() => { if (isMuted()) sleep(); }, 200);
 }
 let beforeMute = { music: false, effects: false };
 export function setMuted(value) {

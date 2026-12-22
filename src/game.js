@@ -2565,6 +2565,8 @@ function gameOver() {
   const callout = recordsHit.score ? 'NEW HIGH SCORE' : recordsHit.wave ? 'NEW BEST WAVE' : recordsHit.combo ? 'NEW BEST COMBO' : '';
   setText(dom.recordCallout, callout);
   dom.recordCallout.hidden = !callout;
+  // The light goes out with the squad instead of hanging over the results.
+  run.frenzyTimer = run.frenzyFade = 0;
   setState(GAME_STATE.GAME_OVER);
   audio.gameOver();
   updateHud(true);
@@ -5215,7 +5217,7 @@ function drawPlayer() {
         if (!point?.power) continue;
         // Frenzy fire rolls through the ranks from front to back, so the whole
         // squad never strobes at once.
-        const roll = run.frenzyTimer > 0 ? .4 + .36 * (.5 + .5 * Math.sin(ambientTime * 14 - slot.y * 46)) : .38;
+        const roll = run.frenzyTimer > 0 ? .4 + .36 * (.5 + .5 * Math.sin((run.waveTime + run.bossTime) * 14 - slot.y * 46)) : .38;
         const size = height * roll * (.7 + .3 * point.power);
         ctx.globalAlpha = Math.min(1, point.power * 1.4);
         ctx.drawImage(star, point.x - size / 2, point.y - size / 2, size, size);
@@ -5258,7 +5260,7 @@ const frenzyEdge = document.createElement('canvas');
 let frenzyEdgeKey = '';
 const frenzyScratch = {};
 function currentFrenzyLook() {
-  return frenzyLook(run.frenzyAge || 0, run.frenzyTimer, run.frenzyFade || 0, REDUCED_MOTION, frenzyScratch, audio.beatPhase());
+  return frenzyLook(run.frenzyAge || 0, run.frenzyTimer, run.frenzyFade || 0, REDUCED_MOTION, frenzyScratch, ACTIVE_STATES.includes(state) ? audio.beatPhase() : null);
 }
 
 // Under the actors: the world darkens a step and light rushes past the rails,
@@ -5286,7 +5288,7 @@ function drawFrenzyGround() {
     ctx.globalCompositeOperation = 'lighter';
     ctx.globalAlpha = .55 * look.streaks;
     ctx.strokeStyle = '#7fe0ff'; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1.5, Math.min(W, H) * .0042);
-    traceFrenzyStreaks(ctx, W, H, W / 2, sceneHorizon(), slope, ambientTime);
+    traceFrenzyStreaks(ctx, W, H, W / 2, sceneHorizon(), slope, roadScroll / 200);
     ctx.stroke();
   }
   ctx.restore();
@@ -5824,7 +5826,11 @@ function renderSoundControls() {
   }
 }
 renderSoundControls();
-dom.muteBtn.onclick = () => { audio.unlock(); audio.toggleMute(); renderSoundControls(); };
+dom.muteBtn.onclick = event => {
+  audio.unlock(); audio.toggleMute(); renderSoundControls();
+  // After a click or tap mid-fight, Space must pause again, not press this button.
+  if (event?.detail > 0 && ACTIVE_STATES.includes(state)) canvas.focus({ preventScroll: true });
+};
 for (const button of soundSwitches) button.onclick = () => {
   audio.unlock();
   if (button.dataset.sound === 'music') audio.setMusicMuted(!audio.isMusicMuted());

@@ -835,6 +835,8 @@ export function createCleanRun(seed = 0, difficulty = 'veteran') {
     recoveryTime: 0,
     frenzy: 0,
     frenzyTimer: 0,
+    frenzyAge: 0,
+    frenzyFade: 0,
     compact: 0,
     waveTime: 0,
     bossTime: 0,
