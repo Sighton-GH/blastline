@@ -7,6 +7,7 @@ import {
   LANE_HALF_WIDTH,
   LANE_LIMIT,
   ENGAGEMENT_Y,
+  HAZE_ENTRY_Y,
   ENEMY_BREACH_Y,
   MAX_ACTIVE_ENEMIES,
   MAX_TROOPS,
@@ -88,6 +89,7 @@ import { RUN_SAVE_KEY, serializeRunCheckpoint, restoreRewardChoices, loadRunChec
 import * as audio from './audio.mjs';
 import { createEnemyBuckets, clearEnemyBuckets, indexEnemy, findAimTarget, collectProjectileHits } from './combat-geometry.mjs';
 import { enemyHull, prepareEnemyHitGeometry, prepareProjectileSweep } from './enemy-hit-geometry.mjs';
+import { SKY_CHAPTERS, skyChapterForWave, paintSky, paintSeaLight, paintAmbientLight, withAlpha } from './sky.mjs';
 import { enemyOpacity, measureEnemyVisibility, recordEnemyExposure, recordEnemyDraw, recordEnemyDeath } from './enemy-visibility.mjs';
 import { splitDeathPose } from './split-death-presentation.mjs';
 import { gateChoiceView, gateSignLines } from './gate-labels.mjs';
@@ -1566,7 +1568,7 @@ function spawnEnemy(type = 'grunt', options = {}) {
   const scaledHp = Math.max(1, Math.round(enemyHitPoints(type, run.wave, undefined, config.enemyGrowthOffset) * (options.hpFactor || 1)));
   const enemy = pools.enemies.take({
     id: ++enemySerial, type, lane, x: lineX, previousX: lineX, lineX,
-    y: options.y ?? (-.04 - rng() * .04), previousY: options.y ?? -.04, engagedAt: null,
+    y: options.y ?? (HAZE_ENTRY_Y - rng() * .04), previousY: options.y ?? HAZE_ENTRY_Y, engagedAt: null,
     damageEligible: false, visibility: null, visibleAt: null, visibleSeconds: 0,
     lastVisibilityAt: null, lastBodyVisible: false, firstVisibleDrawAt: null,
     visibleDrawFrames: 0, visibleDrawSeconds: 0, lastVisibleDrawAt: null, lastVisibleRenderFrame: -1,
@@ -1663,7 +1665,7 @@ function spawnFormation(forcedType, forcedCount) {
         // first volleys while the softer ranks stack up behind it.
         type = run.wave >= 12 && local % 2 === 0 ? 'heavy' : 'shield';
       }
-      const y = -.008 - row * rowGap - laneIndex * .008;
+      const y = HAZE_ENTRY_Y - .008 - row * rowGap - laneIndex * .008;
       spawnEnemy(type, {
         lane, x: clampToLaneLocal(laneCenter(lane) + offset, lane), y,
         hordeId, hordeRow: row, formation,
@@ -1700,7 +1702,7 @@ function spawnElite(def) {
   if (!def || run.boss || run.enemies.length >= MAX_ACTIVE_ENEMIES) return null;
   const lane = Math.floor(rng() * 3);
   const enemy = spawnEnemy(def.baseType, {
-    lane, x: laneCenter(lane), y: -.05,
+    lane, x: laneCenter(lane), y: HAZE_ENTRY_Y - .01,
     speedFactor: def.speedFactor,
   });
   if (!enemy) return null;
@@ -3812,27 +3814,8 @@ function drawBridgeFurniture(target) {
 
 function drawStaticEnvironment(target) {
   const horizon = sceneHorizon();
-  const sky = target.createLinearGradient(0, 0, 0, Math.max(1, horizon + H * .22));
-  sky.addColorStop(0, '#4aa8e4');
-  sky.addColorStop(.55, '#7cc6ee');
-  sky.addColorStop(1, '#a9dcf4');
+  const palette = SKY_CHAPTERS[skyChapter];
   target.clearRect(0, 0, W, H);
-  target.fillStyle = sky;
-  target.fillRect(0, 0, W, horizon + H * .1);
-
-  target.save();
-  target.globalAlpha = .36;
-  target.fillStyle = '#f7fcfd';
-  for (const side of [-1, 1]) {
-    const cx = W / 2 + side * W * .36;
-    const cy = horizon - H * .024;
-    for (const [dx, dy, rx, ry] of [[-36, 4, 38, 10], [-10, -2, 32, 14], [25, 3, 42, 11]]) {
-      target.beginPath();
-      target.ellipse(cx + dx, cy + dy, rx, ry, 0, 0, Math.PI * 2);
-      target.fill();
-    }
-  }
-  target.restore();
 
   const water = target.createLinearGradient(0, horizon, 0, H);
   water.addColorStop(0, '#1c9cd8');
@@ -3841,6 +3824,7 @@ function drawStaticEnvironment(target) {
   target.fillStyle = water;
   target.fillRect(0, horizon, W, H - horizon);
   drawPerspectiveOceanTexture(target, runtimeAssets.oceanSurface, horizon);
+  paintSeaLight(target, W, H, Math.max(1, perspectiveY(-.13)), palette);
 
   // The bridge and its shadow converge to the same single vanishing point.
   target.save();
@@ -3905,33 +3889,53 @@ function drawStaticEnvironment(target) {
 
   cachedGeometry = buildBridgeGeometry(sceneProjection);
   drawBridgeStructure(target, cachedGeometry);
+  paintAmbientLight(target, W, H, palette);
 }
 
-let fogProjection = null;
-let fogGradient = null;
-let fogTop = 0;
-let fogBottom = 0;
+const skySurface = document.createElement('canvas');
+let skyKey = '';
+let skyRows = 0;
+let skyChapter = 0;
+
+function visibleSkyChapter() { return state === GAME_STATE.HOME ? 0 : skyChapterForWave(run.wave); }
+
+// Sky, headlands and haze are one cached strip over the far end of the bridge.
+// It replaces a flat pale band that filled the top third of a phone screen.
+function ensureSky() {
+  const key = `${sceneProjection.width}:${sceneProjection.height}:${backgroundDpr}:${skyChapter}`;
+  if (key === skyKey) return;
+  const target = skySurface.getContext('2d');
+  if (!target) return;
+  skyKey = key;
+  const palette = SKY_CHAPTERS[skyChapter];
+  const seaRow = Math.max(1, perspectiveY(-.13));
+  skyRows = Math.min(H, Math.ceil(perspectiveY(.34)));
+  skySurface.width = Math.max(1, Math.round(W * backgroundDpr));
+  skySurface.height = Math.max(1, Math.round(skyRows * backgroundDpr));
+  target.setTransform(backgroundDpr, 0, 0, backgroundDpr, 0, 0);
+  target.clearRect(0, 0, W, skyRows);
+  paintSky(target, W, H, seaRow, palette);
+  const stop = worldY => clamp((perspectiveY(worldY) - seaRow) / Math.max(1, skyRows - seaRow), 0, 1);
+  const haze = target.createLinearGradient(0, seaRow, 0, skyRows);
+  haze.addColorStop(0, withAlpha(palette.haze, 1));
+  haze.addColorStop(stop(-.075), withAlpha(palette.haze, .8));
+  haze.addColorStop(stop(-.01), withAlpha(palette.haze, .42));
+  haze.addColorStop(stop(.09), withAlpha(palette.haze, .16));
+  haze.addColorStop(1, withAlpha(palette.haze, 0));
+  const joinRow = Math.floor(seaRow) + 1;
+  target.clearRect(0, joinRow, W, skyRows - joinRow);
+  target.fillStyle = haze;
+  target.fillRect(0, joinRow, W, skyRows - joinRow);
+}
 
 function drawDistanceFog() {
-  if (fogProjection !== sceneProjection) {
-    fogProjection = sceneProjection;
-    fogTop = Math.min(0, sceneHorizon());
-    fogBottom = perspectiveY(.32);
-    if (fogBottom <= fogTop) { fogGradient = null; return; }
-    const stop = worldY => (perspectiveY(worldY) - fogTop) / (fogBottom - fogTop);
-    fogGradient = ctx.createLinearGradient(0, fogTop, 0, fogBottom);
-    fogGradient.addColorStop(0, '#cadfe8');
-    fogGradient.addColorStop(stop(-.035), '#c5dfe9');
-    fogGradient.addColorStop(stop(.04), 'rgba(190,221,235,.58)');
-    fogGradient.addColorStop(stop(.16), 'rgba(179,217,233,.21)');
-    fogGradient.addColorStop(1, 'rgba(179,217,233,0)');
-  }
-  if (!fogGradient) return;
-  ctx.fillStyle = fogGradient;
-  ctx.fillRect(0, fogTop, W, fogBottom - fogTop);
+  ensureSky();
+  if (skyRows > 0) ctx.drawImage(skySurface, 0, 0, W, skyRows);
 }
 
 function ensureEnvironment() {
+  const chapter = visibleSkyChapter();
+  if (chapter !== skyChapter) { skyChapter = chapter; environmentDirty = true; }
   if (!environmentDirty) return;
   const target = environmentCanvas.getContext('2d', { alpha: false });
   if (!target) return;
@@ -4069,7 +4073,7 @@ function gateVisual(gate) {
   const width = right.x - left.x;
   const panelHeight = Math.min(width * .54, projectedPixels(sceneProjection, y, H * .30));
   const frameHeight = panelHeight * 1.42;
-  const horizonAlpha = entryOpacity(y, 0, .16);
+  const horizonAlpha = entryOpacity(y, -.04, .07);
   const resolvedAlpha = gate.encounter.resolved ? clamp((1.04 - y) / .16, 0, 1) : 1;
   return { y, scale, center, left, right, width, panelHeight, frameHeight, deckY: center.y, topY: center.y - frameHeight, fade: horizonAlpha * resolvedAlpha };
 }
@@ -4619,7 +4623,9 @@ function drawEnemy(enemy) {
     else drawEnemyCombatant(ctx, enemy, { x: 0, y: 0 }, height, clock);
     ctx.restore();
   }
-  if (!enemy.dead && (enemy.showBar || enemy.hp < enemy.maxHp || enemy.shield > 0)) {
+  // An untouched distant shield needs no bar: thirty of them made a cyan smear
+  // across the front rank on phones. It appears on damage or at close range.
+  if (!enemy.dead && (enemy.showBar || enemy.hp < enemy.maxHp || (enemy.shield > 0 && (enemy.shield < enemy.maxShield || height >= 44)))) {
     const width = height * (enemy.elite ? .78 : .52);
     const vehicleArt = vehicleArtDefinition(enemy.type);
     const barY = vehicleArt ? baseline + height * (vehicleArt.top - .06) : screen.y - height * 1.02;

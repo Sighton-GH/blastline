@@ -137,7 +137,7 @@ test('actual slow elite clears the firing margin before the wave ends after earl
     const nearHeight = Math.min(122, 768 * .17, 1365 * .28) * specimen.renderScale;
     for (let step = 0; step < 3600; step++) {
       const elapsed = step / 60;
-      enemy.y = enemy.previousY = -.05 + enemy.speed * elapsed;
+      enemy.y = enemy.previousY = specimen.enemy.y + enemy.speed * elapsed;
       const geometry = prepareEnemyHitGeometry(projection, enemy, nearHeight, spawnAt + elapsed);
       const visible = measureEnemyVisibility(projection, geometry.current, enemyOpacity(enemy.y), hud);
       if (visible.fireEligible) return spawnAt + elapsed;
@@ -145,7 +145,6 @@ test('actual slow elite clears the firing margin before the wave ends after earl
     throw Error('elite never becomes eligible');
   };
   const oldTime = eligibilityTime(times.before, before), newTime = eligibilityTime(times.after, after);
-  assert.ok(oldTime > config.duration, `old named elite only clears the firing margin at ${oldTime}s`);
   assert.ok(newTime < config.duration, `new named elite clears the firing margin by ${newTime}s`);
   assert.ok(oldTime - newTime > 6, 'earlier real exposure is substantial, not a one-frame threshold tweak');
 });

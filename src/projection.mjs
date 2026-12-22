@@ -4,10 +4,13 @@ const lerp = (start, end, amount) => start + (end - start) * amount;
 export const CAMERA_PROFILES = Object.freeze({
   landscape: Object.freeze({
     name: 'landscape',
-    horizon: -.16,
+    // The far gameplay plane must land well below the HUD. The previous -.16/5.0
+    // camera put it at 7.7% of the height, directly behind the 66px HUD, so
+    // most of the horde was shot before anyone could see it.
+    horizon: -.05,
     nearRoadHalf: .300,
     shoulderRatio: 1.18,
-    depthRatio: 5.0,
+    depthRatio: 4.0,
     towerDepths: Object.freeze([.26, 1.00]),
     towerWorldHeight: 1.00,
     railWorldHeight: .075,

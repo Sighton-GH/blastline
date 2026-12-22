@@ -41,9 +41,9 @@ function runtime({ wave = 5, difficulty = 'elite', seed = 1029, audit = false } 
 
 // A lower bound on ordinary movement includes demolition's slower lurch phase.
 // Temporary Frost/Shock effects and pause time are deliberately not erased.
-const fadedLead = enemy => -enemy.y / (enemy.speed * (enemy.type === 'demolition' ? .85 : 1));
+const fadedLead = enemy => (core.HAZE_ENTRY_Y - enemy.y) / (enemy.speed * (enemy.type === 'demolition' ? .85 : 1));
 
-test('actual two-file column reaches positive depth within six unimpeded combat seconds', () => {
+test('actual two-file column starts to show within six unimpeded combat seconds', () => {
   const c = runtime();
   const existing = { id: -1, type: 'grunt', x: 0, y: .4, dead: false, hp: 3 };
   c.run.enemies.push(existing);
@@ -61,7 +61,7 @@ test('actual two-file column reaches positive depth within six unimpeded combat 
   for (const actor of actors) {
     assert.equal(actor.formation, 'column');
     assert.ok(fadedLead(actor) <= 6 + 1e-12, `${actor.type} waits ${fadedLead(actor)} seconds fully faded`);
-    assert.ok(Math.abs(actor.y - (-.008 - actor.hordeRow * .029)) < 1e-12, 'original row spacing is retained');
+    assert.ok(Math.abs(actor.y - (core.HAZE_ENTRY_Y - .008 - actor.hordeRow * .029)) < 1e-12, 'original row spacing is retained');
   }
   for (const row of new Set(actors.map(e => e.hordeRow))) {
     const group = actors.filter(e => e.hordeRow === row);

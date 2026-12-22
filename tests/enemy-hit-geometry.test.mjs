@@ -93,10 +93,10 @@ test('projected cell-edge mixed hulls match the oracle through coarse world over
   const projection=createProjection(1365,768),grid=createEnemyBuckets(16),clock=1;
   const probe=prepare(projection,{id:-1,type:'grunt',x:0,y:.65,previousX:0,previousY:.65,bob:0},clock);
   indexEnemy(grid,16,probe);
-  assert.ok(grid.screen.columns>15&&grid.screen.rows>5,'test corner is inside the projected cell grid');
+  assert.ok(grid.screen.columns>15&&grid.screen.rows>7,'test corner is inside the projected cell grid');
   const cellW=grid.screen.cellWidth,cellH=grid.screen.cellHeight;
   clearEnemyBuckets(grid);
-  const boundaryX=15*cellW,boundaryY=5*cellH,baseHeight=Math.min(122,projection.height*.17,projection.width*.28);
+  const boundaryX=15*cellW,boundaryY=7*cellH,baseHeight=Math.min(122,projection.height*.17,projection.width*.28);
   const specs=[
     ['grunt',.11,-2.4,.012,-.004],
     ['shield',-.13,2.2,-.010,.003],

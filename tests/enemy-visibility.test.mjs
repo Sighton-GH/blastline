@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ENGAGEMENT_Y } from '../src/core.mjs';
+import { ENGAGEMENT_Y, HAZE_ENTRY_Y } from '../src/core.mjs';
 import { createProjection } from '../src/projection.mjs';
 import { prepareEnemyHitGeometry } from '../src/enemy-hit-geometry.mjs';
 import { enemyOpacity, measureEnemyVisibility, recordEnemyExposure, recordEnemyDraw, recordEnemyDeath } from '../src/enemy-visibility.mjs';
 
 test('ordinary enemies are concealed on spawn, then fade into view before full opacity',()=>{
-  assert.equal(enemyOpacity(-.1),0);assert.equal(enemyOpacity(ENGAGEMENT_Y),0);
-  assert.equal(enemyOpacity(.005),0,'do not render an almost invisible silhouette');
-  assert.equal(enemyOpacity(.02),.5);
-  assert.equal(enemyOpacity(.04),1);assert.equal(enemyOpacity(.8),1);
+  assert.equal(enemyOpacity(-.1),0);assert.equal(enemyOpacity(HAZE_ENTRY_Y),0);
+  assert.equal(enemyOpacity(HAZE_ENTRY_Y+.005),0,'do not render an almost invisible silhouette');
+  assert.ok(Math.abs(enemyOpacity((HAZE_ENTRY_Y+ENGAGEMENT_Y)/2)-.5)<1e-12);
+  assert.equal(enemyOpacity(ENGAGEMENT_Y),1);assert.equal(enemyOpacity(.8),1);
 });
 
 test('an exposed part of the body can be hit before the enemy can fire',()=>{
@@ -24,7 +24,7 @@ test('an exposed part of the body can be hit before the enemy can fire',()=>{
   assert.equal(result.fireEligible,false,'only outgoing fire requires the 18px margin');
   shape.y=97;measureEnemyVisibility(p,shape,1,hud,result);assert.equal(result.fireEligible,true);
   measureEnemyVisibility(p,shape,.5,hud,result);
-  assert.equal(result.visible,true);assert.equal(result.damageEligible,true);assert.equal(result.fireEligible,false);
+  assert.equal(result.visible,true);assert.equal(result.damageEligible,false,'a body still in the haze cannot be hit');assert.equal(result.fireEligible,false);
 });
 
 test('side HUD only excludes intersecting bodies and reused results reset',()=>{
@@ -42,7 +42,7 @@ test('adjacent HUD rectangles can conceal a body together; exposed screen edges 
   const hud=[{left:0,right:20,top:10,bottom:62},{left:0,right:20,top:62,bottom:80}];
   assert.equal(measureEnemyVisibility(p,shape,1,hud).visible,false);
   hud[1].left=10;
-  const exposed=measureEnemyVisibility(p,shape,.5,hud);
+  const exposed=measureEnemyVisibility(p,shape,1,hud);
   assert.equal(exposed.bodyClear,false);assert.equal(exposed.damageEligible,true);assert.equal(exposed.fireEligible,false);
   shape.x=-12;
   assert.equal(measureEnemyVisibility(p,shape,1,[]).damageEligible,false,'touching the screen edge does not expose a body');
@@ -57,7 +57,7 @@ test('projected placements let visible enemies take damage while reserving attac
         const y=step/100,enemy={type,x,y,bob:0};
         const geometry=prepareEnemyHitGeometry(p,enemy,Math.min(122,height*.17,width*.28)*scale,0);
         const v=measureEnemyVisibility(p,geometry.current,enemyOpacity(y),hud);
-        assert.equal(v.damageEligible,v.visible);
+        assert.equal(v.damageEligible,v.visible&&v.alpha===1);
         if(v.damageEligible){reachable=true;assert.ok(v.alpha>0&&v.right>0&&v.left<width&&v.bottom>0&&v.top<height);}
         if(v.fireEligible){
           canFire=true;assert.equal(v.alpha,1);assert.equal(v.bodyClear,true);
@@ -80,9 +80,9 @@ test('exposure, live draw and exact death records distinguish hidden gaps and un
   assert.equal(e.visibleDrawFrames,3);assert.ok(Math.abs(e.visibleDrawSeconds-.1)<1e-12);
   e.visibility=v;const run={};recordEnemyDeath(run,e,3.2);v.top=-999;e.y=-1;
   assert.equal(e.deathAudit.bounds.top,20);assert.equal(e.deathAudit.y,.2);assert.equal(run.killViz.drawnKills,1);
-  const emerging={y:.02,visibility:{...v,bodyClear:false},visibleDrawFrames:0};recordEnemyDeath(run,emerging,4);
+  const emerging={y:(HAZE_ENTRY_Y+ENGAGEMENT_Y)/2,visibility:{...v,bodyClear:false},visibleDrawFrames:0};recordEnemyDeath(run,emerging,4);
   const hidden={y:.15,visibility:{...v,visible:false,bodyClear:false,damageEligible:false}};recordEnemyDeath(run,hidden,5);
-  assert.equal(emerging.deathAudit.visible,true);assert.equal(emerging.deathAudit.alpha,.5);
+  assert.equal(emerging.deathAudit.visible,true);assert.ok(Math.abs(emerging.deathAudit.alpha-.5)<1e-12);
   assert.equal(run.killViz.onScreen,2);assert.equal(run.killViz.hidden,1);
   assert.equal(run.killViz.neverDrawn,2);assert.equal(run.killViz.hudObscured,2);
 });

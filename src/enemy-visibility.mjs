@@ -1,13 +1,13 @@
-import { ENGAGEMENT_Y } from './core.mjs';
+import { ENGAGEMENT_Y, HAZE_ENTRY_Y } from './core.mjs';
 import { entryOpacity } from './projection.mjs';
 
 export const HUD_BODY_MARGIN = 18;
 
-const FOG_CLEAR_Y = .04;
-const MIN_REVEAL_ALPHA = .25;
+// Damage waits for a solid body: a kill the player never saw is not worth having.
+const MIN_REVEAL_ALPHA = .12;
 
 export function enemyOpacity(worldY) {
-  const alpha = entryOpacity(worldY, ENGAGEMENT_Y, FOG_CLEAR_Y);
+  const alpha = entryOpacity(worldY, HAZE_ENTRY_Y, ENGAGEMENT_Y);
   return alpha >= MIN_REVEAL_ALPHA ? alpha : 0;
 }
 
@@ -49,7 +49,7 @@ export function measureEnemyVisibility(projection, shape, alpha, occluders, resu
   result.bodyClear = clear;
   result.visible = alpha > 0 && (clear || hasExposedBody(occluders, 0,
     Math.max(0, result.left), Math.max(0, result.top), Math.min(projection.width, result.right), Math.min(projection.height, result.bottom)));
-  result.damageEligible = result.visible;
+  result.damageEligible = result.visible && alpha >= 1;
   result.fireEligible = safe && alpha >= 1;
   return result;
 }

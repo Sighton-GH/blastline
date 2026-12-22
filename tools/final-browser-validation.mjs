@@ -298,7 +298,7 @@ async function captureState(context, viewportName, mode) {
   // regression toward the old near-full-width road, not the target itself.
   record(`${label}:roadCorridorWidth`, audit.projection.roadWidthRatio >= .54, audit.projection);
   record(`${label}:towerClearance`, audit.projection.towerClearance > 0, audit.projection);
-  record(`${label}:vanishingPoint`, Math.abs(audit.projection.horizon / page.viewportSize().height - (viewportName === 'portrait' ? -.02 : -.16)) < .002, audit.projection);
+  record(`${label}:vanishingPoint`, Math.abs(audit.projection.horizon / page.viewportSize().height - (viewportName === 'portrait' ? -.02 : -.05)) < .002, audit.projection);
   // Renamed from noBridgeEnd: worldY = 0 is now a real, finite-width reference plane below the
   // horizon (depthScale(0) = 1/depthRatio), not a zero-width vanishing point -- that finite far
   // plane is what fixed the cables drawing an X across the deck. Assert it stays comfortably

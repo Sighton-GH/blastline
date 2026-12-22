@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { ENGAGEMENT_Y } from '../src/core.mjs';
 import {
   bridgeHalfWidth,
   buildBridgeGeometry,
@@ -14,7 +15,7 @@ import {
 } from '../src/projection.mjs';
 
 const VIEWPORTS = [
-  { width: 1365, height: 768, profile: 'landscape', horizon: -.16 },
+  { width: 1365, height: 768, profile: 'landscape', horizon: -.05 },
   { width: 390, height: 844, profile: 'portrait', horizon: -.02 },
   { width: 844, height: 390, profile: 'landscapeCompact', horizon: -.04 },
 ];
@@ -34,6 +35,17 @@ test('camera profiles place a finite-width far gameplay plane below the horizon'
     assert.ok(point.visible);
     assert.ok(point.y > projection.horizon);
     assert.ok(Math.abs(point.scale - farScale) < 1e-10);
+  }
+});
+
+test('the plane where enemies can be hit is clear of the HUD on every layout', () => {
+  // HUD bottoms measured on the live page: 66px desktop, 53px phones and short landscape.
+  for (const [width, height, hudBottom] of [[1365, 768, 66], [1440, 813, 66], [1920, 1080, 66], [390, 844, 95], [844, 390, 53]]) {
+    const projection = createProjection(width, height);
+    const nearHeight = Math.min(122, height * .17, width * .28);
+    const feet = groundY(projection, ENGAGEMENT_Y);
+    const head = feet - nearHeight * depthScale(projection.profile, ENGAGEMENT_Y);
+    assert.ok(head > hudBottom, `${width}x${height}: head ${head} behind the HUD`);
   }
 });
 

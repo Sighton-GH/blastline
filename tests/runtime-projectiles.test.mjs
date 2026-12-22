@@ -974,9 +974,9 @@ test('actual runtime lets the squad hit a partly exposed enemy before it can fir
   const warnings=[];
   const c=runtime(['rebuildBuckets','collidePlayerBullets','updateEnemyAttacks'],{W:1365,H:768,
     sceneProjection:projection.createProjection(1365,768),prepareProjectileSweep:hitGeometry.prepareProjectileSweep,
-    visibilityOccluders:[{left:0,right:1365,top:0,bottom:66}],findAimTarget:geometry.findAimTarget,
+    visibilityOccluders:[{left:0,right:1365,top:0,bottom:168}],findAimTarget:geometry.findAimTarget,
     addTelegraph:(...args)=>warnings.push(args)});
-  const enemy={id:1,type:'gunner',x:0,previousX:0,lineX:0,y:.025,previousY:.025,scale:1,hp:10,shield:0,bob:0,canShoot:true,shotTimer:0};
+  const enemy={id:1,type:'gunner',x:0,previousX:0,lineX:0,y:0,previousY:0,scale:1,hp:10,shield:0,bob:0,canShoot:true,shotTimer:0};
   c.run.enemies=[enemy];c.rebuildBuckets();
   assert.equal(enemy.damageEligible,false);assert.equal(enemy.visibility.bodyClear,false);
   assert.equal(c.findAimTarget(c.enemyBuckets,c.Y_BUCKETS,{x:0,y:.8},core.ENGAGEMENT_Y),null);

@@ -22,6 +22,7 @@ test('a normal refill spends its cadence only when the actor pool admits a forma
     'run', 'config', 'MAX_ACTIVE_ENEMIES', 'rng', 'spawnEnemy',
     `let hordeSerial = 0, enemySerial = 0;
     const FORMATION_ENTRY_SECONDS = 4;
+    const HAZE_ENTRY_Y = -.06;
     const TYPE_STATS = { grunt: { speed: 1 } };
     const FORMATIONS = ['column'];
     const formationLanes = () => [0];

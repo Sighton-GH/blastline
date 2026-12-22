@@ -1,0 +1,201 @@
+// Painted sky, sea light and distance haze. The sky changes after every boss
+// chapter, so a long run visibly travels from morning to night. Everything is
+// painted once per chapter or resize into a cached surface: a combat frame only
+// composites the finished image.
+
+const TAU = Math.PI * 2;
+
+export const SKY_CHAPTERS = Object.freeze([
+  Object.freeze({
+    id: 'morning', name: 'CLEAR MORNING', top: '#2f8fdb', middle: '#79c3ee', low: '#cfeaf3', haze: '#d6ebf1',
+    sun: '#fff6d2', glow: '255,240,190', glowStrength: .8, cloudLight: '#ffffff', cloudShade: '#b9d3e6',
+    ridge: '#8fb9d1', ridgeNear: '#74a4c2', tint: null, sea: '255,250,225', seaStrength: .34, stars: 0,
+  }),
+  Object.freeze({
+    id: 'golden', name: 'GOLDEN HOUR', top: '#3d86c6', middle: '#9cc3d8', low: '#ffe1a6', haze: '#f8e2bd',
+    sun: '#fff1b8', glow: '255,205,110', glowStrength: 1, cloudLight: '#fff4dc', cloudShade: '#d9ac8b',
+    ridge: '#b9a99b', ridgeNear: '#98908f', tint: '#ffeeda', sea: '255,216,140', seaStrength: .46, stars: 0,
+  }),
+  Object.freeze({
+    id: 'sunset', name: 'RED SUNSET', top: '#4a4f96', middle: '#d6789a', low: '#ffb877', haze: '#f6b896',
+    sun: '#ffe2a0', glow: '255,140,80', glowStrength: 1, cloudLight: '#ffd0b0', cloudShade: '#8d5a86',
+    ridge: '#8a628c', ridgeNear: '#6d4b77', tint: '#f6c9d2', sea: '255,160,110', seaStrength: .5, stars: .12,
+  }),
+  Object.freeze({
+    id: 'dusk', name: 'VIOLET DUSK', top: '#1f2458', middle: '#54509a', low: '#c08bc0', haze: '#a792c4',
+    sun: '#ffd9e8', glow: '226,150,220', glowStrength: .6, cloudLight: '#b79fd6', cloudShade: '#4a4684',
+    ridge: '#5a5392', ridgeNear: '#443f78', tint: '#bcb4e4', sea: '214,170,240', seaStrength: .36, stars: .6,
+  }),
+  Object.freeze({
+    id: 'night', name: 'MOONLIT NIGHT', top: '#080f2c', middle: '#17275a', low: '#41619a', haze: '#5877a8',
+    sun: '#f4f8ff', glow: '170,200,255', glowStrength: .55, cloudLight: '#7f97c8', cloudShade: '#273a6d',
+    ridge: '#2c4479', ridgeNear: '#203360', tint: '#8193c9', sea: '190,215,255', seaStrength: .42, stars: 1,
+  }),
+]);
+
+export const WAVES_PER_SKY = 3;
+
+export function skyChapterForWave(wave) {
+  const safe = Number.isFinite(wave) ? Math.max(1, Math.floor(wave)) : 1;
+  return Math.floor((safe - 1) / WAVES_PER_SKY) % SKY_CHAPTERS.length;
+}
+
+function seeded(seed) {
+  let value = seed >>> 0;
+  return () => {
+    value = (value + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(value ^ value >>> 15, 1 | value);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+export function sunPosition(width, height, seaRow) {
+  // Off to one side of the centred HUD, always clear of the road's far end.
+  return width > height ? { x: width * .845, y: seaRow * .46, r: Math.max(11, seaRow * .13) }
+    : { x: width * .79, y: seaRow * .56, r: Math.max(11, seaRow * .062) };
+}
+
+const channel = (hex, index) => Number.parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16);
+export function withAlpha(hex, alpha) {
+  return `rgba(${channel(hex, 0)},${channel(hex, 1)},${channel(hex, 2)},${alpha})`;
+}
+function mixed(a, b, amount) {
+  return `#${[0, 1, 2].map(index => Math.round(channel(a, index) + (channel(b, index) - channel(a, index)) * amount).toString(16).padStart(2, '0')).join('')}`;
+}
+
+function paintCloud(target, x, base, size, light, shade, random) {
+  // A flat-bottomed cumulus: many small overlapping puffs under a domed
+  // outline, tapering at both ends so no single ball is left hanging out.
+  const parts = [];
+  const humps = [random() * .5 - .45, random() * .5 - .05];
+  for (let index = 0; index < 30; index += 1) {
+    const along = random() * 2 - 1;
+    const dome = Math.max(0, 1 - along * along) * (.45 + .3 * Math.exp(-Math.pow((along - humps[0]) * 3.2, 2)) + .5 * Math.exp(-Math.pow((along - humps[1]) * 2.6, 2)));
+    const radius = size * (.07 + .2 * Math.max(0, 1 - Math.abs(along)) * (.6 + random() * .5));
+    parts.push({ x: x + along * size * 1.12, y: base - radius * .55 - random() * dome * size * .5, r: radius });
+  }
+  parts.sort((a, b) => a.y - b.y);
+  const layer = (color, dx, dy, grow) => {
+    const solid = withAlpha(color, 1), clear = withAlpha(color, 0);
+    for (const part of parts) {
+      const px = part.x + dx * part.r, py = part.y + dy * part.r, radius = part.r * grow;
+      const fill = target.createRadialGradient(px, py, radius * .3, px, py, radius);
+      fill.addColorStop(0, solid); fill.addColorStop(.55, solid); fill.addColorStop(1, clear);
+      target.fillStyle = fill;
+      target.beginPath(); target.arc(px, py, radius, 0, TAU); target.fill();
+    }
+  };
+  target.save();
+  target.beginPath(); target.rect(x - size * 1.6, base - size * 1.4, size * 3.2, size * 1.44); target.clip();
+  layer(shade, 0, .28, 1.12);
+  layer(mixed(shade, light, .6), .04, .1, 1);
+  layer(light, .12, -.16, .8);
+  target.restore();
+}
+
+function paintRidge(target, width, base, height, color, random, gapLeft, gapRight) {
+  // Two headlands, one each side: the middle stays open for the bridge.
+  for (const [from, to] of [[-.04, gapLeft], [gapRight, 1.04]]) {
+    const steps = 22, phase = random() * TAU;
+    target.beginPath(); target.moveTo(width * from, base);
+    for (let index = 0; index <= steps; index += 1) {
+      const along = index / steps;
+      const outward = from < 0 ? 1 - along : along;
+      const shape = Math.pow(outward, .72) * (.62 + .24 * Math.sin(phase + along * 7.3) + .14 * Math.sin(phase * 2 + along * 17));
+      target.lineTo(width * (from + (to - from) * along), base - height * Math.max(0, shape));
+    }
+    target.lineTo(width * to, base); target.closePath();
+    target.fillStyle = color; target.fill();
+  }
+}
+
+/** Paint the opaque sky down to `seaRow`. The caller fades its lower edge. */
+export function paintSky(target, width, height, seaRow, palette, seed = 7) {
+  const random = seeded(seed + SKY_CHAPTERS.indexOf(palette) * 97);
+  const sky = target.createLinearGradient(0, 0, 0, seaRow);
+  sky.addColorStop(0, palette.top); sky.addColorStop(.52, palette.middle);
+  sky.addColorStop(.88, palette.low); sky.addColorStop(1, palette.haze);
+  target.fillStyle = sky;
+  target.fillRect(0, 0, width, seaRow + 2);
+
+  if (palette.stars > 0) {
+    const count = Math.round(Math.min(150, width * seaRow / 1700) * palette.stars);
+    for (let index = 0; index < count; index += 1) {
+      const y = random() * seaRow * .78;
+      target.fillStyle = `rgba(255,255,255,${(.4 + random() * .6) * (1 - y / seaRow)})`;
+      const r = .5 + random() * random() * 1.3;
+      target.beginPath(); target.arc(random() * width, y, r, 0, TAU); target.fill();
+    }
+  }
+
+  const sun = sunPosition(width, height, seaRow);
+  const reach = Math.max(width * .34, seaRow * 1.5);
+  const glow = target.createRadialGradient(sun.x, sun.y, sun.r * .4, sun.x, sun.y, reach);
+  glow.addColorStop(0, `rgba(${palette.glow},${.75 * palette.glowStrength})`);
+  glow.addColorStop(.18, `rgba(${palette.glow},${.32 * palette.glowStrength})`);
+  glow.addColorStop(1, `rgba(${palette.glow},0)`);
+  target.fillStyle = glow; target.fillRect(0, 0, width, seaRow + 1);
+  target.fillStyle = palette.sun;
+  target.beginPath(); target.arc(sun.x, sun.y, sun.r, 0, TAU); target.fill();
+  if (palette.id === 'night') {
+    target.fillStyle = 'rgba(176,196,232,.55)';
+    for (const [dx, dy, r] of [[-.3, -.2, .22], [.25, .18, .28], [-.05, .42, .14]]) {
+      target.beginPath(); target.arc(sun.x + dx * sun.r, sun.y + dy * sun.r, r * sun.r, 0, TAU); target.fill();
+    }
+  }
+
+  const wide = width > height;
+  const cloudCount = wide ? 8 : 7;
+  for (let index = 0; index < cloudCount; index += 1) {
+    const depth = index / (cloudCount - 1);
+    const lane = wide ? (index * .381 + .07 + random() * .06) % 1 : (index * .43 + .12 + random() * .1) % 1;
+    const size = (wide ? width * .052 : width * .15) * (.5 + depth * .75) * (.85 + random() * .3);
+    // Farther clouds sit lower, smaller and closer to the colour of the air.
+    const air = .5 - depth * .42;
+    paintCloud(target, width * (lane * 1.1 - .05), seaRow * (.84 - depth * .52 - random() * .06), size,
+      mixed(palette.cloudLight, palette.low, air), mixed(palette.cloudShade, palette.middle, air), random);
+  }
+
+  const relief = Math.min(height * .05, seaRow * .3);
+  paintRidge(target, width, seaRow + 2, relief, palette.ridge, random, .4, .6);
+  paintRidge(target, width, seaRow + 2, relief * .56, palette.ridgeNear, random, .3, .72);
+  // Sea mist swallows the feet of the headlands.
+  const mist = target.createLinearGradient(0, seaRow - relief * 1.1, 0, seaRow);
+  mist.addColorStop(0, withAlpha(palette.haze, 0)); mist.addColorStop(.9, palette.haze); mist.addColorStop(1, palette.haze);
+  target.fillStyle = mist; target.fillRect(0, seaRow - relief * 1.1, width, relief * 1.1 + 2);
+}
+
+/** Light path under the sun or moon, painted on the water before the bridge. */
+export function paintSeaLight(target, width, height, seaRow, palette) {
+  const sun = sunPosition(width, height, seaRow);
+  const spread = width * (width > height ? .085 : .12);
+  target.save();
+  target.globalCompositeOperation = 'lighter';
+  const light = target.createLinearGradient(0, seaRow, 0, height);
+  light.addColorStop(0, `rgba(${palette.sea},${palette.seaStrength})`);
+  light.addColorStop(.45, `rgba(${palette.sea},${palette.seaStrength * .42})`);
+  light.addColorStop(1, `rgba(${palette.sea},0)`);
+  target.fillStyle = light;
+  const random = seeded(311);
+  const rows = 64;
+  for (let index = 0; index < rows; index += 1) {
+    const along = (index + random() * .5) / rows;
+    const y = seaRow + (height - seaRow) * along * along;
+    const half = spread * (.28 + along * 1.05) * (.35 + random() * .65);
+    target.beginPath();
+    target.ellipse(sun.x + (random() - .5) * spread * (.5 + along), y, half, .7 + along * 3.4, 0, 0, TAU);
+    target.fill();
+  }
+  target.restore();
+}
+
+/** Multiply the finished deck and sea by the chapter's light. */
+export function paintAmbientLight(target, width, height, palette) {
+  if (!palette.tint) return;
+  target.save();
+  target.globalCompositeOperation = 'multiply';
+  target.fillStyle = palette.tint;
+  target.fillRect(0, 0, width, height);
+  target.restore();
+}
