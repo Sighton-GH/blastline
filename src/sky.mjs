@@ -153,7 +153,12 @@ export function paintSky(target, width, height, seaRow, palette, seed = 7) {
     const size = (wide ? width * .052 : width * .15) * (.5 + depth * .75) * (.85 + random() * .3);
     // Farther clouds sit lower, smaller and closer to the colour of the air.
     const air = .5 - depth * .42;
-    paintCloud(target, width * (lane * 1.1 - .05), seaRow * (.84 - depth * .52 - random() * .06), size,
+    const y = seaRow * (.84 - depth * .52 - random() * .06);
+    let x = lane * 1.1 - .05;
+    // Low clouds keep clear of the middle, where the bridge thins into the mist.
+    if (y > seaRow * .5 && Math.abs(x - .5) < .24) x += x < .5 ? -.26 : .26;
+    if (Math.abs(x * width - sun.x) < size * 1.15 + sun.r && Math.abs(y - size * .3 - sun.y) < size * .5 + sun.r) x -= (size * 1.6 + sun.r) / width;
+    paintCloud(target, width * x, y, size,
       mixed(palette.cloudLight, palette.low, air), mixed(palette.cloudShade, palette.middle, air), random);
   }
 
@@ -164,6 +169,38 @@ export function paintSky(target, width, height, seaRow, palette, seed = 7) {
   const mist = target.createLinearGradient(0, seaRow - relief * 1.1, 0, seaRow);
   mist.addColorStop(0, withAlpha(palette.haze, 0)); mist.addColorStop(.9, palette.haze); mist.addColorStop(1, palette.haze);
   target.fillStyle = mist; target.fillRect(0, seaRow - relief * 1.1, width, relief * 1.1 + 2);
+}
+
+/** The sky carried on below the skyline as sea mist, with soft uneven billows. */
+export function paintMistySky(target, width, height, seaRow, endRow, palette) {
+  paintSky(target, width, height, seaRow, palette);
+  if (endRow > seaRow) { target.fillStyle = palette.haze; target.fillRect(0, seaRow, width, endRow - seaRow + 1); }
+  const random = seeded(53), depth = Math.max(18, Math.min(height * .07, seaRow * .5));
+  for (let index = 0; index < 16; index += 1) {
+    const x = width * ((index + random()) / 16), y = seaRow - depth * (.1 + random() * .35);
+    const reach = Math.max(width * .09, depth * 2) * (.7 + random() * .8);
+    target.save();
+    target.translate(x, y); target.scale(1, depth * (.55 + random() * .4) / reach);
+    const billow = target.createRadialGradient(0, 0, 0, 0, 0, reach);
+    billow.addColorStop(0, withAlpha(palette.haze, .62)); billow.addColorStop(.5, withAlpha(palette.haze, .3)); billow.addColorStop(1, withAlpha(palette.haze, 0));
+    target.fillStyle = billow;
+    target.beginPath(); target.arc(0, 0, reach, 0, TAU); target.fill();
+    target.restore();
+  }
+}
+
+/** Keep a painted strip solid at the top and dissolve it, without a visible edge, to nothing. */
+export function fadeDown(target, width, top, bottom) {
+  const fade = target.createLinearGradient(0, top, 0, bottom);
+  for (let index = 0; index <= 12; index += 1) {
+    const t = index / 12;
+    fade.addColorStop(t, `rgba(0,0,0,${+(1 - t * t * (3 - 2 * t)).toFixed(4)})`);
+  }
+  target.save();
+  target.globalCompositeOperation = 'destination-in';
+  target.fillStyle = fade;
+  target.fillRect(0, top, width, bottom - top + 1);
+  target.restore();
 }
 
 /** Light path under the sun or moon, painted on the water before the bridge. */

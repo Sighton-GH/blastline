@@ -91,7 +91,7 @@ import { createEnemyBuckets, clearEnemyBuckets, indexEnemy, findAimTarget, colle
 import { enemyHull, prepareEnemyHitGeometry, prepareProjectileSweep } from './enemy-hit-geometry.mjs';
 import { frenzyChargeTarget, runOverHooks, streakMilestone, streakMultiplier } from './momentum.mjs';
 import { createSpriteBank, killPopPose, paintShockRing, paintStarburst } from './fx-sprites.mjs';
-import { SKY_CHAPTERS, WAVES_PER_SKY, skyChapterForWave, paintSky, paintSeaLight, paintAmbientLight, withAlpha } from './sky.mjs';
+import { SKY_CHAPTERS, WAVES_PER_SKY, skyChapterForWave, paintMistySky, fadeDown, paintSeaLight, paintAmbientLight } from './sky.mjs';
 import { enemyOpacity, measureEnemyVisibility, recordEnemyExposure, recordEnemyDraw, recordEnemyDeath } from './enemy-visibility.mjs';
 import { splitDeathPose } from './split-death-presentation.mjs';
 import { gateChoiceView, gateSignLines } from './gate-labels.mjs';
@@ -3912,6 +3912,20 @@ function drawStaticEnvironment(target) {
   target.fillStyle = 'rgba(13,54,67,.24)';
   target.fill();
   target.restore();
+  // Water loses itself in the mist sooner than the bridge does. The deck stays
+  // readable as a silhouette after the sea behind it has gone.
+  const seaMist = document.createElement('canvas');
+  const mistTop = mistTopRow(), mistEnd = Math.ceil(perspectiveY(.5));
+  seaMist.width = Math.max(1, Math.round(W * backgroundDpr));
+  seaMist.height = Math.max(1, Math.round((mistEnd - mistTop) * backgroundDpr));
+  const mist = seaMist.getContext('2d');
+  if (mist) {
+    mist.setTransform(backgroundDpr, 0, 0, backgroundDpr, 0, 0);
+    mist.translate(0, -mistTop);
+    paintMistySky(mist, W, H, skylineRow(), mistEnd, palette);
+    fadeDown(mist, W, mistTop, mistEnd);
+    target.drawImage(seaMist, 0, mistTop, W, mistEnd - mistTop);
+  }
 
   traceDeck(target, y => bridgeHalfWidth(y) * 1.045, 1.04, BRIDGE_FAR);
   const deckSide = target.createLinearGradient(0, horizon, 0, H);
@@ -3970,8 +3984,8 @@ function drawStaticEnvironment(target) {
   drawBridgeStructure(target, cachedGeometry);
   paintAmbientLight(target, W, H, palette);
   target.save();
-  target.beginPath(); target.rect(0, 0, W, skylineRow()); target.clip();
-  paintSky(target, W, H, skylineRow(), palette);
+  target.beginPath(); target.rect(0, 0, W, mistTopRow()); target.clip();
+  paintMistySky(target, W, H, skylineRow(), mistTopRow(), palette);
   target.restore();
 }
 
@@ -3985,32 +3999,28 @@ let skyChapter = 0;
 
 function visibleSkyChapter() { return state === GAME_STATE.HOME ? 0 : skyChapterForWave(run.wave); }
 
-// The row where sea meets sky. Everything above it is painted into the cached
-// backdrop; the moving scene is clipped below it, so sky costs nothing per frame.
+// Where sea and sky meet, hidden inside the mist. The sky is composed on it.
 function skylineRow() { return Math.max(1, Math.floor(perspectiveY(-.13)) + 1); }
+// The bridge runs on past the skyline and thins out in the mist, so there is no
+// row where it stops. Above this one nothing of it is left.
+function mistTopRow() { return Math.max(1, Math.floor(perspectiveY(-.72))); }
 
-// Haze over the far end of the bridge: one cached strip, stamped once a frame.
+// The mist: the same sky, painted again and dissolved downwards over the moving
+// scene. One cached strip, stamped once a frame.
 function ensureHaze() {
   const key = `${W}:${H}:${sceneProjection.profile.name}:${backgroundDpr}:${skyChapter}`;
   if (key === hazeKey) return;
   const target = hazeSurface.getContext('2d');
   if (!target) return;
   hazeKey = key;
-  const { haze } = SKY_CHAPTERS[skyChapter];
-  hazeTop = skylineRow();
-  hazeRows = Math.max(1, Math.min(H, Math.ceil(perspectiveY(.34))) - hazeTop);
+  hazeTop = mistTopRow();
+  hazeRows = Math.max(1, Math.min(H, Math.ceil(perspectiveY(.46))) - hazeTop);
   hazeSurface.width = Math.max(1, Math.round(W * backgroundDpr));
   hazeSurface.height = Math.max(1, Math.round(hazeRows * backgroundDpr));
   target.setTransform(backgroundDpr, 0, 0, backgroundDpr, 0, 0);
-  const stop = worldY => clamp((perspectiveY(worldY) - hazeTop) / hazeRows, 0, 1);
-  const fill = target.createLinearGradient(0, 0, 0, hazeRows);
-  fill.addColorStop(0, withAlpha(haze, 1));
-  fill.addColorStop(stop(-.075), withAlpha(haze, .8));
-  fill.addColorStop(stop(-.01), withAlpha(haze, .42));
-  fill.addColorStop(stop(.09), withAlpha(haze, .16));
-  fill.addColorStop(1, withAlpha(haze, 0));
-  target.fillStyle = fill;
-  target.fillRect(0, 0, W, hazeRows);
+  target.translate(0, -hazeTop);
+  paintMistySky(target, W, H, skylineRow(), hazeTop + hazeRows, SKY_CHAPTERS[skyChapter]);
+  fadeDown(target, W, hazeTop, hazeTop + hazeRows);
 }
 
 function drawDistanceFog() {
@@ -5553,7 +5563,7 @@ function draw() {
   ctx.clearRect(0, 0, W, H);
   drawEnvironmentBackdrop();
   ctx.save();
-  ctx.beginPath(); ctx.rect(0, skylineRow(), W, H); ctx.clip();
+  ctx.beginPath(); ctx.rect(0, mistTopRow(), W, H); ctx.clip();
   drawDynamicEnvironment();
   drawBoats();
   drawDistanceFog();
