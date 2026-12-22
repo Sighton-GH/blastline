@@ -111,6 +111,9 @@ function paintRidge(target, width, base, height, color, random, gapLeft, gapRigh
 }
 
 /** Paint the opaque sky down to `seaRow`. The caller fades its lower edge. */
+// Across the screen, size, height above the mist, and how far each melts into the air.
+const MIDDLE_CLOUDS = [[.375, 1, 0, .46], [.6, .72, .05, .54]];
+
 export function paintSky(target, width, height, seaRow, palette, seed = 7) {
   const random = seeded(seed + SKY_CHAPTERS.indexOf(palette) * 97);
   const sky = target.createLinearGradient(0, 0, 0, seaRow);
@@ -146,7 +149,7 @@ export function paintSky(target, width, height, seaRow, palette, seed = 7) {
   }
 
   const wide = width > height;
-  const cloudCount = wide ? 8 : 7;
+  const cloudCount = wide ? 8 : 7, placed = [];
   for (let index = 0; index < cloudCount; index += 1) {
     const depth = index / (cloudCount - 1);
     const lane = wide ? (index * .381 + .07 + random() * .06) % 1 : (index * .43 + .12 + random() * .1) % 1;
@@ -158,8 +161,26 @@ export function paintSky(target, width, height, seaRow, palette, seed = 7) {
     // Low clouds keep clear of the middle, where the bridge thins into the mist.
     if (y > seaRow * .5 && Math.abs(x - .5) < .24) x += x < .5 ? -.26 : .26;
     if (Math.abs(x * width - sun.x) < size * 1.15 + sun.r && Math.abs(y - size * .3 - sun.y) < size * .5 + sun.r) x -= (size * 1.6 + sun.r) / width;
+    placed.push([width * x, y, size]);
     paintCloud(target, width * x, y, size,
       mixed(palette.cloudLight, palette.low, air), mixed(palette.cloudShade, palette.middle, air), random);
+  }
+
+  if (wide) {
+    // A wide screen shows only a strip of sky between the top bar and the mist.
+    // These small, faint clouds fill its middle, either side of the bridge's end.
+    const drift = seeded(seed * 31 + SKY_CHAPTERS.indexOf(palette));
+    for (const [lane, scale, lift, air] of MIDDLE_CLOUDS) {
+      const size = Math.min(width * .034, seaRow * .3) * scale;
+      const base = Math.max(seaRow * (.63 - lift), 64 + size * .6);
+      // Step aside from a big cloud that already hangs here, so two never merge into a lump.
+      const start = lane + (drift() - .5) * .03;
+      const x = width * (start + ([0, -.035, .035, -.07, .07].find(step => placed.every(([px, py, other]) =>
+        Math.abs(width * (start + step) - px) > (size + other) * 1.15 || Math.abs(base - py) > (size + other) * .8)) ?? 0));
+      placed.push([x, base, size]);
+      paintCloud(target, x, base, size,
+        mixed(palette.cloudLight, palette.low, air), mixed(palette.cloudShade, palette.middle, air + .12), drift);
+    }
   }
 
   const relief = Math.min(height * .05, seaRow * .3);

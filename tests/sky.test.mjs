@@ -32,3 +32,14 @@ test('every chapter paints with finite coordinates and valid colours at every sc
   }
   assert.equal(withAlpha('#ff8000', .5), 'rgba(255,128,0,0.5)');
 });
+
+test('a wide sky has clouds in its middle, clear of the top bar and the mist', () => {
+  for (const [width, height] of [[1366, 768], [1440, 813], [1920, 1080]]) for (const palette of SKY_CHAPTERS) {
+    // Each cloud clips to its own box: [left, top, width, height], with its flat base 1.4 / 1.44 of the way down.
+    const boxes = [], target = new Proxy({}, { get: (_, key) => /^create.*Gradient$/.test(key) ? () => ({ addColorStop() {} }) : key === 'rect' ? (...box) => boxes.push(box) : () => {}, set: () => true });
+    const seaRow = height * .195;
+    paintSky(target, width, height, seaRow, palette);
+    const middle = boxes.map(([left, top, w, h]) => ({ x: (left + w / 2) / width, base: top + h * 1.4 / 1.44 })).filter(({ x, base }) => x > .28 && x < .72 && base > 72);
+    assert.ok(middle.filter(({ base }) => base < seaRow * .66).length >= 2, `${palette.id} ${width}`);
+  }
+});
