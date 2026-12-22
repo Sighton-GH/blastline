@@ -178,7 +178,7 @@ const dom = Object.fromEntries([
   'waveLabel', 'difficultyLabel', 'phaseLabel', 'waveProgress', 'troopsLabel', 'powerLabel',
   'rateLabel', 'armorLabel', 'scoreLabel', 'pointsLabel', 'livesLabel', 'livesHud', 'pausePoints', 'runBrief',
   'comboBadge', 'comboLabel', 'comboTimerLabel', 'homeBestScore', 'homeBestWave', 'homeBestCombo', 'recordCallout',
-  'buildSummary', 'shopGrid', 'shopMessage', 'finalScore', 'finalWave', 'finalKills',
+  'buildSummary', 'finalScore', 'finalWave', 'finalKills',
   'finalDifficulty', 'finalBestCombo', 'continueRunBtn', 'continueRunDetail',
 ].map(id => [id, document.querySelector(`#${id}`)]));
 
@@ -320,6 +320,10 @@ const HIT_STOP_EASE_SECONDS = .12;
 const RECORDS_KEY = 'blastline-records-v1';
 let records = loadRecords();
 let runCommitted = false;
+
+// Staged scenes (?capture=...) and the stress fixture invent waves, scores and
+// kills. They must never reach the player's records, salvage or saved run.
+function saveIsolated() { return Boolean(captureMode) || stressMode; }
 
 function loadRecords() {
   try {
@@ -856,7 +860,7 @@ function resetRunTiming() {
 // not saved, so a resumed run restarts the wave it was on with the same build.
 // QA captures and the stress scene never touch the player's save.
 function saveRunCheckpoint(kind = state === GAME_STATE.BOSS_REWARD ? 'armory' : null) {
-  if (!kind || captureMode || stressMode || runCommitted) return;
+  if (!kind || saveIsolated() || runCommitted) return;
   writeRunCheckpoint(serializeRunCheckpoint(run, { kind, armoryMode, rewardPicked: armoryRewardPicked }));
 }
 
@@ -2448,7 +2452,7 @@ function triggerRevival() {
 function gameOver() {
   if (state === GAME_STATE.GAME_OVER) return;
   // The run is over: nothing is left to resume.
-  clearRunCheckpoint();
+  if (!saveIsolated()) clearRunCheckpoint();
   if (run.boss?.audit) { run.boss.audit.duration = run.bossTime; run.boss.audit.outcome = 'squad-defeated'; }
   clearPlayerVolley();
   run.player.troops = 0;
@@ -2461,8 +2465,10 @@ function gameOver() {
   setText(dom.finalDifficulty, DIFFICULTIES[run.difficulty].label);
   setCounterText(dom.finalBestCombo, Math.max(1, run.bestCombo), 'BEST COMBO ×');
   const runEnd = recordRunEnd(latestProfile(), { score: run.score, wave: run.wave, bossesDefeated: run.bossesDefeated }, Date.now());
-  profile = runEnd.profile;
-  saveProfile(profile);
+  if (!saveIsolated()) {
+    profile = runEnd.profile;
+    saveProfile(profile);
+  }
   setCounterText(dom.finalScore, run.score);
   const salvageLine = document.querySelector('#finalSalvage');
   if (salvageLine) {
@@ -2475,7 +2481,7 @@ function gameOver() {
     salvageLine.hidden = false;
   }
   renderMetaPanel();
-  const recordsHit = commitRunRecords();
+  const recordsHit = saveIsolated() ? {} : commitRunRecords();
   const callout = recordsHit.score ? 'NEW HIGH SCORE' : recordsHit.wave ? 'NEW BEST WAVE' : recordsHit.combo ? 'NEW BEST COMBO' : '';
   setText(dom.recordCallout, callout);
   dom.recordCallout.hidden = !callout;
@@ -2939,7 +2945,6 @@ function update(dt) {
   if (!ACTIVE_STATES.includes(state)) return;
   simulationTime += dt;
   run.logicalWorkRemaining=MAX_LOGICAL_ROUND_WORK;
-  shakeTrauma = Math.max(0, shakeTrauma - dt * 1.8);
   if (run.comboTimer > 0) {
     run.comboTimer = Math.max(0, run.comboTimer - dt);
     if (run.comboTimer <= 0) run.combo = 0;
@@ -3370,56 +3375,6 @@ function renderPauseDashboard() {
     item.append(small, bold);
     return item;
   }));
-}
-
-function renderShop() {
-  dom.shopGrid.replaceChildren();
-  for (const item of SHOP_CATALOG) {
-    const count = run.purchaseCounts[item.id] || 0;
-    const tier = upgradeTier(run, item.id);
-    const capped = item.id === 'extraLife' ? run.lives >= 2 : tier >= item.maxTier;
-    const cost = shopPrice(item.id, count);
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = `shop-item tone-${item.tone}${capped ? ' capped' : ''}`;
-    button.dataset.shop = item.id;
-    button.disabled = capped;
-    const image = document.createElement('img');
-    image.src = item.asset;
-    image.alt = '';
-    const copy = document.createElement('span');
-    copy.className = 'shop-copy';
-    const title = document.createElement('b');
-    title.textContent = item.title;
-    const detail = document.createElement('span');
-    detail.textContent = item.short;
-    const rank = document.createElement('small');
-    rank.textContent = capped ? 'MAXIMUM' : (UNCAPPED_UPGRADES.includes(item.id) ? `TIER ${tier}` : `TIER ${tier}/${item.maxTier}`);
-    copy.append(title, detail, rank);
-    const price = document.createElement('span');
-    price.className = 'shop-cost';
-    price.textContent = capped ? 'MAX' : `◆${cost}`;
-    button.append(image, copy, price);
-    button.onclick = () => buyFromShop(item.id);
-    dom.shopGrid.append(button);
-  }
-}
-
-function buyFromShop(id) {
-  if (state !== GAME_STATE.BOSS_REWARD) return false;
-  if (isUpgradeInfoOpen()) return false;
-  const result = purchaseUpgrade(run, id);
-  if (!result.ok) {
-    setText(dom.shopMessage, result.reason === 'insufficient' ? `Need ${result.cost} points` : 'Upgrade is at maximum');
-    return false;
-  }
-  run = result.session;
-  syncQueuedRoster();
-  setText(dom.shopMessage, `${SHOP_CATALOG.find(item => item.id === id).title} acquired`);
-  audio.purchase();
-  updateHud(true);
-  showBossRewards(); // re-render so pick counters, lock states and prices refresh after the buy
-  return true;
 }
 
 function updateDifficultyPicker() {
@@ -5873,7 +5828,7 @@ if (qaMode) {
     defeatBoss() { if (!run.boss) this.forceBoss(); run.boss.hp = 0; finishBoss(); return state; },
     chooseReward(id) { const pick = id || dom.rewardCards.querySelector('[data-upgrade]')?.dataset.upgrade; return armoryMode === 'reward' ? chooseFreeReward(pick) : chooseBossReward(pick); },
     forceReward() { armoryMode = 'shop'; armoryRewardPicked = false; run.rewardChoices = null; setState(GAME_STATE.BOSS_REWARD); showBossRewards(true); return state; },
-    purchase(id) { if (state !== GAME_STATE.BOSS_REWARD) openArmory(); return buyFromShop(id); },
+    purchase(id) { if (state !== GAME_STATE.BOSS_REWARD) openArmory(); return chooseBossReward(id); },
     damageTroops(value) { damageSquad(value, run.player.x); return run.player.troops; },
     forceRevival() { run.lives = Math.max(1, run.lives); run.player.troops = 1; damageSquad(99, run.player.x); return this.getState(); },
     forceGameOver() { run.lives = 0; run.player.troops = 1; damageSquad(99, run.player.x); return state; },
@@ -6036,17 +5991,26 @@ function prepareCapture(mode) {
   updateHud(true);
 }
 
-function applyScreenShake() {
+let stageShaken = false;
+function applyScreenShake(elapsedSeconds = 0) {
   if (!stageElement) return;
+  // Shake belongs to the screen, not the simulation: it keeps settling after a
+  // panel opens. Tying the decay to update() left the stage parked off-centre,
+  // with black strips at the edges, for as long as the Armory was open.
+  if (!ACTIVE_STATES.includes(state)) shakeTrauma = Math.min(shakeTrauma, .35);
+  shakeTrauma = Math.max(0, shakeTrauma - elapsedSeconds * 1.8);
   if (qaFrozen || shakeTrauma <= 0) {
-    stageElement.style.transform = '';
+    if (stageShaken) { stageElement.style.transform = ''; stageShaken = false; }
     return;
   }
+  stageShaken = true;
   const amount = shakeTrauma * shakeTrauma;
   const maxOffset = Math.min(W, H) * .012;
+  // Grow by exactly the current travel so a shifted edge never leaves the screen.
+  const overscan = 1 + 2 * amount * maxOffset / Math.min(W, H);
   const nx = Math.sin(ambientTime * 47.3) * Math.cos(ambientTime * 13.1);
   const ny = Math.cos(ambientTime * 39.7) * Math.sin(ambientTime * 17.9);
-  stageElement.style.transform = `translate3d(${(nx * amount * maxOffset).toFixed(2)}px, ${(ny * amount * maxOffset).toFixed(2)}px, 0)`;
+  stageElement.style.transform = `translate3d(${(nx * amount * maxOffset).toFixed(2)}px, ${(ny * amount * maxOffset).toFixed(2)}px, 0) scale(${overscan.toFixed(5)})`;
 }
 
 function loop(timestamp) {
@@ -6075,7 +6039,7 @@ function loop(timestamp) {
     }
     renderAlpha = clamp(accumulator / SIM_STEP, 0, 1);
   } else renderAlpha = 1;
-  applyScreenShake();
+  applyScreenShake(elapsedMs / 1000);
   // Every animation callback presents a complete scene, including dense fixtures.
   // The static layer is invalidated by resize/context recovery, not a periodic
   // repaint that causes an otherwise unnecessary five-second frame-time spike.
