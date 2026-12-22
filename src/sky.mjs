@@ -70,9 +70,9 @@ function paintCloud(target, x, base, size, light, shade, random) {
   const parts = [];
   const humps = [random() * .5 - .45, random() * .5 - .05];
   for (let index = 0; index < 30; index += 1) {
-    const along = random() * 2 - 1;
+    const along = (index + .2 + random() * .6) / 15 - 1;
     const dome = Math.max(0, 1 - along * along) * (.45 + .3 * Math.exp(-Math.pow((along - humps[0]) * 3.2, 2)) + .5 * Math.exp(-Math.pow((along - humps[1]) * 2.6, 2)));
-    const radius = size * (.07 + .2 * Math.max(0, 1 - Math.abs(along)) * (.6 + random() * .5));
+    const radius = size * (.085 + .2 * Math.max(0, 1 - Math.abs(along)) * (.6 + random() * .5));
     parts.push({ x: x + along * size * 1.12, y: base - radius * .55 - random() * dome * size * .5, r: radius });
   }
   parts.sort((a, b) => a.y - b.y);

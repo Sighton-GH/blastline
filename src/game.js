@@ -3903,7 +3903,7 @@ function drawStaticEnvironment(target) {
   target.fillStyle = water;
   target.fillRect(0, horizon, W, H - horizon);
   drawPerspectiveOceanTexture(target, runtimeAssets.oceanSurface, horizon);
-  paintSeaLight(target, W, H, Math.max(1, perspectiveY(-.13)), palette);
+  paintSeaLight(target, W, H, skylineRow(), palette);
 
   // The bridge and its shadow converge to the same single vanishing point.
   target.save();
@@ -3969,47 +3969,51 @@ function drawStaticEnvironment(target) {
   cachedGeometry = buildBridgeGeometry(sceneProjection);
   drawBridgeStructure(target, cachedGeometry);
   paintAmbientLight(target, W, H, palette);
+  target.save();
+  target.beginPath(); target.rect(0, 0, W, skylineRow()); target.clip();
+  paintSky(target, W, H, skylineRow(), palette);
+  target.restore();
 }
 
-const skySurface = document.createElement('canvas');
-let skyKey = '';
-let skyRows = 0;
+const hazeSurface = document.createElement('canvas');
+let hazeKey = '';
+let hazeTop = 0;
+let hazeRows = 0;
 let skyChapter = 0;
 
 function visibleSkyChapter() { return state === GAME_STATE.HOME ? 0 : skyChapterForWave(run.wave); }
 
-// Sky, headlands and haze are one cached strip over the far end of the bridge.
-// It replaces a flat pale band that filled the top third of a phone screen.
-function ensureSky() {
-  const key = `${sceneProjection.width}:${sceneProjection.height}:${backgroundDpr}:${skyChapter}`;
-  if (key === skyKey) return;
-  const target = skySurface.getContext('2d');
+// The row where sea meets sky. Everything above it is painted into the cached
+// backdrop; the moving scene is clipped below it, so sky costs nothing per frame.
+function skylineRow() { return Math.max(1, Math.floor(perspectiveY(-.13)) + 1); }
+
+// Haze over the far end of the bridge: one cached strip, stamped once a frame.
+function ensureHaze() {
+  const key = `${W}:${H}:${sceneProjection.profile.name}:${backgroundDpr}:${skyChapter}`;
+  if (key === hazeKey) return;
+  const target = hazeSurface.getContext('2d');
   if (!target) return;
-  skyKey = key;
-  const palette = SKY_CHAPTERS[skyChapter];
-  const seaRow = Math.max(1, perspectiveY(-.13));
-  skyRows = Math.min(H, Math.ceil(perspectiveY(.34)));
-  skySurface.width = Math.max(1, Math.round(W * backgroundDpr));
-  skySurface.height = Math.max(1, Math.round(skyRows * backgroundDpr));
+  hazeKey = key;
+  const { haze } = SKY_CHAPTERS[skyChapter];
+  hazeTop = skylineRow();
+  hazeRows = Math.max(1, Math.min(H, Math.ceil(perspectiveY(.34))) - hazeTop);
+  hazeSurface.width = Math.max(1, Math.round(W * backgroundDpr));
+  hazeSurface.height = Math.max(1, Math.round(hazeRows * backgroundDpr));
   target.setTransform(backgroundDpr, 0, 0, backgroundDpr, 0, 0);
-  target.clearRect(0, 0, W, skyRows);
-  paintSky(target, W, H, seaRow, palette);
-  const stop = worldY => clamp((perspectiveY(worldY) - seaRow) / Math.max(1, skyRows - seaRow), 0, 1);
-  const haze = target.createLinearGradient(0, seaRow, 0, skyRows);
-  haze.addColorStop(0, withAlpha(palette.haze, 1));
-  haze.addColorStop(stop(-.075), withAlpha(palette.haze, .8));
-  haze.addColorStop(stop(-.01), withAlpha(palette.haze, .42));
-  haze.addColorStop(stop(.09), withAlpha(palette.haze, .16));
-  haze.addColorStop(1, withAlpha(palette.haze, 0));
-  const joinRow = Math.floor(seaRow) + 1;
-  target.clearRect(0, joinRow, W, skyRows - joinRow);
-  target.fillStyle = haze;
-  target.fillRect(0, joinRow, W, skyRows - joinRow);
+  const stop = worldY => clamp((perspectiveY(worldY) - hazeTop) / hazeRows, 0, 1);
+  const fill = target.createLinearGradient(0, 0, 0, hazeRows);
+  fill.addColorStop(0, withAlpha(haze, 1));
+  fill.addColorStop(stop(-.075), withAlpha(haze, .8));
+  fill.addColorStop(stop(-.01), withAlpha(haze, .42));
+  fill.addColorStop(stop(.09), withAlpha(haze, .16));
+  fill.addColorStop(1, withAlpha(haze, 0));
+  target.fillStyle = fill;
+  target.fillRect(0, 0, W, hazeRows);
 }
 
 function drawDistanceFog() {
-  ensureSky();
-  if (skyRows > 0) ctx.drawImage(skySurface, 0, 0, W, skyRows);
+  ensureHaze();
+  ctx.drawImage(hazeSurface, 0, hazeTop, W, hazeRows);
 }
 
 function ensureEnvironment() {
@@ -5067,6 +5071,7 @@ function drawPlayer() {
   }
   // Additive pass first: deck light pools + muzzle glow halos sit UNDER the
   // soldier sprites so the flash lights the squad instead of covering it.
+  // A crowd covers its own halos completely, so big squads skip them.
   if (run.muzzleFlashes.length) {
     const glow = getMuzzleGlow();
     ctx.save();
@@ -5091,6 +5096,7 @@ function drawPlayer() {
       ctx.globalAlpha = .14 * squadPower * (run.frenzyTimer > 0 ? 1.35 : 1);
       ctx.drawImage(glow, cx - washR, cy - washR * .42, washR * 2, washR * .84);
     }
+    const haloed = slots.length <= 36;
     for (const slot of slots) {
       const flash = playerMuzzleSlots[slot.index];
       if (!flash) continue;
@@ -5103,6 +5109,7 @@ function drawPlayer() {
         const point = playerMuzzlePoints[index] || (playerMuzzlePoints[index] = { x: 0, y: 0, power: 0 });
         point.x = muzzle.screenX; point.y = muzzle.screenY; point.power = power;
         // The same projected barrel point supplies the halo and bright core.
+        if (!haloed) continue;
         const r = height * (run.frenzyTimer > 0 ? .34 : .24) * (0.7 + 0.3 * power);
         ctx.globalAlpha = .7 * power;
         ctx.drawImage(glow, point.x - r, point.y - r, r * 2, r * 2);
@@ -5543,9 +5550,12 @@ function draw() {
   ensureEnvironment();
   ctx.clearRect(0, 0, W, H);
   drawEnvironmentBackdrop();
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, skylineRow(), W, H); ctx.clip();
   drawDynamicEnvironment();
   drawBoats();
   drawDistanceFog();
+  ctx.restore();
   if (state === GAME_STATE.HOME) {
     drawHomeHero();
     return;
