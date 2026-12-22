@@ -12,7 +12,6 @@ import {
   MAX_ACTIVE_ENEMIES,
   MAX_TROOPS,
   SHOP_BY_ID,
-  SHOP_CATALOG,
   armoryOptions,
   nextArmoryUnlock,
   isNewThisVisit,
@@ -1210,7 +1209,7 @@ function addScorch(x, y, heavy, life) {
   // old soft sparks had already faded out, so a defeat had no visible punch.
   if (!run.killPops) run.killPops = [];
   if (run.killPops.length >= KILL_POP_CAP) run.killPops.shift();
-  run.killPops.push({ x, y, heavy, life: KILL_POP_SECONDS, tilt: (x * 7.3 + y * 31.7) % 1 });
+  run.killPops.push({ x, y, heavy, life: KILL_POP_SECONDS });
 }
 
 const squadLayoutCache = new Map();
@@ -2082,6 +2081,7 @@ let armoryRewardPicked = false;
 function celebrateWaveClear() {
   run.clearBeat = WAVE_CLEAR_SECONDS;
   run.gates.length = 0;
+  run.delayedStrikes = [];
   releaseAll(run.enemyBullets, pools.enemyBullets);
   releaseAll(run.telegraphs, pools.telegraphs);
   const flawless = !run.waveLosses;
@@ -3977,6 +3977,8 @@ function drawStaticEnvironment(target) {
 
 const hazeSurface = document.createElement('canvas');
 let hazeKey = '';
+// A phone under memory pressure can drop a cached surface: repaint it.
+hazeSurface.addEventListener?.('contextrestored', () => { hazeKey = ''; });
 let hazeTop = 0;
 let hazeRows = 0;
 let skyChapter = 0;
@@ -5420,7 +5422,7 @@ function drawCombatBanner() {
   ctx.fillStyle = 'rgba(5,24,37,.91)'; ctx.strokeStyle = '#efbc48'; ctx.lineWidth = 1.5;
   if (banner.celebrate) {
     // Drops in quickly, then settles.
-    const age = Math.max(0, banner.maxLife - banner.life), pop = 1 + .16 * Math.pow(Math.max(0, 1 - age / .16), 2);
+    const age = Math.max(0, banner.maxLife - banner.life), pop = REDUCED_MOTION ? 1 : 1 + .16 * Math.pow(Math.max(0, 1 - age / .16), 2);
     ctx.translate(centerX, y); ctx.scale(pop, pop); ctx.translate(-centerX, -y);
   }
   ctx.beginPath(); ctx.roundRect(x, top, width, height, 12); ctx.fill(); ctx.stroke();
@@ -5444,7 +5446,7 @@ function drawKillPops() {
     // A floor in pixels keeps the pop readable at the far end of the road.
     const size = Math.max(26, projectedPixels(sceneProjection, pop.y, pop.heavy ? 150 : 92));
     const y = screen.y - projectedPixels(sceneProjection, pop.y, pop.heavy ? 62 : 46);
-    ctx.globalAlpha = pose.alpha * .9;
+    ctx.globalAlpha = pose.alpha * (REDUCED_MOTION ? .35 : .9);
     ctx.drawImage(star, screen.x - size * pose.scale / 2, y - size * pose.scale / 2, size * pose.scale, size * pose.scale);
     if (pop.heavy) {
       const width = size * pose.ring * 1.5;

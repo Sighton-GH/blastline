@@ -17,7 +17,7 @@ Each deployment/retry starts a new in-memory run: wave 1, zero score/points/kill
 
 The only persistent gameplay records are local-device personal bests/run count, mute preference and the approved meta profile. The profile stores salvage, permanent track tiers, total earned salvage, best score/wave, last-seen timestamp and run count. There is no account/backend. Legacy, malformed or unavailable storage must not crash startup, introduce invalid numeric state or erase valid known tracks.
 
-Score measures performance and cannot be spent. Points buy current-run upgrades. Salvage buys permanent field upgrades on the home screen. Combo multiplies score only, never spendable points.
+Score measures performance and cannot be spent. Points buy current-run upgrades. Salvage buys permanent field upgrades on the home screen. Combo multiplies score only, never spendable points. The multiplier rises from ×2 at 5 kills to ×5 at 20, then ×6 at 40, ×7 at 75, ×8 at 120, ×9 at 200 and ×10 at 300 (`src/momentum.mjs`).
 
 ## 3. States and transitions
 
@@ -52,7 +52,7 @@ Canonical lane centers are −0.58, 0, +0.58 with logical half-width 0.255. Cont
 
 Lane-bound enemies, gates and warnings keep legal placement, with reachable safe space. Enemies do not laterally chase the player after choosing a formation lane. Hostile aimed volleys may target the squad's lane with a readable warning.
 
-The camera uses one pinhole 1/Z projection for deck, footpoints, sprites, gates, shots and shadows. World y=0 is a finite-width far gameplay plane below the horizon. Landscape and portrait have distinct camera profiles. The flat deck has straight edges and leaves ocean visible at foreground corners; only suspension cables curve. Towers/rails frame the corridor with correct foreground occlusion.
+The camera uses one pinhole 1/Z projection for deck, footpoints, sprites, gates, shots and shadows. World y=0 is a finite-width far gameplay plane below the horizon. Landscape and portrait have distinct camera profiles. The far gameplay plane must stand clear below the HUD on every layout, so the horde is seen before it is shot. A painted sky, headlands and haze fill the area above it and change after each boss chapter (`src/sky.mjs`); they are cached, never painted per frame. The flat deck has straight edges and leaves ocean visible at foreground corners. There are no suspension towers or cables. Rails frame the corridor with correct foreground occlusion.
 
 ## 6. Squad, firing and meaningful projectiles
 
@@ -60,9 +60,9 @@ Troops determine combat strength; individual visible sprites represent the squad
 
 Ordinary firing, multishot, critical rounds, Ordnance, veteran barrels, Frenzy bonus rounds, pierce, ricochet, shock, frost, taming, reflected shots and hostile shells must each have a traceable damage/effect path. Every real projectile needs a matching visible size, collision footprint, muzzle origin, lifetime and impact. Decorative bloom is visually subordinate to the real damaging core. Large art alone does not imply an undocumented explosion.
 
-Aim assistance must be bounded and deliberate; there is no arbitrary off-screen damage. Ordinary enemies can take hits as soon as their bodies are visible, even while emerging from fog or partly behind the HUD. Enemies hidden by fog, the HUD, or the screen edge cannot take hits. Ordinary ranged attacks wait until the shooter is fully visible and clear of the HUD. Bosses remain reachable at spawn by the current bounded assist/range behavior. Swept relative-motion collision must handle fast shots, moving targets, near misses, reverse ricochets and contact order. A projectile cannot repeatedly hit one enemy unintentionally. Piercing is consumed before ricochet; ricochet transfers 60% damage per bounce. Whole-volley capacity policy must preserve complete visible firing and avoid starvation at supported legal builds.
+Aim assistance must be bounded and deliberate; there is no arbitrary off-screen damage. Ordinary enemies fade in through the haze and can take hits once they are solid, even when partly behind the HUD. Enemies still fading in, or hidden by the HUD or the screen edge, cannot take hits. Ordinary ranged attacks wait until the shooter is fully visible and clear of the HUD. Bosses remain reachable at spawn by the current bounded assist/range behavior. Swept relative-motion collision must handle fast shots, moving targets, near misses, reverse ricochets and contact order. A projectile cannot repeatedly hit one enemy unintentionally. Piercing is consumed before ricochet; ricochet transfers 60% damage per bounce. Whole-volley capacity policy must preserve complete visible firing and avoid starvation at supported legal builds.
 
-Frenzy is earned from kills, temporarily increases cadence/speed/damage and adds two softer fan rounds per firing source. Every friendly/hostile projectile type needs actual motion and damage evidence under normal and dense workloads.
+Frenzy is earned from kills, shown on a charge meter, and does not charge while it is active. Its cost grows with the wave so that it stays a spike (about 20% of a simulated run). It temporarily increases cadence/speed/damage and adds two softer fan rounds per firing source. Every friendly/hostile projectile type needs actual motion and damage evidence under normal and dense workloads.
 
 ## 7. Armory, build structure and currency
 
@@ -114,7 +114,7 @@ stats improve the boss's damage-resistance gate. Marshal still reflects every
 fifth landed hit; Multishot does not remove that return fire. Engine snapshots
 current plates on arrival, so capacity alone does not grant that resistance bonus.
 
-A boss death pays its reward once, clears dangerous transients and allows the visible death payoff before opening a free selection. Normally show three unique applicable upgrades. If fewer than three meaningful upgrades remain, show only valid choices; if none remain, open the paid armory directly with a clear continuation. A free choice cannot be collected twice, be capped, or unlock the mutually exclusive weapon partner. After the reward, paid picks are available for the new armory visit. Continue advances the wave once.
+A boss death pays its reward once, clears dangerous transients and allows the visible death payoff before opening a free selection. An ordinary cleared wave holds for about one second, with a score bonus when no soldier was lost, before the Armory opens. Normally show three unique applicable upgrades. If fewer than three meaningful upgrades remain, show only valid choices; if none remain, open the paid armory directly with a clear continuation. A free choice cannot be collected twice, be capped, or unlock the mutually exclusive weapon partner. After the reward, paid picks are available for the new armory visit. Continue advances the wave once.
 
 When an owned non-utility line has an eligible tier, include one such line in
 the reward choices. If all owned lines are capped, include an eligible utility

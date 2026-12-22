@@ -2,7 +2,7 @@
 
 BLASTLINE is an instant-play, endless bridge shooter. Steer a growing blue squad across three lanes, auto-fire through dense red formations, choose gate tradeoffs, defeat a boss every third wave, and specialize a build until the line finally breaks.
 
-Every deployment is a fresh run. Reloading or retrying resets the run's score, points, reserves, purchases, and combat upgrades. Salvage, permanent readiness upgrades, sound preference, and personal bests stay on the player's device.
+Every deployment is a fresh run. Redeploying resets the run's score, points, reserves, purchases, and combat upgrades. Leaving mid-run keeps a checkpoint from the start of the wave or the open Armory, and the home screen offers to resume it. Salvage, permanent readiness upgrades, sound preference, and personal bests stay on the player's device.
 
 ## Play
 
@@ -10,9 +10,12 @@ Every deployment is a fresh run. Reloading or retrying resets the run's score, p
 - Drag, touch, use A/D, or use Left/Right to steer freely.
 - Shooting and forward travel are automatic.
 - Use the top-right control, Space, or P to pause and open the run dashboard.
-- Spend points in the Armory after each wave clear. You start with five upgrade options and unlock the full catalog by clearing Wave 6. Boss victories also grant one free upgrade before the shop. Open Shop from the pause dashboard to use any paid picks left from the previous clear.
+- Keep a kill streak alive to multiply score, up to ×10 at 300 kills. Fill the Frenzy meter for a burst of extra fire.
+- Spend points in the Armory after each wave clear, by click, tap or the number keys. Cards say when they are new and when they beat the next boss. You start with five upgrade options and unlock the full catalog by clearing Wave 6. Boss victories also grant one free upgrade before the shop. Open Shop from the pause dashboard to use any paid picks left from the previous clear.
 - Up to two reserve lives can restore a protected, difficulty-scaled squad after defeat.
 - Reinforcement boats sail in beside the bridge during play, tie up mid-deck, and offload a small wave-scaled squad top-up.
+
+The sky moves on after every boss, from morning through sunset to a moonlit night.
 
 There is no final wave. Continue from the Armory to start the next wave.
 
