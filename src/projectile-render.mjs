@@ -5,6 +5,16 @@ export const PLAYER_PROJECTILE_TINTS = Object.freeze([
   '#ffd366', '#ffb83e', '#b5eaff', '#ffe477', '#e4ffc8', '#9bffa9',
 ]);
 
+// Hot centre of each tracer, in the same order as the tints around it.
+export const PLAYER_TRACER_CORES = Object.freeze([
+  '#fff3bd', '#ffe6a8', '#f1fbff', '#fffbd6', '#f8fff0', '#e6ffe9',
+]);
+
+// Wider light around it, added to the road rather than painted over it.
+export const PLAYER_TRACER_GLOWS = Object.freeze([
+  '#ff9d1f', '#ff7a1a', '#3fa9ff', '#ffc02e', '#8fe04a', '#2fe04a',
+]);
+
 export function playerProjectileTintIndex(bullet) {
   if (bullet.taming) return 5;
   if (bullet.shock) return bullet.frost ? 4 : 3;
@@ -18,7 +28,7 @@ export function playerProjectileTintIndex(bullet) {
 export function projectileRenderGeometry(projection, bullet, alpha = 1, result = {}) {
   const x = bullet.previousX + (bullet.x - bullet.previousX) * alpha;
   const y = bullet.previousY + (bullet.y - bullet.previousY) * alpha;
-  const duration = bullet.kind === 'ordnance' ? .024 : .018;
+  const duration = bullet.kind === 'ordnance' ? .032 : .026;
   const age = Math.max(0, (bullet.age ?? duration + 1 / 60) - (1 - alpha) / 60);
   const trailTime = Math.min(duration, age);
   result.head = projectGround(projection, x, y, result.head || {});

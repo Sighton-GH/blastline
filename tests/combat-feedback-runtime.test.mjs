@@ -15,7 +15,7 @@ test('production feedback formats each displayed aggregate once and retains ever
     run:{floaters:[],particles:[],player:{x:0},frenzyTimer:0},
     pools:{floaters:{take:values=>Object.assign(recycled,values)}},simulationTime:0,
     projectToScreen:(x,y)=>({x:200+x,y:300+y,visible:true}),projectionScratchA:{},
-    projectedPixels:(_projection,_y,size)=>size,sceneProjection:{},horizonFade:()=>1,
+    projectedPixels:(_projection,_y,size)=>size,sceneProjection:{},horizonFade:()=>1,enemyOpacity:()=>1,
     W:390,H:844,ctx:{},floaterRectangles:[],
     combatText:{bounds:()=>({left:40,right:40,top:10,bottom:5}),draw:(_ctx,text)=>displayed.push(text)}};
   vm.createContext(c);

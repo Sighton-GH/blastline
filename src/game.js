@@ -89,6 +89,7 @@ import { RUN_SAVE_KEY, serializeRunCheckpoint, restoreRewardChoices, loadRunChec
 import * as audio from './audio.mjs';
 import { createEnemyBuckets, clearEnemyBuckets, indexEnemy, findAimTarget, collectProjectileHits } from './combat-geometry.mjs';
 import { enemyHull, prepareEnemyHitGeometry, prepareProjectileSweep } from './enemy-hit-geometry.mjs';
+import { createSpriteBank, killPopPose, paintShockRing, paintStarburst } from './fx-sprites.mjs';
 import { SKY_CHAPTERS, skyChapterForWave, paintSky, paintSeaLight, paintAmbientLight, withAlpha } from './sky.mjs';
 import { enemyOpacity, measureEnemyVisibility, recordEnemyExposure, recordEnemyDraw, recordEnemyDeath } from './enemy-visibility.mjs';
 import { splitDeathPose } from './split-death-presentation.mjs';
@@ -96,7 +97,7 @@ import { gateChoiceView, gateSignLines } from './gate-labels.mjs';
 import { MAX_PACKET_VOLLEYS, MAX_LOGICAL_ROUND_WORK, MAX_LOGICAL_COLLISION_WORK, MAX_ACTIVE_LOGICAL_ROUNDS, advanceFireClock, initializePacket, packetHitDamage, rollPacketShocks, packetArcDamage, rerollRicochetPacket, unpackLogicalRound, canReuseLogicalRound, resetLogicalRound, survivorRouteKey, sameSurvivorRoute, packLogicalSurvivors, activeLogicalRoundCount, createVolleyBodyState, updateVolleyBodyState, createContactHistoryCache, beginContactHistory, appendContactHistory } from './fire-packets.mjs';
 import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS, SQUAD_VETERAN_BARREL_OFFSET, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize, groupedHitDamage } from './projectiles.mjs';
 import { createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet } from './boats.mjs';
-import { PLAYER_PROJECTILE_TINTS, playerProjectileTintIndex, projectileRenderGeometry, drawHostileShotCore } from './projectile-render.mjs';
+import { PLAYER_PROJECTILE_TINTS, PLAYER_TRACER_CORES, PLAYER_TRACER_GLOWS, playerProjectileTintIndex, projectileRenderGeometry, drawHostileShotCore } from './projectile-render.mjs';
 import { MUZZLE_FLASH_LIFETIME, markMuzzleFlash, advanceMuzzleFlashes, muzzleFlashPower } from './muzzle-flashes.mjs';
 import { prepareActorMasks, actorMask, tintActor, orderActors, prepareEnemyIdentities, enemyIdentity, freezeActorSurfaces } from './actor-render.mjs';
 import { prepareActorShadow, shareActorShadow, drawActorShadow } from './actor-shadow.mjs';
@@ -799,6 +800,7 @@ function clearTransient({ keepBoss = false } = {}) {
   run.hazards.length = 0;
   run.muzzleFlashes.length = 0;
   if (run.decals) run.decals.length = 0;
+  if (run.killPops) run.killPops.length = 0;
   if (run.squadImpacts) run.squadImpacts.length = 0;
   run.arcFlashes?.clear();
   run.events = [];
@@ -1187,10 +1189,17 @@ function debrisBurst(x, y, color, heavy = false) {
 
 // Short-lived impact marks fade within the defeated actor's collapse.
 const DECAL_CAP = 48;
+const KILL_POP_CAP = 40;
+const KILL_POP_SECONDS = .26;
 function addScorch(x, y, heavy, life) {
   if (!run.decals) run.decals = [];
   if (run.decals.length >= DECAL_CAP) run.decals.shift();
   run.decals.push({ x, y, r: (heavy ? 19 : 12) * (.85 + rng() * .3), life, maxLife: life, seed: rng() });
+  // The bright half of the same impact. Kills land far up the road, where the
+  // old soft sparks had already faded out, so a defeat had no visible punch.
+  if (!run.killPops) run.killPops = [];
+  if (run.killPops.length >= KILL_POP_CAP) run.killPops.shift();
+  run.killPops.push({ x, y, heavy, life: KILL_POP_SECONDS, tilt: (x * 7.3 + y * 31.7) % 1 });
 }
 
 const squadLayoutCache = new Map();
@@ -1207,7 +1216,10 @@ function squadLogicalSlots(troops = run.player.troops) {
   if (!layout) {
     const columns = squadColumnCount(visible, run.player.formationDensity);
     const rows = Math.max(1, Math.ceil(visible / columns));
-    const rowGap = lerp(.048, .038, run.player.formationDensity / 6);
+    // Ranks close up as the crowd grows and its sprites shrink, so a big squad
+    // reads as one mass instead of thin, widely spaced lines.
+    const crowding = clamp((visible - 12) / 44, 0, 1);
+    const rowGap = lerp(.048, .038, run.player.formationDensity / 6) * lerp(1, .66, crowding);
     const nearY = .955;
     const frontY = nearY - (rows - 1) * rowGap;
     layout = [];
@@ -3279,6 +3291,10 @@ function updateEffects(dt) {
     for (const decal of run.decals) decal.life -= dt;
     compactPlain(run.decals, decal => decal.life > 0);
   }
+  if (run.killPops) {
+    for (const pop of run.killPops) pop.life -= dt;
+    compactPlain(run.killPops, pop => pop.life > 0);
+  }
   for (const floater of run.floaters) { floater.y -= dt * .055; floater.life -= dt; }
   compactEntities(run.floaters, pools.floaters, floater => floater.life > 0);
   advanceMuzzleFlashes(run.muzzleFlashes, dt);
@@ -4587,7 +4603,7 @@ function drawEnemy(enemy) {
     }
     if ((enemy.haltUntil || 0) > simulationTime) overlay('halt', .38);
     else if ((enemy.chillUntil || 0) > simulationTime) overlay('chill', .27);
-    if (enemy.hitFlash > 0) overlay('hit', clamp(enemy.hitFlash / .08, 0, 1) * .40);
+    if (enemy.hitFlash > 0) overlay('hit', clamp(enemy.hitFlash / .08, 0, 1) * .34);
     ctx.globalAlpha = baseAlpha;
   } else {
     ctx.save();
@@ -4625,7 +4641,7 @@ function drawEnemy(enemy) {
   }
   // An untouched distant shield needs no bar: thirty of them made a cyan smear
   // across the front rank on phones. It appears on damage or at close range.
-  if (!enemy.dead && (enemy.showBar || enemy.hp < enemy.maxHp || (enemy.shield > 0 && (enemy.shield < enemy.maxShield || height >= 44)))) {
+  if (!enemy.dead && (enemy.showBar || enemy.hp < enemy.maxHp || (enemy.shield > 0 && (enemy.shield < enemy.maxShield || height >= 60)))) {
     const width = height * (enemy.elite ? .78 : .52);
     const vehicleArt = vehicleArtDefinition(enemy.type);
     const barY = vehicleArt ? baseline + height * (vehicleArt.top - .06) : screen.y - height * 1.02;
@@ -4889,9 +4905,13 @@ function drawPlayerBullets() {
     const ordnance = visualGroup >= PLAYER_PROJECTILE_TINTS.length;
     const tint = PLAYER_PROJECTILE_TINTS[visualGroup % PLAYER_PROJECTILE_TINTS.length];
     // Grouped decorative streaks; the actual cores below use exact radii.
-    ctx.strokeStyle = tint;
-    ctx.globalAlpha = ordnance ? .4 : .65;
-    ctx.lineWidth = Math.max(.65, roadHalfWidth((Math.floor(index / playerBulletGroupsPerBand) + .5) / 8) * (ordnance ? .009 : .004));
+    ctx.strokeStyle = PLAYER_TRACER_GLOWS[visualGroup % PLAYER_PROJECTILE_TINTS.length];
+    ctx.globalCompositeOperation = 'lighter';
+    // Two strokes of one path: a wide soft glow, then a hot narrow core. The
+    // single 1.7px line that stood here was all but invisible on the road.
+    const bandHalf = roadHalfWidth((Math.floor(index / playerBulletGroupsPerBand) + .5) / 8);
+    ctx.globalAlpha = .5;
+    ctx.lineWidth = Math.max(2.8, bandHalf * (ordnance ? .03 : .019));
     ctx.beginPath();
     const groupStart = geometryCount;
     for (const bullet of group) {
@@ -4902,7 +4922,11 @@ function drawPlayerBullets() {
       ctx.moveTo(geometry.tail.x, geometry.tail.y); ctx.lineTo(geometry.head.x, geometry.head.y);
     }
     ctx.stroke();
+    ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
+    ctx.strokeStyle = PLAYER_TRACER_CORES[visualGroup % PLAYER_PROJECTILE_TINTS.length];
+    ctx.lineWidth = Math.max(.9, bandHalf * (ordnance ? .01 : .0052));
+    ctx.stroke();
     ctx.fillStyle = tint;
     ctx.beginPath();
     for (let i = groupStart; i < geometryCount; i += 1) {
@@ -5068,14 +5092,16 @@ function drawPlayer() {
     if (shooting) {
       // Draw in screen coordinates after restoring body lean. squadMuzzle has
       // already applied that lean, so moving and stationary cores agree.
-      ctx.save(); ctx.fillStyle = '#fff3a8';
+      // A real star of flame per barrel, in front of the body. The old 4px dot
+      // sat behind the next soldier, so only one flank appeared to be firing.
+      const star = fxSprite('muzzle-star', 64, target => paintStarburst(target, 64, { points: 6, inner: .11, outer: .46, edge: '255,176,54' }));
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
       for (let barrel = -1; barrel <= 1; barrel++) {
         const point = playerMuzzlePoints[slot.index * 3 + barrel + 1];
         if (!point?.power) continue;
-        ctx.globalAlpha = point.power;
-        ctx.beginPath();
-        ctx.arc(point.x, point.y, height * .045, 0, Math.PI * 2);
-        ctx.fill();
+        const size = height * (run.frenzyTimer > 0 ? .5 : .38) * (.7 + .3 * point.power);
+        ctx.globalAlpha = Math.min(1, point.power * 1.4);
+        ctx.drawImage(star, point.x - size / 2, point.y - size / 2, size, size);
       }
       ctx.restore();
     }
@@ -5315,13 +5341,39 @@ function drawCombatBanner() {
   ctx.restore();
 }
 
+const fxSprite = createSpriteBank(() => document.createElement('canvas'));
+const killPopScratch = {};
+function drawKillPops() {
+  if (!run.killPops?.length) return;
+  const star = fxSprite('kill-star', 96, target => paintStarburst(target, 96));
+  const ring = fxSprite('kill-ring', 96, target => paintShockRing(target, 96));
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const pop of run.killPops) {
+    const screen = projectToScreen(pop.x, pop.y, projectionScratchA);
+    if (!screen.visible) continue;
+    const pose = killPopPose(pop.life, KILL_POP_SECONDS, killPopScratch);
+    // A floor in pixels keeps the pop readable at the far end of the road.
+    const size = Math.max(26, projectedPixels(sceneProjection, pop.y, pop.heavy ? 150 : 92));
+    const y = screen.y - projectedPixels(sceneProjection, pop.y, pop.heavy ? 62 : 46);
+    ctx.globalAlpha = pose.alpha * .9;
+    ctx.drawImage(star, screen.x - size * pose.scale / 2, y - size * pose.scale / 2, size * pose.scale, size * pose.scale);
+    if (pop.heavy) {
+      const width = size * pose.ring * 1.5;
+      ctx.globalAlpha = pose.alpha * .7;
+      ctx.drawImage(ring, screen.x - width / 2, screen.y - width * .21, width, width * .42);
+    }
+  }
+  ctx.restore();
+}
+
 function drawEffects() {
   for (const particle of run.particles) {
     const x = lerp(particle.previousX, particle.x, renderAlpha);
     const y = lerp(particle.previousY, particle.y, renderAlpha);
     const screen = projectToScreen(x, y, projectionScratchA);
     if (!screen.visible) continue;
-    ctx.globalAlpha = clamp(particle.life * 2.2, 0, 1) * horizonFade(sceneProjection, y);
+    ctx.globalAlpha = clamp(particle.life * 2.2, 0, 1) * enemyOpacity(y);
     ctx.fillStyle = particle.color;
     ctx.beginPath();
     ctx.arc(screen.x, particle.z ? screen.y - projectedPixels(sceneProjection, y, particle.z) : screen.y, projectedPixels(sceneProjection, y, particle.size), 0, Math.PI * 2);
@@ -5427,6 +5479,7 @@ function draw() {
   drawPlayer();
   drawGateForeground();
   drawTelegraphs(true);
+  drawKillPops();
   drawEffects();
   drawSquadImpacts();
   drawCombatBanner();

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { clamp, lerp, mulberry32 } from '../src/core.mjs';
 import { createProjection, projectGround, roadHalfWidth } from '../src/projection.mjs';
-import { PLAYER_PROJECTILE_TINTS, playerProjectileTintIndex, projectileRenderGeometry, drawHostileShotCore } from '../src/projectile-render.mjs';
+import { PLAYER_PROJECTILE_TINTS, PLAYER_TRACER_CORES, PLAYER_TRACER_GLOWS, playerProjectileTintIndex, projectileRenderGeometry, drawHostileShotCore } from '../src/projectile-render.mjs';
 
 test('ordinary and Ordnance tracers retain travel length at exact fixed-step alpha zero', () => {
   for (const viewport of [[320,568],[390,844],[1365,768],[1920,1080]]) {
@@ -26,7 +26,7 @@ test('fresh projectile starts at muzzle without a trail extending behind the wea
   assert.deepEqual(geometry.head,geometry.tail);
 });
 
-test('shared projectile geometry preserves the complete Canvas command stream while projecting once per round', () => {
+test('shared projectile geometry preserves every tracer and damage-core position while projecting once per round', () => {
   const baseline = fs.readFileSync(new URL('./fixtures/projectile-draw-before-geometry-reuse.js.txt', import.meta.url), 'utf8');
   const game = fs.readFileSync(new URL('../src/game.js', import.meta.url), 'utf8');
   const current = game.match(/function drawPlayerBullets\([^]*?\n}/)?.[0];
@@ -57,7 +57,7 @@ test('shared projectile geometry preserves the complete Canvas command stream wh
       projectToScreen: (x, y, out) => projectGround(sceneProjection, x, y, out),
       projectileRenderGeometry: (...args) => { projections++; return projectileRenderGeometry(...args); },
       bulletRenderScratch: { head: {}, tail: {} }, playerBulletDrawGeometry: [],
-      PLAYER_PROJECTILE_TINTS, playerProjectileTintIndex, playerBulletGroupsPerBand: groupsPerBand,
+      PLAYER_PROJECTILE_TINTS, PLAYER_TRACER_CORES, PLAYER_TRACER_GLOWS, playerProjectileTintIndex, playerBulletGroupsPerBand: groupsPerBand,
       playerBulletDrawGroups: Array.from({ length: renderer === baseline ? 16 : 8 * groupsPerBand }, () => []),
       run: { arcFlashes },
     });
@@ -87,7 +87,11 @@ test('shared projectile geometry preserves the complete Canvas command stream wh
 
   for (const viewport of [[390, 844], [1365, 768]]) {
     const before = record(baseline, viewport), after = record(current, viewport);
-    assert.deepEqual(after.commands, before.commands, `${viewport}: exact position, color, alpha and command order`);
+    // Stroke width, glow and the extra hot core are free to change. Where each
+    // round is drawn, and the size and colour of its damage core, are not.
+    const placed = commands => commands.filter(([name]) => ['frame', 'moveTo', 'lineTo', 'arc', 'fillStyle', 'fill'].includes(name));
+    assert.deepEqual(placed(after.commands), placed(before.commands), `${viewport}: exact positions, core colours and order`);
+    assert.ok(after.commands.some(([name, value]) => name === 'strokeStyle' && PLAYER_TRACER_CORES.includes(value)), 'tracers carry a hot core');
     assert.ok(after.commands.some(command => command[0] === 'arc'), 'actual rifle and Ordnance circles were painted');
     assert.ok(after.commands.some(command => command[0] === 'fillStyle' && command[1] === '#fff2b9'), 'Ordnance glint remained in the command stream');
     for (const [index, sample] of after.counts.entries()) {
@@ -117,7 +121,7 @@ test('the actual renderer keeps each coexisting ammunition color and damage core
     ctx, clamp, lerp, sceneProjection, projectileRenderGeometry, renderAlpha: 1,
     roadHalfWidth: y => roadHalfWidth(sceneProjection, y),
     run: { bullets }, playerBulletDrawGeometry: [],
-    PLAYER_PROJECTILE_TINTS, playerProjectileTintIndex, playerBulletGroupsPerBand: groupsPerBand,
+    PLAYER_PROJECTILE_TINTS, PLAYER_TRACER_CORES, PLAYER_TRACER_GLOWS, playerProjectileTintIndex, playerBulletGroupsPerBand: groupsPerBand,
     playerBulletDrawGroups: Array.from({ length: 8 * groupsPerBand }, () => []),
   });
   vm.runInContext(game.match(/function drawPlayerBullets\([^]*?\n}/)[0], context);

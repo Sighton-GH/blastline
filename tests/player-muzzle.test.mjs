@@ -27,8 +27,10 @@ function runtime({ reference = false, width = 390, height = 844, player = {}, se
     globalAlpha: 1, globalCompositeOperation: 'source-over', fillStyle: '#000',
     save() { stack.push({ globalAlpha: this.globalAlpha, globalCompositeOperation: this.globalCompositeOperation, fillStyle: this.fillStyle }); },
     restore() { Object.assign(this, stack.pop()); },
+    // The frozen original painted a dot; the current renderer stamps a star.
     arc(x, y, radius) { if (this.fillStyle === '#fff3a8') commands.cores.push({ x, y, radius, alpha: this.globalAlpha }); },
     drawImage(image, x, y, width, height) {
+      if (image.star) { commands.cores.push({ x: x + width / 2, y: y + height / 2, radius: width / 2, alpha: this.globalAlpha }); return; }
       if (image.width === 64 && image.height === 64 && this.globalCompositeOperation === 'lighter' && width === height)
         commands.halos.push({ x: x + width / 2, y: y + height / 2, alpha: this.globalAlpha });
     },
@@ -48,7 +50,7 @@ function runtime({ reference = false, width = 390, height = 844, player = {}, se
     roadHalfWidth: y => projection.roadHalfWidth(sceneProjection, y),
     runtimeAssets: Object.fromEntries([1, 2, 3, 4].map(frame => [`playerRun${frame}`, image])),
     litMicroLodAssets: {}, microLodAssets: {}, litLodAssets: {}, lodAssets: {}, litAssets: {},
-    getMuzzleGlow: () => ({ width: 64, height: 64 }), drawActorShadow: () => true,
+    getMuzzleGlow: () => ({ width: 64, height: 64 }), fxSprite: () => ({ width: 64, height: 64, star: true }), drawActorShadow: () => true,
     drawSprite: (...args) => commands.bodies.push(args), drawBlueSoldier: (...args) => commands.fallback.push(args.slice(1)),
     MAX_PLAYER_BULLETS: 1000, Y_BUCKETS: 32, enemyBuckets: [], engageWorldY: .04,
     pools: { bullets: { take: value => ({ ...value }) }, particles: { release: noop }, floaters: { release: noop } },

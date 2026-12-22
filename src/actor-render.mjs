@@ -4,7 +4,7 @@
 import { shareActorShadow, freezeActorShadow } from './actor-shadow.mjs';
 const masks = new WeakMap();
 const enemyIdentities = new WeakMap();
-const palettes = Object.freeze({ hit: '#ffffff', chill: '#9fe4ff', halt: '#ffe98f', charm: '#7dff8a' });
+const palettes = Object.freeze({ hit: '#ffc890', chill: '#9fe4ff', halt: '#ffe98f', charm: '#7dff8a' });
 
 // Preserve the red infantry silhouette while giving the three otherwise
 // identical specialist types readable equipment. Bake at each existing LOD;
