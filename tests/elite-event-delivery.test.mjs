@@ -32,7 +32,7 @@ function fixture() {
     addFloater: (...args) => feedback.push(args), addCombatFloater() {}, addTrauma() {},
     burst() {}, debrisBurst() {}, addScorch() {}, triggerHitStop() {},
     awardEcoInterest() {}, openArmory: () => { opened++; c.state = core.GAME_STATE.BOSS_REWARD; },
-    audio: { bossPhase() {}, kill() {}, explosion() {}, streak() {}, frenzy() {}, waveClear() {} },
+    audio: { bossPhase() {}, warning() {}, kill() {}, explosion() {}, streak() {}, frenzy() {}, waveClear() {} },
     setText() {}, reframeBoss() {}, bossArchetypeForWave: () => ({ id: 'engine', name: 'SCARLET ENGINE', gate: () => .5 }),
     dom: { bossHint: {} }, ...momentum, COMBO_SECONDS: 2.6, WAVES_PER_SKY, SKY_CHAPTERS, skyChapterForWave,
   });
@@ -188,7 +188,7 @@ test('wave/reset and boss transitions discard the prior pending event exactly on
 
 test('a full-pool surge remains due without a phantom announcement, sound or scheduling draw',()=>{
   const f=fixture(),sounds=[];f.fill(false);f.c.run.events=[{kind:'surge',at:11}];
-  f.c.config.activeCap=core.MAX_ACTIVE_ENEMIES;f.c.audio.streak=(...args)=>sounds.push(args);
+  f.c.config.activeCap=core.MAX_ACTIVE_ENEMIES;f.c.audio.warning=(...args)=>sounds.push(args);
   for(let index=0;index<12;index++)f.c.update(1/60);
   assert.equal(f.c.run.events.length,1,'a refused surge must remain owed instead of disappearing');
   assert.equal(f.c.run.events[0].kind,'surge');assert.equal(f.feedback.length,0);assert.equal(sounds.length,0);
@@ -198,7 +198,7 @@ test('a full-pool surge remains due without a phantom announcement, sound or sch
 test('an already-due surge wins the next free slot, then announces and consumes its event exactly once',()=>{
   const f=fixture(),sounds=[];f.fill(false);f.c.run.events=[{kind:'surge',at:11}];
   f.c.config.activeCap=f.c.config.activeTarget=core.MAX_ACTIVE_ENEMIES;f.c.run.spawnTimer=0;
-  f.c.audio.streak=(...args)=>sounds.push(args);
+  f.c.audio.warning=(...args)=>sounds.push(args);
   f.c.update(1/60);assert.equal(f.c.run.events.length,1);f.c.run.enemies.pop();f.c.update(1/60);
   assert.equal(f.c.run.events.length,0);assert.equal(f.c.run.enemiesSpawned,1);assert.equal(f.c.hordeSerial,1);
   assert.equal(f.c.run.enemies.length,core.MAX_ACTIVE_ENEMIES);

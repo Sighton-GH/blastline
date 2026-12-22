@@ -26,6 +26,16 @@ export function paintStarburst(target, size, { points = 8, inner = .16, outer = 
   star(.68, core);
 }
 
+export function paintGlow(target, size, color) {
+  const middle = size / 2;
+  const glow = target.createRadialGradient(middle, middle, 0, middle, middle, middle);
+  glow.addColorStop(0, `rgba(${color},.8)`);
+  glow.addColorStop(.4, `rgba(${color},.32)`);
+  glow.addColorStop(1, `rgba(${color},0)`);
+  target.fillStyle = glow;
+  target.fillRect(0, 0, size, size);
+}
+
 export function paintShockRing(target, size, color = '255,214,120') {
   const middle = size / 2;
   const ring = target.createRadialGradient(middle, middle, size * .3, middle, middle, middle);

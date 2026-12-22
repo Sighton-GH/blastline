@@ -90,7 +90,8 @@ import * as audio from './audio.mjs';
 import { createEnemyBuckets, clearEnemyBuckets, indexEnemy, findAimTarget, collectProjectileHits } from './combat-geometry.mjs';
 import { enemyHull, prepareEnemyHitGeometry, prepareProjectileSweep } from './enemy-hit-geometry.mjs';
 import { frenzyChargeTarget, runOverHooks, streakMilestone, streakMultiplier } from './momentum.mjs';
-import { createSpriteBank, killPopPose, paintShockRing, paintStarburst } from './fx-sprites.mjs';
+import { createSpriteBank, killPopPose, paintGlow, paintShockRing, paintStarburst } from './fx-sprites.mjs';
+import { frenzyLook, paintFrenzyEdge, traceFrenzyStreaks, FRENZY_RELEASE } from './frenzy-fx.mjs';
 import { SKY_CHAPTERS, WAVES_PER_SKY, skyChapterForWave, paintMistySky, fadeDown, paintSeaLight, paintAmbientLight } from './sky.mjs';
 import { enemyOpacity, measureEnemyVisibility, recordEnemyExposure, recordEnemyDraw, recordEnemyDeath } from './enemy-visibility.mjs';
 import { splitDeathPose } from './split-death-presentation.mjs';
@@ -703,6 +704,7 @@ for (const surface of [canvas, environmentCanvas]) {
   });
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) environmentDirty = true; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) audio.sleep(); else audio.wake(); });
 addEventListener('pageshow', () => { environmentDirty = true; });
 resize();
 
@@ -825,7 +827,7 @@ function renderMetaPanel() {
     button.innerHTML = `<b>${track.title} <span class="meta-tier">T${tier}</span></b><small>${track.short}</small><span class="meta-cost${capped ? ' owned' : ''}">${capped ? 'MAX' : `⬡ ${format(cost)}`}</span>`;
     if (!capped) button.addEventListener('click', () => {
       const result = purchaseMeta(latestProfile(), track.id);
-      if (result.ok) { profile = result.profile; saveProfile(profile); renderMetaPanel(); audio.bossHit?.(); }
+      if (result.ok) { profile = result.profile; saveProfile(profile); renderMetaPanel(); audio.purchase(); }
     });
     dom.metaPanel.append(button);
   }
@@ -1559,7 +1561,7 @@ function drainPlayerVolley() {
     volley.cursor += 1;
   }
   volley.emitted += emitted;
-  if (emitted) { audio.shot(); run.shotsEmitted = (run.shotsEmitted || 0) + emitted;
+  if (emitted) { audio.shot(run.frenzyTimer > 0); run.shotsEmitted = (run.shotsEmitted || 0) + emitted;
     run.logicalRoundsEmitted=(run.logicalRoundsEmitted||0)+emitted*multiplicity;
     run.maxVolleyDeliveryLag=Math.max(run.maxVolleyDeliveryLag||0,simulationTime-volley.firstDueAt); }
   if (volley.cursor >= volley.order.length) {
@@ -1786,12 +1788,12 @@ function triggerWaveEvent(event) {
     if (!spawned) return false;
     addFloater(0, .5, 'ENEMY SURGE', '#ff8a5c', 26, 1.6);
     addTrauma(.25);
-    audio.streak(2);
+    audio.warning();
     return true;
   }
   if (event.kind === 'strafe') {
     addFloater(0, .5, 'STRAFING RUN', '#ffb25f', 24, 1.4);
-    audio.bossPhase();
+    audio.warning();
     const order = [0, 1, 2];
     for (let i = order.length - 1; i > 0; i -= 1) {
       const j = Math.floor(rng() * (i + 1));
@@ -2123,7 +2125,7 @@ function openUpgradeInfo(upgradeId, tierText, anchor) {
   dom.upgradeInfoBody.scrollTop = 0;
   setUpgradeInfoBackgroundInert(true);
   dom.upgradeInfoClose.focus({ preventScroll: true });
-  audio.click?.();
+  audio.uiClick();
 }
 function attachInfoControl(cell, upgradeId, tierText) {
   const info = document.createElement('button');
@@ -2407,7 +2409,8 @@ function defeatEnemy(enemy, impactX, impactY) {
   if (milestone) {
     // Centre stage, above the squad: at the kill itself the text was too small
     // and too far up the road to read.
-    addFloater(0, .47, `${milestone.name} ×${milestone.multiplier}`, milestone.level >= 4 ? '#ffb23e' : '#fff07a', 40 + Math.min(16, milestone.level * 2), 1.1);
+    // Under the FRENZY! title it would only be a smear, so it steps aside there.
+    if (!(run.frenzyTimer > 0 && run.frenzyAge < 1)) addFloater(0, .47, `${milestone.name} ×${milestone.multiplier}`, milestone.level >= 4 ? '#ffb23e' : '#fff07a', 40 + Math.min(16, milestone.level * 2), 1.1);
     addTrauma(.07 + milestone.level * .02);
     audio.streak(milestone.multiplier);
   }
@@ -2417,8 +2420,11 @@ function defeatEnemy(enemy, impactX, impactY) {
   if (run.frenzy >= frenzyChargeTarget(run.wave)) {
     run.frenzy = 0;
     run.frenzyTimer = run.player.frenzyDuration;
-    addFloater(0, .58, 'FRENZY!', '#79e5ff', 54, 1.1);
-    addTrauma(.3);
+    run.frenzyAge = 0;
+    run.frenzyFade = 0;
+    for (const floater of run.floaters) if (floater.x === 0 && floater.y < .5 && floater.size >= 40) floater.life = 0;
+    addTrauma(.45);
+    triggerHitStop(.07);
     audio.frenzy();
   }
 }
@@ -2560,6 +2566,7 @@ function gameOver() {
   setText(dom.recordCallout, callout);
   dom.recordCallout.hidden = !callout;
   setState(GAME_STATE.GAME_OVER);
+  audio.gameOver();
   updateHud(true);
 }
 
@@ -3027,7 +3034,8 @@ function update(dt) {
     updateRecovery(dt);
     return;
   }
-  roadScroll += dt * (102 + Math.log2(run.wave + 1) * 8);
+  // The road itself runs faster under a Frenzy. Picture only: nobody marches faster.
+  roadScroll += dt * (102 + Math.log2(run.wave + 1) * 8) * (run.frenzyTimer > 0 ? 1.9 : 1);
   updateBoatFleet(boatFleet, dt, {
     wave: run.wave,
     worldScroll: (102 + Math.log2(run.wave + 1) * 8) / 720,
@@ -3035,7 +3043,11 @@ function update(dt) {
   });
   if (state === GAME_STATE.PLAYING) run.waveTime += dt;
   else run.bossTime += dt;
-  if (run.frenzyTimer > 0) run.frenzyTimer = Math.max(0, run.frenzyTimer - dt);
+  if (run.frenzyTimer > 0) {
+    run.frenzyAge = (run.frenzyAge || 0) + dt;
+    run.frenzyTimer = Math.max(0, run.frenzyTimer - dt);
+    if (run.frenzyTimer === 0) { run.frenzyAge = 0; run.frenzyFade = FRENZY_RELEASE; audio.frenzyEnd(); }
+  } else if (run.frenzyFade > 0) run.frenzyFade = Math.max(0, run.frenzyFade - dt);
   if (run.player.protectedFor > 0) run.player.protectedFor = Math.max(0, run.player.protectedFor - dt);
   // v2 plating: broken plates regenerate one per PLATE_REGEN_SECONDS up to the purchased max
   run.player.platesMax = Math.max(run.player.platesMax ?? 2, run.player.plates ?? 0);
@@ -4976,6 +4988,8 @@ function drawPlayerBullets() {
   }
   ctx.save();
   ctx.lineCap = 'round';
+  // Frenzy fire burns electric blue, a colour no enemy shot uses.
+  const hot = run.frenzyTimer > 0;
   let geometryCount = 0;
   for (let index = 0; index < playerBulletDrawGroups.length; index += 1) {
     const group = playerBulletDrawGroups[index];
@@ -4984,13 +4998,13 @@ function drawPlayerBullets() {
     const ordnance = visualGroup >= PLAYER_PROJECTILE_TINTS.length;
     const tint = PLAYER_PROJECTILE_TINTS[visualGroup % PLAYER_PROJECTILE_TINTS.length];
     // Grouped decorative streaks; the actual cores below use exact radii.
-    ctx.strokeStyle = PLAYER_TRACER_GLOWS[visualGroup % PLAYER_PROJECTILE_TINTS.length];
+    ctx.strokeStyle = hot ? '#1f8dff' : PLAYER_TRACER_GLOWS[visualGroup % PLAYER_PROJECTILE_TINTS.length];
     ctx.globalCompositeOperation = 'lighter';
     // Two strokes of one path: a wide soft glow, then a hot narrow core. The
     // single 1.7px line that stood here was all but invisible on the road.
     const bandHalf = roadHalfWidth((Math.floor(index / playerBulletGroupsPerBand) + .5) / 8);
-    ctx.globalAlpha = .5;
-    ctx.lineWidth = Math.max(2.8, bandHalf * (ordnance ? .03 : .019));
+    ctx.globalAlpha = hot ? .7 : .5;
+    ctx.lineWidth = Math.max(2.8, bandHalf * (ordnance ? .03 : .019)) * (hot ? 1.45 : 1);
     ctx.beginPath();
     const groupStart = geometryCount;
     for (const bullet of group) {
@@ -5003,7 +5017,7 @@ function drawPlayerBullets() {
     ctx.stroke();
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = PLAYER_TRACER_CORES[visualGroup % PLAYER_PROJECTILE_TINTS.length];
+    ctx.strokeStyle = hot ? '#e2fbff' : PLAYER_TRACER_CORES[visualGroup % PLAYER_PROJECTILE_TINTS.length];
     ctx.lineWidth = Math.max(.9, bandHalf * (ordnance ? .01 : .0052));
     ctx.stroke();
     ctx.fillStyle = tint;
@@ -5176,12 +5190,17 @@ function drawPlayer() {
       // already applied that lean, so moving and stationary cores agree.
       // A real star of flame per barrel, in front of the body. The old 4px dot
       // sat behind the next soldier, so only one flank appeared to be firing.
-      const star = fxSprite('muzzle-star', 64, target => paintStarburst(target, 64, { points: 6, inner: .11, outer: .46, edge: '255,176,54' }));
+      const star = run.frenzyTimer > 0
+        ? fxSprite('muzzle-star-hot', 64, target => paintStarburst(target, 64, { points: 6, inner: .13, outer: .48, core: '#ffffff', edge: '70,190,255' }))
+        : fxSprite('muzzle-star', 64, target => paintStarburst(target, 64, { points: 6, inner: .11, outer: .46, edge: '255,176,54' }));
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       for (let barrel = -1; barrel <= 1; barrel++) {
         const point = playerMuzzlePoints[slot.index * 3 + barrel + 1];
         if (!point?.power) continue;
-        const size = height * (run.frenzyTimer > 0 ? .5 : .38) * (.7 + .3 * point.power);
+        // Frenzy fire rolls through the ranks from front to back, so the whole
+        // squad never strobes at once.
+        const roll = run.frenzyTimer > 0 ? .4 + .36 * (.5 + .5 * Math.sin(ambientTime * 14 - slot.y * 46)) : .38;
+        const size = height * roll * (.7 + .3 * point.power);
         ctx.globalAlpha = Math.min(1, point.power * 1.4);
         ctx.drawImage(star, point.x - size / 2, point.y - size / 2, size, size);
       }
@@ -5219,51 +5238,99 @@ function drawPlayer() {
   }
 }
 
-function drawFrenzyOverlay(target, width, height, time) {
-  const pulse = .8 + Math.sin(time * 8.5) * .2;
-  const thickness = clamp(Math.min(width, height) * .075, 30, 60);
+const frenzyEdge = document.createElement('canvas');
+let frenzyEdgeKey = '';
+const frenzyScratch = {};
+function currentFrenzyLook() {
+  return frenzyLook(run.frenzyAge || 0, run.frenzyTimer, run.frenzyFade || 0, REDUCED_MOTION, frenzyScratch, audio.beatPhase());
+}
+
+// Under the actors: the world darkens a step and light rushes past the rails,
+// so tracers, enemies and warnings gain contrast instead of losing it.
+function drawFrenzyGround() {
+  if (run.frenzyTimer <= 0 && !(run.frenzyFade > 0)) return;
+  const look = currentFrenzyLook();
+  ctx.save();
+  // The shade has no top edge: it grows out of the mist like everything else here.
+  const veil = fxSprite('frenzy-veil', 64, target => {
+    const shade = target.createLinearGradient(0, 0, 0, 64);
+    shade.addColorStop(0, 'rgba(7,19,58,0)'); shade.addColorStop(.3, 'rgba(7,19,58,.5)');
+    shade.addColorStop(.6, 'rgba(7,19,58,1)'); shade.addColorStop(1, 'rgba(7,19,58,1)');
+    target.fillStyle = shade; target.fillRect(0, 0, 64, 64);
+  });
+  const veilTop = perspectiveY(-.3), veilEnd = perspectiveY(.5);
+  ctx.globalAlpha = .36 * look.power;
+  ctx.drawImage(veil, 0, 1, 64, 62, 0, veilTop, W, veilEnd - veilTop + 1);
+  ctx.fillStyle = '#07133a';
+  ctx.fillRect(0, veilEnd, W, H - veilEnd);
+  if (look.streaks > 0) {
+    ctx.beginPath(); ctx.rect(0, perspectiveY(.02), W, H); ctx.clip();
+    const slope = bridgeHalfWidth(1) / (perspectiveY(1) - sceneHorizon());
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = .55 * look.streaks;
+    ctx.strokeStyle = '#7fe0ff'; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1.5, Math.min(W, H) * .0042);
+    traceFrenzyStreaks(ctx, W, H, W / 2, sceneHorizon(), slope, ambientTime);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// Energy under the squad, plus the ring that leaves it when Frenzy hits.
+function drawFrenzyAura() {
+  if (run.frenzyTimer <= 0 && !(run.frenzyFade > 0)) return;
+  const look = currentFrenzyLook();
+  const front = squadLogicalSlots()[0]?.y ?? .8;
+  const y = lerp(front, .955, .55), foot = projectToScreen(run.player.x, y, projectionScratchA);
+  const half = Math.max(70, W * .13) * (1 + .08 * look.pulse);
+  const glow = fxSprite('frenzy-glow', 128, target => paintGlow(target, 128, '70,190,255'));
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = Math.min(1, (.8 + .2 * look.pulse) * look.power);
+  ctx.drawImage(glow, foot.x - half * 1.9, foot.y - half * .95, half * 3.8, half * 1.9);
+  if (look.shock >= 0) {
+    const ring = fxSprite('frenzy-ring', 128, target => paintShockRing(target, 128, '130,225,255'));
+    const width = W * (.12 + 1.5 * Math.sqrt(look.shock));
+    ctx.globalAlpha = (1 - look.shock) * .95;
+    ctx.drawImage(ring, foot.x - width / 2, foot.y - width * .24, width, width * .42);
+  }
+  ctx.restore();
+}
+
+function drawFrenzyOverlay(target, width, height, look) {
+  const key = `${width}:${height}`;
+  if (frenzyEdgeKey !== key) {
+    // Soft light survives a small surface; a full-size one would only cost memory.
+    const scale = Math.min(1, 480 / Math.max(width, height));
+    frenzyEdge.width = Math.max(1, Math.round(width * scale));
+    frenzyEdge.height = Math.max(1, Math.round(height * scale));
+    const edge = frenzyEdge.getContext('2d');
+    edge.setTransform(scale, 0, 0, scale, 0, 0);
+    paintFrenzyEdge(edge, width, height);
+    frenzyEdgeKey = key;
+  }
   target.save();
-  target.globalCompositeOperation = 'screen';
-  const top = target.createLinearGradient(0, 0, 0, thickness);
-  top.addColorStop(0, `rgba(69,224,255,${.72 * pulse})`);
-  top.addColorStop(.45, `rgba(255,211,72,${.3 * pulse})`);
-  top.addColorStop(1, 'rgba(69,224,255,0)');
-  target.fillStyle = top;
-  target.fillRect(0, 0, width, thickness);
-  const bottom = target.createLinearGradient(0, height, 0, height - thickness);
-  bottom.addColorStop(0, `rgba(255,210,69,${.64 * pulse})`);
-  bottom.addColorStop(1, 'rgba(69,224,255,0)');
-  target.fillStyle = bottom;
-  target.fillRect(0, height - thickness, width, thickness);
-  const left = target.createLinearGradient(0, 0, thickness, 0);
-  left.addColorStop(0, `rgba(61,224,255,${.68 * pulse})`);
-  left.addColorStop(1, 'rgba(61,224,255,0)');
-  target.fillStyle = left;
-  target.fillRect(0, 0, thickness, height);
-  const right = target.createLinearGradient(width, 0, width - thickness, 0);
-  right.addColorStop(0, `rgba(255,207,62,${.62 * pulse})`);
-  right.addColorStop(1, 'rgba(61,224,255,0)');
-  target.fillStyle = right;
-  target.fillRect(width - thickness, 0, thickness, height);
-  target.lineCap = 'round';
-  for (const side of [-1, 1]) {
-    for (let index = 0; index < 4; index += 1) {
-      const cornerX = side < 0 ? 0 : width;
-      const direction = side < 0 ? 1 : -1;
-      const offset = index * thickness * .48;
-      target.strokeStyle = index % 2
-        ? `rgba(255,218,91,${.4 * pulse})`
-        : `rgba(103,236,255,${.5 * pulse})`;
-      target.lineWidth = Math.max(1, thickness * .085);
-      target.beginPath();
-      target.moveTo(cornerX + direction * (4 + offset), 3);
-      target.lineTo(cornerX + direction * (thickness * 2.1 + offset), thickness * .74);
-      target.moveTo(cornerX + direction * (4 + offset), height - 3);
-      target.lineTo(cornerX + direction * (thickness * 2.1 + offset), height - thickness * .74);
-      target.stroke();
-    }
+  target.globalCompositeOperation = 'lighter';
+  target.globalAlpha = clamp(look.edge, 0, 1);
+  target.drawImage(frenzyEdge, 0, 0, width, height);
+  if (look.flash > 0) {
+    target.globalAlpha = look.flash;
+    target.fillStyle = '#bfeeff';
+    target.fillRect(0, 0, width, height);
   }
   target.restore();
+}
+
+function drawFrenzyTitle(look) {
+  if (look.title <= 0) return;
+  // Sized so that even the slam at its largest stays on a narrow phone.
+  const size = Math.min(W * .118, H * .12, 104);
+  const banner = run.combatBanner?.bounds;
+  const y = Math.max(perspectiveY(.44), banner ? banner.bottom + size : 0);
+  ctx.save();
+  ctx.globalAlpha = look.title;
+  ctx.translate(W / 2, y); ctx.scale(look.titleScale, look.titleScale);
+  combatText.draw(ctx, 'FRENZY!', '#8ff0ff', size, 0, size * .34);
+  ctx.restore();
 }
 
 function waterMaskPixelAudit() {
@@ -5296,7 +5363,7 @@ function frenzyPixelAudit() {
   surface.width = 120;
   surface.height = 120;
   const target = surface.getContext('2d');
-  drawFrenzyOverlay(target, surface.width, surface.height, .37);
+  drawFrenzyOverlay(target, surface.width, surface.height, frenzyLook(1, 3, 0, true));
   const alphaAt = (x, y) => target.getImageData(x, y, 1, 1).data[3];
   return {
     centerAlpha: alphaAt(60, 60),
@@ -5449,12 +5516,13 @@ function drawKillPops() {
   const ring = fxSprite('kill-ring', 96, target => paintShockRing(target, 96));
   ctx.save();
   ctx.globalCompositeOperation = 'lighter';
+  const surge = run.frenzyTimer > 0 ? 1.3 : 1;
   for (const pop of run.killPops) {
     const screen = projectToScreen(pop.x, pop.y, projectionScratchA);
     if (!screen.visible) continue;
     const pose = killPopPose(pop.life, KILL_POP_SECONDS, killPopScratch);
     // A floor in pixels keeps the pop readable at the far end of the road.
-    const size = Math.max(26, projectedPixels(sceneProjection, pop.y, pop.heavy ? 150 : 92));
+    const size = Math.max(26, projectedPixels(sceneProjection, pop.y, pop.heavy ? 150 : 92)) * surge;
     const y = screen.y - projectedPixels(sceneProjection, pop.y, pop.heavy ? 62 : 46);
     ctx.globalAlpha = pose.alpha * (REDUCED_MOTION ? .35 : .9);
     ctx.drawImage(star, screen.x - size * pose.scale / 2, y - size * pose.scale / 2, size * pose.scale, size * pose.scale);
@@ -5517,7 +5585,11 @@ function drawEffects() {
   }
   floaterRectangles.length = placed;
   ctx.globalAlpha = 1;
-  if (run.frenzyTimer > 0) drawFrenzyOverlay(ctx, W, H, ambientTime);
+  if (run.frenzyTimer > 0 || run.frenzyFade > 0) {
+    const look = currentFrenzyLook();
+    drawFrenzyOverlay(ctx, W, H, look);
+    drawFrenzyTitle(look);
+  }
 }
 
 let scaledBackdrop = null;
@@ -5559,6 +5631,7 @@ function drawEnvironmentBackdrop() {
 }
 
 function draw() {
+  directMusic();
   ensureEnvironment();
   ctx.clearRect(0, 0, W, H);
   drawEnvironmentBackdrop();
@@ -5568,6 +5641,7 @@ function draw() {
   drawBoats();
   drawDistanceFog();
   ctx.restore();
+  if (state !== GAME_STATE.HOME) drawFrenzyGround();
   if (state === GAME_STATE.HOME) {
     drawHomeHero();
     return;
@@ -5579,6 +5653,7 @@ function draw() {
   drawBossDefeat();
   drawEnemyBullets();
   drawPlayerBullets();
+  drawFrenzyAura();
   drawPlayer();
   drawGateForeground();
   drawTelegraphs(true);
@@ -5718,18 +5793,31 @@ dom.restartBtn.onclick = () => { audio.uiClick(); startRun(Date.now() >>> 0, run
 dom.retryBtn.onclick = () => { audio.uiClick(); startRun(Date.now() >>> 0, run.difficulty); };
 dom.gameOverHomeBtn.onclick = () => { audio.uiClick(); returnHome(); };
 dom.pauseHomeBtn.onclick = () => { audio.uiClick(); returnHome(); };
-// Reflect the persisted mute preference on load, before any click.
-if (audio.isMuted()) {
-  dom.muteBtn.textContent = '🔇';
-  dom.muteBtn.setAttribute('aria-pressed', 'true');
-  dom.muteBtn.setAttribute('aria-label', 'Unmute sound');
-}
-dom.muteBtn.onclick = () => {
-  const muted = audio.toggleMute();
+// One speaker button silences everything; the menu and the pause screen have a
+// switch each for music and effects. All of them always show the saved choice.
+const soundSwitches = [...document.querySelectorAll('[data-sound]')];
+function renderSoundControls() {
+  const muted = audio.isMuted();
   dom.muteBtn.textContent = muted ? '🔇' : '🔊';
   dom.muteBtn.setAttribute('aria-pressed', String(muted));
   dom.muteBtn.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
+  for (const button of soundSwitches) {
+    const on = button.dataset.sound === 'music' ? !audio.isMusicMuted() : !audio.isEffectsMuted();
+    button.setAttribute('aria-checked', String(on));
+  }
+}
+renderSoundControls();
+dom.muteBtn.onclick = () => { audio.unlock(); audio.toggleMute(); renderSoundControls(); };
+for (const button of soundSwitches) button.onclick = () => {
+  audio.unlock();
+  if (button.dataset.sound === 'music') audio.setMusicMuted(!audio.isMusicMuted());
+  else audio.setEffectsMuted(!audio.isEffectsMuted());
+  renderSoundControls();
+  audio.uiClick();
 };
+// Browsers keep a page silent until the player does something. Any tap or key
+// counts, and phones may also need another after a call or a locked screen.
+for (const gesture of ['pointerup', 'keydown']) addEventListener(gesture, () => audio.unlock(), { capture: true, passive: true });
 
 function getStateSnapshot() {
   const activeEnemies = run.enemies.filter(enemy => !enemy.dead);
@@ -5916,6 +6004,7 @@ if (qaMode) {
       return { before, after: { ambientTime, simulationTime, lastTimestamp, accumulator, qaFrozen, hitStopHold, hitStopEase } };
     },
     audioAudit() { return audio.diagnostics(); },
+    audioFrame() { directMusic(); return audio.diagnostics(); },
     surfaceAudit() { return { actors: actorSurfaces.audit(), environment: environmentSnapshot.audit() }; },
     enemyBulletList() { return run.enemyBullets.filter(b => !b.dead).map(b => ({ x: +b.x.toFixed(3), y: +b.y.toFixed(3), lane: b.lane, kind: b.kind, damage: b.damage })); },
     squadImpactAudit() { return (run.squadImpacts || []).map(impact => ({ ...impact })); },
@@ -6009,7 +6098,7 @@ if (qaMode) {
     waterMaskAudit() { return waterMaskPixelAudit(); },
     frenzyAudit() { return frenzyPixelAudit(); },
     forceBoat(side = 1, y = .35) { const boat = spawnBoat(boatFleet, run.wave, { side, y }); return { id: boat.id, side: boat.side, y: boat.y, troops: boat.troops }; },
-    setFrenzy(seconds = 6) { run.frenzyTimer = Math.max(0, Number(seconds) || 0); updateHud(true); return run.frenzyTimer; },
+    setFrenzy(seconds = 6) { run.frenzyAge = 0; run.frenzyFade = 0; run.frenzyTimer = Math.max(0, Number(seconds) || 0); updateHud(true); return run.frenzyTimer; },
     qualityAudit() { return { renderQualityScale, sceneQualityActive, frameQualityActive, windowSize: frameQualityWindow.length, slowFraction: frameQualityWindow.length ? frameQualityWindow.filter(ms => ms > 25).length / frameQualityWindow.length : 0 }; },
     simulateFrameTimes(ms, count = 48) { const n = clamp(Math.round(count), 1, 1200); for (let index = 0; index < n; index += 1) adaptRenderQuality(Number(ms) || 0); return this.qualityAudit(); },
     frameMetrics(reset = false) { const sorted = [...frameSamples].sort((a, b) => a - b); const result = { samples: sorted.length, p50: percentile(sorted, .5), p95: percentile(sorted, .95), over50: sorted.length ? sorted.filter(value => value > 50).length / sorted.length : 0, max: sorted.at(-1) || 0 }; if (reset) frameSamples = []; return result; },
@@ -6180,6 +6269,18 @@ function applyScreenShake(elapsedSeconds = 0) {
   stageElement.style.transform = `translate3d(${(nx * amount * maxOffset).toFixed(2)}px, ${(ny * amount * maxOffset).toFixed(2)}px, 0) scale(${overscan.toFixed(5)})`;
 }
 
+// The music follows the fight: calm in menus, fuller as the road fills and the
+// streak grows, its own theme for bosses and Frenzy.
+function directMusic() {
+  const active = ACTIVE_STATES.includes(state), paused = state === GAME_STATE.PAUSED || state === GAME_STATE.PAUSED_SHOP;
+  const mood = state === GAME_STATE.GAME_OVER ? 'over'
+    : !active || run.clearBeat != null ? 'calm'
+    : run.frenzyTimer > 0 ? 'frenzy'
+    : run.boss ? 'boss' : 'wave';
+  audio.setScene({ mood, hushed: paused, chapter: skyChapterForWave(run.wave),
+    energy: clamp(.22 + run.enemies.length / 90 * .45 + run.combo / 80 * .4, 0, 1) });
+}
+
 function loop(timestamp) {
   const rawElapsedMs = lastTimestamp ? timestamp - lastTimestamp : 0;
   const elapsedMs = Math.max(0, Math.min(MAX_CATCHUP_STEPS * SIM_STEP * 1000, rawElapsedMs));
@@ -6230,6 +6331,9 @@ async function boot() {
     dom.assetStatus.hidden = canvas.dataset.assetsReady === 'true';
     if (!dom.assetStatus.hidden) setText(dom.assetStatus, 'Some artwork could not load. Reload to restore the complete battlefield.');
     requestAnimationFrame(loop);
+    // Compute the sounds one at a time while the menu is up, so the first tap is instant.
+    const prepareSounds = () => { if (audio.prepare()) setTimeout(prepareSounds, 40); };
+    setTimeout(prepareSounds, 300);
   } catch (error) {
     canvas.dataset.assetsReady = 'error';
     dom.playBtn.disabled = false;

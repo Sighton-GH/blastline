@@ -125,6 +125,10 @@
           <button id="playBtn" class="primary play-button" type="button" disabled aria-busy="true"><span id="playLabel">LOADING</span><small id="playDifficulty">VETERAN RUN</small></button>
           <p id="assetStatus" class="asset-status" role="status">Preparing squad and battlefield…</p>
           <div class="controls"><span>DRAG / A D / ← →</span><span>AUTO FIRE</span><span>SPACE / P PAUSE</span></div>
+          <div class="sound-switches" role="group" aria-label="Sound">
+            <button class="sound-switch" type="button" role="switch" data-sound="music" aria-checked="true"><span>MUSIC</span></button>
+            <button class="sound-switch" type="button" role="switch" data-sound="effects" aria-checked="true"><span>EFFECTS</span></button>
+          </div>
           <div id="cacheBanner" class="cache-banner" hidden></div>
           <div id="metaPanel" class="meta-panel" aria-label="Field upgrades"></div>
           <div id="careerStrip" class="career-strip" aria-label="Personal records">
@@ -148,6 +152,10 @@
           <div id="buildSummary" class="build-summary" aria-label="Current build"></div>
         </div>
         <div class="pause-footer">
+          <div class="sound-switches" role="group" aria-label="Sound">
+            <button class="sound-switch" type="button" role="switch" data-sound="music" aria-checked="true"><span>MUSIC</span></button>
+            <button class="sound-switch" type="button" role="switch" data-sound="effects" aria-checked="true"><span>EFFECTS</span></button>
+          </div>
           <div class="control-note"><b>STEER</b> Drag, touch, A/D or arrows <span>·</span> <b>PAUSE</b> Space or P</div>
           <div class="button-row"><button id="pauseShopBtn" class="secondary" type="button">SHOP</button><button id="resumeBtn" class="primary" type="button">RESUME</button><button id="pauseHomeBtn" class="secondary" type="button">HOME</button><button id="restartBtn" class="secondary danger-button" type="button">RESTART</button></div>
         </div>
