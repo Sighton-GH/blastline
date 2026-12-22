@@ -17,7 +17,7 @@ test('real hostile crossing stops the shot and queues the matching visual conseq
       addCombatFloater: noop, addTrauma: noop, burst: noop, audio: { damage: noop, squadBlock: protectedHit => blocks.push(protectedHit) },
       squadFormationGeometry: () => ({ slots: [{ index: 0, y: .955 }], offsets: [0] }),
       projectToScreen: (sx, sy) => ({ x: sx * 100, y: sy * 100, scale: 1 }),
-      projectionScratchA: {}, projectionScratchB: {}, soldierHeightAt: () => 20, dropSoldiers: noop,
+      projectionScratchA: {}, projectionScratchB: {}, soldierHeightAt: () => 20, dropSoldiers: noop, buzz: noop,
     });
     for (const name of ['addSquadImpact', 'damageSquad']) {
       const definition = source.match(new RegExp(`function ${name}\\([^]*?\\n}`));

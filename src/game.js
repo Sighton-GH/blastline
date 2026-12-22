@@ -102,6 +102,8 @@ import { BOAT_TUNING, createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet
 import { PLAYER_PROJECTILE_TINTS, PLAYER_TRACER_CORES, PLAYER_TRACER_GLOWS, playerProjectileTintIndex, projectileRenderGeometry, drawHostileShotCore } from './projectile-render.mjs';
 import { MUZZLE_FLASH_LIFETIME, markMuzzleFlash, advanceMuzzleFlashes, muzzleFlashPower } from './muzzle-flashes.mjs';
 import { prepareActorMasks, actorMask, tintActor, orderActors, prepareEnemyIdentities, enemyIdentity, freezeActorSurfaces, ELITE_IDENTITIES, SPECIAL_IDENTITIES } from './actor-render.mjs';
+import { QUALITY_STEPS, createQualityGovernor, drawInterval, frameDue, observeFrame } from './quality.mjs';
+import { TAP_MS, beginThumbDrag, moveThumbDrag } from './touch-steer.mjs';
 import { FALL_SECONDS, FALLEN_CAP, fallPose, joinScale, countStyle, trackSquad } from './squad-fx.mjs';
 import { prepareActorShadow, shareActorShadow, drawActorShadow, setShadowStrength } from './actor-shadow.mjs';
 import { RIFLE_FRAMES, barrelCutout, raiseRifle } from './rifle-pose.mjs';
@@ -136,7 +138,7 @@ const RUNTIME_ASSET_PATHS = Object.freeze({
   homeHero: 'assets/blastline/characters/home-hero.webp',
   oceanSurface: 'assets/blastline/environment/ocean-surface-v2.webp',
   oceanWhitecaps: 'assets/blastline/environment/ocean-whitecaps.webp',
-  asphalt: 'assets/blastline/environment/asphalt-fine-v2.webp',
+  asphalt: 'assets/blastline/environment/asphalt-fine-v3.webp',
   boatHull: 'assets/blastline/environment/boat-hull.webp',
   boatRampClosed: 'assets/blastline/environment/boat-ramp-closed.webp',
   boatRampDown: 'assets/blastline/environment/boat-ramp-down.webp',
@@ -412,6 +414,7 @@ let pointerDownAt = 0;
 let pointerDownClientX = 0;
 let pointerDownClientY = 0;
 let pointerTypeName = 'mouse';
+let thumbDrag = null;
 let pointerMovedFar = false;
 let compactHintShown = false;
 let enemySerial = 0;
@@ -435,42 +438,37 @@ let stressMode = false;
 let hudUpdateTimer = 0;
 let renderQualityScale = 1;
 let sceneQualityActive = false;
-let frameQualityActive = false;
-let frameQualityWindow = [];
-let frameQualityCooldown = 0;
 
-// Two independent degrade sources feed one render scale: the synthetic extreme-scene
-// trigger (updateHud) and real measured frame health (loop). A device that struggles in
-// ordinary boss fights never reaches the extreme-scene counts, so frame timing is the
-// only signal that actually catches it there.
-function currentQualityTarget() {
-  return Math.min(sceneQualityActive ? .72 : 1, frameQualityActive ? .78 : 1);
-}
+// Real frame times decide how sharp the picture is. A crowded scene only makes
+// the governor quicker to act: a device that copes keeps its full sharpness.
+const quality = createQualityGovernor();
+const pacer = { last: -1e9, seen: 0 };
+const refreshGaps = [];
+let refreshMs = 16.7, surfaceFresh = false, drawnState = null, stateSince = 0;
+const TOUCH_SCREEN = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 
 function applyRenderQuality() {
-  setRenderQuality(currentQualityTarget());
+  setRenderQuality(QUALITY_STEPS[quality.level].scale);
 }
 
 function adaptRenderQuality(elapsedMs) {
-  if (frameQualityCooldown > 0) {
-    frameQualityCooldown -= elapsedMs;
-    return;
-  }
-  frameQualityWindow.push(elapsedMs);
-  if (frameQualityWindow.length > 48) frameQualityWindow.shift();
-  if (frameQualityWindow.length < 48) return;
-  const slowFraction = frameQualityWindow.filter(ms => ms > 25).length / frameQualityWindow.length;
-  if (!frameQualityActive && slowFraction > .4) {
-    frameQualityActive = true;
-    frameQualityWindow = [];
-    frameQualityCooldown = 2500;
-    applyRenderQuality();
-  } else if (frameQualityActive && slowFraction < .08) {
-    frameQualityActive = false;
-    frameQualityWindow = [];
-    frameQualityCooldown = 4000;
-    applyRenderQuality();
-  }
+  quality.crowded = sceneQualityActive;
+  if (observeFrame(quality, elapsedMs)) applyRenderQuality();
+  run.sparks = QUALITY_STEPS[quality.level].sparks;
+}
+
+// Skips drawing when nobody would see the difference: behind menus, and every
+// second callback on 120 Hz touch screens. The game itself keeps its own steps.
+function frameWanted(timestamp) {
+  refreshGaps.push(timestamp - pacer.seen); pacer.seen = timestamp;
+  if (refreshGaps.length >= 31) { refreshMs = refreshGaps.sort((a, b) => a - b)[15]; refreshGaps.length = 0; }
+  if (drawnState !== state) { drawnState = state; stateSince = timestamp; }
+  const settled = timestamp - stateSince > 1500;
+  const force = surfaceFresh || environmentDirty;
+  surfaceFresh = false;
+  return frameDue(pacer, timestamp, drawInterval({
+    active: ACTIVE_STATES.includes(state), home: state === GAME_STATE.HOME, settling: !settled, refreshMs, touch: TOUCH_SCREEN,
+  }), force);
 }
 
 function setText(element, value) {
@@ -570,6 +568,7 @@ function createLitVariant(image, rimTint, warmTint, rimStrength = .62) {
   g.globalCompositeOperation = 'source-atop';
   g.globalAlpha = rimStrength;
   g.drawImage(rim, 0, 0);
+  rim.width = rim.height = 1;
   g.globalCompositeOperation = 'source-over';
   g.globalAlpha = 1;
   return base;
@@ -627,7 +626,7 @@ async function loadRuntimeAssets() {
   }
   // The raster artwork is complete. Immutable sources avoid re-snapshotting
   // hundreds of source canvases every frame, without changing a single pixel.
-  for (const table of [lodAssets, microLodAssets, litAssets, litLodAssets, litMicroLodAssets]) {
+  for (const table of [litAssets, litLodAssets, litMicroLodAssets]) {
     for (const [name, source] of Object.entries(table)) {
       const phases = bossPhaseSprites.get(source);
       const wreck = vehicleWreckSprites.get(source);
@@ -642,6 +641,13 @@ async function loadRuntimeAssets() {
       actorSurfaces.releaseSources();
     }
   }
+  // The plain copies were only the way to the lit ones. Point every fallback at
+  // those and let the browser have the rest back: phones run out of it first.
+  for (const [name, lit] of Object.entries(litAssets)) {
+    for (const plain of [lodAssets[name], microLodAssets[name], runtimeAssets[name]]) if (plain?.getContext) plain.width = plain.height = 1;
+    runtimeAssets[name] = lit; lodAssets[name] = litLodAssets[name]; microLodAssets[name] = litMicroLodAssets[name];
+  }
+  for (const cutout of cutouts) if (cutout) cutout.width = cutout.height = 1;
   canvas.dataset.assetsReady = missing.length ? 'partial' : 'true';
   environmentDirty = true;
 }
@@ -668,10 +674,12 @@ function configureRenderSurface() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.imageSmoothingEnabled = true;
   canvas.dataset.renderScale = DPR.toFixed(2);
+  // Setting the size wiped the canvas: paint it again at once.
+  surfaceFresh = true;
 }
 
 function setRenderQuality(scale) {
-  const next = clamp(scale, .7, 1);
+  const next = clamp(scale, .5, 1);
   if (Math.abs(next - renderQualityScale) < .01) return;
   renderQualityScale = next;
   configureRenderSurface();
@@ -1100,8 +1108,8 @@ function updateHud(force = false) {
   const activeEnemies = run.enemies.reduce((total, enemy) => total + (!enemy.dead ? 1 : 0), 0);
   const hudVisible = ACTIVE_STATES.includes(state) || state === GAME_STATE.PAUSED;
   const visibleSquad = visibleSquadCount(Math.max(1, run.player.troops), run.player.formationDensity);
-  if (!sceneQualityActive && activeEnemies >= 155 && visibleSquad >= 55) { sceneQualityActive = true; applyRenderQuality(); }
-  else if (sceneQualityActive && (activeEnemies < 115 || visibleSquad < 44)) { sceneQualityActive = false; applyRenderQuality(); }
+  if (!sceneQualityActive && activeEnemies >= 155 && visibleSquad >= 55) sceneQualityActive = true;
+  else if (sceneQualityActive && (activeEnemies < 115 || visibleSquad < 44)) sceneQualityActive = false;
   setCounterText(dom.waveLabel, run.wave, 'WAVE ');
   setText(dom.difficultyLabel, DIFFICULTIES[run.difficulty].label.toUpperCase());
   setText(dom.phaseLabel, state === GAME_STATE.BOSS ? 'BOSS' : state === GAME_STATE.RECOVERY ? 'RECOVERY' : 'HORDE');
@@ -1171,7 +1179,7 @@ function addCombatFloater(kind, x, y, value = 1) {
 // particles than the generic hit burst, biased outward so the boom reads as
 // an explosion, not sparks.
 function explosionBurst(x, y) {
-  const room = Math.max(0, (run.enemies.length >= 150 || run.bullets.length >= 600 ? 100 : 210) - run.particles.length);
+  const room = Math.max(0, (run.enemies.length >= 150 || run.bullets.length >= 600 ? 100 : 210) * (run.sparks ?? 1) - run.particles.length);
   const parts = [
     ...Array.from({ length: 14 }, () => ({ color: '#ff8a3d', size: 4.5 + rng() * 6.5, speed: .3 })),
     ...Array.from({ length: 7 }, () => ({ color: '#fff2c1', size: 3 + rng() * 4, speed: .42 })),
@@ -1189,7 +1197,7 @@ function explosionBurst(x, y) {
 }
 
 function burst(x, y, color, count = 8) {
-  const room = Math.max(0, (run.enemies.length >= 150 || run.bullets.length >= 600 ? 100 : 210) - run.particles.length);
+  const room = Math.max(0, (run.enemies.length >= 150 || run.bullets.length >= 600 ? 100 : 210) * (run.sparks ?? 1) - run.particles.length);
   for (let index = 0; index < Math.min(count, room); index += 1) {
     run.particles.push(pools.particles.take({
       x, y, previousX: x, previousY: y,
@@ -1202,7 +1210,7 @@ function burst(x, y, color, count = 8) {
 // Kill debris: armor chunks that hop off the deck with gravity, bounce once,
 // and skid. z/vz are optional particle fields (near-pixel units).
 function debrisBurst(x, y, color, heavy = false) {
-  const room = Math.max(0, (run.enemies.length >= 150 || run.bullets.length >= 600 ? 100 : 210) - run.particles.length);
+  const room = Math.max(0, (run.enemies.length >= 150 || run.bullets.length >= 600 ? 100 : 210) * (run.sparks ?? 1) - run.particles.length);
   const count = heavy ? 9 : 6;
   const palette = [color, color, '#2b3238', '#1d2226', '#ff9a4a'];
   for (let index = 0; index < Math.min(count, room); index += 1) {
@@ -2444,6 +2452,7 @@ function defeatEnemy(enemy, impactX, impactY) {
     for (const floater of run.floaters) if (floater.x === 0 && floater.y < .5 && floater.size >= 40) floater.life = 0;
     addTrauma(.45);
     triggerHitStop(.07);
+    buzz([18, 40, 30]);
     audio.frenzy();
   }
 }
@@ -2501,6 +2510,7 @@ function damageSquad(amount, x, y = SQUAD_INTERCEPT_Y, projectile = false) {
     addCombatFloater('loss', x, y - .025, result.lost);
     addTrauma(.55);
     triggerHitStop(.08);
+    buzz(result.lost > 3 ? 34 : 16);
     audio.damage();
   }
   burst(x, y, result.lost ? '#ff5757' : '#71d9ff', result.lost ? 9 : 5);
@@ -2514,6 +2524,17 @@ function damageSquad(amount, x, y = SQUAD_INTERCEPT_Y, projectile = false) {
     return true;
   }
   return false;
+}
+
+// A short tap in the hand for the few moments that matter, on phones that can.
+// It follows the effects switch, and a run of losses never becomes a constant hum.
+let buzzedAt = -1e9;
+function buzz(pattern) {
+  if (!TOUCH_SCREEN || REDUCED_MOTION || audio.isEffectsMuted() || !globalThis.navigator?.vibrate) return;
+  const now = performance.now();
+  if (now - buzzedAt < 260) return;
+  buzzedAt = now;
+  try { navigator.vibrate(pattern); } catch { /* some browsers refuse before the first tap */ }
 }
 
 // The soldiers nearest the blow go down where they stood. The head count is
@@ -4188,6 +4209,21 @@ function drawDynamicEnvironment() {
 
   drawBridgeFurniture(ctx);
 
+  // Expansion joints cross the whole deck, as on any long bridge. The grain is
+  // painted once, so these are what the eye uses to feel the road going by.
+  const jointGap = .36, jointPhase = (roadScroll / 720) % jointGap;
+  for (const [offset, colour, thickness] of [[0, 'rgba(18,20,22,.27)', 4.4], [.006, 'rgba(255,250,235,.10)', 2.4]]) {
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    for (let index = 0; index < 4; index += 1) {
+      const y = index * jointGap + jointPhase - .06 + offset;
+      if (y <= .02 || y >= 1.06) continue;
+      const row = perspectiveY(y), half = roadHalfWidth(y), tall = Math.max(.5, projectedPixels(sceneProjection, y, thickness));
+      ctx.rect(W / 2 - half, row, half * 2, tall);
+    }
+    ctx.fill();
+  }
+
   const phase = (roadScroll / 720) % .12;
   ctx.fillStyle = 'rgba(247,248,239,.9)';
   ctx.beginPath();
@@ -5770,8 +5806,9 @@ function drawEnvironmentBackdrop() {
   ctx.restore();
 }
 
-function draw() {
+function draw(timestamp) {
   directMusic();
+  if (timestamp !== undefined && !frameWanted(timestamp)) return;
   ensureEnvironment();
   ctx.clearRect(0, 0, W, H);
   drawEnvironmentBackdrop();
@@ -5880,14 +5917,16 @@ canvas.addEventListener('pointerdown', event => {
   pointerTypeName = event.pointerType || 'mouse';
   pointerMovedFar = false;
   canvas.setPointerCapture?.(event.pointerId);
-  pointerMove(event.clientX);
+  thumbDrag = pointerTypeName === 'touch' ? beginThumbDrag(event.clientX, run.player.targetX, laneHalfWidth(.9), LANE_LIMIT) : null;
+  if (!thumbDrag) pointerMove(event.clientX);
 });
 canvas.addEventListener('pointermove', event => {
   if (steeringPointerId !== null) {
     if (event.pointerId !== steeringPointerId) return;
     const dx = event.clientX - pointerDownClientX, dy = event.clientY - pointerDownClientY;
     if (dx * dx + dy * dy > 14 * 14) pointerMovedFar = true;
-    pointerMove(event.clientX);
+    if (!thumbDrag) pointerMove(event.clientX);
+    else if (ACTIVE_STATES.includes(state)) run.player.targetX = moveThumbDrag(thumbDrag, event.clientX);
     return;
   }
   // Passive mouse-hover steering yields while A/D or an arrow key is held,
@@ -5895,7 +5934,9 @@ canvas.addEventListener('pointermove', event => {
   if (event.pointerType === 'mouse' && ACTIVE_STATES.includes(state) && !steerKeyHeld()) pointerMove(event.clientX);
 });
 function releaseSteeringPointer(event) {
-  if (event.pointerId === steeringPointerId) steeringPointerId = null;
+  if (event.pointerId !== steeringPointerId) return;
+  if (thumbDrag && event.type === 'pointerup' && !pointerMovedFar && performance.now() - pointerDownAt < TAP_MS) pointerMove(event.clientX);
+  steeringPointerId = null; thumbDrag = null;
 }
 addEventListener('pointerup', releaseSteeringPointer);
 addEventListener('pointercancel', releaseSteeringPointer);
@@ -6245,7 +6286,7 @@ if (qaMode) {
     frenzyAudit() { return frenzyPixelAudit(); },
     forceBoat(side = 1, y = .35) { const boat = spawnBoat(boatFleet, run.wave, { side, y }); return { id: boat.id, side: boat.side, y: boat.y, troops: boat.troops }; },
     setFrenzy(seconds = 6) { run.frenzyAge = 0; run.frenzyFade = 0; run.frenzyTimer = Math.max(0, Number(seconds) || 0); updateHud(true); return run.frenzyTimer; },
-    qualityAudit() { return { renderQualityScale, sceneQualityActive, frameQualityActive, windowSize: frameQualityWindow.length, slowFraction: frameQualityWindow.length ? frameQualityWindow.filter(ms => ms > 25).length / frameQualityWindow.length : 0 }; },
+    qualityAudit() { return { renderQualityScale, sceneQualityActive, level: quality.level, capped: quality.capped, windowSize: quality.window.length }; },
     simulateFrameTimes(ms, count = 48) { const n = clamp(Math.round(count), 1, 1200); for (let index = 0; index < n; index += 1) adaptRenderQuality(Number(ms) || 0); return this.qualityAudit(); },
     frameMetrics(reset = false) { const sorted = [...frameSamples].sort((a, b) => a - b); const result = { samples: sorted.length, p50: percentile(sorted, .5), p95: percentile(sorted, .95), over50: sorted.length ? sorted.filter(value => value > 50).length / sorted.length : 0, max: sorted.at(-1) || 0 }; if (reset) frameSamples = []; return result; },
     benchmarkDraw(iterations = 120) { const count = clamp(Math.round(iterations), 1, 1000); const start = performance.now(); for (let index = 0; index < count; index += 1) draw(); return (performance.now() - start) / count; },
@@ -6462,7 +6503,7 @@ function loop(timestamp) {
   // The static layer is invalidated by resize/context recovery, not a periodic
   // repaint that causes an otherwise unnecessary five-second frame-time spike.
   frameCounter += 1;
-  draw();
+  draw(timestamp);
   requestAnimationFrame(loop);
 }
 

@@ -84,7 +84,8 @@ export function prepareEnemyIdentities(image, createCanvas = () => document.crea
     }
     result[type] = canvas;
     shareActorShadow(image, canvas);
-    prepareActorMasks(canvas, createCanvas);
+    // Gear is painted inside the body, so the outline masks are the same ones.
+    masks.set(canvas, prepareActorMasks(image, createCanvas));
   }
   enemyIdentities.set(image, result);
   return result;

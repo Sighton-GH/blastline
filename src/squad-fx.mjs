@@ -23,7 +23,7 @@ export function fallPose(age, side = 1, reduced = false, out = {}) {
 export function joinScale(age, reduced = false) {
   if (reduced || !(age < JOIN_SECONDS)) return 1;
   const t = clamp01(age / JOIN_SECONDS) - 1;
-  return Math.max(.3, 1 + 2.4 * t * t * t + 1.4 * t * t);
+  return Math.max(.55, 1 + 2.4 * t * t * t + 1.4 * t * t);
 }
 
 /** Size and colour of the head count under the squad after a change. */

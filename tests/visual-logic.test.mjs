@@ -58,7 +58,7 @@ test('soldiers fall, recruits step in and the head count settles, then everythin
   assert.equal(fallPose(FALL_SECONDS).alpha, 0);
   assert.ok(fallPose(.3, -1).rotation < 0 && fallPose(.3, 1, true).rotation === 0);
   assert.equal(joinScale(JOIN_SECONDS), 1); assert.equal(joinScale(0, true), 1);
-  for (let age = 0; age < JOIN_SECONDS; age += .01) assert.ok(joinScale(age) >= .3 && joinScale(age) <= 1.2);
+  for (let age = 0; age < JOIN_SECONDS; age += .01) assert.ok(joinScale(age) >= .55 && joinScale(age) <= 1.2);
   assert.deepEqual({ ...countStyle(LABEL_SECONDS, 5) }, { scale: 1, color: '#fff' });
   const track = trackSquad({}, 10, 10, 1);
   assert.equal(countStyle(1 - track.countAt, track.delta).scale, 1, 'a fresh run starts quietly');
