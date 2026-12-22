@@ -193,7 +193,7 @@ export const BOSS_ENRAGE_MIN = .25;
 export const BOSS_OPENING_HP = 4_000;
 // Later encounters retain their separate chapter basis. Changing the teaching
 // fight must not silently multiply every later boss's health by the same ratio.
-export const BOSS_CHAPTER_HP_BASE = 9_500;
+export const BOSS_CHAPTER_HP_BASE = 11_000;
 export const BOSS_CHAPTER_HP_GROWTH = 2.4;
 export const MAX_PLATES = 40;
 
@@ -560,6 +560,29 @@ export const GATE_LIBRARY = Object.freeze([
   { id: 'overclock', title: '+22% FIRE RATE / −3 PLATES', subtitle: 'FASTER, FRAGILE', tone: 'purple', effects: [{ stat: 'fireRate', mode: 'multiply', value: 1.22 }, { stat: 'plates', mode: 'add', value: -3 }] },
   { id: 'velocity-trade', title: '+25% SHOT SPEED / −4 SQUAD', subtitle: 'HARDER SHOTS, FEWER', tone: 'cyan', effects: [{ stat: 'bulletSpeed', mode: 'multiply', value: 1.25 }, { stat: 'troops', mode: 'add', value: -4 }] },
 ]);
+
+// Multiplier gates sit outside the library: they are placed by rule, never
+// drawn from the ordinary mix. Doubling is kept for a squad that is thin for
+// the wave, so it is a way back and not a snowball. Tripling is for everyone,
+// once a chapter, and the extra soldiers march off when the wave is over.
+export const DOUBLE_GATE = Object.freeze({ id: 'double', title: '×2 SQUAD', subtitle: 'DOUBLED FOR GOOD', tone: 'gold', effects: Object.freeze([Object.freeze({ stat: 'troops', mode: 'multiply', value: 2 })]) });
+export const TRIPLE_GATE = Object.freeze({ id: 'triple', title: '×3 SQUAD / THIS WAVE ONLY', subtitle: 'THEY MARCH OFF AFTER THE WAVE', tone: 'gold', effects: Object.freeze([Object.freeze({ stat: 'troops', mode: 'multiply', value: 3 })]), borrowed: true });
+export const thinSquad = wave => Math.round(10 + Math.max(1, wave) * 4);
+
+/** The multiplier due at this encounter, or null. `offered` holds what this chapter has already shown. */
+export function multiplierGate(wave, player, offered = {}) {
+  const chapter = Math.ceil(wave / 3);
+  if (wave >= 5 && wave % 3 === 2 && offered.triple !== chapter) return TRIPLE_GATE;
+  if (wave >= 2 && offered.double !== chapter && player.troops <= thinSquad(wave)) return DOUBLE_GATE;
+  return null;
+}
+
+/** What is left of borrowed soldiers once the wave is over: they fall first. */
+export function returnBorrowed(player, lostSince = 0) {
+  const leaving = Math.min(Math.max(0, (player.borrowed || 0) - Math.max(0, lostSince)), Math.max(0, player.troops - 1));
+  const troops = player.troops - leaving;
+  return { leaving, player: { ...player, troops, veterans: Math.min(player.veterans || 0, troops), borrowed: 0 } };
+}
 
 export function applyGate(player, gate) {
   const next = { ...player };

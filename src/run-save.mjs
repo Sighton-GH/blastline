@@ -3,6 +3,7 @@
 // and while the between-wave Armory is open, so a resumed run restarts the
 // wave it was on (or reopens that Armory) with the same build and totals.
 // Live combat entities are never saved. Anything unexpected is ignored.
+import { isDay, normalizeFeats, normalizeMissions } from './missions.mjs';
 import { SHOP_BY_ID, DIFFICULTIES, MAX_LIVES, MAX_TROOPS, upgradeTier } from './core.mjs';
 
 export const RUN_SAVE_KEY = 'blastline.run.v1';
@@ -50,6 +51,7 @@ export function serializeRunCheckpoint(run, { kind = 'wave', armoryMode = 'shop'
     player,
     armoryPicks: inArmory ? run.armoryPicks || 0 : 0,
     lossesBy: lossMap(run.lossesBy),
+    missions: normalizeMissions(run.missions), feats: normalizeFeats(run.feats), daily: isDay(run.daily) ? run.daily : null,
     rewardChoices: freePick ? run.rewardChoices.map(item => item.id) : null,
   };
 }
@@ -83,7 +85,8 @@ export function parseRunCheckpoint(raw) {
     rewardChoices = data.rewardChoices.slice(0, 3);
   }
   return { version: RUN_SAVE_VERSION, kind: data.kind, savedAt: counter(data.savedAt) ?? 0, seed, difficulty: data.difficulty,
-    wave, lives, ...totals, purchaseCounts, upgradeTiers, player, armoryPicks, rewardChoices, lossesBy: lossMap(data.lossesBy) };
+    wave, lives, ...totals, purchaseCounts, upgradeTiers, player, armoryPicks, rewardChoices, lossesBy: lossMap(data.lossesBy),
+    missions: normalizeMissions(data.missions), feats: normalizeFeats(data.feats), daily: isDay(data.daily) ? data.daily : null };
 }
 
 // Rebuild the free boss-reward offer exactly as it was shown.

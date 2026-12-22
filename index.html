@@ -104,6 +104,8 @@
       <small>HOT STREAK</small><b id="comboLabel">×2</b><span id="comboTimerLabel">5 KILLS</span>
     </section>
 
+    <section id="missionCard" class="mission-card" aria-label="Missions for this run" hidden></section>
+
     <aside id="gateChoices" class="gate-choices hidden" aria-label="Approaching gate choices" aria-live="polite" hidden></aside>
 
     <section id="bossHud" class="hidden" aria-label="Boss health">
@@ -128,6 +130,7 @@
           </div>
           <button id="continueRunBtn" class="primary continue-run-button" type="button" hidden><span>RESUME RUN</span><small id="continueRunDetail"></small></button>
           <button id="playBtn" class="primary play-button" type="button" disabled aria-busy="true"><span id="playLabel">LOADING</span><small id="playDifficulty">VETERAN RUN</small></button>
+          <button id="dailyBtn" class="secondary daily-button" type="button" disabled><span id="dailyLabel">DAILY RUN</span><small id="dailyDetail">Same waves for everyone today</small></button>
           <p id="assetStatus" class="asset-status" role="status">Preparing squad and battlefield…</p>
           <div class="controls"><span>DRAG / A D / ← →</span><span>AUTO FIRE</span><span>SPACE / P PAUSE</span></div>
           <div class="sound-switches" role="group" aria-label="Sound">
@@ -155,6 +158,7 @@
         <div class="dashboard-body" role="region" aria-label="Run statistics" tabindex="0">
           <div id="runBrief" class="run-brief" aria-label="Run status"></div>
           <div id="buildSummary" class="build-summary" aria-label="Current build"></div>
+          <ul id="pauseMissions" class="mission-list" aria-label="Missions"></ul>
         </div>
         <div class="pause-footer">
           <div class="sound-switches" role="group" aria-label="Sound">
@@ -182,6 +186,7 @@
         </aside>
         <div id="rewardCards" class="reward-grid"></div>
         <p id="rewardUnlock" class="reward-unlock" hidden></p>
+        <p id="rewardMission" class="reward-unlock reward-mission" hidden></p>
         <div id="rewardFooter" class="reward-footer"></div>
         <div id="upgradeInfo" class="upgrade-info hidden" role="dialog" aria-modal="true" aria-labelledby="upgradeInfoTitle">
           <div class="upgrade-info-card">
@@ -209,11 +214,12 @@
           <div><span>Kills</span><b id="finalKills">0</b></div>
           <div><span>Mode</span><b id="finalDifficulty">Veteran</b></div>
         </div>
+        <ul id="finalMissions" class="mission-list" aria-label="Missions"></ul>
         <p id="finalSalvage" class="final-salvage" hidden>+0 SALVAGE</p>
         <p id="recordCallout" class="record-callout">PERSONAL BEST</p>
         <p id="finalBestCombo" class="final-best-combo">BEST COMBO ×1</p>
         <ul id="runHooks" class="run-hooks" aria-label="Your next goals" hidden></ul>
-        <div class="button-row"><button id="retryBtn" class="primary danger-button" type="button">REDEPLOY</button><button id="gameOverHomeBtn" class="secondary" type="button">UPGRADES &amp; MODE</button></div>
+        <div class="button-row"><button id="retryBtn" class="primary danger-button" type="button">REDEPLOY</button><button id="gameOverHomeBtn" class="secondary" type="button">UPGRADES &amp; MODE</button><button id="shareBtn" class="secondary" type="button">SHARE SCORE</button></div>
         <p class="fresh-run-note">Redeploying resets score, points, lives, and every upgrade.</p>
       </div>
     </section>

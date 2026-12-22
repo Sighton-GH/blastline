@@ -1,11 +1,12 @@
 // Picks how sharply to draw, from the frame times this device really delivers.
-// Nothing here changes the rules: only canvas resolution and how many sparks fly.
+// Nothing here changes the rules: only canvas resolution, how many sparks fly and,
+// on the two lowest steps, whether the costliest finishing touches are drawn.
 
 export const QUALITY_STEPS = Object.freeze([
   Object.freeze({ scale: 1, sparks: 1 }),
   Object.freeze({ scale: .82, sparks: .75 }),
-  Object.freeze({ scale: .68, sparks: .5 }),
-  Object.freeze({ scale: .56, sparks: .35 }),
+  Object.freeze({ scale: .68, sparks: .5, plain: true }),
+  Object.freeze({ scale: .56, sparks: .35, plain: true }),
 ]);
 const WINDOW = 48, SLOW_MS = 25, STUCK_MS = 45;
 
@@ -62,6 +63,14 @@ function moveTo(governor, level, rest) {
   const changed = level !== governor.level;
   governor.level = level; governor.window = []; governor.rest = rest;
   return changed;
+}
+
+/** One line for the ?fps readout: what this device really delivered lately. */
+export function frameReport(gaps, { level = 0, plain = false, pixels = '' } = {}) {
+  if (!gaps.length) return 'measuring';
+  const order = sorted(gaps), mean = gaps.reduce((sum, value) => sum + value, 0) / gaps.length;
+  const slowest = order[Math.min(order.length - 1, Math.floor(order.length * .95))];
+  return `${Math.round(1000 / mean)} fps · slowest ${Math.round(slowest)} ms · sharpness ${Math.round(QUALITY_STEPS[level].scale * 100)}%${plain ? ' · light mode' : ''}${pixels ? ` · ${pixels}` : ''}`;
 }
 
 /** Milliseconds between drawn frames. 0 draws on every callback. */

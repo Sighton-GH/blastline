@@ -101,7 +101,7 @@ test('actual production update admits first boss warning at the same 1.05-second
     c.run.boss = { x: 0, y, hp: 320, maxHp: 320, phase: 1, attackTimer: 1.05, attackSerial: 0,
       archetype: 'juggernaut', stridePhase: 0, lastPlant: 0, invulnTimer: 0, hitFlash: 0, shotFlash: 0 };
     c.config.bossCadence = 2;
-    c.burst = () => {};
+    c.burst = () => {}; c.updateBossSpecial = () => {};
     const warnings = [];
     c.spawnBossAttack = () => { warnings.push(c.run.bossTime); c.run.boss.attackSerial++; };
     for (let step = 0; step < 62; step++) c.update(1 / 60);

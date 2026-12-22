@@ -11,6 +11,38 @@ export const RIFLE_FRAMES = Object.freeze([
   Object.freeze({ width: 154, height: 264, x: 120, shoulder: 68, muzzle: 8 }),
 ]);
 
+// Half the distance between a veteran's two barrels, in soldier heights. The
+// rounds leave from the same two points (SQUAD_VETERAN_BARREL_OFFSET).
+export const TWIN_OFFSET = .032;
+
+/** What a veteran wears over the ordinary soldier, on a square as tall as the body. */
+export function paintVeteranKit(target, size, frame, pack) {
+  const { width, height, x, shoulder, muzzle } = frame, middle = width / 2;
+  target.save();
+  target.translate(size / 2, 0);
+  target.scale(size / height, size / height);
+  target.translate(-middle, 0);
+  const back = middle - 1, top = shoulder - 18;
+  if (pack) target.drawImage(pack, back - 28, top, 56, 62);
+  else { target.fillStyle = '#26343d'; target.fillRect(back - 26, top, 52, 60); }
+  target.lineCap = target.lineJoin = 'round';
+  for (const [colour, line] of [['#3d2604', 11], ['#ffd257', 6]]) {
+    target.strokeStyle = colour; target.lineWidth = line;
+    for (const row of [top + 15, top + 29]) { target.beginPath(); target.moveTo(back - 16, row + 11); target.lineTo(back, row); target.lineTo(back + 16, row + 11); target.stroke(); }
+  }
+  // Two barrels on one receiver, over the single rifle painted underneath.
+  const spread = TWIN_OFFSET * height;
+  const bar = (left, y, w, h, body, light) => { target.fillStyle = body; target.fillRect(left, y, w, h); target.fillStyle = light; target.fillRect(left, y, Math.max(1, w * .3), h); };
+  bar(x - spread - 5, muzzle + 26, spread * 2 + 10, shoulder - muzzle - 24, '#2b333a', '#5b6771');
+  bar(x - 4, muzzle + 30, 8, 15, '#171c21', '#3f4a53');
+  for (const side of [-1, 1]) {
+    bar(x + side * spread - 3.5, muzzle + 8, 7, 20, '#242b31', '#7b8892');
+    bar(x + side * spread - 5.5, muzzle, 11, 9, '#1b2126', '#59646d');
+  }
+  target.fillStyle = '#10161a'; target.fillRect(x - spread + 5, muzzle + 2, spread * 2 - 10, 22);
+  target.restore();
+}
+
 /** Marks the old low barrel: dark, colourless pixels beyond the left sleeve. */
 export function lowBarrelMask(data, width, height) {
   const mask = new Uint8Array(width * height);

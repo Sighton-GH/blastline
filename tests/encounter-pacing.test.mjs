@@ -57,7 +57,7 @@ test('actual enraged phase-one attacks use existing warnings and escorts, leavin
       run: { wave: 12, bossTime: core.BOSS_ENRAGE_AT, player: { x: .31 },
         boss: { hp: 82_944, maxHp: 82_944, phase: 1, dmgGate: .5, invulnTimer: 0, attackSerial: 0 } },
       addTelegraph: (lane, time, kind, boss, options) => warnings.push({ lane, time, kind, ...options }),
-      spawnFormation: (formation, count) => formations.push({ formation, count }),
+      spawnFormation: (formation, count) => formations.push({ formation, count }), startBossSpecial: () => false,
     };
     vm.createContext(c); vm.runInContext(definition('spawnBossAttack'), c);
     const intact = { hp: c.run.boss.hp, maxHp: c.run.boss.maxHp, phase: c.run.boss.phase, gate: c.run.boss.dmgGate, invulnTimer: c.run.boss.invulnTimer };

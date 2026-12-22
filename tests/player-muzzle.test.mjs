@@ -52,7 +52,7 @@ function runtime({ reference = false, width = 390, height = 844, player = {}, se
     roadHalfWidth: y => projection.roadHalfWidth(sceneProjection, y),
     runtimeAssets: Object.fromEntries([1, 2, 3, 4].map(frame => [`playerRun${frame}`, image])),
     litMicroLodAssets: {}, microLodAssets: {}, litLodAssets: {}, lodAssets: {}, litAssets: {},
-    getMuzzleGlow: () => ({ width: 64, height: 64 }), fxSprite: name => ({ width: 64, height: 64, star: name.startsWith('muzzle-star'), mark: name === 'veteran-mark' }), drawActorShadow: () => true,
+    getMuzzleGlow: () => ({ width: 64, height: 64 }), fxSprite: name => ({ width: 64, height: 64, star: name.startsWith('muzzle-star'), mark: name.startsWith('veteran-kit') }), squadLook: 'blue', LOOK_BY_ID: {}, plainDraw: false, paintLook: image => image, paintVeteranKit() {}, drawActorShadow: () => true,
     drawSprite: (...args) => commands.bodies.push(args), drawBlueSoldier: (...args) => commands.fallback.push(args.slice(1)),
     MAX_PLAYER_BULLETS: 1000, Y_BUCKETS: 32, enemyBuckets: [], engageWorldY: .04,
     pools: { bullets: { take: value => ({ ...value }) }, particles: { release: noop }, floaters: { release: noop } },
@@ -239,7 +239,7 @@ test('actual original and repaired firing preserve complete gameplay state, RNG 
     counts.push(r.c.fireBurst(2, { player: old }));
     const { muzzleFlashes, ...gameplay } = r.run;
     // The path is meant to differ: rounds now fly chest high down the soldier's own lane.
-    gameplay.bullets = gameplay.bullets.map(({ x, y, previousX, previousY, vx, vy, ...round }) => round);
+    gameplay.bullets = gameplay.bullets.map(({ x, y, previousX, previousY, vx, vy, weakAim, ...round }) => round);
     return exact({ gameplay, counts, rolls: r.rolls, events: r.events });
   }
   for (const scenario of scenarios) for (const seed of [1, 19, 341])

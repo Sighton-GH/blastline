@@ -38,7 +38,7 @@ test('kills during Frenzy extend the streak but do not charge the next Frenzy', 
   const noop = () => {}, calls = [];
   const c = vm.createContext({ ...core, ...momentum, Math, COMBO_SECONDS: 2.6, recordEnemyDeath, simulationTime: 1, config: { density: 1 }, engageWorldY: 0,
     run: { ...core.createCleanRun(), enemies: [], frenzyTimer: 3, frenzy: 0 }, burst: noop, debrisBurst: noop, addScorch: noop, addTrauma: noop,
-    awardPoints: noop, addCombatFloater: noop, addFloater: noop, triggerHitStop: noop, buzz: noop,
+    awardPoints: noop, addCombatFloater: noop, addFloater: noop, triggerHitStop: noop, buzz: noop, countFeat: noop,
     audio: { kill: streak => calls.push(streak), explosion: noop, streak: noop, bossPhase: noop, frenzy: () => calls.push('frenzy') } });
   vm.runInContext(definition('defeatEnemy'), c);
   const kill = id => c.defeatEnemy({ id, type: 'grunt', x: 0, y: .2, visibility: {}, visibleSeconds: 1 });

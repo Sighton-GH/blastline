@@ -41,7 +41,7 @@ test('meta purchases spend salvage, apply tiers, and respect caps and funds', ()
 
 test('starting bonuses scale with tiers', () => {
   const profile = { ...defaultProfile(), tiers: { startingPower: 8, startingTroops: 5 } };
-  assert.deepEqual(startingBonuses(profile), { power: 2, troops: 20 });
+  assert.deepEqual(startingBonuses(profile), { power: 2, troops: 20, plates: 0, points: 0, frenzy: 0 });
 });
 
 test('salvage rewards deeper runs and scavenger tiers multiply it', () => {
@@ -97,8 +97,8 @@ test('blocked storage access and malformed profiles cannot break startup', () =>
     tiers: { startingTroops: 999, startingPower: -5, salvageRate: '25', unknown: 1 }, runs: 3.8, lastSeen: -100 }));
   const loaded = loadProfile(fake);
   assert.deepEqual(loaded, { salvage: 0, earned: 0, tiers: { startingTroops: 20 },
-    best: { wave: 0, score: 99 }, lastSeen: 0, runs: 3 });
-  assert.deepEqual(startingBonuses(loaded), { power: 0, troops: 80 });
+    best: { wave: 0, score: 99 }, lastSeen: 0, runs: 3, looks: [], look: 'blue' });
+  assert.deepEqual(startingBonuses(loaded), { power: 0, troops: 80, plates: 0, points: 0, frenzy: 0 });
   assert.equal(purchaseMeta({ ...profile, salvage: NaN }, 'startingTroops').ok, false);
 });
 

@@ -69,3 +69,12 @@ test('menus draw a fraction of the frames, play draws all of them, and a forced 
   assert.ok(count({ active: false, settling: true }, 1000 / 60) >= 59.9);
   assert.equal(frameDue({ last: 100 }, 101, 66, true), true);
 });
+
+test('the readout tells the true speed, and only the low steps drop finishing touches', async () => {
+  const { QUALITY_STEPS, frameReport } = await import('../src/quality.mjs');
+  assert.equal(frameReport([]), 'measuring');
+  const gaps = [...Array(95).fill(16.7), ...Array(5).fill(50)];
+  assert.equal(frameReport(gaps, { level: 1, pixels: '640×1385' }), '54 fps · slowest 50 ms · sharpness 82% · 640×1385');
+  assert.match(frameReport(gaps, { level: 3, plain: true }), /light mode$/);
+  assert.deepEqual(QUALITY_STEPS.map(step => Boolean(step.plain)), [false, false, true, true]);
+});

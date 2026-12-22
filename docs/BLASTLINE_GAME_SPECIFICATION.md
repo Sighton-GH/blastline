@@ -15,7 +15,7 @@ This document describes the maintained contract. `RECOVERY_FEATURE_MATRIX_2026-1
 
 Each deployment/retry starts a new in-memory run: wave 1, zero score/points/kills, zero reserves, zero purchases/upgrades, clean transient entities and fresh timers. The selected difficulty and permanent starting bonuses are applied. An abandoned run is not restored on reload.
 
-The only persistent gameplay records are local-device personal bests/run count, mute preference and the approved meta profile. The profile stores salvage, permanent track tiers, total earned salvage, best score/wave, last-seen timestamp and run count. There is no account/backend. Legacy, malformed or unavailable storage must not crash startup, introduce invalid numeric state or erase valid known tracks.
+The only persistent gameplay records are local-device personal bests/run count, mute preference and the approved meta profile. The profile stores salvage, permanent track tiers, total earned salvage, best score/wave, last-seen timestamp, run count, and the squad looks bought and worn. The daily run keeps its best of the day on the device. There is no account/backend. Legacy, malformed or unavailable storage must not crash startup, introduce invalid numeric state or erase valid known tracks.
 
 Score measures performance and cannot be spent. Points buy current-run upgrades. Salvage buys permanent field upgrades on the home screen. Combo multiplies score only, never spendable points. The multiplier rises from ×2 at 5 kills to ×5 at 20, then ×6 at 40, ×7 at 75, ×8 at 120, ×9 at 200 and ×10 at 300 (`src/momentum.mjs`).
 
@@ -85,11 +85,19 @@ Logistics earns 4% of banked points per tier at a true wave/boss clear, up to 20
 
 Damage and Ordnance are mutually exclusive weapon forms. Ordnance adds two power and slows cadence 6% per tier (eight tiers); Damage adds one power with more gradual scaling. Velocity, power, cadence, troop count and piercing have finite runtime safety limits. Purchases at a real limit must be disabled and cannot consume points/picks for no effect. Labels must describe actual effects and limits, including gate/permanent bonuses.
 
+### Missions and the daily run
+
+Each run deals three different missions from its own seed (`src/missions.mjs`): one a step easier, two at the step the player's best wave calls for. Progress shows as real numbers at the start, on pause, in the Armory and on the results. A finished mission pays its salvage when the run ends, and missions survive a resumed run.
+
+The daily run uses one seed per UTC date and always plays Veteran. Every wave starts its own random stream, and permanent starting bonuses are left out, so everyone meets the same fronts, events and missions from the same start. The device keeps the day's best. Missing a day costs nothing and is never mentioned.
+
 ## 8. Plating, gates and reserves
 
 The live defense resource is `plates`; `armor` is a compatibility display alias. The starting squad has two plates. Each absorbs up to four incoming damage and breaks; a heavier hit can consume several plates and cause casualties. One plate regenerates every 20 active combat seconds up to `platesMax`. Plating purchases add two current plates and two capacity, to a 40-plate limit.
 
 Gates resolve once from the squad's lane and expose all benefits/costs. The first wave teaches +10 squad versus −6 squad and a neutral lane. Later choices include +16 squad/−12% rate, +1 power/wider formation, +6 plates/−2 squad, +22% rate/−3 plates and +25% shot speed/−4 squad. Plate gates alter real defense and regenerating capacity. Wider formation must visibly widen from the default; minimum density is −3. Gate generation avoids a capped benefit or a cost the current build cannot pay. Standard encounters offer two choices and a neutral lane; at an extreme exhausted build fewer honest choices leave additional neutral space rather than advertise a fake trade.
+
+Two multiplier gates are placed by rule, not drawn from that mix. ×2 squad is offered at most once a chapter, only to a squad that is thin for the wave, as a way back. ×3 squad comes once a chapter from Wave 5 and says THIS WAVE ONLY: the extra soldiers fall first, and those still standing march off when the wave is cleared.
 
 Two reserves can be acquired in total during a run, including free rewards, following the September locked finite-run design. Used reserves cannot be bought indefinitely. A reserve restores the mode's floor plus any retained Recovery bonus, preserves upgrades/score/wave, clears nearby threats, and protects the full countdown. Game Over occurs only after the squad reaches zero without a reserve.
 
@@ -108,6 +116,8 @@ Fronts (`src/wave-fronts.mjs`) give each run its own order of themed horde waves
 ## 10. Bosses and rewards
 
 Bosses rotate Redline Juggernaut, Bridge Reaper, Iron Marshal and Scarlet Engine. Each has a distinct named build counter and visible phase response. Shared attack vocabulary includes aimed volleys, safe-gap volleys, suppression, escorts and cascading warnings. Telegraphs preserve a real safe lane. Phases change attack behavior without artificial damage-delay invulnerability. After 45 boss seconds, enrage ramps cadence over 60 seconds to end stalled fights.
+
+Each boss also has one attack of its own, second in its order and then every fourth (`src/boss-moves.mjs`): Barrel Sweep, Claw Lunge, Shield Slam and Furnace Barrage. Its strikes never mark all three lanes at once. After the last one a weak spot opens for about three and a half seconds. A glowing ring on the boss closes as the time runs out, and a blue strip on the road shows where to stand. Soldiers standing in the strip shoot at the weak spot instead of at escorts behind the boss, though an enemy in front of the boss still comes first, and those rounds deal 60% more. Dealing 13% of the boss's full health to it in one opening staggers the boss, which delays its next attack and pays a quarter of the boss's own reward on the spot. Rounds into Marshal's open vent are not reflected, and only half as many of the others are, or none once Marshal is staggered.
 
 The preceding armory previews the upcoming boss and its actual counter before
 the player spends their picks: Pierce/Critical for Juggernaut, Fire Rate/Velocity
@@ -131,6 +141,12 @@ fourth line, while the other random choices can still widen their build.
 | Standing Reserve | +4 starting squad per tier | 20 |
 | Scavengers | +4% run-end salvage per tier | 25 |
 | Supply Lines | +6% offline cache rate per tier | 25 |
+| Riot Shields | +1 starting plate every two tiers | 12 |
+| Quartermaster | +50 starting points per tier | 12 |
+| Adrenaline | +0.1 seconds of Frenzy per tier | 15 |
+| Contracts | +8% mission pay per tier | 20 |
+
+Squad looks (`src/squad-looks.mjs`) recolour the squad and change nothing else. Jade and Violet cost salvage; Arctic and Night watch are earned by reaching Waves 9 and 12.
 
 The base offline rate is 10 salvage/hour, capped at eight hours away; the home screen explains a collected cache. Profiles are validated on load/save and arithmetic remains finite. Run-end salvage scales from score, bosses and wave; records update once. These are approved permanent bonuses, not persistence of a failed run's purchases/currency/entities.
 
@@ -138,7 +154,7 @@ The base offline rate is 10 salvage/hour, capped at eight hours away; the home s
 
 Home, meta cards, all difficulty choices, combat HUD, pause dashboard, pause shop, complete armory, upgrade details, boss reward, boss hints/health, recovery and Run Over must fit the mandate's viewport matrix and remain keyboard/touch usable. Hidden panels cannot receive input. Stats remain accurate and legible. Mute, reduced motion, visible focus, meaningful disabled explanations and recoverable loading failures are required.
 
-The picture has to make sense as a place. The sun or moon stands upper left, where the artwork is lit from, and shadows fall lower right and touch every foot. Street lamps burn from sunset. Shots leave a visible muzzle, then fly chest high straight up the squad's lane, so they reach enemies at arm's length. Marks on the road move with it. Soldiers fall, enemies go over backwards, and nothing appears or vanishes in place. Shadows are baked without canvas filters, which Safari ignores.
+The picture has to make sense as a place. The sun or moon stands upper left, where the artwork is lit from, and shadows fall lower right and touch every foot. Street lamps burn from sunset. Veterans carry twin rifles whose two barrels sit where their rounds leave. Shots leave a visible muzzle, then fly chest high straight up the squad's lane, so they reach enemies at arm's length. Marks on the road move with it. Soldiers fall, enemies go over backwards, and nothing appears or vanishes in place. Shadows are baked without canvas filters, which Safari ignores.
 
 The pause dashboard keeps the battlefield visible and unblurred around a centered panel. On short screens, the stats scroll without moving the action buttons.
 

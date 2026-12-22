@@ -52,10 +52,11 @@ export function createRuntimePolicy({ policy = 'balanced', policySeed = 1 } = {}
           value -= .08;
           if (enemy.y > .67) value += (enemy.y - .67) * Math.min(50, 12 + enemy.hp / Math.max(1, state.power));
         }
-        if (state.boss && state.boss.y > .15) value += Math.abs(x - state.boss.x) * .5;
+        if (state.bossWeakX != null) value += Math.abs(x - state.bossWeakX) * 3;
+        else if (state.boss && state.boss.y > .15) value += Math.abs(x - state.boss.x) * .5;
         const gate = state.gates.find(g => g.lane === lane && !g.hit && g.y > .3);
         if (gate) {
-          const desired = { ranks: -12, loss: 25, 'rapid-ranks': state.troops < 30 ? -10 : -1, 'glass-cannon': -4, fortify: state.armor < 6 ? -8 : -1, overclock: -3, 'velocity-trade': state.troops > 20 ? -1 : 15 };
+          const desired = { double: -16, triple: -14, ranks: -12, loss: 25, 'rapid-ranks': state.troops < 30 ? -10 : -1, 'glass-cannon': -4, fortify: state.armor < 6 ? -8 : -1, overclock: -3, 'velocity-trade': state.troops > 20 ? -1 : 15 };
           value += desired[gate.id] || 0;
         }
         return value;

@@ -16,6 +16,11 @@ Every deployment is a fresh run. Redeploying resets the run's score, points, res
 - Up to two reserve lives can restore a protected, difficulty-scaled squad after defeat.
 - Reinforcement boats sail in beside the bridge during play, tie up at the rail, and put a small wave-scaled squad top-up ashore.
 - From Wave 4, some waves are fronts that lean on one kind of enemy. Every run deals them in its own order, and the Armory names the next one before you buy.
+- Every run deals three missions that pay salvage. The daily run gives everyone the same waves and missions for a day, with no permanent bonuses.
+- Gates can double a thin squad, or triple any squad for one wave.
+- After its own special attack each boss opens a weak spot. Stand in the blue strip to hit it.
+- Salvage buys eight permanent field upgrades and two squad looks. Two more looks are earned by the waves you reach.
+- SHARE SCORE makes a picture of the run on your device, ready to send or save.
 - The results say what cost you the most soldiers and how close the next goal is. Your best wave and score are called out the moment you pass them.
 
 The sky moves on after every boss, from morning through sunset to a moonlit night.
@@ -29,7 +34,7 @@ There is no final wave. Continue from the Armory to start the next wave.
 - Fixed-step simulation with clamped catch-up and render interpolation.
 - Pooled combat entities, a 12×16 spatial collision grid, swept projectile collision, sprite LOD, and bounded effect/audio/text caches.
 - An original score (`src/music.mjs`) and every sound effect (`src/sound-bank.mjs`) are computed in the browser. There are no audio files to load or license.
-- One canvas draw per animation callback in play. Menus draw a few times a second, and 120 Hz touch screens draw at 60. Sharpness follows measured frame times in four steps (`src/quality.mjs`). The full squad and enemy representation remains present during stress validation.
+- One canvas draw per animation callback in play. Menus draw a few times a second, and 120 Hz touch screens draw at 60. Sharpness follows measured frame times in four steps (`src/quality.mjs`), and the two lowest also skip the costliest finishing touches. Open the game with `?fps` to read a device's real frame rate on screen. The full squad and enemy representation remains present during stress validation.
 - Runtime WebP assets under `assets/blastline/`; source masters are never requested by the game.
 
 ## Verify

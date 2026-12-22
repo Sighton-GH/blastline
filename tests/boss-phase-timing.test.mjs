@@ -46,6 +46,7 @@ function fixture(difficulty = 'veteran', damageSteps = new Map()) {
   if (warningInset) vm.runInContext(warningInset[0], c);
   if (source.includes('function warnedShotRadius(')) vm.runInContext(definition('warnedShotRadius'), c);
   for (const name of ['updateBossPhase', 'spawnBossAttack', 'addTelegraph', 'spawnEnemyProjectile', 'updateTelegraphs']) vm.runInContext(definition(name), c);
+  c.updateBossSpecial = () => {}; c.startBossSpecial = () => false; // covered in boss-moves.test.mjs
   const add = c.addTelegraph, spawn = c.spawnEnemyProjectile;
   c.addTelegraph = (...args) => {
     const warning = add(...args);

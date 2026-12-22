@@ -54,6 +54,8 @@ import {
   lerp,
   makeGateEncounter,
   makeGatePair,
+  multiplierGate,
+  returnBorrowed,
   mulberry32,
   nearestLane,
   normalizeDifficulty,
@@ -83,7 +85,7 @@ import {
 } from './encounters.mjs';
 import { drawBlueSoldier, drawBossCombatant } from './production-render.mjs';
 import { drawEnemyCombatant } from './enemy-render.mjs';
-import { loadProfile, saveProfile, normalizeProfile, offlineAccrual, recordRunEnd, startingBonuses, purchaseMeta, metaCost, metaTier, META_TRACKS, META_KEY } from './meta.mjs';
+import { loadProfile, saveProfile, normalizeProfile, offlineAccrual, recordRunEnd, startingBonuses, purchaseMeta, metaCost, metaTier, META_BY_ID, META_TRACKS, META_KEY } from './meta.mjs';
 import { EMPTY_RECORDS, normalizeRecords } from './records.mjs';
 import { RUN_SAVE_KEY, serializeRunCheckpoint, restoreRewardChoices, loadRunCheckpoint, writeRunCheckpoint, clearRunCheckpoint } from './run-save.mjs';
 import * as audio from './audio.mjs';
@@ -102,12 +104,17 @@ import { BOAT_TUNING, createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet
 import { PLAYER_PROJECTILE_TINTS, PLAYER_TRACER_CORES, PLAYER_TRACER_GLOWS, playerProjectileTintIndex, projectileRenderGeometry, drawHostileShotCore } from './projectile-render.mjs';
 import { MUZZLE_FLASH_LIFETIME, markMuzzleFlash, advanceMuzzleFlashes, muzzleFlashPower } from './muzzle-flashes.mjs';
 import { prepareActorMasks, actorMask, tintActor, orderActors, prepareEnemyIdentities, enemyIdentity, freezeActorSurfaces, ELITE_IDENTITIES, SPECIAL_IDENTITIES } from './actor-render.mjs';
-import { QUALITY_STEPS, createQualityGovernor, drawInterval, frameDue, observeFrame } from './quality.mjs';
+import { BOSS_MOVES, STAGGER_BOUNTY, STAGGER_SECONDS, WEAK_DAMAGE, WEAK_REACH, createWeakSpot, hitWeakSpot, isSpecialTurn, opensAfter, specialStrikes } from './boss-moves.mjs';
+import { DAILY_STEP, dailyBest, dailyDate, dailyLabel, dailySeed, dealMissions, loadDaily, missionPay, missionStep, missionView, newlyDone, recordDaily } from './missions.mjs';
+import { CARD_HEIGHT, CARD_WIDTH, cardText, drawScoreCard } from './score-card.mjs';
+import { HOME_URL } from './site.mjs';
+import { QUALITY_STEPS, createQualityGovernor, drawInterval, frameDue, frameReport, observeFrame } from './quality.mjs';
 import { applyFront, waveFront } from './wave-fronts.mjs';
 import { TAP_MS, beginThumbDrag, moveThumbDrag } from './touch-steer.mjs';
 import { FALL_SECONDS, FALLEN_CAP, fallPose, joinScale, countStyle, trackSquad } from './squad-fx.mjs';
 import { prepareActorShadow, shareActorShadow, drawActorShadow, setShadowStrength } from './actor-shadow.mjs';
-import { RIFLE_FRAMES, barrelCutout, raiseRifle } from './rifle-pose.mjs';
+import { RIFLE_FRAMES, barrelCutout, paintVeteranKit, raiseRifle } from './rifle-pose.mjs';
+import { LOOK_BY_ID, SQUAD_LOOKS, buyLook, hasLook, paintLook, wornLook } from './squad-looks.mjs';
 import { vehicleArtDefinition, vehicleArtLayout, vehicleWeaponGeometry } from './vehicle-art.mjs';
 import { vehicleCollisionModel } from './vehicle-hit-geometry.mjs';
 import { createCombatTextCache } from './combat-text.mjs';
@@ -146,6 +153,7 @@ const RUNTIME_ASSET_PATHS = Object.freeze({
   boatWake: 'assets/blastline/environment/boat-wake.webp',
   boatShadow: 'assets/blastline/environment/boat-shadow.webp',
   boatFoam: 'assets/blastline/environment/boat-foam.webp',
+  veteranPack: 'assets/blastline/characters/veteran-pack.webp',
   squadHitFx: 'assets/blastline/characters/fx-squad-hit.webp',
   plateBlockFx: 'assets/blastline/characters/fx-plate-block.webp',
   hostileShell: 'assets/blastline/characters/shot-hostile-shell-core.webp',
@@ -182,7 +190,7 @@ const canvas = document.querySelector('#game');
 const stageElement = document.querySelector('#stage');
 const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
 const dom = Object.fromEntries([
-  'menu', 'hud', 'floatingStats', 'frenzyBadge', 'frenzyTimeLabel', 'frenzyUnitLabel', 'runHooks', 'endMessage', 'bossHud', 'bossName', 'bossHint', 'gateChoices',
+  'menu', 'hud', 'floatingStats', 'frenzyBadge', 'frenzyTimeLabel', 'frenzyUnitLabel', 'runHooks', 'endMessage', 'missionCard', 'pauseMissions', 'finalMissions', 'rewardMission', 'dailyBtn', 'dailyLabel', 'dailyDetail', 'shareBtn', 'bossHud', 'bossName', 'bossHint', 'gateChoices',
   'bossPhaseText', 'bossHealthText', 'bossHealthFill', 'pausePanel', 'rewardPanel', 'rewardKind', 'rewardCards', 'upgradeInfo', 'upgradeInfoTitle', 'upgradeInfoTier', 'upgradeInfoBody', 'upgradeInfoClose',
   'rewardWave', 'rewardFooter', 'rewardUnlock', 'rewardBalance', 'rewardBalanceValue', 'recoveryPanel', 'recoveryCount', 'recoveryReserves', 'gameOverPanel', 'playBtn', 'playLabel', 'playDifficulty', 'assetStatus',
   'upcomingBoss', 'upcomingBossName', 'upcomingBossAdvice',
@@ -345,6 +353,48 @@ function loadRecords() {
 // Another tab may have saved since this one loaded. Read the stored copy just
 // before each write so a stale tab cannot overwrite newer progress; fall back
 // to memory when storage is empty, blocked or corrupt (session-only mode).
+let daily = loadDaily();
+function renderDaily() {
+  const date = dailyDate(), best = dailyBest(daily, date);
+  setText(dom.dailyLabel, `DAILY RUN · ${dailyLabel(date).toUpperCase()}`);
+  setText(dom.dailyDetail, best ? `Your best today: Wave ${format(best.wave)}, ${format(best.score)}` : 'Same waves for everyone today');
+}
+
+// What a mission really pays this player, Contracts included.
+const missionWorth = pay => Math.round(pay * META_BY_ID.missionRate.effect(metaTier(profile, 'missionRate')));
+
+function fillMissions(list) {
+  if (!list) return;
+  list.replaceChildren(...(run.missions || []).map(mission => {
+    const view = missionView(mission, run), item = document.createElement('li'), name = document.createElement('div'), pay = document.createElement('span');
+    name.textContent = view.done ? `✓ ${view.text}` : view.text;
+    pay.textContent = view.done ? `+${format(missionWorth(view.pay))} salvage` : `${format(view.have)} / ${format(view.target)}`;
+    item.append(name, pay);
+    if (view.done) item.classList.add('done');
+    item.style.setProperty('--done', (view.have / view.target).toFixed(3));
+    return item;
+  }));
+}
+
+// Shown while the first enemies are still far away, and never in the way of a gate.
+function updateMissionCard() {
+  const show = state === GAME_STATE.PLAYING && run.wave === 1 && run.waveTime < 4.6 && !run.gates.length && !captureMode && Boolean(run.missions?.length);
+  if (!dom.missionCard || dom.missionCard.hidden === !show) return;
+  dom.missionCard.hidden = !show;
+  if (!show) return;
+  const title = document.createElement('b'), list = document.createElement('ul');
+  title.textContent = run.daily ? `DAILY RUN · ${dailyLabel(run.daily).toUpperCase()}` : 'MISSIONS THIS RUN';
+  list.className = 'mission-list';
+  fillMissions(list);
+  dom.missionCard.replaceChildren(title, list);
+}
+
+// The one still open that is closest to done, for the Armory's quiet moment.
+function nearestMission() {
+  const open = (run.missions || []).map(mission => missionView(mission, run)).filter(view => !view.done);
+  return open.sort((a, b) => b.have / b.target - a.have / a.target)[0] || null;
+}
+
 function latestRecords() {
   try {
     const raw = localStorage.getItem(RECORDS_KEY);
@@ -446,6 +496,9 @@ let sceneQualityActive = false;
 // Real frame times decide how sharp the picture is. A crowded scene only makes
 // the governor quicker to act: a device that copes keeps its full sharpness.
 const quality = createQualityGovernor();
+// Set when a phone is struggling: bevels, bright cores, halos and the faintest
+// shadows go first, because they cost the most and are missed the least.
+let plainDraw = false;
 const pacer = { last: -1e9, seen: 0 };
 const refreshGaps = [];
 let refreshMs = 16.7, surfaceFresh = false, drawnState = null, stateSince = 0;
@@ -455,10 +508,23 @@ function applyRenderQuality() {
   setRenderQuality(QUALITY_STEPS[quality.level].scale);
 }
 
+// Open the game with ?fps to read, on the device in your hand, how it is doing.
+let meter = null;
+const meterGaps = [];
+function meterFrame(elapsedMs) {
+  if (!meter || !(elapsedMs > 0) || elapsedMs > 400) return;
+  meterGaps.push(elapsedMs);
+  if (meterGaps.length % 30) return;
+  meter.textContent = frameReport(meterGaps, { level: quality.level, plain: plainDraw, pixels: `${canvas.width}×${canvas.height}` });
+  if (meterGaps.length >= 300) meterGaps.splice(0, 150);
+}
+
 function adaptRenderQuality(elapsedMs) {
   quality.crowded = sceneQualityActive;
   if (observeFrame(quality, elapsedMs)) applyRenderQuality();
   run.sparks = QUALITY_STEPS[quality.level].sparks;
+  plainDraw = Boolean(QUALITY_STEPS[quality.level].plain);
+  meterFrame(elapsedMs);
 }
 
 // Skips drawing when nobody would see the difference: behind menus, and every
@@ -582,16 +648,48 @@ async function loadRuntimeAssets() {
   const loaded = await loadImagesWithStallLimit(Object.values(RUNTIME_ASSET_PATHS));
   const entries = Object.keys(RUNTIME_ASSET_PATHS).map((name, index) => [name, loaded[index]]);
   for (const [name, image] of entries) runtimeAssets[name] = image;
-  // Every specialist is a recolour of the same four frames, so four cut-outs serve them all.
-  const cutouts = RIFLE_FRAMES.map((_, index) => runtimeAssets[`playerRun${index + 1}`] && barrelCutout(runtimeAssets[`playerRun${index + 1}`]));
-  for (const entry of entries) {
-    const frame = /^playerRun[A-Za-z]*([1-4])$/.exec(entry[0]);
-    if (!frame || !entry[1]) continue;
-    entry[1] = runtimeAssets[entry[0]] = raiseRifle(entry[1], RIFLE_FRAMES[frame[1] - 1], cutouts[frame[1] - 1]);
-  }
+  heroArtwork = runtimeAssets.homeHero;
   const missing = entries.filter(([, image]) => !image).map(([name]) => name);
   canvas.dataset.assetCount = String(entries.length - missing.length);
   if (missing.length) console.warn(`BLASTLINE runtime art unavailable: ${missing.join(', ')}`);
+  await prepareActors(entries);
+  canvas.dataset.assetsReady = missing.length ? 'partial' : 'true';
+  environmentDirty = true;
+}
+
+let heroArtwork = null, dressing = false, squadLook = 'blue';
+
+// Puts the chosen look on the whole squad. The artwork comes back from the
+// browser's own cache, and the old sprites are let go before anything else.
+async function dressSquad() {
+  if (dressing || !canvas.dataset.assetsReady) return false;
+  dressing = true;
+  try {
+    for (;;) {
+      const look = wornLook(profile, records.bestWave), names = Object.keys(RUNTIME_ASSET_PATHS).filter(name => name.startsWith('playerRun'));
+      const images = await loadImagesWithStallLimit(names.map(name => RUNTIME_ASSET_PATHS[name]));
+      const old = names.flatMap(name => [litAssets[name], litLodAssets[name], litMicroLodAssets[name]]);
+      if (images.every(Boolean)) {
+        await prepareActors(names.map((name, index) => [name, images[index]]));
+        for (const sprite of old) sprite?.close?.();
+      }
+      if (look === wornLook(profile, records.bestWave)) return true;
+    }
+  } finally { dressing = false; }
+}
+
+async function prepareActors(entries) {
+  const look = LOOK_BY_ID[wornLook(profile, records.bestWave)];
+  squadLook = look.id;
+  if (heroArtwork) runtimeAssets.homeHero = paintLook(heroArtwork, look);
+  // Every specialist is a recolour of the same four frames, so four cut-outs serve them all.
+  const plain = Object.fromEntries(entries);
+  const cutouts = RIFLE_FRAMES.map((_, index) => plain[`playerRun${index + 1}`] && barrelCutout(plain[`playerRun${index + 1}`]));
+  for (const entry of entries) {
+    const frame = /^playerRun[A-Za-z]*([1-4])$/.exec(entry[0]);
+    if (!frame || !entry[1]) continue;
+    entry[1] = runtimeAssets[entry[0]] = raiseRifle(paintLook(entry[1], look), RIFLE_FRAMES[frame[1] - 1], cutouts[frame[1] - 1]);
+  }
   for (const [name, image] of entries) {
     if (!image) continue;
     const isBossArt = name.startsWith('boss');
@@ -630,8 +728,10 @@ async function loadRuntimeAssets() {
   }
   // The raster artwork is complete. Immutable sources avoid re-snapshotting
   // hundreds of source canvases every frame, without changing a single pixel.
+  const prepared = entries.map(([name]) => name).filter(name => litAssets[name]);
   for (const table of [litAssets, litLodAssets, litMicroLodAssets]) {
-    for (const [name, source] of Object.entries(table)) {
+    for (const name of prepared) {
+      const source = table[name];
       const phases = bossPhaseSprites.get(source);
       const wreck = vehicleWreckSprites.get(source);
       const frozen = await freezeActorSurfaces(source, actorSurfaces);
@@ -647,13 +747,12 @@ async function loadRuntimeAssets() {
   }
   // The plain copies were only the way to the lit ones. Point every fallback at
   // those and let the browser have the rest back: phones run out of it first.
-  for (const [name, lit] of Object.entries(litAssets)) {
+  for (const name of prepared) {
+    const lit = litAssets[name];
     for (const plain of [lodAssets[name], microLodAssets[name], runtimeAssets[name]]) if (plain?.getContext) plain.width = plain.height = 1;
     runtimeAssets[name] = lit; lodAssets[name] = litLodAssets[name]; microLodAssets[name] = litMicroLodAssets[name];
   }
   for (const cutout of cutouts) if (cutout) cutout.width = cutout.height = 1;
-  canvas.dataset.assetsReady = missing.length ? 'partial' : 'true';
-  environmentDirty = true;
 }
 
 function configureRenderSurface() {
@@ -869,6 +968,50 @@ function renderMetaPanel() {
     });
     dom.metaPanel.append(button);
   }
+  appendLooks();
+}
+
+// Looks are earned by waves or bought with salvage. The price or the wave is on
+// the button, and nothing about them is random.
+function appendLooks() {
+  const head = document.createElement('div');
+  head.className = 'meta-head';
+  head.innerHTML = '<span>SQUAD LOOK</span>';
+  const row = document.createElement('div');
+  row.className = 'look-row';
+  row.setAttribute('role', 'radiogroup');
+  row.setAttribute('aria-label', 'Squad look');
+  const worn = wornLook(profile, records.bestWave);
+  for (const look of SQUAD_LOOKS) {
+    const owned = hasLook(profile, look.id, records.bestWave), button = document.createElement('button');
+    button.type = 'button'; button.className = 'look'; button.dataset.look = look.id;
+    button.setAttribute('role', 'radio');
+    button.setAttribute('aria-checked', String(look.id === worn));
+    button.disabled = !owned && !(look.cost && profile.salvage >= look.cost);
+    button.style.setProperty('--paint', look.swatch);
+    const swatch = document.createElement('i'), name = document.createElement('span'), price = document.createElement('small');
+    name.textContent = look.name;
+    price.textContent = look.id === worn ? 'On' : owned ? 'Wear' : look.wave ? `Reach Wave ${look.wave}` : `⬡ ${format(look.cost)}`;
+    button.append(swatch, name, price);
+    button.addEventListener('click', () => wearLook(look.id));
+    row.append(button);
+  }
+  dom.metaPanel.append(head, row);
+}
+
+function wearLook(id) {
+  const current = latestProfile();
+  if (hasLook(current, id, records.bestWave)) profile = { ...current, look: id };
+  else {
+    const bought = buyLook(current, id);
+    if (!bought.ok) return;
+    profile = bought.profile;
+    audio.purchase();
+  }
+  saveProfile(profile);
+  renderMetaPanel();
+  [...dom.metaPanel.querySelectorAll('[data-look]')].find(item => item.dataset.look === id)?.focus?.({ preventScroll: true });
+  dressSquad();
 }
 
 function latestProfile() {
@@ -910,7 +1053,7 @@ function renderResumeOffer() {
   const saved = loadRunCheckpoint();
   dom.continueRunBtn.hidden = !saved;
   if (saved) {
-    setText(dom.continueRunDetail, `WAVE ${format(saved.wave)} · ${DIFFICULTIES[saved.difficulty].label.toUpperCase()} · ${formatCompact(saved.score)} PTS`);
+    setText(dom.continueRunDetail, `WAVE ${format(saved.wave)} · ${saved.daily ? `DAILY ${dailyLabel(saved.daily).toUpperCase()}` : DIFFICULTIES[saved.difficulty].label.toUpperCase()} · ${formatCompact(saved.score)} PTS`);
     dom.continueRunBtn.setAttribute('aria-label', `Resume run: wave ${format(saved.wave)}, ${DIFFICULTIES[saved.difficulty].label}, score ${format(saved.score)}`);
   }
   updateDifficultyPicker();
@@ -922,9 +1065,13 @@ function resumeRun() {
   if (!saved) { renderResumeOffer(); return false; }
   clearTransient();
   resetRunTiming();
-  selectedDifficulty = saved.difficulty;
+  if (!saved.daily) selectedDifficulty = saved.difficulty;
   run = createCleanRun(saved.seed, saved.difficulty);
   for (const key of ['wave', 'lives', 'points', 'score', 'skillPoints', 'bossesDefeated', 'kills', 'bestCombo', 'ecoUnspent']) run[key] = saved[key];
+  run.feats = saved.feats || {};
+  run.missions = saved.missions || dealMissions(saved.seed, missionStep(records.bestWave));
+  run.missionsAnnounced = run.missions.filter(mission => missionView(mission, run).done).map(mission => mission.id);
+  run.daily = saved.daily || null;
   run.purchaseCounts = { ...saved.purchaseCounts };
   run.upgradeTiers = { ...saved.upgradeTiers };
   Object.assign(run.player, saved.player);
@@ -952,14 +1099,21 @@ function resumeRun() {
   return true;
 }
 
-function startRun(seed = Date.now() >>> 0, difficulty = selectedDifficulty) {
+function startRun(seed = Date.now() >>> 0, difficulty = selectedDifficulty, daily = null) {
   clearTransient();
   resetRunTiming();
-  selectedDifficulty = normalizeDifficulty(difficulty);
-  run = createCleanRun(seed, selectedDifficulty);
-  const bonuses = startingBonuses(profile);
+  if (!daily) selectedDifficulty = normalizeDifficulty(difficulty);
+  run = createCleanRun(seed, daily ? 'veteran' : selectedDifficulty);
+  run.daily = daily;
+  run.feats = {};
+  run.missions = dealMissions(run.seed, daily ? DAILY_STEP : missionStep(records.bestWave));
+  // Everyone starts the daily run with the same squad, so its scores compare.
+  const bonuses = startingBonuses(daily ? null : profile);
   run.player.power += bonuses.power;
   run.player.troops = Math.min(MAX_TROOPS, run.player.troops + bonuses.troops);
+  run.player.plates = run.player.armor = run.player.platesMax += bonuses.plates;
+  run.player.frenzyDuration += bonuses.frenzy;
+  run.points += bonuses.points;
   rng = mulberry32(run.seed);
   enemySerial = 0;
   hordeSerial = 0;
@@ -971,8 +1125,42 @@ function startRun(seed = Date.now() >>> 0, difficulty = selectedDifficulty) {
   startWave();
 }
 
+// Today's run: the same waves and missions for everyone, until the date changes.
+function startDaily(date = dailyDate()) { startRun(dailySeed(date), 'veteran', date); }
+function startAgain() { if (run.daily) startDaily(run.daily); else startRun(Date.now() >>> 0, run.difficulty); }
+
+function countFeat(name) { const feats = run.feats ||= {}; feats[name] = (feats[name] || 0) + 1; }
+
+function announceMissions() {
+  if (!ACTIVE_STATES.includes(state)) return;
+  for (const mission of newlyDone(run)) {
+    addFloater(0, .56, `MISSION DONE · +${format(missionWorth(mission.pay))} SALVAGE`, '#9dffb0', 27, 2);
+    audio.streak(3);
+  }
+}
+
+// Tripled soldiers came for one wave. Whoever is left of them marches off.
+function sendBorrowedHome() {
+  if (!run.player.borrowed) return;
+  const { leaving, player } = returnBorrowed(run.player, (run.waveLosses || 0) - (run.borrowedAt || 0));
+  run.player = player;
+  syncQueuedRoster();
+  if (leaving) addFloater(0, .7, `${format(leaving)} MARCH OFF, AS AGREED`, '#ffe06b', 20, 1.6);
+}
+
+function dealGates() {
+  const pair = makeGatePair(rng, run.wave, run.player);
+  const special = multiplierGate(run.wave, run.player, run.offered ||= {});
+  if (!special) return pair;
+  run.offered[special.id] = Math.ceil(run.wave / 3);
+  return [special, pair[0]];
+}
+
 function startWave() {
   clearTransient();
+  // The daily run rolls each wave afresh, so how one wave went for you does
+  // not change what the next one brings.
+  if (run.daily) rng = mulberry32((run.seed ^ Math.imul(run.wave, 0x9e3779b1)) >>> 0);
   const front = waveFront(run.seed, run.wave);
   config = applyFront(getWaveConfig(run.wave, run.difficulty), front);
   run.waveIndex = run.wave - 1;
@@ -1030,6 +1218,7 @@ function setState(next) {
   if (next === GAME_STATE.HOME) {
     renderMetaPanel();
     renderResumeOffer();
+    renderDaily();
     if (dom.cacheBanner) {
       if (returningCache.salvage > 0) {
         dom.cacheBanner.textContent = `SUPPLY CACHE${returningCache.capped ? ' (FULL)' : ''}: +${format(returningCache.salvage)} salvage collected while you were away`;
@@ -1158,6 +1347,8 @@ function updateHud(force = false) {
     addFloater(0, .6, 'NEW HIGH SCORE', '#ffe06b', 30, 1.8);
     audio.streak(4);
   }
+  announceMissions();
+  updateMissionCard();
   const frenzyActive = run.frenzyTimer > 0;
   const frenzyShare = frenzyActive ? run.frenzyTimer / Math.max(.1, run.player.frenzyDuration) : run.frenzy / frenzyChargeTarget(run.wave);
   setText(dom.frenzyTimeLabel, frenzyActive ? run.frenzyTimer.toFixed(1) : String(Math.min(99, Math.floor(frenzyShare * 100))));
@@ -1173,7 +1364,8 @@ function updateHud(force = false) {
   if (run.boss) {
     const hp = Math.max(0, run.boss.hp);
     setText(dom.bossName, run.boss.name);
-    setText(dom.bossHint, bossArchetypeForWave(run.wave).hint);
+    const move = BOSS_MOVES[run.boss.archetype];
+    setText(dom.bossHint, run.boss.weak ? 'WEAK SPOT OPEN - STAND IN THE BLUE STRIP' : run.boss.special && move ? move.hint.toUpperCase() : bossArchetypeForWave(run.wave).hint);
     setText(dom.bossPhaseText, `PHASE ${['I', 'II', 'III'][run.boss.phase - 1]}`);
     setText(dom.bossHealthText, `${formatCompact(hp)} / ${formatCompact(run.boss.maxHp)}`);
     setWidth(dom.bossHealthFill, `${(clamp(hp / run.boss.maxHp, 0, 1) * 100).toFixed(1)}%`);
@@ -1184,7 +1376,7 @@ function updateHud(force = false) {
   canvas.dataset.troops = String(run.player.troops);
   canvas.dataset.visibleSquad = String(visibleSquad);
   canvas.dataset.activeEnemies = String(activeEnemies);
-  if (force && state === GAME_STATE.PAUSED) renderPauseDashboard();
+  if (force && state === GAME_STATE.PAUSED) { renderPauseDashboard(); renderPauseMissions(); }
   const gateLayoutChanged = updateGateChoices();
   refreshEngagementY(force || gateLayoutChanged);
   hudUpdateTimer = .1;
@@ -1413,7 +1605,7 @@ function bossPose(boss, y = boss.y, x = boss.x, alpha = 1) {
   const liftL = Math.max(0, Math.sin(stride));
   const liftR = Math.max(0, Math.sin(stride + Math.PI));
   const bob = Math.sin(stride * 2) * height * .011 * strideAmp - (liftL + liftR) * height * .004 * strideAmp;
-  const sway = Math.sin(stride) * height * .008 * strideAmp;
+  const sway = Math.sin(stride) * height * .008 * strideAmp + (boss.staggered > 0 ? Math.sin(boss.staggered * 46) * height * .03 * boss.staggered : 0);
   const tilt = clamp(-vx * .045, -.05, .05);
   const lean = newRig && Math.abs(tilt) <= .001 ? 0 : tilt;
   return { screen, height, bob, sway, lean, liftL, liftR, strideAmp, rig: newRig };
@@ -1597,18 +1789,22 @@ function drainPlayerVolley() {
       let target = findAimTarget(enemyBuckets, Y_BUCKETS, line, engageWorldY);
       target = target?.hitGeometry?.aim || target;
       let maxAngle = Math.PI / 5;
-      if (!target && run.boss) {
+      // In line with an open weak spot, a soldier leaves the escorts behind the
+      // boss alone and shoots at it. Anyone closer than the boss still comes first.
+      const weakAim = Boolean(run.boss?.weak) && !(target?.y > run.boss.y) && Math.abs(line.x - weakSpotX(run.boss)) <= WEAK_REACH;
+      if ((!target || weakAim) && run.boss) {
         const pose = bossPose(run.boss);
+        const aim = weakAim ? run.boss.weak.spot : pose.rig?.aim;
         // Boss centre in the same plane as the moving rounds. Aim is fixed
         // once, within an 85 degree forward cone; steering still evades fire.
-        target = spriteMuzzle(sceneProjection, run.boss.x, run.boss.y, pose.height, pose.rig?.aim.x ?? 0, pose.rig?.aim.y ?? -.48, pose);
+        target = spriteMuzzle(sceneProjection, run.boss.x, run.boss.y, pose.height, aim?.x ?? 0, aim?.y ?? -.48, pose);
         maxAngle = Math.PI * 85 / 180;
       }
-      return { barrel, visibleBarrel, origin, line, target, maxAngle };
+      return { barrel, visibleBarrel, origin, line, target, maxAngle, weakAim };
     });
     let emittedBarrels = 0;
     for (const { offset, bonus } of volley.offsets) {
-      for (const { barrel, visibleBarrel, origin, line, target, maxAngle } of launchSources) {
+      for (const { barrel, visibleBarrel, origin, line, target, maxAngle, weakAim } of launchSources) {
         const velocity = launchVelocity(line, target, speed, offset * .72 + barrel * .0048, maxAngle);
         const bullet=pools.bullets.take({
           x: line.x, y: line.y, previousX: line.x, previousY: line.y, originX: origin.x, originY: origin.y,
@@ -1616,7 +1812,7 @@ function drainPlayerVolley() {
           kind: volley.kind,
           radius: volley.kind === 'ordnance' ? ORDNANCE_RADIUS : RIFLE_RADIUS,
           hitsLeft: 1 + player.pierce, bouncesLeft: player.ricochet || 0, lastHitId: -1, hitIds: null,
-          shooter: slot.index, barrel:visibleBarrel, dead: false, shock: player.shock || 0, frost: player.frost || 0, taming: player.taming || 0,
+          shooter: slot.index, barrel:visibleBarrel, dead: false, shock: player.shock || 0, frost: player.frost || 0, taming: player.taming || 0, weakAim,
         });
         const basePower=power*(veteran?1.05:1)*(bonus ? .55 : 1)
           *(1-.07*(player.shock||0))*(1-.05*(player.frost||0))*(1-.06*(player.taming||0));
@@ -2071,6 +2267,7 @@ function spawnBossAttack() {
   const patternCount = bossAttackPatternCount(boss.phase, run.bossTime);
   const pattern = boss.attackSerial % patternCount;
   boss.attackSerial += 1;
+  if (startBossSpecial(boss)) return;
   if (pattern === 0) {
     const targetLane = nearestLane(run.player.x);
     addTelegraph(targetLane, boss.phase === 1 ? .95 : .72, 'boss-aimed', boss, { targetX:run.player.x, damage: boss.phase >= 3 ? 2 : 1, speed: .47 * config.pressure });
@@ -2089,6 +2286,63 @@ function spawnBossAttack() {
   boss.attackWind = .3;
 }
 
+// The attack only this boss has. Its strikes are timed so that one lane is
+// always open, and its weak spot opens once the last one is on its way.
+function startBossSpecial(boss) {
+  const serial = boss.attackSerial - 1, move = BOSS_MOVES[boss.archetype];
+  if (!move || !isSpecialTurn(serial)) return false;
+  const strikes = specialStrikes(boss.archetype, { lane: nearestLane(run.player.x), serial, phase: boss.phase });
+  boss.special = { strikes: strikes.map(strike => ({ ...strike, at: run.bossTime + strike.wait })), opensAt: run.bossTime + opensAfter(strikes), serial };
+  if (boss.archetype === 'reaper') boss.holdX = clamp(laneCenter(strikes[0].lane), -.42, .42);
+  boss.attackHold = Math.max(0, opensAfter(strikes) - 1);
+  boss.attackWind = .3;
+  addFloater(boss.x, Math.max(.05, boss.y - .46), move.name, '#ff9d7a', 24, 1.5);
+  audio.bossPhase();
+  return true;
+}
+
+function updateBossSpecial(boss, dt) {
+  const special = boss.special;
+  if (special) {
+    for (const strike of special.strikes) {
+      if (strike.sent || run.bossTime < strike.at) continue;
+      // Refused while two lanes are already marked: wait for one to clear.
+      if (addTelegraph(strike.lane, strike.warn, 'special', boss, { damage: strike.damage, speed: .55 * config.pressure }) || run.bossTime > strike.at + 2) strike.sent = true;
+    }
+    if (run.bossTime >= special.opensAt && special.strikes.every(strike => strike.sent)) {
+      boss.special = null;
+      boss.weak = createWeakSpot(boss.archetype, special.serial);
+      if (boss.archetype === 'marshal') { addTrauma(.35); burst(boss.x, boss.y, '#c9b8a4', 14); }
+      addFloater(boss.x, Math.max(.05, boss.y - .46), BOSS_MOVES[boss.archetype].tell, '#8ff4ff', 23, 1.4);
+      audio.gateGood();
+    }
+  }
+  const weak = boss.weak;
+  if (!weak) return;
+  weak.flash = Math.max(0, weak.flash - dt);
+  weak.life -= dt;
+  if (weak.life <= 0) { boss.weak = null; boss.holdX = undefined; }
+}
+
+function staggerBoss(boss) {
+  boss.attackTimer += STAGGER_SECONDS;
+  boss.staggered = .7;
+  countFeat('stagger');
+  addFloater(boss.x, Math.max(.05, boss.y - .4), 'STAGGERED', '#fff3a6', 34, 1.3);
+  const bounty = awardPoints(Math.round(config.bossReward * STAGGER_BOUNTY));
+  addFloater(boss.x, Math.max(.1, boss.y - .33), `+${formatCompact(bounty)} SUPPLY`, '#8be28b', 20, 1.3);
+  burst(boss.x, boss.y - .04, '#8ff4ff', 26);
+  addTrauma(.5);
+  triggerHitStop(.09);
+  buzz([24, 30, 24]);
+  audio.bossPhase();
+}
+
+// Where on the road a soldier lines up with the open spot.
+function weakSpotX(boss, x = boss.x) {
+  return x + boss.weak.spot.x * bossPose(boss).height / Math.max(1, roadHalfWidth(boss.y));
+}
+
 function finishBoss() {
   const boss = run.boss;
   if (!boss || boss.rewarded) return;
@@ -2098,6 +2352,7 @@ function finishBoss() {
   awardEcoInterest();
   awardPoints(config.bossReward);
   run.bossesDefeated += 1;
+  if (!run.waveLosses) countFeat('flawless');
   // The boss kill is the run's biggest payoff: let it READ. Layered bursts +
   // banner + shake hold on the field for a beat before the armory opens
   // (before, the panel covered the explosion in the same frame).
@@ -2160,6 +2415,8 @@ function celebrateWaveClear() {
   releaseAll(run.enemyBullets, pools.enemyBullets);
   releaseAll(run.telegraphs, pools.telegraphs);
   const flawless = !run.waveLosses;
+  if (flawless) countFeat('flawless');
+  sendBorrowedHome();
   const bonus = flawless ? run.wave * 150 : 0;
   if (bonus) run.score = addSafeCounter(run.score, bonus);
   run.combatBanner = { title: `WAVE ${format(run.wave)} CLEARED`, detail: flawless ? `FLAWLESS · +${format(bonus)} SCORE` : 'ARMORY OPENING', life: WAVE_CLEAR_SECONDS + .1, maxLife: WAVE_CLEAR_SECONDS + .1, celebrate: true };
@@ -2271,6 +2528,9 @@ function showBossRewards(resetScroll = false) {
     : `${picksLeft} ${picksLeft === 1 ? 'pick' : 'picks'} left · ${buildLines(run).length}/${MAX_BUILD_LINES} lines · ${buildItemCount(run)}/${itemCapFor(run)} items`);
   const unlock = shopOpen ? nextArmoryUnlock(run) : null;
   dom.rewardUnlock.hidden = !unlock;
+  const mission = state === GAME_STATE.BOSS_REWARD ? nearestMission() : null;
+  dom.rewardMission.hidden = !mission;
+  if (mission) setText(dom.rewardMission, `Mission: ${mission.text}. ${format(mission.have)} so far.`);
   if (unlock) setText(dom.rewardUnlock, `Clear Wave ${unlock.wave} for ${unlock.items.map(item => item.title).join(', ')}.`);
   const nextBoss = shopOpen && (run.wave + 1) % 3 === 0 ? bossArchetypeForWave(run.wave + 1) : null;
   const nextFront = shopOpen && state === GAME_STATE.BOSS_REWARD ? waveFront(run.seed, run.wave + 1) : null;
@@ -2507,6 +2767,7 @@ function defeatEnemy(enemy, impactX, impactY) {
   if (run.frenzy >= frenzyChargeTarget(run.wave)) {
     run.frenzy = 0;
     run.frenzyTimer = run.player.frenzyDuration;
+    countFeat('frenzy');
     run.frenzyAge = 0;
     run.frenzyFade = 0;
     for (const floater of run.floaters) if (floater.x === 0 && floater.y < .5 && floater.size >= 40) floater.life = 0;
@@ -2648,6 +2909,7 @@ function triggerRevival() {
     return;
   }
   run = result.session;
+  run.player.borrowed = 0;
   releaseAll(run.enemyBullets, pools.enemyBullets);
   releaseAll(run.telegraphs, pools.telegraphs);
   run.hazards.length = 0;
@@ -2686,9 +2948,9 @@ function gameOver() {
   setCounterText(dom.finalScore, run.score);
   setCounterText(dom.finalWave, run.wave);
   setCounterText(dom.finalKills, run.kills);
-  setText(dom.finalDifficulty, DIFFICULTIES[run.difficulty].label);
+  setText(dom.finalDifficulty, run.daily ? 'Daily' : DIFFICULTIES[run.difficulty].label);
   setCounterText(dom.finalBestCombo, Math.max(1, run.bestCombo), 'BEST COMBO ×');
-  const runEnd = recordRunEnd(latestProfile(), { score: run.score, wave: run.wave, bossesDefeated: run.bossesDefeated }, Date.now());
+  const runEnd = recordRunEnd(latestProfile(), { score: run.score, wave: run.wave, bossesDefeated: run.bossesDefeated, missions: missionPay(run) }, Date.now());
   if (!saveIsolated()) {
     profile = runEnd.profile;
     saveProfile(profile);
@@ -2707,9 +2969,14 @@ function gameOver() {
   renderMetaPanel();
   const bestBefore = { bestWave: records.bestWave, bestScore: records.bestScore };
   const recordsHit = saveIsolated() ? {} : commitRunRecords();
+  fillMissions(dom.finalMissions);
+  let dailyHit = false;
+  if (run.daily && !saveIsolated()) ({ daily, best: dailyHit } = recordDaily(daily, { date: run.daily, score: run.score, wave: run.wave }));
+  setText(dom.retryBtn, run.daily ? 'PLAY DAILY AGAIN' : 'REDEPLOY');
+  setText(dom.shareBtn, 'SHARE SCORE');
   renderRunHooks(bestBefore);
   setText(dom.endMessage, runLesson(run.lossesBy) || 'The bridge keeps going. This squad doesn’t.');
-  const callout = recordsHit.score ? 'NEW HIGH SCORE' : recordsHit.wave ? 'NEW BEST WAVE' : recordsHit.combo ? 'NEW BEST COMBO' : '';
+  const callout = recordsHit.score ? 'NEW HIGH SCORE' : recordsHit.wave ? 'NEW BEST WAVE' : recordsHit.combo ? 'NEW BEST COMBO' : dailyHit ? 'YOUR BEST TODAY' : '';
   setText(dom.recordCallout, callout);
   dom.recordCallout.hidden = !callout;
   // The light goes out with the squad instead of hanging over the results.
@@ -2879,7 +3146,8 @@ function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet,hi
       const impactX = lerp(bullet.previousX,bullet.x,bossTime);
       const impactY = lerp(bullet.previousY,bullet.y,bossTime);
       bullet.dead = true;
-      const gate = boss.dmgGate ?? 1;
+      const onWeak = Boolean(boss.weak && physicalPacket.weakAim);
+      const gate = (boss.dmgGate ?? 1) * (onWeak ? WEAK_DAMAGE : 1);
       if(boss.audit){
         boss.audit.firstHitAt ??= run.bossTime;
         boss.audit.damageApplied+=Math.min(Math.max(0,boss.hp),bullet.power*gate);
@@ -2888,9 +3156,12 @@ function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet,hi
       }
       physicalPacket._bossCountedThisSweep=true;
       boss.hp -= bullet.power * gate; // v2: no invuln window; archetype gate resists uncountered builds
-      if (boss.archetype === 'marshal') {
+      if (onWeak && hitWeakSpot(boss.weak, bullet.power * gate, boss.maxHp)) staggerBoss(boss);
+      // Rounds into the open vent go in. The rest still hit the shield, but with
+      // its guard half down only half as many come back, and none once staggered.
+      if (boss.archetype === 'marshal' && !onWeak && !boss.weak?.staggered) {
         const before=boss.reflectCount||0;
-        boss.reflectCount=before+(bullet.logicalMultiplicity||1);
+        boss.reflectCount=before+(bullet.logicalMultiplicity||1)*(boss.weak?.5:1);
         const returns=Math.floor(boss.reflectCount/5)-Math.floor(before/5);
         run.logicalReturnsDue=(run.logicalReturnsDue||0)+returns;
         for(let i=0;i<returns;i++) {
@@ -3061,7 +3332,7 @@ function drainProjectileTrajectories() {
   if(!pending?.length)return 0;
   const count=Math.min(pending.length,MAX_PLAYER_BULLETS-run.bullets.length);
   for(let i=0;i<count;i++){
-    const source=pending[i],bullet=pools.bullets.take({});
+    const source=pending[i],bullet=pools.bullets.take({weakAim:false});
     const criticals=source.logicalMultiplicity>1?source._criticalRolls.subarray(0,source.logicalMultiplicity):[Number(source.critical)];
     packLogicalSurvivors(bullet,source,criticals);
     bullet.previousX=bullet.x;bullet.previousY=bullet.y;bullet.previousAge=bullet.age;
@@ -3243,7 +3514,7 @@ function update(dt) {
     }
     const decisionZoneClear = !run.enemies.some(enemy => !enemy.dead && enemy.y > -.02 && enemy.y < .38);
     if (gatePending && run.gates.length === 0 && decisionZoneClear && run.waveTime < config.duration - 5) {
-      spawnGateEncounter();
+      spawnGateEncounter(dealGates());
       run.gateTimer = 7.4 + rng() * 1.4;
       run.spawnTimer = 2.4;
     }
@@ -3354,7 +3625,15 @@ function update(dt) {
     boss.previousStridePhase = boss.stridePhase;
     boss.previousVx = boss.vx;
     boss.y = Math.min(.75, boss.y + dt * .19);
-    if (boss.archetype === 'reaper') boss.x = Math.sin(run.bossTime * 1.1) * .42;
+    updateBossSpecial(boss, dt);
+    if (boss.archetype === 'reaper') {
+      const stride = Math.sin(run.bossTime * 1.1) * .42;
+      // The lunge takes it to your lane, where it stays while its core is open.
+      if (boss.holdX !== undefined) { boss.x = lerp(boss.x, boss.holdX, Math.min(1, dt * 6)); boss.rejoin = 1; }
+      else if (boss.rejoin > 0) { boss.rejoin = Math.max(0, boss.rejoin - dt * 1.4); boss.x = lerp(stride, boss.x, boss.rejoin); }
+      else boss.x = stride;
+    }
+    if (boss.staggered > 0) boss.staggered = Math.max(0, boss.staggered - dt);
     boss.vx = dt > 0 ? (boss.x - boss.previousX) / dt : 0;
     // March rig: stride phase drives the stomp bob, alternating boot lift and
     // footfall dust. Heavy but quick paces while marching in; a slow weight-shift
@@ -3387,7 +3666,8 @@ function update(dt) {
       const archetypePace = run.boss.archetype === 'engine' ? .78 : run.boss.archetype === 'reaper' ? .9 : 1;
       const over = Math.max(0, run.bossTime - BOSS_ENRAGE_AT);
       const timeEnrage = Math.max(BOSS_ENRAGE_MIN, 1 - over / BOSS_ENRAGE_RAMP);
-      run.boss.attackTimer = config.bossCadence * enrage * archetypePace * timeEnrage + (run.boss.attackSerial % 3) * .07;
+      run.boss.attackTimer = config.bossCadence * enrage * archetypePace * timeEnrage + (run.boss.attackSerial % 3) * .07 + (run.boss.attackHold || 0);
+      run.boss.attackHold = 0;
     }
   }
 
@@ -3400,7 +3680,11 @@ function update(dt) {
     const result = resolveGateEncounter(encounter, run.player.x);
     Object.assign(encounter, result.encounter);
     if (result.gate) {
+      const troopsBefore = run.player.troops;
       run.player = applyGate(run.player, result.gate);
+      countFeat('gates');
+      if (result.gate.borrowed) { run.player.borrowed = run.player.troops - troopsBefore; run.borrowedAt = run.waveLosses || 0; }
+      if (result.gate.id === 'double' || result.gate.id === 'triple') { addTrauma(.3); buzz([20, 30, 20]); audio.streak(5); }
       syncQueuedRoster();
       addFloater(result.gate.x, .83, gateText(result.gate), result.gate.tone === 'red' ? '#ff8780' : '#91ebff', 23);
       burst(result.gate.x, encounter.y, result.gate.tone === 'red' ? '#ff5158' : '#43d6ff', 15);
@@ -3623,6 +3907,8 @@ function renderPauseDashboard() {
     return item;
   }));
 }
+
+function renderPauseMissions() { fillMissions(dom.pauseMissions); }
 
 function updateDifficultyPicker() {
   for (const option of dom.difficultyPicker.querySelectorAll('[data-difficulty]')) {
@@ -3930,7 +4216,7 @@ function drawBridgeFurniture(target) {
     for (let y = farPost + postOffset; y < 1.07; y += postSpacing) {
       const ground = perspectiveY(y), height = railHeight(y), width = Math.max(.9, projectedPixels(sceneProjection, y, 5.4));
       if (ground + Math.max(1.4, width * .7) < -2 || ground - height > H + 2) continue;
-      if (width < 2.1) detailFrom = (postCount + 1) * 4;
+      if (width < (plainDraw ? 6 : 2.1)) detailFrom = (postCount + 1) * 4;
       const offset = postCount++ * 4;
       bridgePostGeometry[offset] = W / 2 + side * bridgeHalfWidth(y) * 1.02;
       bridgePostGeometry[offset + 1] = ground;
@@ -4000,7 +4286,7 @@ function drawBridgeFurniture(target) {
       const top = p.y - rh * .92 - w / 2, height = rh * .82 + w;
       if (top + height < -2 || top > H + 2) continue;
       // Round ends only where they are big enough to see.
-      if (w < 1.6) target.rect(p.x - w / 2, top + w * .2, w, height - w * .4);
+      if (w < (plainDraw ? 9 : 1.6)) target.rect(p.x - w / 2, top + w * .2, w, height - w * .4);
       else target.roundRect(p.x - w / 2, top, w, height, w / 2);
     }
     target.fill();
@@ -4603,7 +4889,7 @@ function drawGate(gate, foreground = false) {
       // Match the values to the full lane-labelled effects in the readable
       // status panel without letting the physical sign spill across its lane.
       const lines = gateSignLines(gateText(gate));
-      let fontSize = Math.min(64, visual.panelHeight * (lines.length > 1 ? .3 : .46));
+      let fontSize = Math.min(64, visual.panelHeight * (lines.length > 1 ? .3 : /^×/.test(lines[0]) ? .72 : .46));
       const limit = Math.max(2, panelRight - panelLeft - 4);
       while (fontSize > 2 && lines.some(line => {
         ctx.font = `1000 ${fontSize}px system-ui`;
@@ -4864,7 +5150,7 @@ function drawEnemy(enemy) {
   if (enemy.type === 'transport' || enemy.type === 'technical') {
     drawVehicle(enemy, screen, baseline, height, clock);
   } else if (!enemy.dead && image) {
-    if (height > 23 && !drawActorShadow(ctx, image, screen.x, screen.y, height,
+    if (height > (plainDraw ? 40 : 23) && !drawActorShadow(ctx, image, screen.x, screen.y, height,
       sceneProjection.centerX - roadHalfWidth(y), sceneProjection.centerX + roadHalfWidth(y))) {
       ctx.fillStyle = 'rgba(14,18,22,.34)';
       ctx.beginPath();
@@ -5042,6 +5328,7 @@ function drawBoss() {
     drawBossCombatant(ctx, screen, height, boss.hitFlash, run.bossTime);
     ctx.restore();
   }
+  if (boss.weak) drawWeakSpot(boss, pose, x, y);
   const armed = run.telegraphs.some(warning => !warning.fired && !warning.dead && warning.source === boss);
   if (armed || boss.shotFlash > 0) {
     const glow = getMuzzleGlow();
@@ -5058,6 +5345,48 @@ function drawBoss() {
     }
     ctx.restore();
   }
+}
+
+// A cold blue light: the one colour on the bridge that says "shoot here". The
+// ring closes in as the time runs out, so it is also the clock.
+function drawWeakSpot(boss, pose, x, y) {
+  const weak = boss.weak, spot = spriteMuzzle(sceneProjection, x, y, pose.height, weak.spot.x, weak.spot.y, pose);
+  const left = clamp(weak.life / weak.maxLife, 0, 1), size = pose.height * weak.size;
+  const glow = fxSprite('weak-glow', 64, target => {
+    const light = target.createRadialGradient(32, 32, 1, 32, 32, 31);
+    light.addColorStop(0, 'rgba(255,255,255,.95)'); light.addColorStop(.16, 'rgba(150,244,255,.7)'); light.addColorStop(.5, 'rgba(70,205,255,.28)'); light.addColorStop(1, 'rgba(40,180,255,0)');
+    target.fillStyle = light; target.fillRect(0, 0, 64, 64);
+  });
+  const beat = REDUCED_MOTION ? 0 : Math.sin(simulationTime * 11) * .12, reach = size * (1.7 + beat + (weak.flash > 0 ? .8 : 0));
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = Math.min(1, left * 5);
+  ctx.drawImage(glow, spot.screenX - reach, spot.screenY - reach, reach * 2, reach * 2);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.lineCap = 'round';
+  for (const [colour, width] of [['rgba(3,28,44,.75)', 5], ['#a9f6ff', 2.4]]) {
+    ctx.strokeStyle = colour; ctx.lineWidth = width;
+    ctx.beginPath(); ctx.arc(spot.screenX, spot.screenY, size * (.62 + left * .75), 0, Math.PI * 2); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// Where to stand: the strip of road from which rounds reach the open spot.
+function drawWeakLane() {
+  const boss = run.boss;
+  if (!boss?.weak) return;
+  const x = weakSpotX(boss), lit = Math.abs(run.player.x - x) <= WEAK_REACH, alpha = Math.min(1, boss.weak.life / boss.weak.maxLife * 5);
+  const near = .985, far = Math.min(near - .05, boss.y + .03);
+  const nearLeft = worldToScreen(x - WEAK_REACH, near), nearRight = worldToScreen(x + WEAK_REACH, near);
+  const farLeft = worldToScreen(x - WEAK_REACH, far), farRight = worldToScreen(x + WEAK_REACH, far);
+  ctx.save();
+  ctx.globalAlpha = alpha * (lit ? .3 : .18);
+  ctx.fillStyle = '#4fe3ff';
+  ctx.beginPath(); ctx.moveTo(farLeft.x, farLeft.y); ctx.lineTo(farRight.x, farRight.y); ctx.lineTo(nearRight.x, nearRight.y); ctx.lineTo(nearLeft.x, nearLeft.y); ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = alpha * (lit ? .95 : .6);
+  ctx.strokeStyle = '#9df4ff'; ctx.lineWidth = lit ? 3 : 2; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(farLeft.x, farLeft.y); ctx.lineTo(nearLeft.x, nearLeft.y); ctx.moveTo(farRight.x, farRight.y); ctx.lineTo(nearRight.x, nearRight.y); ctx.stroke();
+  ctx.restore();
 }
 
 function drawEnemies() {
@@ -5243,6 +5572,7 @@ function drawPlayerBullets() {
     }
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
+    if (plainDraw && !ordnance) continue;
     ctx.fillStyle = hot ? '#eaffff' : tint;
     ctx.beginPath();
     for (let i = groupStart; i < geometryCount; i += 1) {
@@ -5345,7 +5675,7 @@ function drawPlayer() {
       ctx.globalAlpha = .14 * squadPower * (run.frenzyTimer > 0 ? 1.35 : 1);
       ctx.drawImage(glow, cx - washR, cy - washR * .42, washR * 2, washR * .84);
     }
-    const haloed = slots.length <= 36;
+    const haloed = slots.length <= 36 && !plainDraw;
     for (const slot of slots) {
       const flash = playerMuzzleSlots[slot.index];
       if (!flash) continue;
@@ -5390,7 +5720,7 @@ function drawPlayer() {
     if (image) {
       const baseline = screen.y + bob + (shooting ? height * .012 : 0);
       const lean = run.player._visualLean || 0;
-      if (height > 24 && !drawActorShadow(ctx, image, screen.x, screen.y, height,
+      if (height > (plainDraw ? 40 : 24) && !drawActorShadow(ctx, image, screen.x, screen.y, height,
         sceneProjection.centerX - roadHalfWidth(slot.y), sceneProjection.centerX + roadHalfWidth(slot.y))) {
         ctx.fillStyle = 'rgba(9,22,28,.34)';
         ctx.beginPath();
@@ -5411,15 +5741,13 @@ function drawPlayer() {
       drawBlueSoldier(ctx, screen, height, run.waveTime + run.bossTime, slot.phase, shooting, run.player._visualLean || 0, false, muzzlePose);
     }
     if (veteran) {
-      const mark = fxSprite('veteran-mark', 48, target => {
-        target.lineCap = target.lineJoin = 'round';
-        for (const [colour, width] of [['#4a2f05', 9], ['#ffcf4a', 5]]) {
-          target.strokeStyle = colour; target.lineWidth = width;
-          for (const top of [14, 25]) { target.beginPath(); target.moveTo(11, top + 8); target.lineTo(24, top); target.lineTo(37, top + 8); target.stroke(); }
-        }
-      });
-      const size = height * .19;
-      ctx.drawImage(mark, screen.x - size / 2, screen.y + bob - height * .72, size, size);
+      // Drawn close to its real size, so the chevrons stay clean in a big squad.
+      const kitSize = height < 42 ? 64 : height < 95 ? 128 : 224;
+      // Twin rifle, field pack and gold chevrons, one picture per marching frame.
+      const kit = fxSprite(`veteran-kit-${squadLook}-${frame}-${kitSize}`, kitSize, target => paintVeteranKit(target, kitSize, RIFLE_FRAMES[frame], paintLook(runtimeAssets.veteranPack, LOOK_BY_ID[squadLook])));
+      const size = height * 1.0, lean = run.player._visualLean || 0, baseline = screen.y + bob + (shooting ? height * .012 : 0);
+      if (Math.abs(lean) < .001) ctx.drawImage(kit, screen.x - size / 2, baseline - size, size, size);
+      else { ctx.save(); ctx.translate(screen.x, baseline); ctx.rotate(lean); ctx.drawImage(kit, -size / 2, -size, size, size); ctx.restore(); }
     }
     if (shooting) {
       // Draw in screen coordinates after restoring body lean. squadMuzzle has
@@ -5900,6 +6228,7 @@ function draw(timestamp) {
   }
   drawDecals();
   drawTelegraphs();
+  drawWeakLane();
   drawGates();
   drawEnemies();
   drawBossDefeat();
@@ -6043,16 +6372,51 @@ dom.playBtn.onclick = () => {
   if (!runtimeReady) return;
   audio.unlock(); startRun(Date.now() >>> 0, selectedDifficulty);
 };
+dom.dailyBtn.onclick = () => { if (!runtimeReady) return; audio.unlock(); startDaily(); };
+dom.shareBtn.onclick = () => { audio.uiClick(); shareScore(); };
 dom.pauseBtn.onclick = () => { audio.uiClick(); if (state === GAME_STATE.PAUSED_SHOP) closePauseShop(); else state === GAME_STATE.PAUSED ? resumeGame() : pauseGame(); };
 dom.pauseShopBtn.onclick = () => { audio.uiClick(); openPauseShop(); };
 dom.continueRunBtn.onclick = () => { if (!runtimeReady) return; audio.unlock(); resumeRun(); };
 dom.resumeBtn.onclick = () => { audio.uiClick(); resumeGame(); };
-dom.restartBtn.onclick = () => { audio.uiClick(); startRun(Date.now() >>> 0, run.difficulty); };
-dom.retryBtn.onclick = () => { audio.uiClick(); startRun(Date.now() >>> 0, run.difficulty); };
+dom.restartBtn.onclick = () => { audio.uiClick(); startAgain(); };
+dom.retryBtn.onclick = () => { audio.uiClick(); startAgain(); };
 dom.gameOverHomeBtn.onclick = () => { audio.uiClick(); returnHome(); };
 dom.pauseHomeBtn.onclick = () => { audio.uiClick(); returnHome(); };
 // One speaker button silences everything; the menu and the pause screen have a
 // switch each for music and effects. All of them always show the saved choice.
+// Hands the picture to the phone's own share sheet. Where there is none, it is
+// saved as a file instead, and the button says which of the two happened.
+let sharing = false;
+async function shareScore() {
+  if (sharing || state !== GAME_STATE.GAME_OVER) return;
+  sharing = true;
+  try {
+    const views = (run.missions || []).map(mission => missionView(mission, run));
+    const facts = { wave: run.wave, score: run.score, kills: run.kills, streak: run.bestCombo, bosses: run.bossesDefeated,
+      mode: DIFFICULTIES[run.difficulty].label, daily: run.daily ? dailyLabel(run.daily) : '',
+      missions: views.length ? { done: views.filter(view => view.done).length, all: views.length } : null };
+    const card = document.createElement('canvas');
+    card.width = CARD_WIDTH; card.height = CARD_HEIGHT;
+    drawScoreCard(card.getContext('2d'), facts, { scene: canvas, logo: document.querySelector('.menu-logo') });
+    const blob = await new Promise(done => card.toBlob(done, 'image/png'));
+    card.width = card.height = 1;
+    if (!blob) throw new Error('no picture');
+    const file = new File([blob], `blastline-wave-${run.wave}.png`, { type: 'image/png' });
+    if (TOUCH_SCREEN && navigator.canShare?.({ files: [file] })) {
+      await navigator.share({ files: [file], text: cardText(facts), url: HOME_URL });
+      setText(dom.shareBtn, 'SHARED');
+      return;
+    }
+    const link = document.createElement('a'), address = URL.createObjectURL(blob);
+    link.href = address; link.download = file.name; link.click();
+    setTimeout(() => URL.revokeObjectURL(address), 10_000);
+    setText(dom.shareBtn, 'PICTURE SAVED');
+  } catch (error) {
+    // Closing the share sheet is a choice, not a fault.
+    if (error?.name !== 'AbortError') setText(dom.shareBtn, 'COULD NOT SHARE');
+  } finally { sharing = false; }
+}
+
 const soundSwitches = [...document.querySelectorAll('[data-sound]')];
 function renderSoundControls() {
   const muted = audio.isMuted();
@@ -6085,7 +6449,7 @@ function getStateSnapshot() {
   const activeEnemies = run.enemies.filter(enemy => !enemy.dead);
   return {
     state, phase: state, paused: state === GAME_STATE.PAUSED, resumeState,
-    bossArchetype: run.boss ? run.boss.archetype : null, bossDmgGate: run.boss ? run.boss.dmgGate : null, bossX: run.boss ? run.boss.x : null, bossHp: run.boss ? Math.round(run.boss.hp) : null, volleyDrops: run.debugVolleyDrops || 0, bulletsInFlight: run.bullets.length,
+    bossArchetype: run.boss ? run.boss.archetype : null, bossDmgGate: run.boss ? run.boss.dmgGate : null, bossX: run.boss ? run.boss.x : null, bossWeakX: run.boss?.weak ? weakSpotX(run.boss) : null, feats: { ...run.feats }, bossHp: run.boss ? Math.round(run.boss.hp) : null, volleyDrops: run.debugVolleyDrops || 0, bulletsInFlight: run.bullets.length,
     seed: run.seed, difficulty: run.difficulty, wave: run.wave,
     waveTime: run.waveTime, waveDuration: config.duration, bossTime: run.bossTime, enemiesSpawned: run.enemiesSpawned,
     score: run.score, skillPoints: run.points, ecoUnspent: run.ecoUnspent || 0, lives: run.lives, kills: run.kills, killViz: run.killViz || null,
@@ -6187,6 +6551,12 @@ function setupStressScene() {
 }
 
 const query = new URLSearchParams(location.search);
+if (query.has('fps')) {
+  meter = document.createElement('p');
+  meter.className = 'frame-meter';
+  meter.textContent = 'measuring';
+  document.querySelector('#app').append(meter);
+}
 const captureMode = query.get('capture');
 const qaMode = navigator.webdriver || query.has('qa') || Boolean(captureMode);
 
@@ -6362,6 +6732,7 @@ if (qaMode) {
     forceBoat(side = 1, y = .35) { const boat = spawnBoat(boatFleet, run.wave, { side, y }); return { id: boat.id, side: boat.side, y: boat.y, troops: boat.troops }; },
     setFrenzy(seconds = 6) { run.frenzyAge = 0; run.frenzyFade = 0; run.frenzyTimer = Math.max(0, Number(seconds) || 0); updateHud(true); return run.frenzyTimer; },
     qualityAudit() { return { renderQualityScale, sceneQualityActive, level: quality.level, capped: quality.capped, windowSize: quality.window.length }; },
+    setPlainDraw(on) { plainDraw = Boolean(on); },
     simulateFrameTimes(ms, count = 48) { const n = clamp(Math.round(count), 1, 1200); for (let index = 0; index < n; index += 1) adaptRenderQuality(Number(ms) || 0); return this.qualityAudit(); },
     frameMetrics(reset = false) { const sorted = [...frameSamples].sort((a, b) => a - b); const result = { samples: sorted.length, p50: percentile(sorted, .5), p95: percentile(sorted, .95), over50: sorted.length ? sorted.filter(value => value > 50).length / sorted.length : 0, max: sorted.at(-1) || 0 }; if (reset) frameSamples = []; return result; },
     benchmarkDraw(iterations = 120) { const count = clamp(Math.round(iterations), 1, 1000); const start = performance.now(); for (let index = 0; index < count; index += 1) draw(); return (performance.now() - start) / count; },
@@ -6591,7 +6962,7 @@ async function boot() {
     prepareCapture(captureMode);
     updateHud(true);
     runtimeReady = true;
-    dom.playBtn.disabled = false;
+    dom.playBtn.disabled = dom.dailyBtn.disabled = false;
     dom.playBtn.setAttribute('aria-busy', 'false');
     setText(dom.playLabel, 'DEPLOY');
     dom.assetStatus.hidden = canvas.dataset.assetsReady === 'true';

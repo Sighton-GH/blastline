@@ -55,7 +55,7 @@ test('shared projectile geometry preserves every tracer and damage-core position
       ctx, clamp, lerp, sceneProjection, simulationTime: 9, projectionScratchA: {}, projectionScratchB: {},
       roadHalfWidth: y => roadHalfWidth(sceneProjection, y),
       projectToScreen: (x, y, out) => projectGround(sceneProjection, x, y, out),
-      projectileRenderGeometry: (...args) => { projections++; return projectileRenderGeometry(...args); },
+      plainDraw: false, projectileRenderGeometry: (...args) => { projections++; return projectileRenderGeometry(...args); },
       bulletRenderScratch: { head: {}, tail: {} }, playerBulletDrawGeometry: [], fxSprite: name => ({ name }), paintTracer() {}, DPR: 1,
       PLAYER_PROJECTILE_TINTS, PLAYER_TRACER_CORES, PLAYER_TRACER_GLOWS, playerProjectileTintIndex, playerBulletGroupsPerBand: groupsPerBand,
       playerBulletDrawGroups: Array.from({ length: renderer === baseline ? 16 : 8 * groupsPerBand }, () => []),
@@ -121,7 +121,7 @@ test('the actual renderer keeps each coexisting ammunition color and damage core
   });
   const groupsPerBand = PLAYER_PROJECTILE_TINTS.length * 2;
   const context = vm.createContext({
-    ctx, clamp, lerp, sceneProjection, projectileRenderGeometry, renderAlpha: 1,
+    ctx, clamp, lerp, sceneProjection, projectileRenderGeometry, renderAlpha: 1, plainDraw: false,
     roadHalfWidth: y => roadHalfWidth(sceneProjection, y),
     run: { bullets }, playerBulletDrawGeometry: [], fxSprite: name => ({ name }), paintTracer() {}, DPR: 1,
     PLAYER_PROJECTILE_TINTS, PLAYER_TRACER_CORES, PLAYER_TRACER_GLOWS, playerProjectileTintIndex, playerBulletGroupsPerBand: groupsPerBand,

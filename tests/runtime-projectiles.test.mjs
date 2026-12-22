@@ -56,7 +56,7 @@ function exactRecord(value) {
   if(ArrayBuffer.isView(value))return {$typed:value.constructor.name,values:Array.from(value)};
   if(Array.isArray(value))return Array.from(value,exactRecord);
   if(Object.prototype.toString.call(value)==='[object Map]')return { $map: Array.from(value,exactRecord) };
-  return Object.fromEntries(Object.keys(value).sort().map(key=>[key,exactRecord(value[key])]));
+  return Object.fromEntries(Object.keys(value).filter(key=>key!=='weakAim').sort().map(key=>[key,exactRecord(value[key])]));
 }
 
 test('same-carrier logical reset matches the original contact loop, complete state, effects and RNG order',()=>{
