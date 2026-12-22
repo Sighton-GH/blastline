@@ -12,6 +12,8 @@ const RUN_COUNTERS = ['points', 'score', 'skillPoints', 'bossesDefeated', 'kills
 const PLAYER_NUMBERS = ['troops', 'power', 'fireRate', 'projectiles', 'bulletSpeed', 'pierce', 'criticalChance', 'armor',
   'plates', 'platesMax', 'ricochet', 'shock', 'frost', 'formationDensity', 'veterans', 'frenzyDuration', 'recovery', 'speed'];
 
+const LOSS_CAUSES = ['breach', 'lane', 'hazard', 'reflect', 'enemy'];
+
 const isRecord = value => Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 const counter = value => typeof value === 'number' && Number.isFinite(value) && value >= 0
   ? Math.min(Number.MAX_SAFE_INTEGER, Math.floor(value)) : null;
@@ -28,6 +30,13 @@ function tierMap(value) {
   return out;
 }
 
+// Only used for one line on the results screen, so bad entries are dropped.
+function lossMap(value) {
+  const out = {};
+  for (const cause of LOSS_CAUSES) { const lost = counter(value?.[cause]); if (lost) out[cause] = lost; }
+  return out;
+}
+
 export function serializeRunCheckpoint(run, { kind = 'wave', armoryMode = 'shop', rewardPicked = false, now = Date.now() } = {}) {
   const player = {};
   for (const key of PLAYER_NUMBERS) if (finite(run.player?.[key]) !== null) player[key] = run.player[key];
@@ -40,6 +49,7 @@ export function serializeRunCheckpoint(run, { kind = 'wave', armoryMode = 'shop'
     purchaseCounts: { ...(run.purchaseCounts || {}) }, upgradeTiers: { ...(run.upgradeTiers || {}) },
     player,
     armoryPicks: inArmory ? run.armoryPicks || 0 : 0,
+    lossesBy: lossMap(run.lossesBy),
     rewardChoices: freePick ? run.rewardChoices.map(item => item.id) : null,
   };
 }
@@ -73,7 +83,7 @@ export function parseRunCheckpoint(raw) {
     rewardChoices = data.rewardChoices.slice(0, 3);
   }
   return { version: RUN_SAVE_VERSION, kind: data.kind, savedAt: counter(data.savedAt) ?? 0, seed, difficulty: data.difficulty,
-    wave, lives, ...totals, purchaseCounts, upgradeTiers, player, armoryPicks, rewardChoices };
+    wave, lives, ...totals, purchaseCounts, upgradeTiers, player, armoryPicks, rewardChoices, lossesBy: lossMap(data.lossesBy) };
 }
 
 // Rebuild the free boss-reward offer exactly as it was shown.

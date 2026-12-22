@@ -35,7 +35,8 @@ test('a queued animation callback from before resume cannot rewind the frame clo
     let frameCounter = 0;
     const consumeHitStopTime = elapsed => elapsed;
     const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-    const SIM_STEP = 1 / 60, MAX_CATCHUP_STEPS = 6, ACTIVE_STATES = ['playing'], state = 'playing';
+    const SIM_STEP = 1 / 60, MAX_CATCHUP_STEPS = 6, ACTIVE_STATES = ['playing'], state = 'playing', GAME_STATE = { GAME_OVER: 'gameOver' };
+    const updateEffects = () => {};
     const qaFrozen = false, stressMode = false, frameSamples = [];
     const adaptRenderQuality = () => {}, applyScreenShake = () => {}, draw = () => {};
     const requestAnimationFrame = () => {}, update = () => { updates += 1; };

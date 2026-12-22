@@ -9,10 +9,14 @@ const palettes = Object.freeze({ hit: '#ffc890', chill: '#9fe4ff', halt: '#ffe98
 // Preserve the red infantry silhouette while giving the three otherwise
 // identical specialist types readable equipment. Bake at each existing LOD;
 // combat still draws one image, with no live tint/compositing pass.
-export function prepareEnemyIdentities(image, createCanvas = () => document.createElement('canvas')) {
+export const GRUNT_IDENTITIES = Object.freeze(['sprinter', 'reflector', 'reflectorSpent', 'swarmer', 'gunner']);
+export const ELITE_IDENTITIES = Object.freeze(['bulwark']);
+export const SPECIAL_IDENTITIES = Object.freeze(['demolition']);
+
+export function prepareEnemyIdentities(image, createCanvas = () => document.createElement('canvas'), types = GRUNT_IDENTITIES) {
   if (enemyIdentities.has(image)) return enemyIdentities.get(image);
   const result = Object.create(null);
-  for (const type of ['sprinter', 'reflector', 'reflectorSpent', 'swarmer']) {
+  for (const type of types) {
     const canvas = createCanvas();
     canvas.width = image.width; canvas.height = image.height;
     const g = canvas.getContext('2d');
@@ -42,6 +46,33 @@ export function prepareEnemyIdentities(image, createCanvas = () => document.crea
         g.beginPath(); g.moveTo(.49, .16); g.lineTo(.45, .215); g.lineTo(.54, .245); g.lineTo(.49, .32); g.stroke();
         g.beginPath(); g.moveTo(.45, .215); g.lineTo(.38, .235); g.moveTo(.54, .245); g.lineTo(.61, .22); g.stroke();
       }
+    } else if (type === 'bulwark') {
+      // Bare steel from the collar to the thighs: small rounds barely count.
+      // The paint is taken off, the modelling stays, and it fades out into the
+      // red of the legs and helmet, so it is still plainly one of theirs.
+      const plate = colour => {
+        const fade = g.createLinearGradient(0, .1, 0, .72);
+        for (const [stop, alpha] of [[0, 0], [.1, 1], [.68, 1], [1, 0]]) fade.addColorStop(stop, colour.replace('A', alpha));
+        return fade;
+      };
+      g.globalCompositeOperation = 'color'; g.fillStyle = plate('rgba(136,146,156,A)'); g.fillRect(0, .1, 1, .62);
+      g.globalCompositeOperation = 'color-dodge'; g.globalAlpha = .3; g.fillStyle = plate('rgba(150,154,160,A)'); g.fillRect(0, .1, 1, .62);
+      g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+      restoreOutline(g, image);
+    } else if (type === 'gunner') {
+      // A bandolier of brass across the chest, worn, not floating in front.
+      g.strokeStyle = '#3a2a12'; g.lineWidth = .06;
+      g.beginPath(); g.moveTo(.27, .19); g.lineTo(.68, .45); g.stroke();
+      g.strokeStyle = '#ffc24a'; g.lineWidth = .036; g.lineCap = 'butt'; g.setLineDash([.03, .022]);
+      g.beginPath(); g.moveTo(.27, .19); g.lineTo(.68, .45); g.stroke();
+      g.setLineDash([]);
+    } else if (type === 'demolition') {
+      // A striped charge strapped to the chest plate.
+      g.fillStyle = '#1b1a17'; g.fillRect(.33, .27, .34, .13);
+      g.save(); g.beginPath(); g.rect(.345, .28, .31, .11); g.clip();
+      g.strokeStyle = '#ffb52e'; g.lineWidth = .045; g.lineCap = 'butt';
+      for (let x = .24; x < .8; x += .1) { g.beginPath(); g.moveTo(x, .42); g.lineTo(x + .12, .25); g.stroke(); }
+      g.restore();
     } else {
       // Two violet capsules match the two child bodies released on a split.
       g.fillStyle = '#322942';
@@ -57,6 +88,15 @@ export function prepareEnemyIdentities(image, createCanvas = () => document.crea
   }
   enemyIdentities.set(image, result);
   return result;
+}
+
+// Blend modes other than source-atop can paint outside the body: cut back to it.
+function restoreOutline(g, image) {
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalCompositeOperation = 'destination-in';
+  g.drawImage(image, 0, 0);
+  g.restore();
 }
 
 export function enemyIdentity(image, type, reflectedOnce = false) {

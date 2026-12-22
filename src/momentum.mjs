@@ -55,3 +55,26 @@ export function runOverHooks({ wave = 1, score = 0, bestWave = 1, bestScore = 0,
   if (hooks.length < 2 && untilBoss > 0) hooks.push(`The next boss was ${untilBoss} ${untilBoss === 1 ? 'wave' : 'waves'} away`);
   return hooks.slice(0, 2);
 }
+
+const LESSONS = Object.freeze({
+  breach: ['Enemies that reached your line', 'Stand in the lane whose front runner is closest.'],
+  lane: ['Marked lanes', 'Step out while the road is still turning red.'],
+  hazard: ['Marked lanes', 'Step out while the road is still turning red.'],
+  reflect: ['Your own rounds, bounced off mirrored armor,', 'Break the mirrored ones first, or steer after you hit them.'],
+  enemy: ['Enemy gunfire', 'Keep drifting: shots fly where you were.'],
+});
+
+/** What really cost this run most of its soldiers, and one thing to try. */
+export function runLesson(losses) {
+  const totals = {};
+  let all = 0;
+  for (const [cause, value] of Object.entries(losses || {})) {
+    const lost = count(value), lesson = LESSONS[cause] || LESSONS.enemy;
+    totals[lesson[0]] = { lesson, lost: (totals[lesson[0]]?.lost || 0) + lost };
+    all += lost;
+  }
+  const worst = Object.values(totals).sort((a, b) => b.lost - a.lost)[0];
+  // With nothing clearly in front, say nothing rather than guess.
+  if (!worst || worst.lost < 3 || worst.lost < all * .4) return null;
+  return `${worst.lesson[0]} cost you ${worst.lost} soldiers, more than anything else. ${worst.lesson[1]}`;
+}

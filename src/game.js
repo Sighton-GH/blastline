@@ -89,7 +89,7 @@ import { RUN_SAVE_KEY, serializeRunCheckpoint, restoreRewardChoices, loadRunChec
 import * as audio from './audio.mjs';
 import { createEnemyBuckets, clearEnemyBuckets, indexEnemy, findAimTarget, collectProjectileHits } from './combat-geometry.mjs';
 import { enemyHull, prepareEnemyHitGeometry, prepareProjectileSweep } from './enemy-hit-geometry.mjs';
-import { frenzyChargeTarget, runOverHooks, streakMilestone, streakMultiplier } from './momentum.mjs';
+import { frenzyChargeTarget, runLesson, runOverHooks, streakMilestone, streakMultiplier } from './momentum.mjs';
 import { createSpriteBank, killPopPose, paintGlow, paintShockRing, paintStarburst, paintTracer } from './fx-sprites.mjs';
 import { frenzyLook, paintFrenzyEdge, traceFrenzyStreaks, FRENZY_RELEASE } from './frenzy-fx.mjs';
 import { SKY_CHAPTERS, WAVES_PER_SKY, skyChapterForWave, paintMistySky, fadeDown, paintSeaLight, paintAmbientLight } from './sky.mjs';
@@ -98,11 +98,13 @@ import { splitDeathPose } from './split-death-presentation.mjs';
 import { gateChoiceView, gateSignLines } from './gate-labels.mjs';
 import { MAX_PACKET_VOLLEYS, MAX_LOGICAL_ROUND_WORK, MAX_LOGICAL_COLLISION_WORK, MAX_ACTIVE_LOGICAL_ROUNDS, advanceFireClock, initializePacket, packetHitDamage, rollPacketShocks, packetArcDamage, rerollRicochetPacket, unpackLogicalRound, canReuseLogicalRound, resetLogicalRound, survivorRouteKey, sameSurvivorRoute, packLogicalSurvivors, activeLogicalRoundCount, createVolleyBodyState, updateVolleyBodyState, createContactHistoryCache, beginContactHistory, appendContactHistory } from './fire-packets.mjs';
 import { SQUAD_INTERCEPT_Y, RIFLE_RADIUS, ORDNANCE_RADIUS, SQUAD_MUZZLE_ANCHORS, SQUAD_VETERAN_BARREL_OFFSET, BOSS_MUZZLE_ANCHORS, enemyMuzzleAnchor, spriteMuzzle, launchVelocity, aimedHostileVelocity, moveProjectile, playerProjectileAlive, hostileLineCrossing, projectedBossHitTime, completeBurstSize, groupedHitDamage } from './projectiles.mjs';
-import { createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet } from './boats.mjs';
+import { BOAT_TUNING, createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet } from './boats.mjs';
 import { PLAYER_PROJECTILE_TINTS, PLAYER_TRACER_CORES, PLAYER_TRACER_GLOWS, playerProjectileTintIndex, projectileRenderGeometry, drawHostileShotCore } from './projectile-render.mjs';
 import { MUZZLE_FLASH_LIFETIME, markMuzzleFlash, advanceMuzzleFlashes, muzzleFlashPower } from './muzzle-flashes.mjs';
-import { prepareActorMasks, actorMask, tintActor, orderActors, prepareEnemyIdentities, enemyIdentity, freezeActorSurfaces } from './actor-render.mjs';
-import { prepareActorShadow, shareActorShadow, drawActorShadow } from './actor-shadow.mjs';
+import { prepareActorMasks, actorMask, tintActor, orderActors, prepareEnemyIdentities, enemyIdentity, freezeActorSurfaces, ELITE_IDENTITIES, SPECIAL_IDENTITIES } from './actor-render.mjs';
+import { FALL_SECONDS, FALLEN_CAP, fallPose, joinScale, countStyle, trackSquad } from './squad-fx.mjs';
+import { prepareActorShadow, shareActorShadow, drawActorShadow, setShadowStrength } from './actor-shadow.mjs';
+import { RIFLE_FRAMES, barrelCutout, raiseRifle } from './rifle-pose.mjs';
 import { vehicleArtDefinition, vehicleArtLayout, vehicleWeaponGeometry } from './vehicle-art.mjs';
 import { vehicleCollisionModel } from './vehicle-hit-geometry.mjs';
 import { createCombatTextCache } from './combat-text.mjs';
@@ -151,11 +153,11 @@ const RUNTIME_ASSET_PATHS = Object.freeze({
   playerRun4: 'assets/blastline/characters/player-run-4.webp',
   enemyGrunt1: 'assets/blastline/characters/enemy-grunt-1.webp',
   enemyGrunt2: 'assets/blastline/characters/enemy-grunt-2.webp',
-  enemyGrunt3: 'assets/blastline/characters/enemy-grunt-3.webp',
+  enemyGrunt3: 'assets/blastline/characters/enemy-grunt-3-v2.webp',
   enemyGrunt4: 'assets/blastline/characters/enemy-grunt-4.webp',
-  enemyElite1: 'assets/blastline/characters/enemy-elite-1.webp',
-  enemyElite2: 'assets/blastline/characters/enemy-elite-2.webp',
-  enemyElite3: 'assets/blastline/characters/enemy-elite-3.webp',
+  enemyElite1: 'assets/blastline/characters/enemy-elite-1-v2.webp',
+  enemyElite2: 'assets/blastline/characters/enemy-elite-2-v2.webp',
+  enemyElite3: 'assets/blastline/characters/enemy-elite-3-v2.webp',
   enemyElite4: 'assets/blastline/characters/enemy-elite-4.webp',
   enemySpecial1: 'assets/blastline/characters/enemy-special-1.webp',
   enemySpecial2: 'assets/blastline/characters/enemy-special-2.webp',
@@ -171,11 +173,13 @@ const RUNTIME_ASSET_PATHS = Object.freeze({
     .flatMap(role => [1, 2, 3, 4].map(frame => [`playerRun${role[0].toUpperCase()}${role.slice(1)}${frame}`, `assets/blastline/characters/player-run-${role}-${frame}.webp`]))),
 });
 
+// Veterans are seasoned, not giants: a little taller, marked in gold.
+const VETERAN_SCALE = 1.14;
 const canvas = document.querySelector('#game');
 const stageElement = document.querySelector('#stage');
 const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
 const dom = Object.fromEntries([
-  'menu', 'hud', 'floatingStats', 'frenzyBadge', 'frenzyTimeLabel', 'frenzyUnitLabel', 'runHooks', 'bossHud', 'bossName', 'bossHint', 'gateChoices',
+  'menu', 'hud', 'floatingStats', 'frenzyBadge', 'frenzyTimeLabel', 'frenzyUnitLabel', 'runHooks', 'endMessage', 'bossHud', 'bossName', 'bossHint', 'gateChoices',
   'bossPhaseText', 'bossHealthText', 'bossHealthFill', 'pausePanel', 'rewardPanel', 'rewardKind', 'rewardCards', 'upgradeInfo', 'upgradeInfoTitle', 'upgradeInfoTier', 'upgradeInfoBody', 'upgradeInfoClose',
   'rewardWave', 'rewardFooter', 'rewardUnlock', 'rewardBalance', 'rewardBalanceValue', 'recoveryPanel', 'recoveryCount', 'recoveryReserves', 'gameOverPanel', 'playBtn', 'playLabel', 'playDifficulty', 'assetStatus',
   'upcomingBoss', 'upcomingBossName', 'upcomingBossAdvice',
@@ -213,6 +217,8 @@ const MAX_ENEMY_BULLETS = 150;
 const MAX_WARNED_LANES = 2;
 const WARNING_LANE_INSET = .012;
 const SQUAD_IMPACT_SECONDS = .26;
+const fallScratch = {}, countScratch = {}, squadTrack = {};
+let fallenClock = 0;
 const Y_BUCKETS = 16;
 const FORMATIONS = Object.freeze(['wall', 'wedge', 'column', 'staggered', 'protected-core', 'split-lane']);
 // Bound the initial fully faded approach, keeping the existing row spacing.
@@ -531,7 +537,7 @@ function loadImagesWithStallLimit(paths) {
 // Rim light + warm key baked once into a cached canvas per sprite frame, at load time --
 // not per draw call. Three extra composites x 72 soldiers x 60fps would blow the frame
 // budget; a cached canvas costs exactly one drawImage, same as the unlit sprite.
-function createLitVariant(image, rimTint, warmTint) {
+function createLitVariant(image, rimTint, warmTint, rimStrength = .62) {
   const width = image.width;
   const height = image.height;
   if (!width || !height) return image;
@@ -547,20 +553,22 @@ function createLitVariant(image, rimTint, warmTint) {
   g.globalAlpha = 1;
   g.globalCompositeOperation = 'source-over';
 
+  // The rim lies on the body, along the edge that faces the light. Outside the
+  // outline it read as a pale cut-out standing behind bosses and soldiers.
   const rim = document.createElement('canvas');
   rim.width = width;
   rim.height = height;
   const rg = rim.getContext('2d');
-  const offset = Math.max(1, Math.round(Math.min(width, height) * .018));
-  rg.drawImage(image, -offset, -offset);
+  const offset = Math.max(1, Math.min(width, height) * .02);
+  rg.drawImage(image, 0, 0);
   rg.globalCompositeOperation = 'source-atop';
   rg.fillStyle = rimTint;
   rg.fillRect(0, 0, width, height);
   rg.globalCompositeOperation = 'destination-out';
-  rg.drawImage(image, 0, 0);
+  rg.drawImage(image, offset, offset);
 
-  g.globalCompositeOperation = 'lighter';
-  g.globalAlpha = .6;
+  g.globalCompositeOperation = 'source-atop';
+  g.globalAlpha = rimStrength;
   g.drawImage(rim, 0, 0);
   g.globalCompositeOperation = 'source-over';
   g.globalAlpha = 1;
@@ -571,6 +579,13 @@ async function loadRuntimeAssets() {
   const loaded = await loadImagesWithStallLimit(Object.values(RUNTIME_ASSET_PATHS));
   const entries = Object.keys(RUNTIME_ASSET_PATHS).map((name, index) => [name, loaded[index]]);
   for (const [name, image] of entries) runtimeAssets[name] = image;
+  // Every specialist is a recolour of the same four frames, so four cut-outs serve them all.
+  const cutouts = RIFLE_FRAMES.map((_, index) => runtimeAssets[`playerRun${index + 1}`] && barrelCutout(runtimeAssets[`playerRun${index + 1}`]));
+  for (const entry of entries) {
+    const frame = /^playerRun[A-Za-z]*([1-4])$/.exec(entry[0]);
+    if (!frame || !entry[1]) continue;
+    entry[1] = runtimeAssets[entry[0]] = raiseRifle(entry[1], RIFLE_FRAMES[frame[1] - 1], cutouts[frame[1] - 1]);
+  }
   const missing = entries.filter(([, image]) => !image).map(([name]) => name);
   canvas.dataset.assetCount = String(entries.length - missing.length);
   if (missing.length) console.warn(`BLASTLINE runtime art unavailable: ${missing.join(', ')}`);
@@ -590,9 +605,9 @@ async function loadRuntimeAssets() {
     micro.getContext('2d').drawImage(image, 0, 0, micro.width, micro.height);
     microLodAssets[name] = micro;
     const rimTint = name.startsWith('enemy') ? '#ffb08a' : name.startsWith('playerRun') ? '#8fd4ff' : '#ffd2a0';
-    litAssets[name] = createLitVariant(image, rimTint, '#ffe6bd');
-    litLodAssets[name] = createLitVariant(lod, rimTint, '#ffe6bd');
-    litMicroLodAssets[name] = createLitVariant(micro, rimTint, '#ffe6bd');
+    litAssets[name] = createLitVariant(image, rimTint, '#ffe6bd', isBossArt ? .4 : .62);
+    litLodAssets[name] = createLitVariant(lod, rimTint, '#ffe6bd', isBossArt ? .4 : .62);
+    litMicroLodAssets[name] = createLitVariant(micro, rimTint, '#ffe6bd', isBossArt ? .4 : .62);
     // Lighting variants share the physical sprite's alpha shadow. Rim glow and
     // status tint do not create new shadow geometry or live compositing work.
     for (const [source, lit] of [[image, litAssets[name]], [lod, litLodAssets[name]], [micro, litMicroLodAssets[name]]]) {
@@ -603,6 +618,8 @@ async function loadRuntimeAssets() {
       for (const sprite of [litAssets[name], litLodAssets[name], litMicroLodAssets[name]]) {
         prepareActorMasks(sprite);
         if (name.startsWith('enemyGrunt')) prepareEnemyIdentities(sprite);
+        if (name.startsWith('enemyElite')) prepareEnemyIdentities(sprite, undefined, ELITE_IDENTITIES);
+        if (name.startsWith('enemySpecial')) prepareEnemyIdentities(sprite, undefined, SPECIAL_IDENTITIES);
         if (isBossArt) bossPhaseSprites.set(sprite, [sprite, tintActor(sprite, '#ff9b45', .11), tintActor(sprite, '#ff4b33', .20)]);
         if (name === 'enemyTechnical' || name === 'enemyTransport') vehicleWreckSprites.set(sprite, tintActor(sprite, '#182129', .58));
       }
@@ -802,6 +819,7 @@ function clearTransient({ keepBoss = false } = {}) {
   if (run.decals) run.decals.length = 0;
   if (run.killPops) run.killPops.length = 0;
   if (run.squadImpacts) run.squadImpacts.length = 0;
+  if (run.fallen) run.fallen.length = 0;
   run.arcFlashes?.clear();
   run.events = [];
   run.delayedStrikes = [];
@@ -904,6 +922,7 @@ function resumeRun() {
   if (saved.kind === 'wave') { startWave(); return true; }
   clearPlayerVolley();
   run.armoryPicks = saved.armoryPicks;
+  run.lossesBy = saved.lossesBy;
   armoryRewardPicked = false;
   run.rewardChoices = saved.rewardChoices ? restoreRewardChoices(saved.rewardChoices, run) : null;
   armoryMode = run.rewardChoices?.length ? 'reward' : 'shop';
@@ -1323,7 +1342,7 @@ function squadAnimationFrame(slot) {
 }
 
 function squadMuzzle(slot, veteran = false, barrel = 0) {
-  const height = soldierHeightAt(slot.y) * (veteran ? 1.38 : 1);
+  const height = soldierHeightAt(slot.y) * (veteran ? VETERAN_SCALE : 1);
   const bob = Math.sin((run.waveTime + run.bossTime) * 10.5 + slot.phase) * height * .016 + height * .012;
   const anchor = SQUAD_MUZZLE_ANCHORS[squadAnimationFrame(slot)];
   return spriteMuzzle(sceneProjection, squadSlotWorldX(slot), slot.y, height,
@@ -2449,7 +2468,7 @@ function addSquadImpact(x, y, result) {
       if (slot.veteran && run.player.veterans === result.player.veterans && run.player.troops > run.player.veterans) continue;
       const bodyX = run.player.x + formation.offsets[slot.index];
       const foot = projectToScreen(bodyX, slot.y, projectionScratchA);
-      const height = soldierHeightAt(slot.y) * (slot.veteran ? 1.38 : 1);
+      const height = soldierHeightAt(slot.y) * (slot.veteran ? VETERAN_SCALE : 1);
       const distance = (foot.x - hit.x) ** 2 + (foot.y - height * .44 - hit.y) ** 2;
       if (distance >= closest) continue;
       closest = distance;
@@ -2467,6 +2486,7 @@ function damageSquad(amount, x, y = SQUAD_INTERCEPT_Y, projectile = false) {
     addSquadImpact(x, y, result);
     if (!result.lost && (result.protected || result.absorbed)) audio.squadBlock(result.protected);
   }
+  if (result.lost) dropSoldiers(result.lost, x);
   run.player = result.player;
   syncQueuedRoster();
   if (result.protected) {
@@ -2476,6 +2496,8 @@ function damageSquad(amount, x, y = SQUAD_INTERCEPT_Y, projectile = false) {
   if (result.absorbed) addCombatFloater('plates', x, y - .035, result.absorbed);
   if (result.lost) {
     run.waveLosses = (run.waveLosses || 0) + result.lost;
+    const causes = run.lossesBy ||= {}, cause = run.blow || 'breach';
+    causes[cause] = (causes[cause] || 0) + result.lost;
     addCombatFloater('loss', x, y - .025, result.lost);
     addTrauma(.55);
     triggerHitStop(.08);
@@ -2492,6 +2514,48 @@ function damageSquad(amount, x, y = SQUAD_INTERCEPT_Y, projectile = false) {
     return true;
   }
   return false;
+}
+
+// The soldiers nearest the blow go down where they stood. The head count is
+// already right; this only shows who left.
+function dropSoldiers(lost, x) {
+  const formation = squadFormationGeometry(), fallen = run.fallen ||= [];
+  const height = soldierHeightAt(1), pick = createSquadRoleSelector(run);
+  const reach = slot => Math.abs(run.player.x + (formation.offsets[slot.index] || 0) - x) + (slot.y - formation.slots[0].y) * 1.5;
+  // A big squad shows fewer bodies than it has, so a small loss drops one.
+  const bodies = Math.min(6, Math.max(1, Math.round(lost * formation.slots.length / Math.max(1, run.player.troops))));
+  for (const slot of formation.slots.slice().sort((a, b) => reach(a) - reach(b)).slice(0, bodies)) {
+    if (fallen.length >= FALLEN_CAP) fallen.shift();
+    const bodyX = run.player.x + (formation.offsets[slot.index] || 0);
+    fallen.push({ x: bodyX, y: slot.y, height, role: pick(slot.index), side: bodyX < x ? -1 : 1, age: 0 });
+  }
+}
+
+function drawFallen() {
+  const step = clamp(ambientTime - fallenClock, 0, .1);
+  fallenClock = ambientTime;
+  if (!run.fallen?.length) return;
+  // The last stand plays out behind the results, so bodies fall on the page's
+  // own clock. A pause holds them where they are.
+  if (ACTIVE_STATES.includes(state) || state === GAME_STATE.GAME_OVER) {
+    for (const body of run.fallen) { body.age += step; if (state !== GAME_STATE.GAME_OVER) body.y += step * .13; }
+    compactPlain(run.fallen, body => body.age < FALL_SECONDS && body.y < 1.12);
+  }
+  ctx.save();
+  for (const body of run.fallen) {
+    const screen = projectToScreen(body.x, body.y, projectionScratchA);
+    const height = projectedPixels(sceneProjection, body.y, body.height);
+    const name = body.role === 'rifleman' ? 'playerRun1' : `playerRun${body.role[0].toUpperCase()}${body.role.slice(1)}1`;
+    const key = runtimeAssets[name] ? name : 'playerRun1';
+    const image = height < 42 ? litMicroLodAssets[key] : height < 95 ? litLodAssets[key] : litAssets[key];
+    if (!image || !screen.visible) continue;
+    const pose = fallPose(body.age, body.side, REDUCED_MOTION, fallScratch);
+    ctx.globalAlpha = pose.alpha;
+    ctx.setTransform(DPR, 0, 0, DPR, screen.x * DPR, screen.y * DPR);
+    ctx.rotate(pose.rotation); ctx.scale(1, pose.squash);
+    drawSprite(image, 0, 0, height);
+  }
+  ctx.restore();
 }
 
 function triggerRevival() {
@@ -2535,6 +2599,7 @@ function gameOver() {
   clearPlayerVolley();
   run.player.troops = 0;
   run.pendingDescendants.length = 0;
+  releaseAll(run.bullets, pools.bullets);
   releaseAll(run.enemyBullets, pools.enemyBullets);
   releaseAll(run.telegraphs, pools.telegraphs);
   setCounterText(dom.finalScore, run.score);
@@ -2562,6 +2627,7 @@ function gameOver() {
   const bestBefore = { bestWave: records.bestWave, bestScore: records.bestScore };
   const recordsHit = saveIsolated() ? {} : commitRunRecords();
   renderRunHooks(bestBefore);
+  setText(dom.endMessage, runLesson(run.lossesBy) || 'The bridge keeps going. This squad doesn’t.');
   const callout = recordsHit.score ? 'NEW HIGH SCORE' : recordsHit.wave ? 'NEW BEST WAVE' : recordsHit.combo ? 'NEW BEST COMBO' : '';
   setText(dom.recordCallout, callout);
   dom.recordCallout.hidden = !callout;
@@ -3037,7 +3103,10 @@ function update(dt) {
     return;
   }
   // The road itself runs faster under a Frenzy. Picture only: nobody marches faster.
-  roadScroll += dt * (102 + Math.log2(run.wave + 1) * 8) * (run.frenzyTimer > 0 ? 1.9 : 1);
+  const roadStep = dt * (102 + Math.log2(run.wave + 1) * 8) * (run.frenzyTimer > 0 ? 1.9 : 1);
+  roadScroll += roadStep;
+  // Scorch marks are on the road, so the road carries them.
+  if (run.decals) for (const decal of run.decals) decal.y += roadStep / 720;
   updateBoatFleet(boatFleet, dt, {
     wave: run.wave,
     worldScroll: (102 + Math.log2(run.wave + 1) * 8) / 720,
@@ -3274,6 +3343,7 @@ function update(dt) {
     const breachDamage = overlap ? enemy.contact : breachDamageFor(enemy);
     if (breachDamage <= 0) continue;
     if (!overlap) addCombatFloater('breach', enemy.x, .79);
+    run.blow = 'breach';
     if (damageSquad(breachDamage, enemy.x)) return;
   }
   for (const bullet of run.enemyBullets) {
@@ -3286,6 +3356,7 @@ function update(dt) {
         bullet.y = crossing.y;
         bullet.dead = true;
         if (bullet.kind === 'lane' || bullet.kind === 'hazard') explosionBurst(bullet.x, bullet.y);
+        run.blow = bullet.kind;
         if (damageSquad(bullet.damage, crossing.x, crossing.y, true)) return;
       }
     }
@@ -3366,7 +3437,7 @@ function updateEffects(dt) {
   }
   if (run.decals) {
     for (const decal of run.decals) decal.life -= dt;
-    compactPlain(run.decals, decal => decal.life > 0);
+    compactPlain(run.decals, decal => decal.life > 0 && decal.y < 1.1);
   }
   if (run.killPops) {
     for (const pop of run.killPops) pop.life -= dt;
@@ -3760,7 +3831,7 @@ function drawBridgeFurniture(target) {
   const postOffset = disp % postSpacing;
   const picketSpacing = .011;
   const picketOffset = disp % picketSpacing;
-  const alpha = target.globalAlpha;
+  const alpha = target.globalAlpha, lamps = SKY_CHAPTERS[skyChapter].lamps;
   // Nothing shows above the mist, and a post thinner than a couple of pixels
   // has no visible bevel, foot plate or shadow, so those passes skip it.
   const farPost = -.74 - ((-.74 + 1.1) % postSpacing), farPicket = -.74 - ((-.74 + 1.1) % picketSpacing);
@@ -3890,8 +3961,14 @@ function drawBridgeFurniture(target) {
         if (target.roundRect) target.roundRect(lx - pw * .85, ly - pw * .55, pw * 1.7, pw * .95, pw * .3);
         else target.rect(lx - pw * .85, ly - pw * .55, pw * 1.7, pw * .95);
         target.fill();
-        // Warm glow and lit core.
+        // Street lamps burn from sunset to moonlight. By day the lens is plain glass.
+        if (!lamps) {
+          target.fillStyle = '#c9d6db';
+          target.fillRect(lx - pw * .5, ly + pw * .25, pw, Math.max(1, pw * .3));
+          continue;
+        }
         const glowR = p.glow;
+        target.globalAlpha = alpha * p.alpha * lamps;
         const glow = fxSprite('lamp-glow', 64, sprite => {
           const light = sprite.createRadialGradient(32, 32, 0, 32, 32, 32);
           light.addColorStop(0, 'rgba(255,216,120,.8)');
@@ -3903,10 +3980,10 @@ function drawBridgeFurniture(target) {
         target.fillStyle = '#ffe9ad';
         target.beginPath(); target.arc(lx, ly + pw * .4, Math.max(1.4, pw * .48), 0, Math.PI * 2); target.fill();
         // Pooled light on the deck below the head.
-        target.fillStyle = 'rgba(255,205,110,.1)';
-        target.beginPath();
-        target.ellipse(lx, p.y, glowR * 1.15, Math.max(1.5, glowR * .3), 0, 0, Math.PI * 2);
-        target.fill();
+        target.globalCompositeOperation = 'lighter';
+        target.globalAlpha = alpha * p.alpha * lamps * .3;
+        target.drawImage(glow, lx + inward * glowR * .5 - glowR * 2.3, p.y - glowR * .85, glowR * 4.6, glowR * 1.7);
+        target.globalCompositeOperation = 'source-over';
       }
     }
     target.globalAlpha = alpha;
@@ -4053,6 +4130,7 @@ function drawDistanceFog() {
 function ensureEnvironment() {
   const chapter = visibleSkyChapter();
   if (chapter !== skyChapter) { skyChapter = chapter; environmentDirty = true; }
+  setShadowStrength(SKY_CHAPTERS[skyChapter].shadow);
   if (!environmentDirty) return;
   const target = environmentCanvas.getContext('2d', { alpha: false });
   if (!target) return;
@@ -4140,8 +4218,8 @@ function drawDynamicEnvironment() {
 function deliverBoatReinforcements(boat) {
   run.player.troops = clamp(Math.round(run.player.troops + boat.troops), 1, MAX_TROOPS);
   syncQueuedRoster();
-  addFloater(boat.side * .7, .68, `+${boat.troops} SQUAD BY SEA`, '#91ebff', 21, 1.5);
-  burst(boat.side * .8, .8, '#59d6e8', 8);
+  addFloater(boat.side * .7, .68, `+${boat.troops} SQUAD BY SEA`, '#91ebff', 27, 1.5);
+  burst(boat.side * .97, .64, '#59d6e8', 8);
   audio.gateGood();
   updateHud(true);
 }
@@ -4162,6 +4240,29 @@ function drawBoats() {
     ambientTime,
   });
   ctx.restore();
+}
+
+// Reinforcements come over the rail and run to the squad instead of only
+// appearing in its ranks. The head count has already grown; this is the picture.
+function drawBoarders() {
+  if (REDUCED_MOTION) return;
+  for (const boat of boatFleet.boats) {
+    const since = BOAT_TUNING.unloadSeconds - boat.unloadTimer;
+    if (boat.phase !== 'unloading' || since > 1.2) continue;
+    const from = { x: W / 2 + boat.side * bridgeHalfWidth(boat.y) * .99, y: perspectiveY(boat.y) };
+    const landed = projectToScreen(clamp(run.player.x + boat.side * .16, -.8, .8), .8, projectionScratchA);
+    const toX = landed.x, toY = landed.y, height = soldierHeightAt(boat.y + .08) * 1.05;
+    for (let index = 0; index < Math.min(5, boat.troops); index += 1) {
+      const t = (since - index * .1) / .62;
+      if (t <= 0 || t >= 1) continue;
+      const image = height < 42 ? litMicroLodAssets[`playerRun${1 + Math.floor(since * 11 + index) % 4}`] : litLodAssets[`playerRun${1 + Math.floor(since * 11 + index) % 4}`];
+      if (!image) continue;
+      const hop = t < .3 ? Math.sin(t / .3 * Math.PI) * height * .32 : 0;
+      ctx.globalAlpha = Math.min(1, t * 8, (1 - t) * 6);
+      drawSprite(image, lerp(from.x, toX, t), lerp(from.y, toY, t) - hop, height * lerp(1, 1.12, t));
+    }
+  }
+  ctx.globalAlpha = 1;
 }
 
 function drawHomeHero() {
@@ -4241,6 +4342,14 @@ function drawGate(gate, foreground = false) {
     ctx.fillStyle = 'rgba(10,20,26,.5)';
     ctx.beginPath();
     ctx.ellipse(visual.center.x, visual.deckY + beamHeight * .16, gateWidth * .5, beamHeight * .26, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // The light comes from the upper left, so an upright sign throws its own
+    // shape down the road to the right, inside its lane.
+    const reach = Math.min(visual.right.x - gateRight, visual.frameHeight * .2), fall = visual.frameHeight * .1;
+    ctx.globalAlpha = visual.fade * .2 * SKY_CHAPTERS[skyChapter].shadow;
+    ctx.beginPath();
+    ctx.moveTo(gateLeft, visual.deckY); ctx.lineTo(gateRight, visual.deckY);
+    ctx.lineTo(gateRight + reach, visual.deckY + fall); ctx.lineTo(gateLeft + reach, visual.deckY + fall);
     ctx.fill();
     ctx.restore();
     // Energy panel: glassy gradient with a bright inner rim and diagonal sheen,
@@ -4501,6 +4610,13 @@ function drawVehicle(enemy, screen, baseline, height, clock) {
     ctx.beginPath(); ctx.moveTo(weapon.baseX - weapon.width * .16, weapon.baseY); ctx.lineTo(weapon.tipX - weapon.width * .16, weapon.tipY); ctx.stroke();
     ctx.fillStyle = enemy.dead ? '#171e24' : enemy.charmed ? '#5bc48b' : '#26333b';
     ctx.beginPath(); ctx.ellipse(weapon.baseX, weapon.baseY, height * .027, height * .015, 0, 0, Math.PI * 2); ctx.fill();
+    if (!enemy.charmed && height > 20) {
+      // Looking straight into it: a steel ring around a dark bore.
+      ctx.fillStyle = enemy.dead ? '#3a4146' : '#7d8a91';
+      ctx.beginPath(); ctx.arc(weapon.tipX, weapon.tipY, weapon.width * 1.05, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0a0f13';
+      ctx.beginPath(); ctx.arc(weapon.tipX, weapon.tipY, weapon.width * .62, 0, Math.PI * 2); ctx.fill();
+    }
   }
   const h = height * (enemy.type === 'transport' ? .5 : .4), w = height * (enemy.type === 'transport' ? .62 : .5);
   const hullTop = baseline - h;
@@ -4586,7 +4702,7 @@ function drawVehicleFallback(enemy, screen, baseline, height, clock) {
   if (!isCarrier) {
     ctx.strokeStyle = enemy.charmed ? '#63c58c' : '#20262b';
     ctx.lineWidth = Math.max(1.6, height * .032);
-    ctx.beginPath(); ctx.moveTo(x, hullTop + h * .12); ctx.lineTo(x, yb + height * (enemy.charmed ? -.52 : .04)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x, hullTop + h * .12); ctx.lineTo(x, yb + height * enemyMuzzleAnchor('technical', 0, enemy.charmed).y); ctx.stroke();
   } else if (enemy.charmed) {
     ctx.fillStyle = '#243a30';
     ctx.fillRect(x-w*.11,hullTop+h*.08,w*.22,h*.19);
@@ -4653,32 +4769,13 @@ function drawEnemy(enemy) {
       ctx.fill();
     }
     drawSprite(image, screen.x, baseline, height);
-    if (enemy.type === 'gunner') {
-      ctx.fillStyle = '#ffbe43';
-      ctx.beginPath();
-      ctx.arc(screen.x - height * .18, baseline - height * .56, height * .055, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (enemy.type === 'demolition') {
-      ctx.strokeStyle = '#ffbc39';
-      ctx.lineWidth = Math.max(1.5, height * .025);
-      ctx.beginPath();
-      ctx.arc(screen.x, baseline - height * .42, height * .1, 0, Math.PI * 2);
-      ctx.stroke();
-    } else if (enemy.type === 'sapper') {
+    if (enemy.type === 'sapper') {
       // Pulsing fuse charge on the back - reads as "shoot me first".
       const pulse = .5 + .5 * Math.sin(clock * 9 + enemy.bob);
       ctx.fillStyle = `rgba(255,${Math.round(140 + 60 * pulse)},54,${.75 + .25 * pulse})`;
       ctx.beginPath();
       ctx.arc(screen.x + height * .16, baseline - height * .5, height * (.055 + .02 * pulse), 0, Math.PI * 2);
       ctx.fill();
-    } else if (enemy.type === 'bulwark') {
-      // Steel brow plate - reads as "small hits barely count".
-      ctx.fillStyle = '#aebfcc';
-      ctx.beginPath();
-      ctx.roundRect(screen.x - height * .13, baseline - height * .66, height * .26, height * .07, height * .02);
-      ctx.fill();
-      ctx.fillStyle = '#5d6c76';
-      ctx.fillRect(screen.x - height * .13, baseline - height * .61, height * .26, height * .018);
     }
     if (enemy.type === 'warden' && height > 14) {
       // Support aura shimmer: the cyan ring marks the damage-reduction field
@@ -5038,7 +5135,7 @@ function drawPlayerBullets() {
     }
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = tint;
+    ctx.fillStyle = hot ? '#eaffff' : tint;
     ctx.beginPath();
     for (let i = groupStart; i < geometryCount; i += 1) {
       const { head, radius } = playerBulletDrawGeometry[i];
@@ -5144,7 +5241,7 @@ function drawPlayer() {
     for (const slot of slots) {
       const flash = playerMuzzleSlots[slot.index];
       if (!flash) continue;
-      const height = soldierHeightAt(slot.y) * (veteranSlotsForDraw.has(slot.index) ? 1.38 : 1);
+      const height = soldierHeightAt(slot.y) * (veteranSlotsForDraw.has(slot.index) ? VETERAN_SCALE : 1);
       for (let barrel = -1; barrel <= 1; barrel++) {
         const power = muzzleFlashPower(flash, barrel);
         if (!power) continue;
@@ -5162,11 +5259,13 @@ function drawPlayer() {
     ctx.restore();
   }
   const roleForSlot = createSquadRoleSelector(run);
+  const track = trackSquad(squadTrack, run.player.troops, slots.length, simulationTime);
+  const joining = joinScale(simulationTime - track.joinedAt, REDUCED_MOTION);
   for (const slot of slots) {
     const worldX = squadSlotWorldX(slot);
     const screen = projectToScreen(worldX, slot.y, projectionScratchA);
     const veteran = veteranSlotsForDraw.has(slot.index);
-    const height = soldierHeightAt(slot.y) * (veteran ? 1.38 : 1);
+    const height = soldierHeightAt(slot.y) * (veteran ? VETERAN_SCALE : 1) * (slot.index >= track.joinedFrom ? joining : 1);
     const frame = squadAnimationFrame(slot);
     // Squad composition renders the build: each slot fields the soldier type of an
     // owned line, weighted by tier. Falls back to the rifleman sprite if a role
@@ -5203,6 +5302,17 @@ function drawPlayer() {
       const muzzlePose = { anchor: SQUAD_MUZZLE_ANCHORS[frame], bob: bob + (shooting ? height * .012 : 0), veteran };
       drawBlueSoldier(ctx, screen, height, run.waveTime + run.bossTime, slot.phase, shooting, run.player._visualLean || 0, false, muzzlePose);
     }
+    if (veteran) {
+      const mark = fxSprite('veteran-mark', 48, target => {
+        target.lineCap = target.lineJoin = 'round';
+        for (const [colour, width] of [['#4a2f05', 9], ['#ffcf4a', 5]]) {
+          target.strokeStyle = colour; target.lineWidth = width;
+          for (const top of [14, 25]) { target.beginPath(); target.moveTo(11, top + 8); target.lineTo(24, top); target.lineTo(37, top + 8); target.stroke(); }
+        }
+      });
+      const size = height * .19;
+      ctx.drawImage(mark, screen.x - size / 2, screen.y + bob - height * .72, size, size);
+    }
     if (shooting) {
       // Draw in screen coordinates after restoring body lean. squadMuzzle has
       // already applied that lean, so moving and stationary cores agree.
@@ -5226,11 +5336,12 @@ function drawPlayer() {
     }
   }
   const label = worldToScreen(run.player.x, .965);
-  ctx.font = `1000 ${clamp(W * .035, 19, 31)}px system-ui`;
+  const count = countStyle(simulationTime - track.countAt, track.delta, REDUCED_MOTION, countScratch);
+  ctx.font = `1000 ${clamp(W * .035, 19, 31) * count.scale}px system-ui`;
   ctx.textAlign = 'center';
   ctx.lineWidth = 4;
   ctx.strokeStyle = 'rgba(0,0,0,.58)';
-  ctx.fillStyle = '#fff';
+  ctx.fillStyle = count.color;
   ctx.strokeText(String(run.player.troops), label.x, label.y);
   ctx.fillText(String(run.player.troops), label.x, label.y);
   if (run.player.protectedFor > 0) {
@@ -5420,16 +5531,24 @@ function drawBossDefeat() {
   }
   if (!REDUCED_MOTION) {
     ctx.globalAlpha = (1 - progress) * .85;
-    ctx.strokeStyle = '#ffdc80'; ctx.lineWidth = Math.max(1, height * .018);
+    // Sparks thrown clear of the hull: long needles, thick at the head and gone
+    // at the tail, of uneven reach.
+    ctx.fillStyle = '#ffdc80';
     ctx.beginPath();
     for (let index = 0; index < 14; index += 1) {
-      const angle = index * Math.PI * 2 / 14 + .21;
-      const distance = height * (.14 + progress * .9);
-      const tail = Math.max(0, distance - height * .13);
-      ctx.moveTo(screen.x + Math.cos(angle) * tail, screen.y - height * .5 + Math.sin(angle) * tail * .7);
-      ctx.lineTo(screen.x + Math.cos(angle) * distance, screen.y - height * .5 + Math.sin(angle) * distance * .7);
+      const angle = index * Math.PI * 2 / 14 + .21 + Math.sin(index * 5.1) * .12;
+      const ux = Math.cos(angle), uy = Math.sin(angle) * .7;
+      const distance = height * (.14 + progress * (.72 + (index * .37 % 1) * .42));
+      const tail = Math.max(0, distance - height * .2 * (1 - progress * .5));
+      const half = Math.max(.8, height * .011);
+      const cx = screen.x, cy = screen.y - height * .5;
+      ctx.moveTo(cx + ux * tail, cy + uy * tail);
+      ctx.lineTo(cx + ux * distance - uy * half, cy + uy * distance + ux * half);
+      ctx.lineTo(cx + ux * (distance + half * 2), cy + uy * (distance + half * 2));
+      ctx.lineTo(cx + ux * distance + uy * half, cy + uy * distance - ux * half);
+      ctx.closePath();
     }
-    ctx.stroke();
+    ctx.fill();
     // A run of blasts walks over the hull as it goes down.
     const star = fxSprite('kill-star', 96, target => paintStarburst(target, 96));
     ctx.globalCompositeOperation = 'lighter';
@@ -5554,7 +5673,9 @@ function drawKillPops() {
   ctx.restore();
 }
 
+// Sparks and words were sized for a phone and shrank to specks on a big screen.
 function drawEffects() {
+  const viewScale = clamp(H / 860, 1, 1.6);
   for (const particle of run.particles) {
     const x = lerp(particle.previousX, particle.x, renderAlpha);
     const y = lerp(particle.previousY, particle.y, renderAlpha);
@@ -5563,7 +5684,7 @@ function drawEffects() {
     ctx.globalAlpha = clamp(particle.life * 2.2, 0, 1) * enemyOpacity(y);
     ctx.fillStyle = particle.color;
     ctx.beginPath();
-    ctx.arc(screen.x, particle.z ? screen.y - projectedPixels(sceneProjection, y, particle.z) : screen.y, projectedPixels(sceneProjection, y, particle.size), 0, Math.PI * 2);
+    ctx.arc(screen.x, particle.z ? screen.y - projectedPixels(sceneProjection, y, particle.z) : screen.y, projectedPixels(sceneProjection, y, particle.size) * viewScale, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
@@ -5572,7 +5693,7 @@ function drawEffects() {
     const screen = projectToScreen(floater.x, floater.y, projectionScratchA);
     if (!screen.visible) continue;
     // Below this, text becomes illegible sub-pixel noise near the horizon -- cull it (V7).
-    let size = Math.max(0, projectedPixels(sceneProjection, floater.y, floater.size));
+    let size = Math.max(0, projectedPixels(sceneProjection, floater.y, floater.size)) * viewScale;
     if (size < 10) continue;
     if (floater.feedbackDirty) {
       floater.text = feedbackText(floater.feedbackKind, floater.feedbackValue, formatCompact);
@@ -5673,6 +5794,8 @@ function draw() {
   drawEnemyBullets();
   drawPlayerBullets();
   drawFrenzyAura();
+  drawFallen();
+  drawBoarders();
   drawPlayer();
   drawGateForeground();
   drawTelegraphs(true);
@@ -6329,7 +6452,11 @@ function loop(timestamp) {
       if (!ACTIVE_STATES.includes(state)) { accumulator = 0; break; }
     }
     renderAlpha = clamp(accumulator / SIM_STEP, 0, 1);
-  } else renderAlpha = 1;
+  } else {
+    renderAlpha = 1;
+    // Sparks and words finish behind the results instead of hanging there.
+    if (state === GAME_STATE.GAME_OVER) updateEffects(elapsedMs / 1000);
+  }
   applyScreenShake(elapsedMs / 1000);
   // Every animation callback presents a complete scene, including dense fixtures.
   // The static layer is invalidated by resize/context recovery, not a periodic

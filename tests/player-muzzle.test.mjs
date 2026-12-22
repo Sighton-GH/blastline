@@ -7,6 +7,7 @@ import * as projectiles from '../src/projectiles.mjs';
 import * as packets from '../src/fire-packets.mjs';
 import * as projection from '../src/projection.mjs';
 import * as flashes from '../src/muzzle-flashes.mjs';
+import * as squadFx from '../src/squad-fx.mjs';
 import { drawBlueSoldier } from '../src/production-render.mjs';
 
 const source = fs.readFileSync(new URL('../src/game.js', import.meta.url), 'utf8');
@@ -30,6 +31,7 @@ function runtime({ reference = false, width = 390, height = 844, player = {}, se
     // The frozen original painted a dot; the current renderer stamps a star.
     arc(x, y, radius) { if (this.fillStyle === '#fff3a8') commands.cores.push({ x, y, radius, alpha: this.globalAlpha }); },
     drawImage(image, x, y, width, height) {
+      if (image.mark) return;
       if (image.star) { commands.cores.push({ x: x + width / 2, y: y + height / 2, radius: width / 2, alpha: this.globalAlpha }); return; }
       if (image.width === 64 && image.height === 64 && this.globalCompositeOperation === 'lighter' && width === height)
         commands.halos.push({ x: x + width / 2, y: y + height / 2, alpha: this.globalAlpha });
@@ -39,8 +41,8 @@ function runtime({ reference = false, width = 390, height = 844, player = {}, se
   const image = { width: 100, height: 180 }, sceneProjection = projection.createProjection(width, height);
   let randomState = seed >>> 0;
   const c = {
-    ...core, ...projectiles, ...packets, ...flashes, ...projection,
-    Math, Set, Map, run, ctx, sceneProjection, W: width, H: height, simulationTime: 0,
+    ...core, ...projectiles, ...packets, ...flashes, ...projection, ...squadFx,
+    Math, VETERAN_SCALE: 1.14, REDUCED_MOTION: false, squadTrack: {}, countScratch: {}, Set, Map, run, ctx, sceneProjection, W: width, H: height, simulationTime: 0,
     projectedPixels: projection.projectedPixels,
     squadLayoutCache: new Map(), squadRosterCacheKey: null, squadRosterCache: null, squadFormationCache: null,
     playerMuzzleSlots: [], playerMuzzlePoints: [], projectionScratchA: {},
@@ -50,7 +52,7 @@ function runtime({ reference = false, width = 390, height = 844, player = {}, se
     roadHalfWidth: y => projection.roadHalfWidth(sceneProjection, y),
     runtimeAssets: Object.fromEntries([1, 2, 3, 4].map(frame => [`playerRun${frame}`, image])),
     litMicroLodAssets: {}, microLodAssets: {}, litLodAssets: {}, lodAssets: {}, litAssets: {},
-    getMuzzleGlow: () => ({ width: 64, height: 64 }), fxSprite: () => ({ width: 64, height: 64, star: true }), drawActorShadow: () => true,
+    getMuzzleGlow: () => ({ width: 64, height: 64 }), fxSprite: name => ({ width: 64, height: 64, star: name.startsWith('muzzle-star'), mark: name === 'veteran-mark' }), drawActorShadow: () => true,
     drawSprite: (...args) => commands.bodies.push(args), drawBlueSoldier: (...args) => commands.fallback.push(args.slice(1)),
     MAX_PLAYER_BULLETS: 1000, Y_BUCKETS: 32, enemyBuckets: [], engageWorldY: .04,
     pools: { bullets: { take: value => ({ ...value }) }, particles: { release: noop }, floaters: { release: noop } },

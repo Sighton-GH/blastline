@@ -9,27 +9,27 @@ export const SKY_CHAPTERS = Object.freeze([
   Object.freeze({
     id: 'morning', name: 'CLEAR MORNING', top: '#2f8fdb', middle: '#79c3ee', low: '#cfeaf3', haze: '#d6ebf1',
     sun: '#fff6d2', glow: '255,240,190', glowStrength: .8, cloudLight: '#ffffff', cloudShade: '#b9d3e6',
-    ridge: '#8fb9d1', ridgeNear: '#74a4c2', tint: null, sea: '255,250,225', seaStrength: .34, stars: 0,
+    ridge: '#8fb9d1', ridgeNear: '#74a4c2', tint: null, sea: '255,250,225', seaStrength: .34, stars: 0, lamps: 0, shadow: 1,
   }),
   Object.freeze({
     id: 'golden', name: 'GOLDEN HOUR', top: '#3d86c6', middle: '#9cc3d8', low: '#ffe1a6', haze: '#f8e2bd',
     sun: '#fff1b8', glow: '255,205,110', glowStrength: 1, cloudLight: '#fff4dc', cloudShade: '#d9ac8b',
-    ridge: '#b9a99b', ridgeNear: '#98908f', tint: '#ffeeda', sea: '255,216,140', seaStrength: .46, stars: 0,
+    ridge: '#b9a99b', ridgeNear: '#98908f', tint: '#ffeeda', sea: '255,216,140', seaStrength: .46, stars: 0, lamps: 0, shadow: 1,
   }),
   Object.freeze({
     id: 'sunset', name: 'RED SUNSET', top: '#4a4f96', middle: '#d6789a', low: '#ffb877', haze: '#f6b896',
     sun: '#ffe2a0', glow: '255,140,80', glowStrength: 1, cloudLight: '#ffd0b0', cloudShade: '#8d5a86',
-    ridge: '#8a628c', ridgeNear: '#6d4b77', tint: '#f6c9d2', sea: '255,160,110', seaStrength: .5, stars: .12,
+    ridge: '#8a628c', ridgeNear: '#6d4b77', tint: '#f6c9d2', sea: '255,160,110', seaStrength: .5, stars: .12, lamps: 0.4, shadow: 0.9,
   }),
   Object.freeze({
     id: 'dusk', name: 'VIOLET DUSK', top: '#1f2458', middle: '#54509a', low: '#c08bc0', haze: '#a792c4',
     sun: '#ffd9e8', glow: '226,150,220', glowStrength: .6, cloudLight: '#b79fd6', cloudShade: '#4a4684',
-    ridge: '#5a5392', ridgeNear: '#443f78', tint: '#bcb4e4', sea: '214,170,240', seaStrength: .36, stars: .6,
+    ridge: '#5a5392', ridgeNear: '#443f78', tint: '#bcb4e4', sea: '214,170,240', seaStrength: .36, stars: .6, lamps: 1, shadow: 0.68,
   }),
   Object.freeze({
     id: 'night', name: 'MOONLIT NIGHT', top: '#080f2c', middle: '#17275a', low: '#41619a', haze: '#5877a8',
     sun: '#f4f8ff', glow: '170,200,255', glowStrength: .55, cloudLight: '#7f97c8', cloudShade: '#273a6d',
-    ridge: '#2c4479', ridgeNear: '#203360', tint: '#8193c9', sea: '190,215,255', seaStrength: .42, stars: 1,
+    ridge: '#2c4479', ridgeNear: '#203360', tint: '#8193c9', sea: '190,215,255', seaStrength: .42, stars: 1, lamps: 1, shadow: 0.6,
   }),
 ]);
 
@@ -51,9 +51,10 @@ function seeded(seed) {
 }
 
 export function sunPosition(width, height, seaRow) {
-  // Off to one side of the centred HUD, always clear of the road's far end.
-  return width > height ? { x: width * .845, y: seaRow * .46, r: Math.max(11, seaRow * .13) }
-    : { x: width * .79, y: seaRow * .56, r: Math.max(11, seaRow * .062) };
+  // On the left, because the artwork is lit from there and every shadow falls to
+  // the lower right. Between the left panel and the top bar, clear of the road's end.
+  return width > height ? { x: width * .2, y: seaRow * .5, r: Math.max(11, seaRow * .13) }
+    : { x: width * .21, y: seaRow * .56, r: Math.max(11, seaRow * .062) };
 }
 
 const channel = (hex, index) => Number.parseInt(hex.slice(1 + index * 2, 3 + index * 2), 16);
@@ -236,13 +237,17 @@ export function paintSeaLight(target, width, height, seaRow, palette) {
   light.addColorStop(1, `rgba(${palette.sea},0)`);
   target.fillStyle = light;
   const random = seeded(311);
-  const rows = 64;
+  const rows = 92;
   for (let index = 0; index < rows; index += 1) {
     const along = (index + random() * .5) / rows;
     const y = seaRow + (height - seaRow) * along * along;
     const half = spread * (.28 + along * 1.05) * (.35 + random() * .65);
+    // Broken glints that thin to nothing at both ends, not solid bars.
+    const x = sun.x + (random() - .5) * spread * (.5 + along), thick = 1 + along * 3.8, bend = (random() - .5) * thick;
     target.beginPath();
-    target.ellipse(sun.x + (random() - .5) * spread * (.5 + along), y, half, .7 + along * 3.4, 0, 0, TAU);
+    target.moveTo(x - half, y);
+    target.quadraticCurveTo(x - half * .25, y - thick + bend, x + half, y);
+    target.quadraticCurveTo(x + half * .2, y + thick + bend, x - half, y);
     target.fill();
   }
   target.restore();

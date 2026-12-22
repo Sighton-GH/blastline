@@ -1,5 +1,6 @@
 // Shared projectile contracts. Collision and drawing use the same world centres
 // and widths; light trails are decoration and never enlarge the damage area.
+import { RIFLE_FRAMES } from './rifle-pose.mjs';
 import { segmentCircleTime } from './combat-geometry.mjs';
 import { projectGround, roadHalfWidth } from './projection.mjs';
 import { cappedHitDamage } from './encounters.mjs';
@@ -10,16 +11,13 @@ export const PLAYER_SHOT_LIFETIME = 5;
 export const PLAYER_SHOT_BOUNDS = Object.freeze({ minY: -.14, maxY: 1.08, maxX: 1.1 });
 export const RIFLE_RADIUS = .004;
 export const ORDNANCE_RADIUS = .010;
-export const SQUAD_VETERAN_BARREL_OFFSET = .055;
+export const SQUAD_VETERAN_BARREL_OFFSET = .032;
 // Pixel-inspected weapon tips in the approved source sprites, normalized by
 // sprite height around the bottom-centre drawing pivot. All role variants use
 // the same four source silhouettes and dimensions.
-export const SQUAD_MUZZLE_ANCHORS = Object.freeze([
-  Object.freeze({ x: (5 - 153 / 2) / 272, y: (111 - 272) / 272 }),
-  Object.freeze({ x: (5 - 155 / 2) / 252, y: (120 - 252) / 252 }),
-  Object.freeze({ x: (4 - 144 / 2) / 271, y: (112 - 271) / 271 }),
-  Object.freeze({ x: (6 - 154 / 2) / 264, y: (124 - 264) / 264 }),
-]);
+// The muzzle of the shouldered rifle in each marching frame.
+export const SQUAD_MUZZLE_ANCHORS = Object.freeze(RIFLE_FRAMES.map(({ width, height, x, muzzle }) =>
+  Object.freeze({ x: (x - width / 2) / height, y: (muzzle + 2 - height) / height })));
 export const BOSS_MUZZLE_ANCHORS = Object.freeze({
   left: Object.freeze({ x: (51 - 305 / 2) / 346, y: (242 - 346) / 346 }),
   right: Object.freeze({ x: (240 - 305 / 2) / 346, y: (242 - 346) / 346 }),
@@ -30,17 +28,18 @@ const normalizedAnchor = (width,height,x,y) => Object.freeze({x:(x-width/2)/heig
 export const ENEMY_MUZZLE_ANCHORS = Object.freeze({
   grunt: Object.freeze([
     normalizedAnchor(77,135,66,69),normalizedAnchor(77,138,72,68),
-    normalizedAnchor(114,149,109,75),normalizedAnchor(152,256,150,105),
+    normalizedAnchor(114,136,109,74),normalizedAnchor(152,256,150,105),
   ]),
   special: Object.freeze([
     normalizedAnchor(111,157,54,73),normalizedAnchor(117,172,8,92),
     normalizedAnchor(189,256,115,105),normalizedAnchor(231,256,164,83),
   ]),
   heavy: Object.freeze([
-    normalizedAnchor(120,185,103,121),normalizedAnchor(140,190,124,124),
-    normalizedAnchor(126,190,114,115),normalizedAnchor(208,256,196,144),
+    normalizedAnchor(120,173,103,110),normalizedAnchor(140,173,124,113),
+    normalizedAnchor(126,164,114,96),normalizedAnchor(208,256,196,144),
   ]),
-  technical: Object.freeze({x:0,y:.04}),
+  // The gun points at you, so the barrel is short: the old one ran down to the road.
+  technical: Object.freeze({x:0,y:-.25}),
   transport: Object.freeze({x:0,y:-.065}),
   technicalAlly: Object.freeze({x:0,y:-.52}),
   transportAlly: Object.freeze({x:0,y:-.62}),

@@ -280,8 +280,8 @@ test('actual missing-art renderer clips solid plates to the same body while reta
       moveTo(x, y) { this.path.push([x, y]); }, lineTo(x, y) { this.path.push([x, y]); },
       closePath() {}, clip() { clips++; clipped.push(...this.path); }, stroke() { paths.push(this.path); },
       ellipse() {}, arc() {}, fill() {}, fillRect() {} };
-    const draw = new Function('ctx', 'clamp', 'vehicleCollisionModel', `${production};return drawVehicleFallback;`)(
-      ctx, (v, lo, hi) => Math.min(hi, Math.max(lo, v)), vehicleCollisionModel);
+    const draw = new Function('ctx', 'clamp', 'vehicleCollisionModel', 'enemyMuzzleAnchor', `${production};return drawVehicleFallback;`)(
+      ctx, (v, lo, hi) => Math.min(hi, Math.max(lo, v)), vehicleCollisionModel, enemyMuzzleAnchor);
     draw({ type, charmed, dead, hp: 10, maxHp: 10, bob: 0, deathLife: .14 }, { x: 100, y: 200 }, 200, 100, .2);
     assert.equal(saves, 0); assert.equal(clips, 1);
     const model = vehicleCollisionModel(type);

@@ -205,6 +205,13 @@ function drawOffloadLine(target, boat, view, x, y, hullWid, hullLen) {
   target.stroke();
 }
 
+export function berthing(boat) {
+  const { dockY } = BOAT_TUNING;
+  if (boat.phase === 'unloading') return 1;
+  const t = boat.phase === 'inbound' ? clamp((boat.y - (dockY - .24)) / .24, 0, 1) : clamp(1 - (boat.y - dockY) / .26, 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
 function drawBoat(target, boat, view) {
   const fogAlpha = entryOpacity(boat.y, -.5, -.08);
   if (fogAlpha === 0) return;
@@ -216,12 +223,15 @@ function drawBoat(target, boat, view) {
   // hull shrinks to fit instead of sailing off-screen or clipping the deck.
   const edge = view.bridgeHalfWidth(boat.y) * 1.03;
   const channel = Math.max(0, view.width / 2 - edge);
-  const x = view.width / 2 + boat.side * (edge + channel * 0.5);
   // Scale anchor: a soldier is ~55-60 world units tall, so a 90-unit hull beam
   // reads as a small landing craft (~4-5 soldier-widths) instead of a ferry.
   // Bryan rejected the original 240-unit hull as massively out of scale.
   const hullWid = Math.min(view.scale(boat.y, 90), channel * 0.62);
   const hullLen = hullWid * 2.4;             // along-screen (bow toward viewer)
+  // Under way it keeps to mid-channel; to put soldiers ashore it comes
+  // alongside the rail, then eases back out.
+  const berth = berthing(boat);
+  const x = view.width / 2 + boat.side * (edge + channel * .5 + (Math.min(channel * .5, hullWid * .62) - channel * .5) * berth);
   if (hullLen < 4) return; // still effectively at the horizon
   const alpha = target.globalAlpha;
   target.globalAlpha = alpha * fogAlpha;

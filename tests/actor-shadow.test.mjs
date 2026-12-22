@@ -44,7 +44,7 @@ test('ground shadow clipping preserves the actor anchor and finite source coordi
       assert.ok([sx,sy,sw,sh,dx,dy,dw,dh].every(Number.isFinite));
       assert.ok(sx>=0&&sx+sw<=shadow.width+1e-9&&sw>0);
       assert.ok(dx>=0&&dx+dw<=100+1e-9);
-      assert.equal(dy,200-shadow.anchorY*.5,'only the ground point anchors the surface');
+      assert.ok(Math.abs(dy-(200-shadow.anchorY*64/shadow.sourceHeight))<1e-9,'only the ground point anchors the surface');
     }
   }
   const alias={};shareActorShadow(image,alias);

@@ -34,6 +34,7 @@ function runtime(names, overrides={}) {
     ...overrides};
   vm.createContext(context);
   const functions=new Set(names);
+  if(functions.has('damageSquad'))context.dropSoldiers??=()=>{};
   if(functions.has('collidePlayerBullets')){functions.add('resolveProjectileContacts');functions.add('resolveStablePacketContacts');}
   if(functions.has('addTelegraph') || functions.has('updateTelegraphs'))functions.add('warnedShotRadius');
   if([...functions].some(name=>['advancePlayerFire','fireBurst','drainPlayerVolley','damageSquad','chooseBossReward','chooseFreeReward','buyFromShop','deliverBoatReinforcements'].includes(name)))functions.add('syncQueuedRoster');
