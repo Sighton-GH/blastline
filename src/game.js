@@ -111,7 +111,7 @@ import { HOME_URL } from './site.mjs';
 import { QUALITY_STEPS, createQualityGovernor, drawInterval, frameDue, frameReport, observeFrame } from './quality.mjs';
 import { applyFront, waveFront } from './wave-fronts.mjs';
 import { TAP_MS, beginThumbDrag, moveThumbDrag } from './touch-steer.mjs';
-import { FALL_SECONDS, FALLEN_CAP, fallPose, joinScale, countStyle, trackSquad } from './squad-fx.mjs';
+import { FALL_SECONDS, FALLEN_CAP, fallPose, joinScale, countStyle, settleSize, trackSquad } from './squad-fx.mjs';
 import { prepareActorShadow, shareActorShadow, drawActorShadow, setShadowStrength } from './actor-shadow.mjs';
 import { RIFLE_FRAMES, barrelCutout, paintVeteranKit, raiseRifle } from './rifle-pose.mjs';
 import { LOOK_BY_ID, SQUAD_LOOKS, buyLook, hasLook, paintLook, wornLook } from './squad-looks.mjs';
@@ -832,6 +832,8 @@ for (const surface of [canvas, environmentCanvas]) {
   });
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) environmentDirty = true; });
+// The day may have changed while the page was in the background.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state === GAME_STATE.HOME) renderDaily(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) audio.sleep(); else audio.wake(); });
 addEventListener('pageshow', () => { environmentDirty = true; });
 resize();
@@ -1392,13 +1394,16 @@ function addFloater(x, y, text, color = '#fff', size = 22, life = 1) {
 function addCombatFloater(kind, x, y, value = 1) {
   const key = kind === 'points' ? `${kind}:${nearestLane(x)}` : kind;
   const palette = { points:'#ffe06b', loss:'#ff8d8d', plates:'#aeeaff', protected:'#9df0ff', breach:'#ff6a5e' };
-  const existing = mergeCombatFeedback(run.floaters, key, value, simulationTime);
-  const floater = existing || addFloater(kind === 'points' ? x : run.player.x, y, '', palette[kind], kind === 'loss' ? 22 : 16, .9);
+  // Hits on the squad come in bursts: keep one running total of each kind, and
+  // show it on the open road just ahead of the front rank.
+  const window = kind === 'points' ? .24 : .7;
+  const existing = mergeCombatFeedback(run.floaters, key, value, simulationTime, window);
+  const floater = existing || addFloater(kind === 'points' ? x : run.player.x, kind === 'points' ? y : Math.min(y, squadFrontY() - .035), '', palette[kind], kind === 'loss' ? 22 : 16, .9);
   if (!floater) return;
   if (!existing) {
     floater.feedbackKey = key;
     floater.feedbackValue = value;
-    floater.mergeUntil = simulationTime + .24;
+    floater.mergeUntil = simulationTime + window;
   }
   floater.feedbackKind = kind;
   floater.feedbackDirty = true;
@@ -1509,6 +1514,9 @@ function squadLogicalSlots(troops = run.player.troops) {
   squadRosterCache = layout.map(slot => ({ ...slot, ...roster[slot.index] }));
   return squadRosterCache;
 }
+
+// The front rank, or the near edge of the road once nobody is left.
+function squadFrontY() { return squadLogicalSlots()[0]?.y ?? .955; }
 
 function soldierHeightAt(y) {
   const visible = visibleSquadCount(run.player.troops, run.player.formationDensity);
@@ -2253,7 +2261,7 @@ function updateBossPhase() {
     // A phase change may accelerate a distant attack, but must not postpone
     // readiness already earned, including the visible-entry opening warning.
     run.boss.attackTimer = Math.min(run.boss.attackTimer, .85);
-    addFloater(run.boss.x, run.boss.y + .1, `PHASE ${phase}`, '#ffb25f', 25);
+    addFloater(run.boss.x, Math.max(.05, run.boss.y - .4), `PHASE ${phase}`, '#ffb25f', 25);
     burst(run.boss.x, run.boss.y, '#ff704e', 24);
     addTrauma(.7);
     triggerHitStop(.08);
@@ -3653,7 +3661,7 @@ function update(dt) {
     if (run.boss.shotFlash > 0) run.boss.shotFlash = Math.max(0, run.boss.shotFlash - dt);
     if (!run.boss.enraged && run.bossTime >= BOSS_ENRAGE_AT) {
       run.boss.enraged = true;
-      addFloater(run.boss.x, Math.min(.8, run.boss.y + .12), 'ENRAGED', '#ff5a4e', 30, 2.4);
+      addFloater(run.boss.x, Math.max(.05, run.boss.y - .4), 'ENRAGED', '#ff5a4e', 30, 2.4);
       addTrauma(.5);
       audio.bossPhase();
     }
@@ -3686,7 +3694,7 @@ function update(dt) {
       if (result.gate.borrowed) { run.player.borrowed = run.player.troops - troopsBefore; run.borrowedAt = run.waveLosses || 0; }
       if (result.gate.id === 'double' || result.gate.id === 'triple') { addTrauma(.3); buzz([20, 30, 20]); audio.streak(5); }
       syncQueuedRoster();
-      addFloater(result.gate.x, .83, gateText(result.gate), result.gate.tone === 'red' ? '#ff8780' : '#91ebff', 23);
+      addFloater(result.gate.x, Math.min(.83, squadFrontY() - .075), gateText(result.gate), result.gate.tone === 'red' ? '#ff8780' : '#91ebff', 23);
       burst(result.gate.x, encounter.y, result.gate.tone === 'red' ? '#ff5158' : '#43d6ff', 15);
       addTrauma(.08);
       result.gate.tone === 'red' ? audio.gateBad() : audio.gateGood();
@@ -4889,12 +4897,12 @@ function drawGate(gate, foreground = false) {
       // Match the values to the full lane-labelled effects in the readable
       // status panel without letting the physical sign spill across its lane.
       const lines = gateSignLines(gateText(gate));
-      let fontSize = Math.min(64, visual.panelHeight * (lines.length > 1 ? .3 : /^×/.test(lines[0]) ? .72 : .46));
-      const limit = Math.max(2, panelRight - panelLeft - 4);
-      while (fontSize > 2 && lines.some(line => {
-        ctx.font = `1000 ${fontSize}px system-ui`;
-        return ctx.measureText(line).width > limit;
-      })) fontSize -= .25;
+      let fontSize = Math.min(64, visual.panelHeight * (lines.length > 1 ? .5 : /^×/.test(lines[0]) ? .72 : .56));
+      const limit = Math.max(2, (panelRight - panelLeft) * .94);
+      // Widths grow in step with the size, so one measurement fits any distance.
+      ctx.font = '1000 40px system-ui';
+      const widest = Math.max(...lines.map(line => ctx.measureText(line).width)) / 40;
+      if (widest > 0) fontSize = Math.min(fontSize, limit / widest);
       ctx.font = `1000 ${fontSize}px system-ui`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -5375,12 +5383,15 @@ function drawWeakSpot(boss, pose, x, y) {
 function drawWeakLane() {
   const boss = run.boss;
   if (!boss?.weak) return;
-  const x = weakSpotX(boss), lit = Math.abs(run.player.x - x) <= WEAK_REACH, alpha = Math.min(1, boss.weak.life / boss.weak.maxLife * 5);
+  const x = weakSpotX(boss), lit = Math.abs(run.player.x - x) <= WEAK_REACH;
+  // Red always reads as red: over a marked lane only the outline of the strip stays.
+  const danger = run.telegraphs.some(mark => { const lane = laneBounds(mark.lane, 0); return lane.min < x + WEAK_REACH && lane.max > x - WEAK_REACH; });
+  const alpha = Math.min(1, boss.weak.life / boss.weak.maxLife * 5);
   const near = .985, far = Math.min(near - .05, boss.y + .03);
   const nearLeft = worldToScreen(x - WEAK_REACH, near), nearRight = worldToScreen(x + WEAK_REACH, near);
   const farLeft = worldToScreen(x - WEAK_REACH, far), farRight = worldToScreen(x + WEAK_REACH, far);
   ctx.save();
-  ctx.globalAlpha = alpha * (lit ? .3 : .18);
+  ctx.globalAlpha = alpha * (danger ? 0 : lit ? .3 : .18);
   ctx.fillStyle = '#4fe3ff';
   ctx.beginPath(); ctx.moveTo(farLeft.x, farLeft.y); ctx.lineTo(farRight.x, farRight.y); ctx.lineTo(nearRight.x, nearRight.y); ctx.lineTo(nearLeft.x, nearLeft.y); ctx.closePath(); ctx.fill();
   ctx.globalAlpha = alpha * (lit ? .95 : .6);
@@ -5542,6 +5553,7 @@ function drawPlayerBullets() {
   ctx.lineCap = 'round';
   // Frenzy fire burns electric blue, a colour no enemy shot uses.
   const hot = run.frenzyTimer > 0;
+  const crowded = run.bullets.length > 260;
   let geometryCount = 0;
   for (let index = 0; index < playerBulletDrawGroups.length; index += 1) {
     const group = playerBulletDrawGroups[index];
@@ -5558,6 +5570,10 @@ function drawPlayerBullets() {
     const bandHalf = roadHalfWidth((Math.floor(index / playerBulletGroupsPerBand) + .5) / 8);
     const glowHalf = Math.max(2.8, bandHalf * (ordnance ? .03 : .019)) * (hot ? 1.45 : 1) * .75;
     const groupStart = geometryCount;
+    // With hundreds of rounds in the air the far ones are a few pixels each. One
+    // path for a whole band, stroked twice, looks the same and costs a fraction.
+    const batched = crowded && !ordnance && index < playerBulletGroupsPerBand * 5;
+    if (batched) { ctx.beginPath(); ctx.lineCap = 'butt'; }
     for (const bullet of group) {
       const record = (playerBulletDrawGeometry[geometryCount] ??= { head: {}, tail: {} });
       geometryCount += 1;
@@ -5565,14 +5581,23 @@ function drawPlayerBullets() {
       if (!head.visible) continue;
       const length = Math.hypot(head.x - tail.x, head.y - tail.y);
       if (length < .5) continue;
+      if (batched) { ctx.moveTo(tail.x, tail.y); ctx.lineTo(head.x, head.y); continue; }
       const ux = (head.x - tail.x) / length, uy = (head.y - tail.y) / length;
       // The streak's own axis is up; turn it onto the flight path without a save and restore.
       ctx.setTransform(-uy * DPR, ux * DPR, -ux * DPR, -uy * DPR, head.x * DPR, head.y * DPR);
       ctx.drawImage(streak, -glowHalf, -glowHalf, glowHalf * 2, length + glowHalf * 2);
     }
+    if (batched) {
+      ctx.globalAlpha = hot ? .7 : .5; ctx.lineWidth = glowHalf * (hot ? .95 : .62);
+      ctx.strokeStyle = hot ? '#1f8dff' : PLAYER_TRACER_GLOWS[colour]; ctx.stroke();
+      ctx.globalAlpha = hot ? .85 : .8; ctx.lineWidth = glowHalf * (hot ? .42 : .26);
+      ctx.strokeStyle = hot ? '#bfeeff' : PLAYER_TRACER_CORES[colour]; ctx.stroke();
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'round';
+      continue;
+    }
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
-    if (plainDraw && !ordnance) continue;
+    if ((plainDraw || (hot && crowded)) && !ordnance) continue;
     ctx.fillStyle = hot ? '#eaffff' : tint;
     ctx.beginPath();
     for (let i = groupStart; i < geometryCount; i += 1) {
@@ -5699,11 +5724,12 @@ function drawPlayer() {
   const roleForSlot = createSquadRoleSelector(run);
   const track = trackSquad(squadTrack, run.player.troops, slots.length, simulationTime);
   const joining = joinScale(simulationTime - track.joinedAt, REDUCED_MOTION);
+  const settling = settleSize(squadTrack, soldierHeightAt(1), simulationTime, REDUCED_MOTION);
   for (const slot of slots) {
     const worldX = squadSlotWorldX(slot);
     const screen = projectToScreen(worldX, slot.y, projectionScratchA);
     const veteran = veteranSlotsForDraw.has(slot.index);
-    const height = soldierHeightAt(slot.y) * (veteran ? VETERAN_SCALE : 1) * (slot.index >= track.joinedFrom ? joining : 1);
+    const height = soldierHeightAt(slot.y) * (veteran ? VETERAN_SCALE : 1) * settling * (slot.index >= track.joinedFrom ? joining : 1);
     const frame = squadAnimationFrame(slot);
     // Squad composition renders the build: each slot fields the soldier type of an
     // owned line, weighted by tier. Falls back to the rifleman sprite if a role
@@ -5877,7 +5903,12 @@ function drawFrenzyOverlay(target, width, height, look) {
   target.save();
   target.globalCompositeOperation = 'lighter';
   target.globalAlpha = clamp(look.edge, 0, 1);
-  target.drawImage(frenzyEdge, 0, 0, width, height);
+  // Only the lit rim is stamped: the clear middle would still cost a full screen.
+  const reach = Math.min(width, height) * .2, sx = frenzyEdge.width / width, sy = frenzyEdge.height / height;
+  const side = Math.ceil(reach), top = Math.ceil(reach * .45), bottom = Math.ceil(reach * .8);
+  const stamp = (x, y, w, h) => target.drawImage(frenzyEdge, x * sx, y * sy, w * sx, h * sy, x, y, w, h);
+  stamp(0, 0, side, height); stamp(width - side, 0, side, height);
+  stamp(side, 0, width - side * 2, top); stamp(side, height - bottom, width - side * 2, bottom);
   if (look.flash > 0) {
     target.globalAlpha = look.flash;
     target.fillStyle = '#bfeeff';
@@ -5886,12 +5917,15 @@ function drawFrenzyOverlay(target, width, height, look) {
   target.restore();
 }
 
+// Sized so that even the slam at its largest stays on a narrow phone.
+function frenzyTitlePlace() {
+  const size = Math.min(W * .118, H * .12, 104), banner = run.combatBanner?.bounds;
+  return { size, y: Math.max(perspectiveY(.44), banner ? banner.bottom + size : 0) };
+}
+
 function drawFrenzyTitle(look) {
   if (look.title <= 0) return;
-  // Sized so that even the slam at its largest stays on a narrow phone.
-  const size = Math.min(W * .118, H * .12, 104);
-  const banner = run.combatBanner?.bounds;
-  const y = Math.max(perspectiveY(.44), banner ? banner.bottom + size : 0);
+  const { size, y } = frenzyTitlePlace();
   ctx.save();
   ctx.globalAlpha = look.title;
   ctx.translate(W / 2, y); ctx.scale(look.titleScale, look.titleScale);
@@ -6128,6 +6162,11 @@ function drawEffects() {
   }
   ctx.globalAlpha = 1;
   let placed = 0;
+  if (run.frenzyTimer > 0 && currentFrenzyLook().title > 0) {
+    // Other words keep clear of the title while it is up.
+    const { size, y } = frenzyTitlePlace();
+    floaterRectangles[placed++] = { left: 0, right: W, top: y - size * .82, bottom: y + size * .55 };
+  }
   for (const floater of run.floaters) {
     const screen = projectToScreen(floater.x, floater.y, projectionScratchA);
     if (!screen.visible) continue;
@@ -6147,7 +6186,7 @@ function drawEffects() {
     let y = Math.min(screen.y, H - bounds.bottom - 8);
     // Stable oldest-first placement keeps labels readable during simultaneous
     // breaches/rewards, while the aggregation retains every actual amount.
-    for (let pass = 0; pass < placed; pass += 1) {
+    for (let pass = 0; pass <= placed; pass += 1) {
       let overlap = null;
       for (let index = 0; index < placed; index += 1) {
         const other = floaterRectangles[index];
@@ -6159,7 +6198,8 @@ function drawEffects() {
     const rectangle = floaterRectangles[placed] || (floaterRectangles[placed] = {});
     Object.assign(rectangle, { left:x-bounds.left, right:x+bounds.right, top:y-bounds.top, bottom:y+bounds.bottom });
     placed += 1;
-    ctx.globalAlpha = clamp(floater.life, 0, 1) * horizonFade(sceneProjection, floater.y);
+    // Solid while it is being read, then gone in the last third of a second.
+    ctx.globalAlpha = clamp(floater.life * 3, 0, 1) * horizonFade(sceneProjection, floater.y);
     combatText.draw(ctx, floater.text, floater.color, size, x, y);
   }
   floaterRectangles.length = placed;

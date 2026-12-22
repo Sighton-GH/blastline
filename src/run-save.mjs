@@ -4,7 +4,7 @@
 // wave it was on (or reopens that Armory) with the same build and totals.
 // Live combat entities are never saved. Anything unexpected is ignored.
 import { isDay, normalizeFeats, normalizeMissions } from './missions.mjs';
-import { SHOP_BY_ID, DIFFICULTIES, MAX_LIVES, MAX_TROOPS, upgradeTier } from './core.mjs';
+import { SHOP_BY_ID, DIFFICULTIES, MAX_LIVES, MAX_TROOPS, MIN_FORMATION_DENSITY, upgradeTier } from './core.mjs';
 
 export const RUN_SAVE_KEY = 'blastline.run.v1';
 export const RUN_SAVE_VERSION = 1;
@@ -72,8 +72,10 @@ export function parseRunCheckpoint(raw) {
   for (const key of PLAYER_NUMBERS) {
     if (data.player[key] === undefined) continue;
     const value = finite(data.player[key]);
-    if (value === null || value < 0) return null;
-    player[key] = value;
+    if (value === null) return null;
+    // Loose ranks count down from zero. Everything else starts there.
+    if (value < 0 && key !== 'formationDensity') return null;
+    player[key] = key === 'formationDensity' ? Math.max(MIN_FORMATION_DENSITY, value) : value;
   }
   if (!(player.troops >= 1)) return null;
   player.troops = Math.min(MAX_TROOPS, Math.floor(player.troops));

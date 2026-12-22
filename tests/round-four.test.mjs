@@ -164,3 +164,12 @@ test('the score card carries the numbers of the run and no invented ones', () =>
 test('both barrels of the veteran rifle are painted where its rounds leave', () => {
   assert.equal(TWIN_OFFSET, SQUAD_VETERAN_BARREL_OFFSET);
 });
+
+test('a run that took a wide-form gate can still be resumed', () => {
+  const run = createCleanRun(3);
+  run.player = applyGate(run.player, GATE_LIBRARY.find(gate => gate.id === 'glass-cannon'));
+  assert.equal(run.player.formationDensity, -1);
+  assert.equal(parseRunCheckpoint(JSON.stringify(serializeRunCheckpoint(run)))?.player.formationDensity, -1);
+  run.player.formationDensity = -40;
+  assert.ok(parseRunCheckpoint(JSON.stringify(serializeRunCheckpoint(run))).player.formationDensity > -10);
+});

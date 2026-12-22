@@ -23,7 +23,18 @@ export function fallPose(age, side = 1, reduced = false, out = {}) {
 export function joinScale(age, reduced = false) {
   if (reduced || !(age < JOIN_SECONDS)) return 1;
   const t = clamp01(age / JOIN_SECONDS) - 1;
-  return Math.max(.55, 1 + 2.4 * t * t * t + 1.4 * t * t);
+  return Math.max(.8, 1 + 2.4 * t * t * t + 1.4 * t * t);
+}
+
+/**
+ * How much bigger or smaller than its true size the squad is drawn right after
+ * a big gain or loss, so a tripled squad settles into place instead of jumping.
+ */
+export function settleSize(track, height, now, reduced = false) {
+  const age = now - track.sizeAt;
+  track.size = reduced || !(track.size > 0) || !(age >= 0 && age < .25) ? height : height + (track.size - height) * Math.exp(-age * 13);
+  track.sizeAt = now;
+  return Math.min(1.45, Math.max(.7, track.size / height));
 }
 
 /** Size and colour of the head count under the squad after a change. */

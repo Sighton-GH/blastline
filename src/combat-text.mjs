@@ -1,6 +1,6 @@
 const FONT_SIZE = 64;
 const STROKE_RATIO = .14;
-const STROKE_COLOR = 'rgba(0,0,0,.48)';
+const STROKE_COLOR = 'rgba(0,0,0,.72)';
 
 // Floating labels repeat while their projected size changes every frame. Bake
 // each text/color once at a generous resolution, then scale its two layers.
