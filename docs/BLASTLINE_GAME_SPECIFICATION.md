@@ -158,7 +158,7 @@ Home, meta cards, all difficulty choices, combat HUD, pause dashboard, pause sho
 
 The picture has to make sense as a place. The sun or moon stands upper left, where the artwork is lit from, and shadows fall lower right and touch every foot. Street lamps burn from sunset. Veterans carry twin rifles whose two barrels sit where their rounds leave. Shots leave a visible muzzle, then fly chest high straight up the squad's lane, so they reach enemies at arm's length. Marks on the road move with it. Soldiers fall, enemies go over backwards, and nothing appears or vanishes in place. Shadows are baked without canvas filters, which Safari ignores.
 
-The home screen is one page without scrolling at every size. It has three arrangements: a column beside the hero, one column on upright screens, and two columns on a phone held sideways. `fitHome()` then scales the page to the window (`src/home-fit.mjs`), and the hero steps out where there is no room to stand.
+The home screen is one page without scrolling at every size. It has three arrangements: a column beside the hero, one column on upright screens, and two columns on a phone held sideways. `fitHome()` then scales the page to the window (`src/home-fit.mjs`), and the hero steps out where there is no room to stand. On wide screens the name stands over the open scene with the hero under it (`titleSpace()` and `heroSpace()`), so the column holds only things to press; everywhere else the name tops the page.
 
 The pause dashboard keeps the battlefield visible and unblurred around a centered panel. On short screens, the stats scroll without moving the action buttons.
 

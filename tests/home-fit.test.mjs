@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { FIT_MAX, FIT_MIN, fitScale, heroSpace, homeFitMax } from '../src/home-fit.mjs';
+import { FIT_MAX, FIT_MIN, fitScale, heroSpace, homeFitMax, titleSpace } from '../src/home-fit.mjs';
 
 const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -33,7 +33,7 @@ test('a page that cannot be measured is left alone', () => {
 test('phones never grow wider than their screen', () => {
   assert.equal(homeFitMax(360, 640), 1);
   assert.equal(homeFitMax(844, 390), 1);
-  assert.equal(homeFitMax(820, 1180), FIT_MAX);
+  assert.equal(homeFitMax(820, 1180), 1.2);
   assert.equal(homeFitMax(1366, 650), 1);
   assert.equal(homeFitMax(1920, 1080), FIT_MAX);
 });
@@ -43,6 +43,19 @@ test('the hero stands where there is room, and steps out where there is none', (
   assert.equal(heroSpace(844, 390, { left: 10, bottom: 380 }), null);
   assert.equal(heroSpace(390, 664, { left: 10, bottom: 654 }), null);
   assert.ok(heroSpace(820, 1180, { left: 10, bottom: 800 }).height <= 366);
+});
+
+test('on a wide screen the name stands over the scene, clear of the buttons and of the hero', () => {
+  for (const [width, height, left] of [[1915, 863, 960], [1532, 690, 724], [1366, 650, 644], [1024, 768, 349], [1024, 600, 349], [1280, 600, 560], [3840, 2000, 1900]]) {
+    const page = { left, bottom: height - 20 }, title = titleSpace(width, height, page), hero = heroSpace(width, height, page);
+    assert.ok(title.left > 0 && title.left + title.width < left, `${width}x${height}: the name keeps to the open side`);
+    assert.ok(title.width >= 300, `${width}x${height}: the name is big`);
+    assert.ok(hero.y - hero.height >= title.top + title.height + 18, `${width}x${height}: the face is clear, with room for the line between`);
+    assert.ok(hero.height >= 250, `${width}x${height}: the hero is still a figure`);
+  }
+  assert.equal(titleSpace(820, 1180, { left: 26, bottom: 868 }), null, 'upright screens keep it on top');
+  assert.equal(titleSpace(844, 390, { left: 10, bottom: 380 }), null, 'so does a phone held sideways');
+  assert.match(css, /@media \(orientation: landscape\) and \(min-height: 501px\) \{\s*\.home-title \{ position: absolute; top: var\(--title-top/);
 });
 
 test('nothing on the home screen waits below a fold', () => {

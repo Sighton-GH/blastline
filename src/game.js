@@ -108,7 +108,7 @@ import { BOSS_MOVES, STAGGER_BOUNTY, STAGGER_SECONDS, WEAK_DAMAGE, WEAK_REACH, c
 import { DAILY_STEP, dailyBest, dailyDate, dailyLabel, dailySeed, dealMissions, loadDaily, missionPay, missionStep, missionView, newlyDone, recordDaily } from './missions.mjs';
 import { CARD_HEIGHT, CARD_WIDTH, cardText, drawScoreCard } from './score-card.mjs';
 import { HOME_URL } from './site.mjs';
-import { fitScale, heroSpace, homeFitMax } from './home-fit.mjs';
+import { fitScale, heroSpace, homeFitMax, titleSpace } from './home-fit.mjs';
 import { QUALITY_STEPS, createQualityGovernor, drawInterval, frameDue, frameReport, observeFrame } from './quality.mjs';
 import { applyFront, waveFront } from './wave-fronts.mjs';
 import { TAP_MS, beginThumbDrag, moveThumbDrag } from './touch-steer.mjs';
@@ -956,7 +956,14 @@ function fitHome() {
   }, { max: homeFitMax(W, H) });
   // Only a window too small to read anything in gets a scrollbar back.
   dom.menu.classList.toggle('too-small', !fits);
-  homeHeroSpace = heroSpace(W, H, dom.homeShell.getBoundingClientRect());
+  const page = dom.homeShell.getBoundingClientRect();
+  homeHeroSpace = heroSpace(W, H, page);
+  // Shares of the window, so the page's own scale leaves them alone.
+  const title = titleSpace(W, H, page);
+  if (!title) return;
+  dom.homeShell.style.setProperty('--title-left', `${(title.left / W * 100).toFixed(3)}%`);
+  dom.homeShell.style.setProperty('--title-top', `${(title.top / H * 100).toFixed(3)}%`);
+  dom.homeShell.style.setProperty('--title-width', `${(title.width / W * 100).toFixed(3)}%`);
 }
 
 function renderMetaPanel() {
