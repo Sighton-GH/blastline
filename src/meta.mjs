@@ -7,14 +7,14 @@ export const OFFLINE_CAP_MS = 8 * 60 * 60 * 1000; // 8h cache cap
 export const OFFLINE_BASE_PER_HOUR = 10;
 
 export const META_TRACKS = Object.freeze([
-  Object.freeze({ id: 'startingPower', title: 'Veteran Rifles', short: '+1 power every 4 tiers', maxTier: 20, baseCost: 40, effect: tiers => Math.floor(tiers / 4) }),
-  Object.freeze({ id: 'startingTroops', title: 'Standing Reserve', short: '+4 starting squad / tier', maxTier: 20, baseCost: 35, effect: tiers => tiers * 4 }),
+  Object.freeze({ id: 'startingPower', title: 'Veteran Rifles', short: '+1 power / 4 tiers', maxTier: 20, baseCost: 40, effect: tiers => Math.floor(tiers / 4) }),
+  Object.freeze({ id: 'startingTroops', title: 'Standing Reserve', short: '+4 squad / tier', maxTier: 20, baseCost: 35, effect: tiers => tiers * 4 }),
   Object.freeze({ id: 'salvageRate', title: 'Scavengers', short: '+4% salvage / tier', maxTier: 25, baseCost: 30, effect: tiers => 1 + tiers * 0.04 }),
-  Object.freeze({ id: 'offlineRate', title: 'Supply Lines', short: '+6% cache rate / tier', maxTier: 25, baseCost: 30, effect: tiers => 1 + tiers * 0.06 }),
-  Object.freeze({ id: 'startingPlates', title: 'Riot Shields', short: '+1 starting plate every 2 tiers', maxTier: 12, baseCost: 35, effect: tiers => Math.floor(tiers / 2) }),
-  Object.freeze({ id: 'startingPoints', title: 'Quartermaster', short: '+50 starting points / tier', maxTier: 12, baseCost: 40, effect: tiers => tiers * 50 }),
+  Object.freeze({ id: 'offlineRate', title: 'Supply Lines', short: '+6% cache / tier', maxTier: 25, baseCost: 30, effect: tiers => 1 + tiers * 0.06 }),
+  Object.freeze({ id: 'startingPlates', title: 'Riot Shields', short: '+1 plate / 2 tiers', maxTier: 12, baseCost: 35, effect: tiers => Math.floor(tiers / 2) }),
+  Object.freeze({ id: 'startingPoints', title: 'Quartermaster', short: '+50 points / tier', maxTier: 12, baseCost: 40, effect: tiers => tiers * 50 }),
   Object.freeze({ id: 'frenzyTime', title: 'Adrenaline', short: '+0.1 s Frenzy / tier', maxTier: 15, baseCost: 45, effect: tiers => tiers / 10 }),
-  Object.freeze({ id: 'missionRate', title: 'Contracts', short: '+8% mission pay / tier', maxTier: 20, baseCost: 30, effect: tiers => 1 + tiers * 0.08 }),
+  Object.freeze({ id: 'missionRate', title: 'Contracts', short: '+8% missions / tier', maxTier: 20, baseCost: 30, effect: tiers => 1 + tiers * 0.08 }),
 ]);
 
 export const META_BY_ID = Object.freeze(Object.fromEntries(META_TRACKS.map(track => [track.id, track])));
@@ -82,10 +82,11 @@ export function purchaseMeta(profile, id) {
 }
 
 // Salvage earned when a run ends.
-export function salvageForRun({ score = 0, bossesDefeated = 0, wave = 1 } = {}, profile = defaultProfile()) {
+// `pay` is what the difficulty is worth: Elite pays more for the same score.
+export function salvageForRun({ score = 0, bossesDefeated = 0, wave = 1, pay = 1 } = {}, profile = defaultProfile()) {
   const rate = META_BY_ID.salvageRate.effect(metaTier(profile, 'salvageRate'));
   const base = Math.max(1, Math.floor(nonnegativeInteger(score) / 500) + nonnegativeInteger(bossesDefeated) * 6 + Math.floor(nonnegativeInteger(wave) / 2));
-  return nonnegativeInteger(Math.round(base * rate));
+  return nonnegativeInteger(Math.round(base * rate * pay));
 }
 
 // Offline cache: accrues while away, claimed on return.
@@ -109,12 +110,12 @@ export function startingBonuses(profile) {
   };
 }
 
-export function recordRunEnd(profile, { score = 0, wave = 1, bossesDefeated = 0, missions = 0 } = {}, now = Date.now()) {
+export function recordRunEnd(profile, { score = 0, wave = 1, bossesDefeated = 0, missions = 0, pay = 1 } = {}, now = Date.now()) {
   profile = normalizeProfile(profile);
   score = nonnegativeInteger(score);
   wave = nonnegativeInteger(wave);
   const missionPay = Math.round(nonnegativeInteger(missions) * META_BY_ID.missionRate.effect(metaTier(profile, 'missionRate')));
-  const earned = salvageForRun({ score, bossesDefeated, wave }, profile) + missionPay;
+  const earned = salvageForRun({ score, bossesDefeated, wave, pay }, profile) + missionPay;
   const best = {
     wave: Math.max(profile.best.wave, wave),
     score: Math.max(profile.best.score, score),

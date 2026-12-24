@@ -8,13 +8,17 @@ import { clamp } from './core.mjs';
 // warden: support aura - nearby allies take reduced bullet damage until the
 //   warden is focused down. Wardens never shield other wardens.
 // bulwark: armored crusher - every bullet hit is capped at BULWARK_HIT_CAP
-//   damage regardless of power, so single-hit power builds stall against it
-//   and fire-rate / multishot builds answer it.
+//   damage at first and at a fortieth of its health later, so single-hit power
+//   builds stall against it and fire-rate / multishot builds answer it.
 // sapper: fast bomb carrier - killed by bullets it detonates, damaging every
 //   enemy around it (chain reactions included); if it breaches instead, it
 //   hits the line for FULL contact damage. High-value target either way.
 export const WARDEN_AURA = Object.freeze({ radiusX: .3, radiusY: .12, factor: .65 });
 export const BULWARK_HIT_CAP = 2;
+// The cap grows with the armor, so a bulwark always falls to a fixed number of
+// hits. At a flat 2 a late one shrugged off thousands of rounds.
+export const BULWARK_HITS = 40;
+export const bulwarkHitCap = (maxHp, floor = BULWARK_HIT_CAP, hits = BULWARK_HITS) => Math.max(floor, Math.ceil(maxHp / hits));
 export const SAPPER_BLAST = Object.freeze({ radiusX: .24, radiusY: .09, damageFactor: 2, minDamage: 3 });
 
 export function cappedHitDamage(enemy, damage) {
@@ -68,6 +72,11 @@ export function eliteForWave(wave) {
   const w = Math.max(4, Math.floor(Number.isFinite(wave) ? wave : 4));
   return ELITE_ROSTER[Math.floor((w - 4) / 2) % ELITE_ROSTER.length];
 }
+
+// Health next to the chapter's boss, by how thick each one is. Tied to the ranks
+// around it, an elite fell in under a second and never got to be an opponent.
+export const ELITE_BOSS_SHARE = .3;
+export const eliteHitPoints = (def, bossHp) => Math.max(60, Math.round(bossHp * ELITE_BOSS_SHARE * (def?.hpFactor || 30) / 30));
 
 export function eliteRewardPoints(elite, wave) {
   return Math.round((elite?.reward || 260) + Math.max(1, Math.floor(wave || 1)) * 25);

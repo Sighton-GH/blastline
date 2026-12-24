@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import * as core from '../src/core.mjs';
-import { eliteForWave, eliteRewardPoints, planWaveEvents } from '../src/encounters.mjs';
+import { eliteForWave, eliteRewardPoints, planWaveEvents, bulwarkHitCap, eliteHitPoints } from '../src/encounters.mjs';
 import { createProjection } from '../src/projection.mjs';
 import { prepareEnemyHitGeometry } from '../src/enemy-hit-geometry.mjs';
 import { enemyOpacity, measureEnemyVisibility } from '../src/enemy-visibility.mjs';
@@ -116,7 +116,7 @@ test('actual slow elite clears the firing margin before the wave ends after earl
   const actualElite = spawnAt => {
     const c = { ...core, Math, config, rng: () => .99, simulationTime: spawnAt, enemySerial: 0,
       run: { ...core.createCleanRun(1, 'veteran'), wave, enemies: [], enemiesSpawned: 0 },
-      pools: { enemies: { take: value => ({ ...value }) } }, eliteRewardPoints,
+      pools: { enemies: { take: value => ({ ...value }) } }, eliteRewardPoints, bulwarkHitCap, eliteHitPoints,
       addFloater() {}, addTrauma() {}, triggerHitStop() {}, audio: { bossPhase() {} },
     };
     vm.createContext(c);
@@ -149,7 +149,7 @@ test('actual slow elite clears the firing margin before the wave ends after earl
   assert.ok(oldTime - newTime > 6, 'earlier real exposure is substantial, not a one-frame threshold tweak');
 });
 
-test('all four existing boss counters remain unchanged across all difficulty starting profiles', () => {
+test('all four boss counters stay in step across all difficulty starting profiles', () => {
   const c = { Math };
   vm.createContext(c);
   vm.runInContext(source.match(/const BOSS_ARCHETYPES = \[[^]*?\n\];/)[0], c);
@@ -159,7 +159,7 @@ test('all four existing boss counters remain unchanged across all difficulty sta
     const plain = { ...base, pierce: 0, criticalChance: 0, fireRate: 5.2, bulletSpeed: 1, projectiles: 1, plates: 0 };
     const prepared = { ...base, pierce: 2, criticalChance: .12, fireRate: 12, bulletSpeed: 1.45, projectiles: 3, plates: 6 };
     const maximum = { ...base, pierce: 5, criticalChance: .6, fireRate: 40, bulletSpeed: 2.4, projectiles: 6, plates: 40 };
-    const expected = [[.35, .3 + 5.2 / 45 + 1 / 14, .59, .5], [.798, .3 + 12 / 45 + 1.45 / 14, .77, .74], [1, 1, 1, 1]];
+    const expected = [[.45, .38 + 5.2 / 45 + 1 / 14, .59, .5], [.858, .38 + 12 / 45 + 1.45 / 14, .77, .74], [1, 1, 1, 1]];
     [plain, prepared, maximum].forEach((player, scenario) => archetypes.forEach((archetype, index) => {
       assert.ok(Math.abs(archetype.gate(player) - expected[scenario][index]) < 1e-12, `${difficulty}/${archetype.id}/${scenario}`);
     }));

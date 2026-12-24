@@ -21,6 +21,8 @@ import {
   planWaveEvents,
   sapperBlastDamage,
   wardenAuraFactor,
+  bulwarkHitCap,
+  eliteHitPoints,
 } from '../src/encounters.mjs';
 
 test('new enemy types have base stats, rewards, and exponential HP scaling', () => {
@@ -119,4 +121,15 @@ test('wave event schedule is deterministic for a given seed stream', () => {
   const a = planWaveEvents(mulberry32(42), 9, getWaveConfig(9, 'veteran').duration);
   const b = planWaveEvents(mulberry32(42), 9, getWaveConfig(9, 'veteran').duration);
   assert.deepEqual(a, b);
+});
+
+test('a bulwark falls to a fixed number of hits on every wave', () => {
+  assert.equal(bulwarkHitCap(6), BULWARK_HIT_CAP);
+  for (const hp of [40, 400, 4_000, 400_000]) assert.ok(hp / bulwarkHitCap(hp) <= 40, `${hp}`);
+});
+
+test('an elite is a share of its chapter boss, thicker or thinner by kind', () => {
+  const shares = ELITE_ROSTER.map(def => eliteHitPoints(def, 24_200) / 24_200);
+  for (const share of shares) assert.ok(share > .2 && share < .4, `${share}`);
+  assert.ok(shares[1] > shares[0] && shares[0] > shares[2]);
 });

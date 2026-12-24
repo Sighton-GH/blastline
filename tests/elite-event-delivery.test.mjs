@@ -7,7 +7,7 @@ import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
 import * as fronts from '../src/wave-fronts.mjs';
 import * as core from '../src/core.mjs';
-import { eliteForWave, eliteRewardPoints, planWaveEvents } from '../src/encounters.mjs';
+import { bulwarkHitCap, eliteForWave, eliteHitPoints, eliteRewardPoints, planWaveEvents } from '../src/encounters.mjs';
 import { recordEnemyDeath } from '../src/enemy-visibility.mjs';
 import * as momentum from '../src/momentum.mjs';
 import { SKY_CHAPTERS, WAVES_PER_SKY, skyChapterForWave } from '../src/sky.mjs';
@@ -28,7 +28,7 @@ function fixture() {
   let draws = 0, opened = 0;
   Object.assign(c, {
     ...fronts, records: { bestWave: 0, bestScore: 0 },
-    enemySerial: 500, hordeSerial: 0, eliteForWave, eliteRewardPoints, planWaveEvents, recordEnemyDeath,
+    enemySerial: 500, hordeSerial: 0, bulwarkHitCap, eliteForWave, eliteHitPoints, eliteRewardPoints, planWaveEvents, recordEnemyDeath,
     waveAuditEnabled: false, compactHintShown: true,
     rng: () => { draws++; return .6; },
     addFloater: (...args) => feedback.push(args), addCombatFloater() {}, addTrauma() {},

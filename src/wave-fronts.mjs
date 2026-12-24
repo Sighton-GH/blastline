@@ -16,7 +16,7 @@ export const FRONTS = Object.freeze([
 ]);
 
 // How much work one body is: what it takes to stop it, and what it costs if it gets through.
-const WORK = Object.freeze({ grunt: 1.4, gunner: 2.6, shield: 4, heavy: 7, demolition: 3.6, sprinter: 2.4, reflector: 5, swarmer: 4, warden: 3.4, bulwark: 7, sapper: 4.4, technical: 8, transport: 16 });
+const WORK = Object.freeze({ grunt: 1.4, gunner: 2.6, shield: 4, heavy: 7, demolition: 3.6, sprinter: 2.4, reflector: 5, swarmer: 6.5, warden: 3.4, bulwark: 7, sapper: 4.4, technical: 8, transport: 16 });
 const work = composition => Object.entries(composition).reduce((sum, [type, share]) => sum + share * (WORK[type] || 1.4), 0);
 
 const mix = (seed, salt) => {

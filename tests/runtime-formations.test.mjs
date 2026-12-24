@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
 import * as core from '../src/core.mjs';
+import { bulwarkHitCap } from '../src/encounters.mjs';
 
 const revision = process.env.BLASTLINE_FORMATION_REVISION;
 const source = revision
@@ -14,7 +15,7 @@ const audited = source.includes('auditWaves(value');
 
 function runtime({ wave = 5, difficulty = 'elite', seed = 1029, audit = false } = {}) {
   const context = {
-    ...core, Math, console, rng: core.mulberry32(seed),
+    ...core, bulwarkHitCap, Math, console, rng: core.mulberry32(seed),
     simulationTime: 123, enemySerial: 0, hordeSerial: 0,
     config: core.getWaveConfig(wave, difficulty),
     pools: { enemies: { take: value => ({ ...value }) } },

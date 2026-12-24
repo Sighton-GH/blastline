@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { RETURNS_PER_SECOND, RETURN_BURST, shieldReturns } from '../src/boss-moves.mjs';
 
 const root = new URL('../', import.meta.url);
 const helper = fs.readFileSync(new URL('tests/runtime-projectiles.test.mjs', root), 'utf8')
@@ -36,13 +37,16 @@ for (const warningFirst of [true, false]) test(`accepted warning survives reflec
     assert.equal(c.addTelegraph(1, .1, 'demolition', c.run.boss), null, 'escape lane remains open');
   };
   if (warningFirst) warn();
-  hit(c, 1000);
+  // The shield alone can no longer fill the pool, so other returns do.
+  for (let i = 0; i < 200; i++) if (c.spawnEnemyProjectile(c.run.boss, { kind: 'reflect', lane: 1 })) effects.push([0, 0, 'filler']);
+  assert.equal(effects.length, 148);
+  c.run.bossTime = 5;
+  hit(c, 50);
   if (!warningFirst) warn();
-  assert.equal(c.run.logicalReturnsDue, 200);
-  assert.equal(c.run.logicalReturnsEmitted, 148);
-  assert.equal(c.run.logicalReturnsRejectedCapacity, 52);
-  assert.equal(c.run.hostileCapacityRejections.reflect, 52);
-  assert.equal(effects.filter(effect => effect[2] === '#ffd56a').length, 148, 'no launch flash for a refused return');
+  assert.ok(c.run.logicalReturnsDue > 0);
+  assert.equal(c.run.logicalReturnsRejectedCapacity, c.run.logicalReturnsDue);
+  assert.equal(c.run.logicalReturnsEmitted || 0, 0);
+  assert.equal(effects.filter(effect => effect[2] === '#ffd56a').length, 0, 'no launch flash for a refused return');
   c.updateTelegraphs(.1);
   assert.equal(c.run.boss.audit.warnings, 2);
   assert.equal(c.run.boss.audit.shots, 2);
@@ -89,7 +93,7 @@ test('warning admission reserves an actual slot before displaying a promise', ()
   assert.equal(c.run.telegraphs.length, 0);
 });
 
-test('unsaturated Marshal returns preserve every-fifth-hit cadence, path, and damage', () => {
+test('a light volley comes back on every fifth hit, on the same path as ever', () => {
   const { c } = world();
   hit(c, 4); assert.equal(c.run.enemyBullets.length, 0);
   hit(c, 1); assert.equal(c.run.enemyBullets.length, 1);
@@ -97,9 +101,31 @@ test('unsaturated Marshal returns preserve every-fifth-hit cadence, path, and da
   assert.equal(shot.kind, 'reflect'); assert.equal(shot.damage, 1);
   assert.equal(shot.vx, 0); assert.equal(shot.vy, .52 * 1.25);
   assert.equal(shot.originX, 0); assert.equal(shot.originY, .5);
+  c.run.bossTime = 1;
   hit(c, 5); assert.equal(c.run.enemyBullets.length, 2);
   assert.equal(c.run.logicalReturnsDue, 2); assert.equal(c.run.logicalReturnsEmitted, 2);
   assert.equal(c.run.logicalReturnsRejectedCapacity || 0, 0);
+});
+
+test('a bigger, faster squad is not cut down by its own fire', () => {
+  // Ten seconds of the Wave 9 fight: 130 rifles used to send 160 rounds a second home.
+  const returned = perSecond => {
+    const { c } = world();
+    c.config.pressure = 1;
+    for (let step = 0; step < 600; step++) { c.run.bossTime = step / 60; hit(c, Math.round(perSecond / 60)); }
+    return c.run.logicalReturnsDue;
+  };
+  const small = returned(120), large = returned(1200);
+  assert.ok(small >= 20, 'the shield still answers');
+  assert.ok(large <= small + 2, `${large} against ${small}`);
+  assert.ok(large <= 10 * RETURNS_PER_SECOND[0] + RETURN_BURST);
+});
+
+test('an open weak spot halves what comes back, and later phases send more', () => {
+  const count = boss => { let sum = 0; for (let step = 0; step < 1200; step++) sum += shieldReturns(boss, 50, step / 60); return sum; };
+  const [first, second, third] = [1, 2, 3].map(phase => count({ phase }));
+  assert.ok(first < second && second < third);
+  assert.ok(Math.abs(count({ phase: 1, weak: {} }) - first / 2) <= 2);
 });
 
 test('a recycled warning source still cancels rather than firing another actor weapon', () => {

@@ -18,7 +18,7 @@ test('enemy health/contact remain finite through wave one million without changi
     }
     const growth = type === 'grunt' ? 1.62 : 1.5;
     assert.equal(enemyHitPoints(type, 18), Math.round(ENEMY_BASE_STATS[type].hp * growth ** 17));
-    assert.equal(enemyContactDamage(type, 18), Math.round(ENEMY_BASE_STATS[type].contact * 1.16 ** 17));
+    assert.equal(enemyContactDamage(type, 18), Math.round(ENEMY_BASE_STATS[type].contact * 1.08 ** 17));
   }
 });
 

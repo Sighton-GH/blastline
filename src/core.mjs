@@ -52,18 +52,28 @@ export const ACTIVE_STATES = Object.freeze([
   GAME_STATE.RECOVERY,
 ]);
 
+// Three different fights, not one fight with three health bars. Recruit sends
+// half the crowd and forgives. Veteran is the game as meant. Elite sends more of
+// everything, faster, and pays more salvage for it.
+//   enemyHp, bossHp  health next to Veteran
+//   midGrowth        how much steeper than the opening waves 4 to 6 climb
+//   lateGrowth       the same for every wave after that
+//   recoveryShare    how much of the wave's starting squad a reserve brings back
 export const DIFFICULTIES = Object.freeze({
   recruit: Object.freeze({
     id: 'recruit', label: 'Recruit', tagline: 'Room to recover',
-    density: 0.5, pressure: 0.78, cadence: 0.76, recoveryTroops: 16, lateGrowth: .50,
+    density: 0.5, pressure: 0.78, cadence: 0.76, recoveryTroops: 16, recoveryShare: .6,
+    enemyHp: .8, bossHp: .7, salvage: 1, midGrowth: 1.1, lateGrowth: -.08,
   }),
   veteran: Object.freeze({
     id: 'veteran', label: 'Veteran', tagline: 'The intended fight',
-    density: 1, pressure: 1, cadence: 1, recoveryTroops: 13, lateGrowth: .65,
+    density: 1, pressure: 1, cadence: 1, recoveryTroops: 13, recoveryShare: .5,
+    enemyHp: 1, bossHp: 1, salvage: 1, midGrowth: 1.8, lateGrowth: -.04,
   }),
   elite: Object.freeze({
     id: 'elite', label: 'Elite', tagline: 'No wasted movement',
-    density: 1.25, pressure: 1.25, cadence: 1.2, recoveryTroops: 10, lateGrowth: .80,
+    density: 1.25, pressure: 1.25, cadence: 1.2, recoveryTroops: 10, recoveryShare: .4,
+    enemyHp: 1.2, bossHp: 1.25, salvage: 1.4, midGrowth: 1.9, lateGrowth: .04,
   }),
 });
 
@@ -161,16 +171,21 @@ export function enemyHitPoints(type, wave = 1, growth, growthOffset = 0) {
   const base = (ENEMY_BASE_STATS[type] || ENEMY_BASE_STATS.grunt).hp;
   const w = clamp(Math.floor(Number.isFinite(wave) ? wave : 1), 1, 1_000_000);
   const g = Number.isFinite(growth) && growth >= 1 ? growth : (type === 'grunt' ? GRUNT_HP_GROWTH : GENERIC_HP_GROWTH);
-  const offset = Number.isFinite(growthOffset) ? clamp(growthOffset, 0, 1_000_000) : 0;
+  const offset = Number.isFinite(growthOffset) ? clamp(growthOffset, 1 - w, 1_000_000) : 0;
   return Math.min(MAX_ENEMY_STAT, Math.max(1, Math.round(base * Math.pow(g, w - 1 + offset))));
 }
 
-export function enemyContactDamage(type, wave = 1, growthOffset = 0) {
+// What one body costs when it reaches the line. It climbs far slower than
+// health: a late leak has to hurt, but one heavy must not end a run by itself.
+export const CONTACT_GROWTH = 1.08;
+export function enemyContactDamage(type, wave = 1) {
   const base = (ENEMY_BASE_STATS[type] || ENEMY_BASE_STATS.grunt).contact;
   const w = clamp(Math.floor(Number.isFinite(wave) ? wave : 1), 1, 1_000_000);
-  const offset = Number.isFinite(growthOffset) ? clamp(growthOffset, 0, 1_000_000) : 0;
-  return Math.min(MAX_ENEMY_STAT, Math.max(1, Math.round(base * Math.pow(1.16, w - 1 + offset))));
+  return Math.min(MAX_ENEMY_STAT, Math.max(1, Math.round(base * Math.pow(CONTACT_GROWTH, w - 1))));
 }
+
+export const MIDDLE_FROM = 3;
+export const TAIL_FROM = 6;
 
 // v2: multishot adds coverage, not raw multiplication - each extra projectile
 // reduces per-bullet damage.
@@ -194,7 +209,10 @@ export const BOSS_OPENING_HP = 4_000;
 // Later encounters retain their separate chapter basis. Changing the teaching
 // fight must not silently multiply every later boss's health by the same ratio.
 export const BOSS_CHAPTER_HP_BASE = 11_000;
-export const BOSS_CHAPTER_HP_GROWTH = 2.4;
+export const BOSS_CHAPTER_HP_GROWTH = 2.2;
+// In the order they come: Juggernaut, Reaper, Marshal, Engine. The Marshal and
+// the Engine are fights to stand through, so they get the health to last.
+export const BOSS_BULK = Object.freeze([1, 1, 1.2, 1.2]);
 export const MAX_PLATES = 40;
 
 // Time enrage unlocks the existing suppression/escort vocabulary even if a
@@ -208,9 +226,11 @@ export function bossAttackPatternCount(healthPhase, bossTime = 0) {
 export function getWaveConfig(waveIndex = 1, difficulty = 'veteran') {
   const wave = clamp(Math.floor(Number.isFinite(waveIndex) ? waveIndex : 1), 1, 1_000_000);
   const mode = DIFFICULTIES[normalizeDifficulty(difficulty)];
-  // Isolated matched control: preserve the initial chapter and compare the
-  // original late-pressure candidate against the newly corrected live runtime.
-  const enemyGrowthOffset = Math.max(0, wave - 4) * mode.lateGrowth;
+  // Health climbs in three stretches: a gentle opening, a steeper middle where
+  // a build has to come together, and a long tail that still outgrows any squad
+  // but a little at a time, so a run ends in a fight and not at a wall.
+  const enemyGrowthOffset = clamp(wave - MIDDLE_FROM, 0, TAIL_FROM - MIDDLE_FROM) * mode.midGrowth
+    + Math.max(0, wave - TAIL_FROM) * mode.lateGrowth;
   const logScale = Math.log2(wave + 1);
   const duration = Math.min(38, 26 + (wave - 1) * 0.65);
   const activeTarget = Math.min(
@@ -223,7 +243,7 @@ export function getWaveConfig(waveIndex = 1, difficulty = 'veteran') {
   const bossIndex = Math.max(1, Math.round(wave / 3));
   const chapterHp = bossIndex === 1 ? BOSS_OPENING_HP
     : BOSS_CHAPTER_HP_BASE * Math.pow(BOSS_CHAPTER_HP_GROWTH, Math.min(60, bossIndex - 1));
-  const bossHp = Math.round(Math.min(MAX_ENEMY_STAT, chapterHp * (0.92 + mode.pressure * 0.08)));
+  const bossHp = Math.round(Math.min(MAX_ENEMY_STAT, chapterHp * BOSS_BULK[(bossIndex - 1) % BOSS_BULK.length] * mode.bossHp));
   const composition = {
     grunt: Math.max(0.38, 0.82 - logScale * 0.055),
     gunner: Math.min(0.2, Math.max(0, (wave - 1) * 0.014)),
@@ -246,6 +266,7 @@ export function getWaveConfig(waveIndex = 1, difficulty = 'veteran') {
     difficulty: mode.id,
     density: mode.density,
     enemyGrowthOffset,
+    enemyHp: mode.enemyHp,
     duration,
     activeTarget,
     activeCap: MAX_ACTIVE_ENEMIES,
@@ -299,8 +320,10 @@ export const UTILITY_UPGRADES = Object.freeze(['reinforcements', 'extraLife']);
 // depth is earned at the bridge, not just bought in the shop. Second valve
 // (Bryan's eco call, Sep 20): unspent Logistics interest (session.ecoUnspent)
 // buys past the cap at full price - hoarded supply converts when it matters.
+// Four per boss, not two: at two, most cards were locked from Wave 6 on and
+// supply piled up with nothing left to spend it on. Now the price decides.
 export const MAX_BUILD_ITEMS_BASE = 6;
-export const ITEM_CAP_PER_BOSS = 2;
+export const ITEM_CAP_PER_BOSS = 4;
 
 export function itemCapFor(session) {
   return MAX_BUILD_ITEMS_BASE + ITEM_CAP_PER_BOSS * nonnegativeInteger(session?.bossesDefeated, 1_000_000);
@@ -819,7 +842,9 @@ export function claimKillReward(enemy, killCount = 0, density = 1) {
 export function reviveSession(session) {
   if ((session.lives || 0) <= 0) return { session, revived: false };
   const mode = DIFFICULTIES[normalizeDifficulty(session.difficulty)];
-  const troops = Math.min(MAX_TROOPS, mode.recoveryTroops + (session.player.recovery || 0) * 3);
+  // A reserve brings back a share of the squad that started the wave. A fixed
+  // handful was no second chance at all once waves needed a hundred rifles.
+  const troops = Math.min(MAX_TROOPS, Math.max(mode.recoveryTroops, Math.round((session.waveTroops || 0) * mode.recoveryShare)) + (session.player.recovery || 0) * 3);
   return {
     revived: true,
     session: {

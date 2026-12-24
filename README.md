@@ -13,7 +13,8 @@ Every deployment is a fresh run. Redeploying resets the run's score, points, res
 - Keep a kill streak alive to multiply score, up to ×10 at 300 kills. Fill the Frenzy meter for a burst of extra fire.
 - Music and sound effects start with your first tap. The menu and the pause screen have a switch for each.
 - Spend points in the Armory after each wave clear, by click, tap or the number keys. Cards say when they are new, when they suit the next wave, and when they beat the next boss. You start with five upgrade options and unlock the full catalog by clearing Wave 6. Boss victories also grant one free upgrade before the shop. Open Shop from the pause dashboard to use any paid picks left from the previous clear.
-- Up to two reserve lives can restore a protected, difficulty-scaled squad after defeat.
+- Recruit, Veteran and Elite are three different fights. Elite sends more of everything and pays 40% more salvage.
+- Up to two reserve lives bring back a good part of the squad you started the wave with, protected for a moment.
 - Reinforcement boats sail in beside the bridge during play, tie up at the rail, and put a small wave-scaled squad top-up ashore.
 - From Wave 4, some waves are fronts that lean on one kind of enemy. Every run deals them in its own order, and the Armory names the next one before you buy.
 - Every run deals three missions that pay salvage. The daily run gives everyone the same waves and missions for a day, with no permanent bonuses.

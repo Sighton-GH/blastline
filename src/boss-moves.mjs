@@ -60,3 +60,22 @@ export function hitWeakSpot(weak, damage, maxHp) {
   weak.staggered = true;
   return true;
 }
+
+// The Marshal's shield sends rounds back. How many is a matter of time, never
+// of how hard you shoot: counting every fifth hit made a big, fast squad cut
+// itself down, and nobody could step out of that much fire.
+export const RETURN_HITS = 5;
+export const RETURNS_PER_SECOND = Object.freeze([2.2, 2.8, 3.4]); // by phase
+export const RETURN_BURST = 2;
+
+/** How many of these hits come back now. Spends from the shield's own store. */
+export function shieldReturns(boss, hits, time, pressure = 1) {
+  const pace = RETURNS_PER_SECOND[Math.min(3, Math.max(1, boss.phase || 1)) - 1] * pressure * (boss.weak ? .5 : 1);
+  boss.returnStore = Math.min(RETURN_BURST, (boss.returnStore ?? 1) + Math.max(0, time - (boss.returnAt ?? time)) * pace);
+  boss.returnAt = time;
+  const before = boss.reflectCount || 0;
+  boss.reflectCount = before + hits;
+  const due = Math.min(Math.floor(boss.reflectCount / RETURN_HITS) - Math.floor(before / RETURN_HITS), Math.floor(boss.returnStore));
+  boss.returnStore -= due;
+  return due;
+}

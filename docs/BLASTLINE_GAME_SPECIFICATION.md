@@ -36,13 +36,13 @@ Score measures performance and cannot be spent. Points buy current-run upgrades.
 
 ## 4. Difficulty and endless escalation
 
-| Mode | Formation density | Incoming pressure | Cadence factor | Reserve squad floor |
-| --- | ---: | ---: | ---: | ---: |
-| Recruit | 0.50 | 0.78 | 0.76 | 16 |
-| Veteran (default) | 1.00 | 1.00 | 1.00 | 13 |
-| Elite | 1.25 | 1.25 | 1.20 | 10 |
+| Mode | Formation density | Incoming pressure | Cadence factor | Enemy health | Boss health | Reserve brings back | Reserve squad floor | Salvage |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Recruit | 0.50 | 0.78 | 0.76 | ×0.80 | ×0.70 | 60% | 16 | ×1 |
+| Veteran (default) | 1.00 | 1.00 | 1.00 | ×1.00 | ×1.00 | 50% | 13 | ×1 |
+| Elite | 1.25 | 1.25 | 1.20 | ×1.20 | ×1.25 | 40% | 10 | ×1.4 |
 
-`getWaveConfig()` carries all these relevant live factors, including density for normalized kill income. Wave duration starts at 26 seconds and increases to 38 seconds; clearing surviving hostiles can extend a wave. Density approaches the 220-enemy safety limit; speed remains bounded. Ordinary enemy health scales exponentially (grunt ×1.62 per wave; other types ×1.5), contact ×1.16. Numeric rails preserve finite values at extreme wave indices without changing ordinary-run values. Boss health scales by boss index and all bosses have three phases.
+`getWaveConfig()` carries all these relevant live factors, including density for normalized kill income. Wave duration starts at 26 seconds and increases to 38 seconds; clearing surviving hostiles can extend a wave. Density approaches the 220-enemy safety limit; speed remains bounded. Ordinary enemy health scales exponentially (grunt ×1.62 per wave; other types ×1.5) and climbs in three stretches: a gentle opening to Wave 3, a steeper middle to Wave 6 set by `midGrowth`, and a tail set by `lateGrowth` that still outgrows any squad, at roughly ×1.6 a wave. Contact grows ×1.08 a wave, so a leak hurts without ending a run by itself. Numeric rails preserve finite values at extreme wave indices without changing ordinary-run values. Boss health scales by boss index and all bosses have three phases.
 
 The design target remains finite well-played runs around 5–10 minutes with meaningful Recruit/Veteran/Elite ordering. Existing aggregate policy simulations are historical modeling evidence; actual fixed-step runtime simulations and natural gameplay must validate this target after repairs. Passing proxy simulations alone is insufficient.
 
@@ -79,7 +79,7 @@ The Armory starts small and adds options as you clear waves in the current run. 
 
 The Armory is centered and leaves the bridge visible around the panel. Only the upgrade list scrolls when the panel fills; the next-unlock note and continue control stay visible. `SHOP_CATALOG`, `applyUpgrade`, `purchaseUpgrade` and the feature matrix define exact values.
 
-Ordinary purchases respect four distinct non-utility build lines, two paid picks per visit and a six-item base limit plus two items per defeated boss. Squad/Reserve are utility exemptions. Free boss rewards can bypass breadth/item purchase limits, but never Damage/Ordnance exclusivity or a real stat limit. Price increases polynomially with paid purchase count; free rewards increase tiers without pretending they were paid purchases.
+Ordinary purchases respect four distinct non-utility build lines, two paid picks per visit and a six-item base limit plus four items per defeated boss. Squad/Reserve are utility exemptions. Free boss rewards can bypass breadth/item purchase limits, but never Damage/Ordnance exclusivity or a real stat limit. Price increases polynomially with paid purchase count; free rewards increase tiers without pretending they were paid purchases.
 
 Logistics earns 4% of banked points per tier at a true wave/boss clear, up to 20%. Banked interest can buy beyond the item limit at full price, while other limits still apply. The supply ledger cannot exceed the current point bank or reuse already-spent interest.
 
@@ -99,15 +99,15 @@ Gates resolve once from the squad's lane and expose all benefits/costs. The firs
 
 Two multiplier gates are placed by rule, not drawn from that mix. ×2 squad is offered at most once a chapter, only to a squad that is thin for the wave, as a way back. ×3 squad comes once a chapter from Wave 5 and says THIS WAVE ONLY: the extra soldiers fall first, and those still standing march off when the wave is cleared.
 
-Two reserves can be acquired in total during a run, including free rewards, following the September locked finite-run design. Used reserves cannot be bought indefinitely. A reserve restores the mode's floor plus any retained Recovery bonus, preserves upgrades/score/wave, clears nearby threats, and protects the full countdown. Game Over occurs only after the squad reaches zero without a reserve.
+Two reserves can be acquired in total during a run, including free rewards, following the September locked finite-run design. Used reserves cannot be bought indefinitely. A reserve brings back the mode's share of the squad that started the wave, never less than the mode's floor, plus any retained Recovery bonus. It preserves upgrades/score/wave, clears nearby threats, and protects the full countdown. Game Over occurs only after the squad reaches zero without a reserve.
 
 ## 9. Enemies, events and boats
 
-The 13 ordinary enemy/vehicle types are grunt, gunner, shield, heavy, demolition, sprinter, reflector, swarmer, warden, bulwark, sapper, technical and transport. Their base stats, scaling, introduction waves and behavior must agree with the matrix and runtime. Wardens protect nearby allies; bulwarks cap damage per hit; sappers explode on death and breach for full contact damage; reflectors return the first hit; swarmers split into two grunts; transports spill four; technicals fire while approaching.
+The 13 ordinary enemy/vehicle types are grunt, gunner, shield, heavy, demolition, sprinter, reflector, swarmer, warden, bulwark, sapper, technical and transport. Their base stats, scaling, introduction waves and behavior must agree with the matrix and runtime. Wardens protect nearby allies; bulwarks cap damage per hit, at 2 or a fortieth of their health, whichever is more; sappers explode on death and breach for full contact damage; reflectors return the first hit; swarmers split into two grunts; transports spill four; technicals fire while approaching.
 
 From Wave 7, Heavies fire warned rifle shots. From Wave 10, Bulwarks fire slower, harder-hitting shells. Both aim at the squad's lane when the warning starts. They share one warning limit with other ranged enemies, so at least one lane stays free of warned attacks.
 
-From wave 4, deterministic wave events add a surge, strafe or elite. The rotating elite roster is Warden Prime, Bulwark Prime and the Demolisher. Boss waves do not also schedule an elite. Fresh pooled enemies/particles must reset every optional field; a recycled/dead source cannot emit another object's queued attack.
+From wave 4, deterministic wave events add a surge, strafe or elite. The rotating elite roster is Warden Prime, Bulwark Prime and the Demolisher, each with about 30% of the chapter boss's health. Boss waves do not also schedule an elite. Fresh pooled enemies/particles must reset every optional field; a recycled/dead source cannot emit another object's queued attack.
 
 Reinforcement boats first launch after nine combat seconds, then every 24 seconds, alternating channels with at most two active. They approach in the ocean, hold beside the bridge, deliver once, unload and leave. The award is 3–8 troops depending on the launch wave. Boats, arrival awards and timing reset correctly between runs. A boat comes alongside the rail to unload, and its soldiers are seen crossing to the squad.
 
@@ -122,11 +122,13 @@ Each boss also has one attack of its own, second in its order and then every fou
 The preceding armory previews the upcoming boss and its actual counter before
 the player spends their picks: Pierce/Critical for Juggernaut, Fire Rate/Velocity
 for Reaper, Multishot for Marshal, and current intact Plates for Engine. These
-stats improve the boss's damage-resistance gate. Marshal still reflects every
-fifth landed hit; Multishot does not remove that return fire. Engine snapshots
+stats improve the boss's damage-resistance gate. Marshal still returns
+every fifth landed hit, but never more than a set number a second (2.2, 2.8 and
+3.4 by phase, times the mode's pressure), so a big, fast squad is not cut down by
+its own fire. Multishot does not remove that return fire. Engine snapshots
 current plates on arrival, so capacity alone does not grant that resistance bonus.
 
-A boss death pays its reward once, clears dangerous transients and allows the visible death payoff before opening a free selection. An ordinary cleared wave holds for about one second, with a score bonus when no soldier was lost, before the Armory opens. Normally show three unique applicable upgrades. If fewer than three meaningful upgrades remain, show only valid choices; if none remain, open the paid armory directly with a clear continuation. A free choice cannot be collected twice, be capped, or unlock the mutually exclusive weapon partner. After the reward, paid picks are available for the new armory visit. Continue advances the wave once.
+Hits on a boss pay score. Supply follows the damage done: 60% of the boss's reward on the way down, then the whole reward for beating it. A boss death pays its reward once, clears dangerous transients and allows the visible death payoff before opening a free selection. An ordinary cleared wave holds for about one second, with a score bonus when no soldier was lost, before the Armory opens. Normally show three unique applicable upgrades. If fewer than three meaningful upgrades remain, show only valid choices; if none remain, open the paid armory directly with a clear continuation. A free choice cannot be collected twice, be capped, or unlock the mutually exclusive weapon partner. After the reward, paid picks are available for the new armory visit. Continue advances the wave once.
 
 When an owned non-utility line has an eligible tier, include one such line in
 the reward choices. If all owned lines are capped, include an eligible utility
@@ -155,6 +157,8 @@ The base offline rate is 10 salvage/hour, capped at eight hours away; the home s
 Home, meta cards, all difficulty choices, combat HUD, pause dashboard, pause shop, complete armory, upgrade details, boss reward, boss hints/health, recovery and Run Over must fit the mandate's viewport matrix and remain keyboard/touch usable. Hidden panels cannot receive input. Stats remain accurate and legible. Mute, reduced motion, visible focus, meaningful disabled explanations and recoverable loading failures are required.
 
 The picture has to make sense as a place. The sun or moon stands upper left, where the artwork is lit from, and shadows fall lower right and touch every foot. Street lamps burn from sunset. Veterans carry twin rifles whose two barrels sit where their rounds leave. Shots leave a visible muzzle, then fly chest high straight up the squad's lane, so they reach enemies at arm's length. Marks on the road move with it. Soldiers fall, enemies go over backwards, and nothing appears or vanishes in place. Shadows are baked without canvas filters, which Safari ignores.
+
+The home screen is one page without scrolling at every size. It has three arrangements: a column beside the hero, one column on upright screens, and two columns on a phone held sideways. `fitHome()` then scales the page to the window (`src/home-fit.mjs`), and the hero steps out where there is no room to stand.
 
 The pause dashboard keeps the battlefield visible and unblurred around a centered panel. On short screens, the stats scroll without moving the action buttons.
 

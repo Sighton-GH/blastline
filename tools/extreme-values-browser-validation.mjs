@@ -63,7 +63,7 @@ try {
     page.on('requestfailed', request => report.errors.push(`${request.url()}: ${request.failure()?.errorText}`));
     await page.goto(`http://127.0.0.1:${server.address().port}/?qa=1`);
     await page.waitForFunction(() => !document.querySelector('#playBtn').disabled);
-    await observe(page, `${width}-home`, ['#homeBestScore', '#homeBestWave', '#homeBestCombo', '.meta-head b'], ['#menu .home-actions']);
+    await observe(page, `${width}-home`, ['#homeBestScore', '#homeBestWave', '#homeBestCombo', '.meta-head b'], ['#menu .home-launch']);
     await page.locator('#playBtn').click();
     await page.evaluate(() => {
       __blastlineTest.combatFixture({ enemies: [{ type: 'grunt', x: 0, y: .5, hp: 1, speed: 0, rewardFactor: Number.MAX_SAFE_INTEGER }], bullets: [{ x: 0, y: .55, vx: 0, vy: -1, power: 2 }] });
@@ -84,7 +84,7 @@ try {
   const page = await context.newPage();
   await page.goto(`http://127.0.0.1:${server.address().port}/?qa=1`);
   await page.waitForFunction(() => !document.querySelector('#playBtn').disabled);
-  await observe(page, 'malformed-records', ['#homeBestScore', '#homeBestWave', '#homeBestCombo'], ['#menu .home-actions']);
+  await observe(page, 'malformed-records', ['#homeBestScore', '#homeBestWave', '#homeBestCombo'], ['#menu .home-launch']);
   const records = await page.evaluate(() => __blastlineTest.getState().records);
   report.checks.push({ name: 'records-remain-finite-in-memory', pass: Object.values(records).every(value => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0), records });
   await context.close();

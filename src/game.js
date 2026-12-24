@@ -29,7 +29,6 @@ import {
   MAX_PICKS_PER_VISIT,
   UNCAPPED_UPGRADES,
   enemyHitPoints,
-  GENERIC_HP_GROWTH,
   exclusiveLockFor,
   ECO_INTEREST_PER_TIER,
   TAME_DURATION_SECONDS,
@@ -72,12 +71,13 @@ import {
   visibleSquadCount,
 } from './core.mjs';
 import {
-  BULWARK_HIT_CAP,
   SAPPER_BLAST,
   WARDEN_AURA,
   breachDamageFor,
+  bulwarkHitCap,
   cappedHitDamage,
   eliteForWave,
+  eliteHitPoints,
   eliteRewardPoints,
   planWaveEvents,
   sapperBlastDamage,
@@ -104,10 +104,11 @@ import { BOAT_TUNING, createBoatFleet, drawBoatFleet, spawnBoat, updateBoatFleet
 import { PLAYER_PROJECTILE_TINTS, PLAYER_TRACER_CORES, PLAYER_TRACER_GLOWS, playerProjectileTintIndex, projectileRenderGeometry, drawHostileShotCore } from './projectile-render.mjs';
 import { MUZZLE_FLASH_LIFETIME, markMuzzleFlash, advanceMuzzleFlashes, muzzleFlashPower } from './muzzle-flashes.mjs';
 import { prepareActorMasks, actorMask, tintActor, orderActors, prepareEnemyIdentities, enemyIdentity, freezeActorSurfaces, ELITE_IDENTITIES, SPECIAL_IDENTITIES } from './actor-render.mjs';
-import { BOSS_MOVES, STAGGER_BOUNTY, STAGGER_SECONDS, WEAK_DAMAGE, WEAK_REACH, createWeakSpot, hitWeakSpot, isSpecialTurn, opensAfter, specialStrikes } from './boss-moves.mjs';
+import { BOSS_MOVES, STAGGER_BOUNTY, STAGGER_SECONDS, WEAK_DAMAGE, WEAK_REACH, createWeakSpot, hitWeakSpot, isSpecialTurn, opensAfter, shieldReturns, specialStrikes } from './boss-moves.mjs';
 import { DAILY_STEP, dailyBest, dailyDate, dailyLabel, dailySeed, dealMissions, loadDaily, missionPay, missionStep, missionView, newlyDone, recordDaily } from './missions.mjs';
 import { CARD_HEIGHT, CARD_WIDTH, cardText, drawScoreCard } from './score-card.mjs';
 import { HOME_URL } from './site.mjs';
+import { fitScale, heroSpace, homeFitMax } from './home-fit.mjs';
 import { QUALITY_STEPS, createQualityGovernor, drawInterval, frameDue, frameReport, observeFrame } from './quality.mjs';
 import { applyFront, waveFront } from './wave-fronts.mjs';
 import { TAP_MS, beginThumbDrag, moveThumbDrag } from './touch-steer.mjs';
@@ -190,7 +191,7 @@ const canvas = document.querySelector('#game');
 const stageElement = document.querySelector('#stage');
 const ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
 const dom = Object.fromEntries([
-  'menu', 'hud', 'floatingStats', 'frenzyBadge', 'frenzyTimeLabel', 'frenzyUnitLabel', 'runHooks', 'endMessage', 'missionCard', 'pauseMissions', 'finalMissions', 'rewardMission', 'dailyBtn', 'dailyLabel', 'dailyDetail', 'shareBtn', 'bossHud', 'bossName', 'bossHint', 'gateChoices',
+  'menu', 'homeShell', 'hud', 'floatingStats', 'frenzyBadge', 'frenzyTimeLabel', 'frenzyUnitLabel', 'runHooks', 'endMessage', 'missionCard', 'pauseMissions', 'finalMissions', 'rewardMission', 'dailyBtn', 'dailyLabel', 'dailyDetail', 'shareBtn', 'bossHud', 'bossName', 'bossHint', 'gateChoices',
   'bossPhaseText', 'bossHealthText', 'bossHealthFill', 'pausePanel', 'rewardPanel', 'rewardKind', 'rewardCards', 'upgradeInfo', 'upgradeInfoTitle', 'upgradeInfoTier', 'upgradeInfoBody', 'upgradeInfoClose',
   'rewardWave', 'rewardFooter', 'rewardUnlock', 'rewardBalance', 'rewardBalanceValue', 'recoveryPanel', 'recoveryCount', 'recoveryReserves', 'gameOverPanel', 'playBtn', 'playLabel', 'playDifficulty', 'assetStatus',
   'upcomingBoss', 'upcomingBossName', 'upcomingBossAdvice',
@@ -219,6 +220,8 @@ const keys = Object.create(null);
 // The quiet moment between the last kill of a wave and the Armory.
 const WAVE_CLEAR_SECONDS = 1.05;
 const COMBO_SECONDS = 2.6;
+// Supply for wearing a boss down, as a share of what beating it pays.
+const BOSS_DAMAGE_PAY = .6;
 const SIM_STEP = 1 / 60;
 const MAX_CATCHUP_STEPS = 6;
 const MAX_PLAYER_BULLETS = 1000;
@@ -312,6 +315,7 @@ function refreshEngagementY(force = true) {
 }
 let DPR = 1;
 let state = GAME_STATE.HOME;
+let homeHeroSpace = null; // where the home screen leaves room for the hero
 let resumeState = null;
 let recoveryReturnState = GAME_STATE.PLAYING;
 let selectedDifficulty = 'veteran';
@@ -357,7 +361,8 @@ let daily = loadDaily();
 function renderDaily() {
   const date = dailyDate(), best = dailyBest(daily, date);
   setText(dom.dailyLabel, `DAILY RUN · ${dailyLabel(date).toUpperCase()}`);
-  setText(dom.dailyDetail, best ? `Your best today: Wave ${format(best.wave)}, ${format(best.score)}` : 'Same waves for everyone today');
+  setText(dom.dailyDetail, best ? `Your best today: Wave ${format(best.wave)}, ${formatCompact(best.score)}` : 'Same waves for everyone');
+  fitHome();
 }
 
 // What a mission really pays this player, Contracts included.
@@ -795,6 +800,7 @@ function resize() {
   sceneProjection = createProjection(W, H);
   refreshEngagementY();
   configureRenderSurface();
+  fitHome();
   // The initial resize precedes formation-cache initialization. Later resizes
   // keep the actual squad/collision center inside the newly projected road.
   if (canvas.dataset.state && ACTIVE_STATES.includes(state)) constrainSquadPosition();
@@ -939,6 +945,20 @@ function clearTransient({ keepBoss = false } = {}) {
   if (!keepBoss) run.boss = null;
 }
 
+// Everything on one page: scale the home screen to the window it is in.
+function fitHome() {
+  if (state !== GAME_STATE.HOME || !dom.homeShell) return;
+  const style = getComputedStyle(dom.menu);
+  const room = dom.menu.clientHeight - (parseFloat(style.paddingTop) || 0) - (parseFloat(style.paddingBottom) || 0);
+  const { fits } = fitScale(room, scale => {
+    dom.homeShell.style.setProperty('--home-fit', scale.toFixed(4));
+    return dom.homeShell.getBoundingClientRect().height;
+  }, { max: homeFitMax(W, H) });
+  // Only a window too small to read anything in gets a scrollbar back.
+  dom.menu.classList.toggle('too-small', !fits);
+  homeHeroSpace = heroSpace(W, H, dom.homeShell.getBoundingClientRect());
+}
+
 function renderMetaPanel() {
   if (!dom.metaPanel) return;
   dom.metaPanel.replaceChildren();
@@ -955,7 +975,7 @@ function renderMetaPanel() {
     button.type = 'button';
     button.className = 'meta-card';
     button.disabled = capped || profile.salvage < cost;
-    button.innerHTML = `<b>${track.title} <span class="meta-tier">T${tier}</span></b><small>${track.short}</small><span class="meta-cost${capped ? ' owned' : ''}">${capped ? 'MAX' : button.disabled ? `⬡ ${format(profile.salvage)} / ${format(cost)}` : `⬡ ${format(cost)}`}</span>`;
+    button.innerHTML = `<b>${track.title} <span class="meta-tier">T${tier}</span></b><small>${track.short}</small><span class="meta-cost${capped ? ' owned' : ''}">${capped ? 'MAX' : button.disabled ? `⬡ <span class="meta-have">${format(profile.salvage)} / </span>${format(cost)}` : `⬡ ${format(cost)}`}</span>`;
     button.dataset.track = track.id;
     // How close it is, drawn from the same two numbers.
     if (!capped && button.disabled) button.style.setProperty('--saved', clamp(profile.salvage / cost, 0, 1).toFixed(3));
@@ -971,6 +991,7 @@ function renderMetaPanel() {
     dom.metaPanel.append(button);
   }
   appendLooks();
+  fitHome();
 }
 
 // Looks are earned by waves or bought with salvage. The price or the wave is on
@@ -993,8 +1014,11 @@ function appendLooks() {
     button.style.setProperty('--paint', look.swatch);
     const swatch = document.createElement('i'), name = document.createElement('span'), price = document.createElement('small');
     name.textContent = look.name;
-    price.textContent = look.id === worn ? 'On' : owned ? 'Wear' : look.wave ? `Reach Wave ${look.wave}` : `⬡ ${format(look.cost)}`;
-    button.append(swatch, name, price);
+    price.textContent = look.id === worn ? 'On' : owned ? 'Wear' : look.wave ? `Wave ${look.wave}` : `⬡ ${format(look.cost)}`;
+    const words = document.createElement('div');
+    words.append(name, price);
+    button.append(swatch, words);
+    if (look.wave && !owned) button.setAttribute('aria-label', `${look.name}: reach Wave ${look.wave}`);
     button.addEventListener('click', () => wearLook(look.id));
     row.append(button);
   }
@@ -1055,7 +1079,7 @@ function renderResumeOffer() {
   const saved = loadRunCheckpoint();
   dom.continueRunBtn.hidden = !saved;
   if (saved) {
-    setText(dom.continueRunDetail, `WAVE ${format(saved.wave)} · ${saved.daily ? `DAILY ${dailyLabel(saved.daily).toUpperCase()}` : DIFFICULTIES[saved.difficulty].label.toUpperCase()} · ${formatCompact(saved.score)} PTS`);
+    setText(dom.continueRunDetail, `WAVE ${format(saved.wave)} · ${saved.daily ? `DAILY ${dailyLabel(saved.daily).toUpperCase()}` : DIFFICULTIES[saved.difficulty].label.toUpperCase()} · ${formatCompact(saved.score)}`);
     dom.continueRunBtn.setAttribute('aria-label', `Resume run: wave ${format(saved.wave)}, ${DIFFICULTIES[saved.difficulty].label}, score ${format(saved.score)}`);
   }
   updateDifficultyPicker();
@@ -1178,6 +1202,7 @@ function startWave() {
   } : null;
   run.clearBeat = null;
   run.waveLosses = 0;
+  run.waveTroops = run.player.troops;
   run.combatBanner = null;
   run.events = planWaveEvents(rng, run.wave, config.duration);
   run.delayedStrikes = [];
@@ -1223,7 +1248,7 @@ function setState(next) {
     renderDaily();
     if (dom.cacheBanner) {
       if (returningCache.salvage > 0) {
-        dom.cacheBanner.textContent = `SUPPLY CACHE${returningCache.capped ? ' (FULL)' : ''}: +${format(returningCache.salvage)} salvage collected while you were away`;
+        dom.cacheBanner.textContent = `+${format(returningCache.salvage)} salvage came in while you were away${returningCache.capped ? ' (cache full)' : ''}`;
         dom.cacheBanner.hidden = false;
       } else dom.cacheBanner.hidden = true;
     }
@@ -1254,6 +1279,7 @@ function setState(next) {
   focusPanelForState(next);
   updateGateChoices();
   refreshEngagementY();
+  fitHome();
 }
 
 function primaryHomeButton() {
@@ -1866,7 +1892,7 @@ function spawnEnemy(type = 'grunt', options = {}) {
   const stats = TYPE_STATS[type] || TYPE_STATS.grunt;
   const lane = clamp(Math.round(options.lane ?? Math.floor(rng() * 3)), 0, 2);
   const lineX = clamp(options.x ?? laneCenter(lane), laneBounds(lane, .018).min, laneBounds(lane, .018).max);
-  const scaledHp = Math.max(1, Math.round(enemyHitPoints(type, run.wave, undefined, config.enemyGrowthOffset) * (options.hpFactor || 1)));
+  const scaledHp = Math.max(1, Math.round(enemyHitPoints(type, run.wave, undefined, config.enemyGrowthOffset) * (config.enemyHp || 1) * (options.hpFactor || 1)));
   const enemy = pools.enemies.take({
     id: ++enemySerial, type, lane, x: lineX, previousX: lineX, lineX,
     y: options.y ?? (HAZE_ENTRY_Y - rng() * .04), previousY: options.y ?? HAZE_ENTRY_Y, engagedAt: null,
@@ -1877,14 +1903,14 @@ function spawnEnemy(type = 'grunt', options = {}) {
     spawnedAt: simulationTime, splitParentId: options.splitParentId ?? null, splitSide: options.splitSide ?? 0,
     splitSource: options.splitSource ?? null, splitOuter: options.splitOuter ?? false, deathContactX: null, deathContactY: null, instantSplitDeath: false, deathFrame: null, splitDeathPose: null,
     elite: null, eliteName: null, eliteReward: 0, showBar: false, volleyCadence: null,
-    shells: false, hitCap: null, auraRadiusX: null, auraRadiusY: null, auraFactor: null,
+    shells: false, hitCap: type === 'bulwark' ? bulwarkHitCap(scaledHp) : null, auraRadiusX: null, auraRadiusY: null, auraFactor: null,
     noSplit: false, reflectedOnce: false, tameRolled: false, charmed: false,
     charmedUntil: 0, charmedShot: 0, chillFactor: 1, chillUntil: 0, haltUntil: 0,
     hp: scaledHp, maxHp: scaledHp, rewardFactor: options.rewardFactor || 1,
     shield: type === 'shield' ? Math.min(3, (stats.shield || 0) + Math.floor(run.wave / 14)) : 0,
     maxShield: type === 'shield' ? Math.min(3, (stats.shield || 0) + Math.floor(run.wave / 14)) : 0,
     speed: options.speed ?? config.enemySpeed * stats.speed * (.97 + rng() * .06) * (options.speedFactor || 1),
-    scale: stats.scale, contact: enemyContactDamage(type, run.wave, config.enemyGrowthOffset),
+    scale: stats.scale, contact: enemyContactDamage(type, run.wave),
     bob: options.marchPhase ?? rng() * 1000,
     hordeId: options.hordeId ?? null, hordeRow: options.hordeRow ?? 0,
     formation: options.formation ?? 'wall', shotTimer: options.shotTimer ?? (.9 + rng() * 1.5),
@@ -1994,9 +2020,8 @@ function clampToLaneLocal(x, lane) {
 }
 
 // Elite miniboss: a named, wave-scaled heavy that marches mid-wave with its
-// own volley pattern and a real point bounty. HP keys off the (exponential)
-// grunt curve so it tracks the same difficulty slope as everything else,
-// landing at roughly 60-80% of the next boss's pool.
+// own volley pattern and a real point bounty. HP is a share of the chapter's
+// boss, so it stays on the road long enough to be fought.
 function spawnElite(def) {
   // A due event may retry while the physical pool is full. Refusal must not
   // consume a lane draw or announce an elite that never entered the world.
@@ -2007,7 +2032,7 @@ function spawnElite(def) {
     speedFactor: def.speedFactor,
   });
   if (!enemy) return null;
-  const hp = Math.max(60, Math.round((enemyHitPoints('grunt', run.wave, GENERIC_HP_GROWTH) * def.hpFactor + run.wave * 10) * config.pressure));
+  const hp = eliteHitPoints(def, config.bossHp);
   enemy.hp = hp;
   enemy.maxHp = hp;
   enemy.elite = def.id;
@@ -2018,7 +2043,7 @@ function spawnElite(def) {
   enemy.canShoot = true;
   enemy.volleyCadence = def.volleyCadence;
   enemy.shells = def.shells;
-  enemy.hitCap = def.hitCap || null;
+  enemy.hitCap = def.hitCap ? bulwarkHitCap(hp, def.hitCap, 120) : null;
   enemy.shotTimer = 2.4;
   enemy.eliteReward = eliteRewardPoints(def, run.wave);
   if (def.auraRadiusX) {
@@ -2227,10 +2252,10 @@ const BOSS_ARCHETYPES = [
   { id: 'juggernaut', name: 'REDLINE JUGGERNAUT', hint: 'ARMORED HULL - PIERCE + CRIT PUNCH THROUGH',
     advice: 'Pierce and Critical cut resistance.', counters: ['piercing', 'criticalChance'],
     openingGate: p => Math.min(1, .42 + (p.pierce || 0) * .075 + (p.criticalChance || 0) * .95),
-    gate: p => Math.min(1, .35 + (p.pierce || 0) * .14 + (p.criticalChance || 0) * 1.4) },
+    gate: p => Math.min(1, .45 + (p.pierce || 0) * .12 + (p.criticalChance || 0) * 1.4) },
   { id: 'reaper', name: 'BRIDGE REAPER', hint: 'FAST HULL - RATE + VELOCITY KEEP UP',
     advice: 'Fire Rate and Velocity cut resistance.', counters: ['fireRate', 'projectileSpeed'],
-    gate: p => Math.min(1, .3 + (p.fireRate || 0) / 45 + (p.bulletSpeed || 1) / 14) },
+    gate: p => Math.min(1, .38 + (p.fireRate || 0) / 45 + (p.bulletSpeed || 1) / 14) },
   { id: 'marshal', name: 'IRON MARSHAL', hint: 'MULTISHOT WEAKENS SHIELD - WATCH RETURN FIRE',
     advice: 'Use Multishot. Watch return fire.', counters: ['multishot'],
     gate: p => Math.min(1, .5 + (p.projectiles || 1) * .09) },
@@ -2958,7 +2983,7 @@ function gameOver() {
   setCounterText(dom.finalKills, run.kills);
   setText(dom.finalDifficulty, run.daily ? 'Daily' : DIFFICULTIES[run.difficulty].label);
   setCounterText(dom.finalBestCombo, Math.max(1, run.bestCombo), 'BEST COMBO ×');
-  const runEnd = recordRunEnd(latestProfile(), { score: run.score, wave: run.wave, bossesDefeated: run.bossesDefeated, missions: missionPay(run) }, Date.now());
+  const runEnd = recordRunEnd(latestProfile(), { score: run.score, wave: run.wave, bossesDefeated: run.bossesDefeated, missions: missionPay(run), pay: DIFFICULTIES[run.difficulty].salvage }, Date.now());
   if (!saveIsolated()) {
     profile = runEnd.profile;
     saveProfile(profile);
@@ -3168,12 +3193,10 @@ function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet,hi
       // Rounds into the open vent go in. The rest still hit the shield, but with
       // its guard half down only half as many come back, and none once staggered.
       if (boss.archetype === 'marshal' && !onWeak && !boss.weak?.staggered) {
-        const before=boss.reflectCount||0;
-        boss.reflectCount=before+(bullet.logicalMultiplicity||1)*(boss.weak?.5:1);
-        const returns=Math.floor(boss.reflectCount/5)-Math.floor(before/5);
+        const returns=shieldReturns(boss,bullet.logicalMultiplicity||1,run.bossTime,config.pressure);
         run.logicalReturnsDue=(run.logicalReturnsDue||0)+returns;
         for(let i=0;i<returns;i++) {
-          const returned=spawnEnemyProjectile(boss, { kind: 'reflect', lane: nearestLane(run.player.x), x: impactX, y: impactY, damage: 1, color: '#ffd56a', vy: .52 * config.pressure });
+          const returned=spawnEnemyProjectile(boss, { kind: 'reflect', lane: nearestLane(run.player.x), x: impactX, y: impactY, damage: Math.max(1, Math.round(run.wave / 9)), color: '#ffd56a', vy: .52 * config.pressure });
           if (returned) {
             run.logicalReturnsEmitted = (run.logicalReturnsEmitted || 0) + 1;
             burst(impactX, impactY, '#ffd56a', 4);
@@ -3184,7 +3207,11 @@ function resolveProjectileContacts(bullet,hits,bossTime,physicalPacket=bullet,hi
       boss.hitFlash = .085;
       const logicalHits=bullet.logicalMultiplicity||1;
       run.logicalBossHits=(run.logicalBossHits||0)+logicalHits;
-      awardPoints(2*(logicalHits+(bullet.criticalCount??(bullet.critical?1:0))));
+      // Hits pay score. Supply follows the damage done instead, or one long
+      // fight against a boss would pay for every card in the Armory.
+      run.score=addSafeCounter(run.score,2*(logicalHits+(bullet.criticalCount??(bullet.critical?1:0))));
+      const earned=Math.floor(config.bossReward*BOSS_DAMAGE_PAY*(1-Math.max(0,boss.hp)/boss.maxHp));
+      if(earned>(boss.paid||0)){run.points=addSafeCounter(run.points,earned-(boss.paid||0));boss.paid=earned;}
       { burst(impactX, impactY, bullet.critical ? '#fff076' : '#ffad4a', bullet.critical ? 5 : 2); audio.bossHit(); }
       updateBossPhase();
       if (boss.hp <= 0) {
@@ -4664,11 +4691,8 @@ function drawBoarders() {
 
 function drawHomeHero() {
   const image = runtimeAssets.homeHero;
-  if (!image) return;
-  const portrait = W < H;
-  const height = portrait ? Math.min(H * .34, 300) : Math.min(H * .76, 585);
-  const x = portrait ? W * .23 : W * .22;
-  const y = portrait ? H * 1.01 : H * 1.005;
+  if (!image || !homeHeroSpace) return;
+  const { x, y, height } = homeHeroSpace;
   const width = height * image.width / image.height;
   ctx.fillStyle = 'rgba(7,33,43,.24)';
   ctx.beginPath();
@@ -7007,6 +7031,7 @@ async function boot() {
     setText(dom.playLabel, 'DEPLOY');
     dom.assetStatus.hidden = canvas.dataset.assetsReady === 'true';
     if (!dom.assetStatus.hidden) setText(dom.assetStatus, 'Some artwork could not load. Reload to restore the complete battlefield.');
+    fitHome();
     requestAnimationFrame(loop);
     // Compute the sounds one at a time while the menu is up, so the first tap is instant.
     const prepareSounds = () => { if (audio.prepare()) setTimeout(prepareSounds, 40); };
@@ -7018,6 +7043,7 @@ async function boot() {
     setText(dom.playLabel, 'TRY AGAIN');
     setText(dom.assetStatus, 'Unable to prepare the battlefield. Reload and try again.');
     dom.assetStatus.hidden = false;
+    fitHome();
     dom.playBtn.onclick = () => location.reload();
     console.error('BLASTLINE startup failed', error);
   }

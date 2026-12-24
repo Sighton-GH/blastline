@@ -98,8 +98,9 @@ test('the game checkpoints each wave and the Armory, and clears the save when a 
   assert.match(html, /<button id="continueRunBtn"/);
 });
 
-test('on short landscape screens RESUME RUN and DEPLOY sit side by side so DEPLOY stays on screen', () => {
+test('RESUME RUN and DEPLOY always sit side by side, so DEPLOY stays on screen', () => {
   const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
-  assert.match(css, /@media \(orientation: landscape\) and \(max-height: 560px\) \{\n  \.continue-run-button:not\(\[hidden\]\), \.continue-run-button:not\(\[hidden\]\) \+ \.play-button \{ display: inline-grid; width: calc\(50% - 12px\);/);
-  assert.match(html, /<button id="continueRunBtn"[^\n]*\n\s*<button id="playBtn"/);
+  assert.match(css, /\.home-launch \{ display: flex;/);
+  assert.match(css, /\.home-launch \.primary\[hidden\] \{ display: none; \}/);
+  assert.match(html, /<div class="home-launch">\s*<button id="continueRunBtn"[^\n]*\n\s*<button id="playBtn"/);
 });

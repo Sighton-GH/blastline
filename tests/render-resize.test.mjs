@@ -21,6 +21,7 @@ function renderer() {
     const createProjection = () => ({}), refreshEngagementY = () => {};
     const run = {};
     ${extract('configureRenderSurface')}
+    const fitHome = () => {};
     ${extract('resize')}
     return {
       scale(value) { renderQualityScale = value; configureRenderSurface(); },

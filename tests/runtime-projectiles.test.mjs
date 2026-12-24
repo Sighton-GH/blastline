@@ -13,6 +13,7 @@ import * as packets from '../src/fire-packets.mjs';
 import * as visibility from '../src/enemy-visibility.mjs';
 import * as muzzleFlashes from '../src/muzzle-flashes.mjs';
 import { cappedHitDamage, wardenAuraFactor } from '../src/encounters.mjs';
+import { shieldReturns } from '../src/boss-moves.mjs';
 
 const source=fs.readFileSync(new URL('../src/game.js',import.meta.url),'utf8');
 function runtime(names, overrides={}) {
@@ -25,7 +26,7 @@ function runtime(names, overrides={}) {
     pools:{bullets:{take:v=>({...v})},enemyBullets:{take:v=>({...v})},telegraphs:{take:v=>({...v})}},
     run:{player:core.createCleanRun().player,bullets:[],enemies:[],enemyBullets:[],telegraphs:[],muzzleFlashes:[],frenzyTimer:0,upgradeTiers:{},waveTime:0,bossTime:0},
     audio:{shot:noop,hit:noop,bossHit:noop},burst:noop,updateBossPhase:noop,awardPoints:noop,addCombatFloater:noop,
-    cappedHitDamage,wardenAuraFactor,defeatEnemy:e=>{e.dead=true;},bossHitShape:()=>null,
+    cappedHitDamage,wardenAuraFactor,shieldReturns,BOSS_DAMAGE_PAY:.6,defeatEnemy:e=>{e.dead=true;},bossHitShape:()=>null,
     projectedBossHitTime:()=>Infinity,rebuildBuckets:noop,
     isUpgradeInfoOpen: () => false,
     bossMuzzle:b=>({x:b.x,y:b.y}),enemyMuzzle:e=>({x:e.x,y:e.y}),enemyHeightAt:()=>40,spriteMuzzle:(p,x,y)=>({x,y}),
@@ -730,7 +731,7 @@ test('blocked physical pool preserves every due volley with bounded packet work 
   assert.equal(c.run.bullets.length,0);
 });
 
-test('logical packets retain first-hit taming and every fifth Marshal return',()=>{
+test('logical packets retain first-hit taming and paced Marshal returns',()=>{
   const c=runtime(['collidePlayerBullets'],{rng:()=>0});
   const enemy={id:1,type:'grunt',lane:1,x:0,y:.5,scale:1,hp:6,shield:0};
   c.run.enemies=[enemy];geometry.indexEnemy(c.enemyBuckets,32,enemy);
@@ -738,11 +739,11 @@ test('logical packets retain first-hit taming and every fifth Marshal return',()
   c.run.bullets=[bullet];c.collidePlayerBullets();
   assert.equal(enemy.charmed,true);assert.equal(enemy.hp,2);assert.equal(enemy.charmedUntil,core.TAME_DURATION_SECONDS);
   const d=runtime(['collidePlayerBullets','spawnEnemyProjectile'],{projectedBossHitTime:()=>.5});
-  d.run.boss={type:'boss',archetype:'marshal',hp:1000,maxHp:1000,dmgGate:1,reflectCount:3,x:0,y:.75};
+  d.run.boss={type:'boss',archetype:'marshal',hp:1000,maxHp:1000,dmgGate:1,reflectCount:3,returnStore:2,x:0,y:.75};
   d.run.bullets=[{previousX:0,previousY:.8,x:0,y:.4,power:12,logicalMultiplicity:12,hitsLeft:1,bouncesLeft:0,lastHitId:-1}];
   d.collidePlayerBullets();
-  assert.equal(d.run.boss.reflectCount,15);assert.equal(d.run.enemyBullets.length,3);
-  assert.equal(d.run.logicalReturnsDue,3);assert.equal(d.run.logicalReturnsEmitted,3);
+  assert.equal(d.run.boss.reflectCount,15);assert.equal(d.run.enemyBullets.length,2,'one packet spends the shield store and no more');
+  assert.equal(d.run.logicalReturnsDue,2);assert.equal(d.run.logicalReturnsEmitted,2);
   assert.ok(d.run.enemyBullets.every(shot=>Math.abs(shot.originY-.6)<1e-12));
 });
 
